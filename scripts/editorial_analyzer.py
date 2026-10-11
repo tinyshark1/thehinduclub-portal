@@ -11,15 +11,13 @@ import sys
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
-import google.generativeai as genai
-
+import re
 from config import (
-    GEMINI_API_KEY,
-    GEMINI_MODEL,
     EDITORIAL_LABELS,
     TESTBOOK_AFFILIATE_URL,
     AMAZON_AFFILIATE_TAG,
 )
+from ai_client import generate_text
 from unified_publisher import publish as publish_post
 from telegram_sharer import send_to_telegram
 
@@ -27,40 +25,33 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 
 def generate_editorial_analysis():
-    """Use Gemini to generate an editorial-style analysis post."""
+    """Use configured AI provider to generate an editorial-style analysis post."""
 
     today = datetime.now(IST)
     date_str = today.strftime("%d %B %Y")
 
-    if not GEMINI_API_KEY or "your_gemini" in GEMINI_API_KEY or len(GEMINI_API_KEY) < 15:
-        if "--preview" in sys.argv:
-            print("[PREVIEW] GEMINI_API_KEY not set. Using curated sample Editorial Analysis for preview.")
-            sample_content = f"""
-            <h2>Topic 1: Sustaining India's Fiscal Federalism in Uncertain Times</h2>
-            <p><strong>Context & Analysis:</strong> The ongoing deliberations surrounding the devolution formula of the 16th Finance Commission have reignited structural debates on fiscal federalism. The growing reliance of the Union on non-shareable cesses and surcharges has compressed the effective divisible pool of taxes available to state governments.<br/>
-            <strong>UPSC Relevance:</strong> GS Paper II (Functions and responsibilities of the Union and the States, issues and challenges pertaining to the federal structure).<br/>
-            <strong>Key Concepts:</strong> Divisible Tax Pool, Article 270 & 280, Fiscal Responsibility and Budget Management (FRBM) Act, Horizontal vs. Vertical Devolution.<br/>
-            <strong>Mains Practice Question:</strong> <em>"Examine the evolving dynamics of fiscal federalism in India with particular reference to the proliferation of non-shareable cesses and surcharges. What institutional mechanisms can restore fiscal consensus?" (15 Marks, 250 Words)</em></p>
+    if "--preview" in sys.argv:
+        print("[PREVIEW] Running in preview mode. Using curated sample Editorial Analysis.")
+        sample_content = f"""
+        <h2>Topic 1: Sustaining India's Fiscal Federalism in Uncertain Times</h2>
+        <p><strong>Context & Analysis:</strong> The ongoing deliberations surrounding the devolution formula of the 16th Finance Commission have reignited structural debates on fiscal federalism. The growing reliance of the Union on non-shareable cesses and surcharges has compressed the effective divisible pool of taxes available to state governments.<br/>
+        <strong>UPSC Relevance:</strong> GS Paper II (Functions and responsibilities of the Union and the States, issues and challenges pertaining to the federal structure).<br/>
+        <strong>Key Concepts:</strong> Divisible Tax Pool, Article 270 & 280, Fiscal Responsibility and Budget Management (FRBM) Act, Horizontal vs. Vertical Devolution.<br/>
+        <strong>Mains Practice Question:</strong> <em>"Examine the evolving dynamics of fiscal federalism in India with particular reference to the proliferation of non-shareable cesses and surcharges. What institutional mechanisms can restore fiscal consensus?" (15 Marks, 250 Words)</em></p>
 
-            <h2>Topic 2: Navigating the Geopolitics of Critical Minerals Supply Chains</h2>
-            <p><strong>Context & Analysis:</strong> As global energy transition accelerates, access to lithium, cobalt, and rare earth elements has emerged as a cornerstone of national sovereignty. India's recent induction into the Mineral Security Partnership (MSP) and auction of domestic critical mineral blocks mark a strategic turning point.<br/>
-            <strong>UPSC Relevance:</strong> GS Paper III (Energy, Infrastructure, International Treaties impacting India's interests).<br/>
-            <strong>Key Concepts:</strong> Mineral Security Partnership, Quad Critical and Emerging Technologies, PLI Scheme for Advanced Chemistry Cells.<br/>
-            <strong>Mains Practice Question:</strong> <em>"Discuss the strategic vulnerability of India's green transition regarding supply chain concentration in critical minerals. How can domestic mining policy and multilateral diplomacy mitigate this risk?" (10 Marks, 150 Words)</em></p>
+        <h2>Topic 2: Navigating the Geopolitics of Critical Minerals Supply Chains</h2>
+        <p><strong>Context & Analysis:</strong> As global energy transition accelerates, access to lithium, cobalt, and rare earth elements has emerged as a cornerstone of national sovereignty. India's recent induction into the Mineral Security Partnership (MSP) and auction of domestic critical mineral blocks mark a strategic turning point.<br/>
+        <strong>UPSC Relevance:</strong> GS Paper III (Energy, Infrastructure, International Treaties impacting India's interests).<br/>
+        <strong>Key Concepts:</strong> Mineral Security Partnership, Quad Critical and Emerging Technologies, PLI Scheme for Advanced Chemistry Cells.<br/>
+        <strong>Mains Practice Question:</strong> <em>"Discuss the strategic vulnerability of India's green transition regarding supply chain concentration in critical minerals. How can domestic mining policy and multilateral diplomacy mitigate this risk?" (10 Marks, 150 Words)</em></p>
 
-            <h2>Today's Editorial Summary for Quick Revision</h2>
-            <ul>
-                <li><strong>Fiscal Architecture:</strong> Cooperative federalism requires regular institutional dialogue via the Inter-State Council and GST Council.</li>
-                <li><strong>Strategic Autonomy:</strong> Securing critical minerals through strategic partnerships is indispensable for achieving net-zero emissions by 2070.</li>
-            </ul>
-            """
-            return sample_content, date_str
-        else:
-            print("❌ GEMINI_API_KEY not set.")
-            sys.exit(1)
-
-    genai.configure(api_key=GEMINI_API_KEY)
-    model = genai.GenerativeModel(GEMINI_MODEL)
+        <h2>Today's Editorial Summary for Quick Revision</h2>
+        <ul>
+            <li><strong>Fiscal Architecture:</strong> Cooperative federalism requires regular institutional dialogue via the Inter-State Council and GST Council.</li>
+            <li><strong>Strategic Autonomy:</strong> Securing critical minerals through strategic partnerships is indispensable for achieving net-zero emissions by 2070.</li>
+        </ul>
+        """
+        return sample_content, date_str
 
     prompt = f"""You are a senior UPSC preparation mentor writing for "TheHindu.Club".
 
@@ -85,12 +76,14 @@ IMPORTANT: Focus on genuinely important ongoing national/international issues.
 Do NOT fabricate specific newspaper editorials. Instead, analyze major ongoing themes
 that are genuinely relevant to UPSC preparation."""
 
-    print(f"[GEMINI] Generating editorial analysis for {date_str}...")
+    print(f"[AI ENGINE] Generating editorial analysis for {date_str}...")
     try:
-        response = model.generate_content(prompt)
-        return response.text, date_str
+        content = generate_text(prompt)
+        content = re.sub(r"^```(?:html)?\s*", "", content.strip())
+        content = re.sub(r"\s*```$", "", content.strip())
+        return content, date_str
     except Exception as e:
-        print(f"[GEMINI] ❌ Generation failed: {e}")
+        print(f"[AI ENGINE] ❌ Generation failed: {e}")
         sys.exit(1)
 
 

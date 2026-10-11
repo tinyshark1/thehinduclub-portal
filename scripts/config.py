@@ -49,11 +49,20 @@ BLOG_URL = os.environ.get("BLOG_URL", "https://www.thehindu.club")
 BLOG_FEED_URL = f"{BLOG_URL}/feeds/posts/default"
 
 # ---------------------------------------------------------------------------
-# Google / Gemini API
+# Multi-Model AI Engine Settings
 # ---------------------------------------------------------------------------
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+AI_PROVIDER = os.environ.get("AI_PROVIDER", "auto").lower()  # auto, deepseek, openai, claude, gemini, openrouter, groq
+AI_MODEL = os.environ.get("AI_MODEL", "")
 
-# Path to the OAuth2 credentials JSON downloaded from Google Cloud Console
+# API Keys
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
+
+# Path to legacy OAuth2 credentials for Blogger (if used)
 CREDENTIALS_FILE = os.environ.get(
     "GOOGLE_CREDENTIALS_FILE",
     str(Path(__file__).resolve().parent.parent / "credentials.json"),

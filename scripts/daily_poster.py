@@ -17,13 +17,12 @@ from datetime import datetime, timezone, timedelta
 import google.generativeai as genai
 
 from config import (
-    GEMINI_API_KEY,
-    GEMINI_MODEL,
     DEFAULT_LABELS,
     TESTBOOK_AFFILIATE_URL,
     AMAZON_AFFILIATE_TAG,
     BOOK_AFFILIATE_LINKS,
 )
+from ai_client import generate_text
 from unified_publisher import publish as publish_post
 from telegram_sharer import send_to_telegram
 
@@ -32,43 +31,35 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 
 def generate_current_affairs():
-    """Use Gemini to generate today's current affairs digest."""
+    """Use configured AI provider to generate today's current affairs digest."""
 
     today = datetime.now(IST)
     date_str = today.strftime("%d %B %Y")
-
-    if not GEMINI_API_KEY or "your_gemini" in GEMINI_API_KEY or len(GEMINI_API_KEY) < 15:
-        if "--preview" in sys.argv:
-            print("[PREVIEW] GEMINI_API_KEY not set. Using curated sample Current Affairs for preview.")
-            sample_content = f"""
-            <h2>1. National Affairs: Sub-Categorisation of Scheduled Castes</h2>
-            <p><strong>Context:</strong> A 7-judge Constitution Bench of the Supreme Court ruled that States have the constitutional authority to create sub-classifications within SC/ST categories for reservations under Articles 15(4) and 16(4).<br/>
-            <strong>Constitutional Basis:</strong> Sub-classification must be backed by quantifiable empirical data proving inadequate representation.<br/>
-            <strong>Exam Significance:</strong> Overruled the 2004 <em>E.V. Chinnaiah</em> ruling. Crucial topic for GS Paper II (Indian Constitution & Social Justice).</p>
-
-            <h2>2. Economy: Cross-Border UPI Expansion in ASEAN Corridors</h2>
-            <p><strong>Key Highlights:</strong> NPCI International Payments Ltd (NIPL) expanded bilateral QR-code linkages across Southeast Asia.<br/>
-            <strong>Macroeconomic Impact:</strong> Facilitates cheaper cross-border inward remittances and supports internationalization of the Indian Rupee.<br/>
-            <strong>UPSC Linkage:</strong> GS Paper III (Indian Economy, Digital Public Infrastructure).</p>
-
-            <h2>3. Science & Technology: ISRO Human Spaceflight Gaganyaan Milestones</h2>
-            <p><strong>Developments:</strong> Integrated air-drop test of the Crew Module and human-rated CE20 cryogenic engine hot test completed successfully.<br/>
-            <strong>Future Vision:</strong> Bharatiya Antariksh Station module planned by 2028, leading to Indian crewed lunar missions by 2040.<br/>
-            <strong>UPSC Linkage:</strong> GS Paper III (Science & Technology, Indigenization of Technology).</p>
-
-            <h2>Quick Revision Quiz (Prelims Focus)</h2>
-            <p><strong>Q1:</strong> Which constitutional article provides for the appointment of the Inter-State Council?<br/>
-            <em>Answer: Article 263 (constituted by Presidential order).</em></p>
-            """
-            date_short = today.strftime("%d-%m-%Y")
-            return sample_content, date_str, date_short
-        else:
-            print("❌ GEMINI_API_KEY not set. Check your .env file.")
-            sys.exit(1)
-
-    genai.configure(api_key=GEMINI_API_KEY)
-    model = genai.GenerativeModel(GEMINI_MODEL)
     date_short = today.strftime("%d-%m-%Y")
+
+    if "--preview" in sys.argv:
+        print("[PREVIEW] Running in preview mode. Using curated sample Current Affairs.")
+        sample_content = f"""
+        <h2>1. National Affairs: Sub-Categorisation of Scheduled Castes</h2>
+        <p><strong>Context:</strong> A 7-judge Constitution Bench of the Supreme Court ruled that States have the constitutional authority to create sub-classifications within SC/ST categories for reservations under Articles 15(4) and 16(4).<br/>
+        <strong>Constitutional Basis:</strong> Sub-classification must be backed by quantifiable empirical data proving inadequate representation.<br/>
+        <strong>Exam Significance:</strong> Overruled the 2004 <em>E.V. Chinnaiah</em> ruling. Crucial topic for GS Paper II (Indian Constitution & Social Justice).</p>
+
+        <h2>2. Economy: Cross-Border UPI Expansion in ASEAN Corridors</h2>
+        <p><strong>Key Highlights:</strong> NPCI International Payments Ltd (NIPL) expanded bilateral QR-code linkages across Southeast Asia.<br/>
+        <strong>Macroeconomic Impact:</strong> Facilitates cheaper cross-border inward remittances and supports internationalization of the Indian Rupee.<br/>
+        <strong>UPSC Linkage:</strong> GS Paper III (Indian Economy, Digital Public Infrastructure).</p>
+
+        <h2>3. Science & Technology: ISRO Human Spaceflight Gaganyaan Milestones</h2>
+        <p><strong>Developments:</strong> Integrated air-drop test of the Crew Module and human-rated CE20 cryogenic engine hot test completed successfully.<br/>
+        <strong>Future Vision:</strong> Bharatiya Antariksh Station module planned by 2028, leading to Indian crewed lunar missions by 2040.<br/>
+        <strong>UPSC Linkage:</strong> GS Paper III (Science & Technology, Indigenization of Technology).</p>
+
+        <h2>Quick Revision Quiz (Prelims Focus)</h2>
+        <p><strong>Q1:</strong> Which constitutional article provides for the appointment of the Inter-State Council?<br/>
+        <em>Answer: Article 263 (constituted by Presidential order).</em></p>
+        """
+        return sample_content, date_str, date_short
 
     prompt = f"""You are an expert UPSC exam preparation content writer for an Indian educational blog called "TheHindu.Club".
 
@@ -94,15 +85,17 @@ TONE: Authoritative, helpful, encouraging. Address readers as "Dear Aspirants".
 
 IMPORTANT: Do NOT include any fake or made-up news. Focus on general topics that are likely current — government schemes, international relations, environmental issues, science discoveries, economic updates. If you're not sure about a specific event today, focus on ongoing/recent topics that are genuinely relevant."""
 
-    print(f"[GEMINI] Generating current affairs for {date_str}...")
+    print(f"[AI ENGINE] Generating current affairs for {date_str}...")
 
     try:
-        response = model.generate_content(prompt)
-        content = response.text
-        print(f"[GEMINI] ✅ Generated {len(content)} characters of content.")
+        content = generate_text(prompt)
+        # Strip potential markdown code blocks like ```html ... ```
+        content = re.sub(r"^```(?:html)?\s*", "", content.strip())
+        content = re.sub(r"\s*```$", "", content.strip())
+        print(f"[AI ENGINE] ✅ Generated {len(content)} characters of content.")
         return content, date_str, date_short
     except Exception as e:
-        print(f"[GEMINI] ❌ Generation failed: {e}")
+        print(f"[AI ENGINE] ❌ Generation failed: {e}")
         sys.exit(1)
 
 

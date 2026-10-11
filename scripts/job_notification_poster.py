@@ -14,15 +14,12 @@ import sys
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
-import google.generativeai as genai
-
 from config import (
-    GEMINI_API_KEY,
-    GEMINI_MODEL,
     NOTIFICATION_LABELS,
     TESTBOOK_AFFILIATE_URL,
     AMAZON_AFFILIATE_TAG,
 )
+from ai_client import generate_text
 from unified_publisher import publish as publish_post
 from telegram_sharer import send_to_telegram
 
@@ -30,50 +27,43 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 
 def generate_job_notifications():
-    """Use Gemini to generate today's government job notifications digest."""
+    """Use configured AI provider to generate today's government job notifications digest."""
 
     today = datetime.now(IST)
     date_str = today.strftime("%d %B %Y")
 
-    if not GEMINI_API_KEY or "your_gemini" in GEMINI_API_KEY or len(GEMINI_API_KEY) < 15:
-        if "--preview" in sys.argv:
-            print("[PREVIEW] GEMINI_API_KEY not set. Using curated sample job vacancies for preview.")
-            sample_content = f"""
-            <h2>Quick Summary Table — Active Government Job Vacancies</h2>
-            <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;font-size:14px;margin-bottom:20px;">
-                <tr style="background:#f1f5f9;"><th>Organization</th><th>Post Name</th><th>Vacancies</th><th>Last Date</th><th>Eligibility</th></tr>
-                <tr><td>SSC</td><td>CGL 2026 (Tier 1)</td><td>14,500+</td><td>Upcoming</td><td>Graduate (18-32 Yrs)</td></tr>
-                <tr><td>State Bank of India</td><td>SBI PO 2026</td><td>2,000</td><td>30 Oct 2026</td><td>Graduate (21-30 Yrs)</td></tr>
-                <tr><td>Railway RRB</td><td>NTPC Graduate Level</td><td>8,113</td><td>25 Oct 2026</td><td>Degree (18-33 Yrs)</td></tr>
-                <tr><td>UPSC</td><td>CDS II / NDA II</td><td>450+</td><td>Active</td><td>12th / Degree</td></tr>
-            </table>
+    if "--preview" in sys.argv:
+        print("[PREVIEW] Running in preview mode. Using curated sample job vacancies.")
+        sample_content = f"""
+        <h2>Quick Summary Table — Active Government Job Vacancies</h2>
+        <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;font-size:14px;margin-bottom:20px;">
+            <tr style="background:#f1f5f9;"><th>Organization</th><th>Post Name</th><th>Vacancies</th><th>Last Date</th><th>Eligibility</th></tr>
+            <tr><td>SSC</td><td>CGL 2026 (Tier 1)</td><td>14,500+</td><td>Upcoming</td><td>Graduate (18-32 Yrs)</td></tr>
+            <tr><td>State Bank of India</td><td>SBI PO 2026</td><td>2,000</td><td>30 Oct 2026</td><td>Graduate (21-30 Yrs)</td></tr>
+            <tr><td>Railway RRB</td><td>NTPC Graduate Level</td><td>8,113</td><td>25 Oct 2026</td><td>Degree (18-33 Yrs)</td></tr>
+            <tr><td>UPSC</td><td>CDS II / NDA II</td><td>450+</td><td>Active</td><td>12th / Degree</td></tr>
+        </table>
 
-            <h2>1. SSC CGL Examination 2026 (Combined Graduate Level)</h2>
-            <p><strong>Total Vacancies:</strong> 14,500+ (Tentative)<br/>
-            <strong>Eligibility:</strong> Bachelor's Degree in any discipline. Age limit: 18 to 32 years (Category relaxation applicable).<br/>
-            <strong>Important Dates:</strong> Online application window active soon. Tier-1 Computer Based Examination scheduled for December 2026.<br/>
-            <strong>Application Fee:</strong> ₹100 (Exempted for Women, SC, ST, PwBD, ESM).<br/>
-            <strong>How to Apply:</strong> Register on official One-Time Registration (OTR) portal at ssc.gov.in and submit application.</p>
+        <h2>1. SSC CGL Examination 2026 (Combined Graduate Level)</h2>
+        <p><strong>Total Vacancies:</strong> 14,500+ (Tentative)<br/>
+        <strong>Eligibility:</strong> Bachelor's Degree in any discipline. Age limit: 18 to 32 years (Category relaxation applicable).<br/>
+        <strong>Important Dates:</strong> Online application window active soon. Tier-1 Computer Based Examination scheduled for December 2026.<br/>
+        <strong>Application Fee:</strong> ₹100 (Exempted for Women, SC, ST, PwBD, ESM).<br/>
+        <strong>How to Apply:</strong> Register on official One-Time Registration (OTR) portal at ssc.gov.in and submit application.</p>
 
-            <h2>2. SBI Probationary Officers (PO) Recruitment 2026</h2>
-            <p><strong>Total Vacancies:</strong> 2,000 Posts across India.<br/>
-            <strong>Eligibility:</strong> Graduation in any discipline from a recognized University. Age: 21 to 30 years.<br/>
-            <strong>Selection Process:</strong> Prelims Exam, Mains Exam, Psychometric Test, Group Exercise & Interview.<br/>
-            <strong>Salary & Perks:</strong> Basic pay of ₹41,960 with attractive allowances (HRA, CCA, Medical).<br/>
-            <strong>Official Apply Link:</strong> Visit sbi.co.in/careers.</p>
+        <h2>2. SBI Probationary Officers (PO) Recruitment 2026</h2>
+        <p><strong>Total Vacancies:</strong> 2,000 Posts across India.<br/>
+        <strong>Eligibility:</strong> Graduation in any discipline from a recognized University. Age: 21 to 30 years.<br/>
+        <strong>Selection Process:</strong> Prelims Exam, Mains Exam, Psychometric Test, Group Exercise & Interview.<br/>
+        <strong>Salary & Perks:</strong> Basic pay of ₹41,960 with attractive allowances (HRA, CCA, Medical).<br/>
+        <strong>Official Apply Link:</strong> Visit sbi.co.in/careers.</p>
 
-            <h2>3. Railway Recruitment Board (RRB NTPC) 2026</h2>
-            <p><strong>Total Vacancies:</strong> 8,113 Posts (Station Master, Goods Train Manager, Senior Clerk).<br/>
-            <strong>Age Limit:</strong> 18 to 33 years (plus 3 years COVID age relaxation for general category).<br/>
-            <strong>Educational Qualification:</strong> University Degree from a recognized institution.</p>
-            """
-            return sample_content, date_str
-        else:
-            print("❌ GEMINI_API_KEY not set. Check your .env file.")
-            sys.exit(1)
-
-    genai.configure(api_key=GEMINI_API_KEY)
-    model = genai.GenerativeModel(GEMINI_MODEL)
+        <h2>3. Railway Recruitment Board (RRB NTPC) 2026</h2>
+        <p><strong>Total Vacancies:</strong> 8,113 Posts (Station Master, Goods Train Manager, Senior Clerk).<br/>
+        <strong>Age Limit:</strong> 18 to 33 years (plus 3 years COVID age relaxation for general category).<br/>
+        <strong>Educational Qualification:</strong> University Degree from a recognized institution.</p>
+        """
+        return sample_content, date_str
 
     prompt = f"""You are an expert government job notification writer for "TheHindu.Club", a leading Indian competitive exam resource website.
 
@@ -112,15 +102,16 @@ IMPORTANT RULES:
 - Write in simple English suitable for all exam aspirants
 - Make it comprehensive but scannable — students should find what they need in 30 seconds"""
 
-    print(f"[GEMINI] Generating job notifications for {date_str}...")
+    print(f"[AI ENGINE] Generating job notifications for {date_str}...")
 
     try:
-        response = model.generate_content(prompt)
-        content = response.text
-        print(f"[GEMINI] ✅ Generated {len(content)} characters of job notification content.")
+        content = generate_text(prompt)
+        content = re.sub(r"^```(?:html)?\s*", "", content.strip())
+        content = re.sub(r"\s*```$", "", content.strip())
+        print(f"[AI ENGINE] ✅ Generated {len(content)} characters of job notification content.")
         return content, date_str
     except Exception as e:
-        print(f"[GEMINI] ❌ Generation failed: {e}")
+        print(f"[AI ENGINE] ❌ Generation failed: {e}")
         sys.exit(1)
 
 

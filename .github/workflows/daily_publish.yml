@@ -43,11 +43,18 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      PUBLISH_PLATFORM: ${{ secrets.PUBLISH_PLATFORM != '' && secrets.PUBLISH_PLATFORM || 'wordpress' }}
-      WP_URL: ${{ secrets.WP_URL != '' && secrets.WP_URL || 'https://mediumturquoise-dog-510606.hostingersite.com' }}
+      PUBLISH_PLATFORM: ${{ vars.PUBLISH_PLATFORM != '' && vars.PUBLISH_PLATFORM || secrets.PUBLISH_PLATFORM != '' && secrets.PUBLISH_PLATFORM || 'wordpress' }}
+      WP_URL: ${{ vars.WP_URL != '' && vars.WP_URL || secrets.WP_URL != '' && secrets.WP_URL || 'https://mediumturquoise-dog-510606.hostingersite.com' }}
       WP_USERNAME: ${{ secrets.WP_USERNAME }}
       WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+      AI_PROVIDER: ${{ vars.AI_PROVIDER != '' && vars.AI_PROVIDER || 'auto' }}
+      AI_MODEL: ${{ vars.AI_MODEL }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       GOOGLE_CREDENTIALS_B64: ${{ secrets.GOOGLE_CREDENTIALS_B64 }}
       GOOGLE_TOKEN_B64: ${{ secrets.GOOGLE_TOKEN_B64 }}
@@ -56,17 +63,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify Required Secrets
+      - name: Verify Required Secrets & Providers
         run: |
           echo "=== The Hindu Club Automation Pre-flight Check ==="
-          if [ -z "$GEMINI_API_KEY" ]; then
-            echo "::warning ::GEMINI_API_KEY is not configured in GitHub Secrets. Automated AI post generation will pause."
+          HAS_AI=0
+          if [ -n "$DEEPSEEK_API_KEY" ]; then echo "Detected AI: DeepSeek"; HAS_AI=1; fi
+          if [ -n "$OPENAI_API_KEY" ]; then echo "Detected AI: OpenAI (ChatGPT)"; HAS_AI=1; fi
+          if [ -n "$ANTHROPIC_API_KEY" ]; then echo "Detected AI: Anthropic (Claude)"; HAS_AI=1; fi
+          if [ -n "$GEMINI_API_KEY" ]; then echo "Detected AI: Google Gemini"; HAS_AI=1; fi
+          if [ -n "$OPENROUTER_API_KEY" ]; then echo "Detected AI: OpenRouter (Mini/Nano/Open-Source)"; HAS_AI=1; fi
+          if [ -n "$GROQ_API_KEY" ]; then echo "Detected AI: Groq Cloud"; HAS_AI=1; fi
+
+          if [ $HAS_AI -eq 0 ]; then
+            echo "::warning ::No AI API Key detected! Please configure at least one of DEEPSEEK_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, or GEMINI_API_KEY."
           fi
+
           if [ "$PUBLISH_PLATFORM" = "wordpress" ] && [ -z "$WP_APP_PASSWORD" ]; then
             echo "::warning ::WP_APP_PASSWORD is not configured in GitHub Secrets. WordPress publishing requires an Application Password."
           fi
           echo "Platform Target: $PUBLISH_PLATFORM"
           echo "Target WordPress URL: $WP_URL"
+          echo "Preferred AI Provider: $AI_PROVIDER"
 
       - name: Set up Python
         uses: actions/setup-python@v5
