@@ -145,25 +145,40 @@ def generate_text(prompt: str, system_prompt: str = "") -> str:
 
     # 4. GOOGLE GEMINI
     elif provider in ("gemini", "google"):
-        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "gemini-2.0-flash"
-        try:
-            import google.generativeai as genai
-            genai.configure(api_key=api_key)
-            gen_model = genai.GenerativeModel(model)
-            full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
-            response = gen_model.generate_content(full_prompt)
-            return response.text
-        except Exception:
-            # REST Fallback
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-            payload = {"contents": [{"parts": [{"text": f"{system_prompt}\n\n{prompt}" if system_prompt else prompt}]}]}
-            resp = requests.post(url, json=payload, timeout=90)
-            resp.raise_for_status()
-            return resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+        candidate_models = ["gemini-2.5-flash", "gemini-1.5-flash"]
+        if AI_MODEL and AI_MODEL != "default":
+            candidate_models.insert(0, AI_MODEL)
+
+        full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
+
+        # Try google.generativeai SDK
+        for m in candidate_models:
+            try:
+                import google.generativeai as genai
+                genai.configure(api_key=api_key)
+                gen_model = genai.GenerativeModel(m)
+                response = gen_model.generate_content(full_prompt)
+                if response and response.text:
+                    return response.text
+            except Exception as e:
+                print(f"[AI ENGINE] Gemini SDK ({m}) note: {e}")
+
+        # REST Fallback
+        for m in candidate_models:
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
+                payload = {"contents": [{"parts": [{"text": full_prompt}]}]}
+                resp = requests.post(url, json=payload, timeout=90)
+                if resp.status_code == 200:
+                    return resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+            except Exception as e:
+                print(f"[AI ENGINE] Gemini REST ({m}) note: {e}")
+
+        raise RuntimeError("Google Gemini failed across all candidate models.")
 
     # 5. OPENROUTER (DeepSeek, Claude, Llama, Mini/Nano via OpenRouter)
     elif provider == "openrouter":
-        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "deepseek/deepseek-r1:free"
+        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "deepseek/deepseek-chat"
         messages = []
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
@@ -183,28 +198,37 @@ def generate_text(prompt: str, system_prompt: str = "") -> str:
             timeout=90,
         )
 
-        # If paid model failed due to lack of credits (402 Payment Required), retry with free models
-        if resp.status_code == 402:
-            print(f"[AI ENGINE] ⚠️ OpenRouter returned 402 for '{model}'. Retrying with free model 'deepseek/deepseek-r1:free'...")
-            resp = requests.post(
-                "https://openrouter.ai/api/v1/chat/completions",
-                headers=headers,
-                json={"model": "deepseek/deepseek-r1:free", "messages": messages},
-                timeout=90,
-            )
+        if resp.status_code == 200:
+            return resp.json()["choices"][0]["message"]["content"]
 
-        # If OpenRouter still fails and Gemini key exists, fall back to Google Gemini
-        if resp.status_code != 200 and GEMINI_API_KEY:
-            print(f"[AI ENGINE] ⚠️ OpenRouter failed ({resp.status_code}). Automatically falling back to Google Gemini...")
-            try:
-                import google.generativeai as genai
-                genai.configure(api_key=GEMINI_API_KEY)
-                gen_model = genai.GenerativeModel("gemini-2.0-flash")
-                full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
-                response = gen_model.generate_content(full_prompt)
-                return response.text
-            except Exception as gemini_err:
-                print(f"[AI ENGINE] Gemini fallback error: {gemini_err}")
+        print(f"[AI ENGINE] ⚠️ OpenRouter returned {resp.status_code}: {resp.text}")
+
+        # If OpenRouter returned 402 (Credits Needed) or 404, fallback to Gemini
+        if GEMINI_API_KEY:
+            print("[AI ENGINE] ⚡ OpenRouter requires account top-up. Seamlessly switching to Google Gemini...")
+            full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
+            for m in ["gemini-2.5-flash", "gemini-1.5-flash"]:
+                try:
+                    import google.generativeai as genai
+                    genai.configure(api_key=GEMINI_API_KEY)
+                    gen_model = genai.GenerativeModel(m)
+                    res = gen_model.generate_content(full_prompt)
+                    if res and res.text:
+                        print(f"[AI ENGINE] ✅ Successfully generated content via Google Gemini ({m})!")
+                        return res.text
+                except Exception as err:
+                    print(f"[AI ENGINE] Gemini fallback attempt ({m}) failed: {err}")
+
+        # If Gemini fallback wasn't available, try OpenRouter free model
+        print("[AI ENGINE] ⚠️ Attempting zero-cost model on OpenRouter: google/gemma-4-31b-it:free...")
+        resp2 = requests.post(
+            "https://openrouter.ai/api/v1/chat/completions",
+            headers=headers,
+            json={"model": "google/gemma-4-31b-it:free", "messages": messages},
+            timeout=90,
+        )
+        if resp2.status_code == 200:
+            return resp2.json()["choices"][0]["message"]["content"]
 
         resp.raise_for_status()
         return resp.json()["choices"][0]["message"]["content"]
