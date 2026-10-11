@@ -163,23 +163,49 @@ def generate_text(prompt: str, system_prompt: str = "") -> str:
 
     # 5. OPENROUTER (DeepSeek, Claude, Llama, Mini/Nano via OpenRouter)
     elif provider == "openrouter":
-        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "deepseek/deepseek-chat"
+        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "deepseek/deepseek-r1:free"
         messages = []
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
         messages.append({"role": "user", "content": prompt})
 
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://thehindu.club",
+            "X-Title": "The Hindu Club Automation",
+        }
+
         resp = requests.post(
             "https://openrouter.ai/api/v1/chat/completions",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-                "HTTP-Referer": "https://thehindu.club",
-                "X-Title": "The Hindu Club Automation",
-            },
+            headers=headers,
             json={"model": model, "messages": messages},
             timeout=90,
         )
+
+        # If paid model failed due to lack of credits (402 Payment Required), retry with free models
+        if resp.status_code == 402:
+            print(f"[AI ENGINE] ⚠️ OpenRouter returned 402 for '{model}'. Retrying with free model 'deepseek/deepseek-r1:free'...")
+            resp = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers=headers,
+                json={"model": "deepseek/deepseek-r1:free", "messages": messages},
+                timeout=90,
+            )
+
+        # If OpenRouter still fails and Gemini key exists, fall back to Google Gemini
+        if resp.status_code != 200 and GEMINI_API_KEY:
+            print(f"[AI ENGINE] ⚠️ OpenRouter failed ({resp.status_code}). Automatically falling back to Google Gemini...")
+            try:
+                import google.generativeai as genai
+                genai.configure(api_key=GEMINI_API_KEY)
+                gen_model = genai.GenerativeModel("gemini-2.0-flash")
+                full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
+                response = gen_model.generate_content(full_prompt)
+                return response.text
+            except Exception as gemini_err:
+                print(f"[AI ENGINE] Gemini fallback error: {gemini_err}")
+
         resp.raise_for_status()
         return resp.json()["choices"][0]["message"]["content"]
 
