@@ -108,6 +108,11 @@ def get_or_create_term(taxonomy: str, name: str) -> Optional[int]:
     return None
 
 
+def create_category(name: str) -> Optional[int]:
+    """Retrieve an existing category ID or create it dynamically."""
+    return get_or_create_term("categories", name)
+
+
 def upload_media(file_path: Path, alt_text: str = "") -> Optional[Dict[str, Any]]:
     """Upload a media file (Image or PDF) to the WordPress Media Library."""
     file_path = Path(file_path)

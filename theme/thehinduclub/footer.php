@@ -29,10 +29,9 @@
         <div>
           <h4 class="font-bold text-amber-400 uppercase font-mono mb-2">Essential Fast Tools</h4>
           <ul class="space-y-1.5 text-slate-300">
-            <li><a href="<?php echo esc_url(home_url('/tools/photo-resizer.html')); ?>" class="hover:text-white transition">SSC/UPSC Photo Resizer (20–50 KB)</a></li>
-            <li><a href="<?php echo esc_url(home_url('/tools/typing-test.html')); ?>" class="hover:text-white transition">Live 15-Min SSC Typing Simulator</a></li>
-            <li><a href="<?php echo esc_url(home_url('/tools/age-calculator.html')); ?>" class="hover:text-white transition">Official Age & Cutoff Reckoner</a></li>
-            <li><a href="<?php echo esc_url(home_url('/tools/index.html')); ?>" class="hover:text-white transition">All Tools Directory</a></li>
+            <li><a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hover:text-white transition">SSC/UPSC Photo Resizer (20–50 KB)</a></li>
+            <li><a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="hover:text-white transition">Live 15-Min SSC Typing Simulator</a></li>
+            <li><a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="hover:text-white transition">Official Age & Cutoff Reckoner</a></li>
           </ul>
         </div>
         <div>
@@ -52,8 +51,17 @@
         </div>
       </div>
 
-      <div class="border-t border-ashoka-700 dark:border-night-border pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 font-mono gap-2">
+      <div class="border-t border-ashoka-700 dark:border-night-border pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 font-mono gap-3">
         <p>© 2026 TheHindu.Club — All Rights Reserved.</p>
+        <div class="flex items-center gap-3">
+          <a href="<?php echo esc_url(home_url('/about/')); ?>" class="hover:text-white transition">About</a>
+          <span>•</span>
+          <a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>" class="hover:text-white transition">Privacy Policy</a>
+          <span>•</span>
+          <a href="<?php echo esc_url(home_url('/disclaimer/')); ?>" class="hover:text-white transition">Disclaimer</a>
+          <span>•</span>
+          <a href="<?php echo esc_url(home_url('/contact/')); ?>" class="hover:text-white transition">Contact</a>
+        </div>
         <p>100% Client-Side Privacy • Zero User Tracking</p>
       </div>
 
@@ -86,11 +94,11 @@
           <div class="font-bold text-slate-900 dark:text-white">📰 16th Finance Commission & Article 270 Analysis</div>
           <div class="text-slate-500 dark:text-slate-400">GS Paper II • Published today at 07:00 IST</div>
         </a>
-        <a href="<?php echo esc_url(home_url('/tools/photo-resizer.html')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+        <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
           <div class="font-bold text-sky-600 dark:text-sky-400">📷 SSC / UPSC Photo Resizer (20–50 KB)</div>
           <div class="text-slate-500 dark:text-slate-400">Client-side offline image compressor with DOP stamp</div>
         </a>
-        <a href="<?php echo esc_url(home_url('/tools/typing-test.html')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+        <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
           <div class="font-bold text-emerald-600 dark:text-emerald-400">⌨️ 15-Minute Official DEST Typing Simulator</div>
           <div class="text-slate-500 dark:text-slate-400">Measure key depressions and SSC error penalties</div>
         </a>

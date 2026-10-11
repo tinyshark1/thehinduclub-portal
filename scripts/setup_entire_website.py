@@ -8,7 +8,7 @@ categories, legal documents, and initial starter posts via REST API.
 import sys
 import requests
 from config import WP_URL, WP_USERNAME, WP_APP_PASSWORD
-from wp_publisher import _get_auth_header, _clean_base_url, create_category, publish_post
+from wp_publisher import _get_auth_header, _clean_base_url, get_or_create_term, create_category, publish_post
 from ai_client import generate_text
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -16,7 +16,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 
 def create_or_update_page(title: str, slug: str, content: str, template: str = ""):
-    """Create a WordPress page if it doesn't already exist."""
+    """Create a WordPress page if it doesn't already exist, or ensure template is set."""
     base_url = _clean_base_url()
     headers = _get_auth_header()
 
@@ -24,8 +24,18 @@ def create_or_update_page(title: str, slug: str, content: str, template: str = "
     check_url = f"{base_url}/wp-json/wp/v2/pages?slug={slug}&status=any"
     res = requests.get(check_url, headers=headers)
     if res.status_code == 200 and len(res.json()) > 0:
-        page_id = res.json()[0]["id"]
-        print(f"  ℹ️ Page '{title}' already exists (ID: {page_id})")
+        page_data = res.json()[0]
+        page_id = page_data["id"]
+        # Update template if needed
+        if template and page_data.get("template") != template:
+            try:
+                update_payload = {"template": template}
+                requests.post(f"{base_url}/wp-json/wp/v2/pages/{page_id}", headers=headers, json=update_payload)
+                print(f"  ℹ️ Updated Page '{title}' template to '{template}' (ID: {page_id})")
+            except Exception as e:
+                print(f"  ℹ️ Page '{title}' already exists (ID: {page_id})")
+        else:
+            print(f"  ℹ️ Page '{title}' already exists (ID: {page_id})")
         return page_id
 
     payload = {
@@ -153,20 +163,42 @@ def setup_website():
     try:
         from daily_poster import generate_current_affairs, build_post_html
         content, date_str, date_short = generate_current_affairs()
-        html = build_post_html(content, date_str)
         title = f"Daily Current Affairs: {date_str} | For UPSC, SSC & Banking Exams | TheHindu.Club"
-        publish_post(title=title, content=html, categories=["Daily Current Affairs", "Current Affairs"])
-        print(f"  ✅ Published: '{title}'")
+        
+        # Check if already published
+        check_res = requests.get(f"{base_url}/wp-json/wp/v2/posts", headers=headers, params={"search": "Current Affairs"})
+        already = False
+        if check_res.status_code == 200:
+            for p in check_res.json():
+                if date_str in p.get("title", {}).get("rendered", ""):
+                    already = True
+                    print(f"  ℹ️ Current Affairs for {date_str} already exists (ID: {p.get('id')})")
+                    break
+        if not already:
+            html = build_post_html(content, date_str)
+            publish_post(title=title, content=html, categories=["Daily Current Affairs", "Current Affairs"])
+            print(f"  ✅ Published: '{title}'")
     except Exception as e:
         print(f"  ⚠️ Current Affairs publish note: {e}")
 
     try:
         from job_notification_poster import generate_job_notifications, build_notification_html
         j_content, j_date_str = generate_job_notifications()
-        j_html = build_notification_html(j_content, j_date_str)
         j_title = f"Latest Government Job Notifications: {j_date_str} | Active Vacancies | TheHindu.Club"
-        publish_post(title=j_title, content=j_html, categories=["Government Job Notifications", "Vacancies"])
-        print(f"  ✅ Published: '{j_title}'")
+        
+        # Check if already published
+        check_j = requests.get(f"{base_url}/wp-json/wp/v2/posts", headers=headers, params={"search": "Job Notifications"})
+        already_j = False
+        if check_j.status_code == 200:
+            for p in check_j.json():
+                if j_date_str in p.get("title", {}).get("rendered", ""):
+                    already_j = True
+                    print(f"  ℹ️ Job Notifications for {j_date_str} already exists (ID: {p.get('id')})")
+                    break
+        if not already_j:
+            j_html = build_notification_html(j_content, j_date_str)
+            publish_post(title=j_title, content=j_html, categories=["Government Job Notifications", "Vacancies"])
+            print(f"  ✅ Published: '{j_title}'")
     except Exception as e:
         print(f"  ⚠️ Job Notifications publish note: {e}")
 

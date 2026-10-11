@@ -62,15 +62,15 @@ get_header(); ?>
     <div class="p-5 rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border shadow-sm space-y-3">
       <h4 class="text-xs font-mono uppercase font-bold text-officer-green dark:text-emerald-400">Fast Aspirant Engines</h4>
       <div class="space-y-2 text-xs">
-        <a href="<?php echo esc_url(home_url('/tools/photo-resizer.html')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition">
+        <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition">
           <span class="font-bold text-slate-800 dark:text-white">📷 Photo Resizer (20–50 KB)</span>
           <span class="text-slate-400">→</span>
         </a>
-        <a href="<?php echo esc_url(home_url('/tools/typing-test.html')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition">
+        <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition">
           <span class="font-bold text-slate-800 dark:text-white">⌨️ SSC 15-Min Typing Test</span>
           <span class="text-slate-400">→</span>
         </a>
-        <a href="<?php echo esc_url(home_url('/tools/age-calculator.html')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition">
+        <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition">
           <span class="font-bold text-slate-800 dark:text-white">🎂 Age & Cutoff Reckoner</span>
           <span class="text-slate-400">→</span>
         </a>
