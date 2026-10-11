@@ -15,6 +15,7 @@ Auto-detection: If AI_PROVIDER is 'auto', it uses whichever API key is configure
 import os
 import sys
 import json
+import time
 import requests
 from typing import Optional, Tuple
 
@@ -162,6 +163,16 @@ def generate_text(prompt: str, system_prompt: str = "") -> str:
                     return response.text
             except Exception as e:
                 print(f"[AI ENGINE] Gemini SDK ({m}) note: {e}")
+                err_str = str(e)
+                if "429" in err_str or "quota" in err_str.lower() or "resource_exhausted" in err_str.lower():
+                    print("[AI ENGINE] ⏳ Gemini rate limit reached. Pausing 10s before retry...")
+                    time.sleep(10)
+                    try:
+                        response = gen_model.generate_content(full_prompt)
+                        if response and response.text:
+                            return response.text
+                    except Exception as retry_err:
+                        print(f"[AI ENGINE] Gemini retry note: {retry_err}")
 
         # REST Fallback
         for m in candidate_models:

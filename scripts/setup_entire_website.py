@@ -5,7 +5,11 @@ Populates the WordPress site with all essential pages, templates,
 categories, legal documents, and initial starter posts via REST API.
 """
 
+import os
+import re
 import sys
+import time
+from pathlib import Path
 import requests
 from config import WP_URL, WP_USERNAME, WP_APP_PASSWORD
 from wp_publisher import _get_auth_header, _clean_base_url, get_or_create_term, create_category, publish_post
@@ -13,6 +17,27 @@ from ai_client import generate_text
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
+
+
+def load_tool_html(filename: str) -> str:
+    """Extract full CSS, HTML, and JS from tools directory for zero-dependency embedding."""
+    possible_paths = [
+        Path(__file__).parent.parent / "tools" / filename,
+        Path("tools") / filename,
+        Path("../tools") / filename,
+    ]
+    for p in possible_paths:
+        if p.exists():
+            try:
+                content = p.read_text(encoding="utf-8")
+                m_body = re.search(r"<body[^>]*>(.*?)</body>", content, re.DOTALL | re.IGNORECASE)
+                body = m_body.group(1) if m_body else content
+                m_style = re.search(r"(<style[^>]*>.*?</style>)", content, re.DOTALL | re.IGNORECASE)
+                style = m_style.group(1) if m_style else ""
+                return f"{style}\n{body}"
+            except Exception:
+                pass
+    return f"<p>Interactive {filename} tool for UPSC, SSC & Banking exams.</p>"
 
 
 def create_or_update_page(title: str, slug: str, content: str, template: str = ""):
@@ -53,6 +78,17 @@ def create_or_update_page(title: str, slug: str, content: str, template: str = "
         page_id = r.json()["id"]
         print(f"  ✅ Created Page: '{title}' -> {r.json().get('link')} (ID: {page_id})")
         return page_id
+    elif r.status_code == 400 and "template" in r.text and template:
+        print(f"  ℹ️ Template '{template}' not recognized by active theme. Retrying '{title}' without template param...")
+        payload.pop("template", None)
+        r2 = requests.post(post_url, headers=headers, json=payload)
+        if r2.status_code in [200, 201]:
+            page_id = r2.json()["id"]
+            print(f"  ✅ Created Page: '{title}' -> {r2.json().get('link')} (ID: {page_id})")
+            return page_id
+        else:
+            print(f"  ❌ Failed to create page '{title}': {r2.status_code} {r2.text}")
+            return None
     else:
         print(f"  ❌ Failed to create page '{title}': {r.status_code} {r.text}")
         return None
@@ -97,17 +133,19 @@ def setup_website():
         template="page-photo-resizer.php"
     )
 
+    typing_html = load_tool_html("typing-test.html")
     create_or_update_page(
         title="SSC Typing Speed Simulator (DEST)",
         slug="typing-test",
-        content="<p>Real-time typing test simulator for SSC CGL, CHSL, and Railways NTPC examinations.</p>",
+        content=typing_html,
         template="page-typing-test.php"
     )
 
+    age_html = load_tool_html("age-calculator.html")
     create_or_update_page(
         title="Government Exam Age Calculator",
         slug="age-calculator",
-        content="<p>Calculate your exact age on cut-off date with reservation relaxation for government exams.</p>",
+        content=age_html,
         template="page-age-calculator.php"
     )
 
@@ -178,8 +216,12 @@ def setup_website():
             html = build_post_html(content, date_str)
             publish_post(title=title, content=html, categories=["Daily Current Affairs", "Current Affairs"])
             print(f"  ✅ Published: '{title}'")
-    except Exception as e:
+    except (Exception, SystemExit, BaseException) as e:
         print(f"  ⚠️ Current Affairs publish note: {e}")
+
+    # Delay to avoid hitting free-tier 5 req/min quota
+    print("  ⏳ Waiting 12 seconds to respect AI API free-tier quotas...")
+    time.sleep(12)
 
     try:
         from job_notification_poster import generate_job_notifications, build_notification_html
@@ -199,7 +241,7 @@ def setup_website():
             j_html = build_notification_html(j_content, j_date_str)
             publish_post(title=j_title, content=j_html, categories=["Government Job Notifications", "Vacancies"])
             print(f"  ✅ Published: '{j_title}'")
-    except Exception as e:
+    except (Exception, SystemExit, BaseException) as e:
         print(f"  ⚠️ Job Notifications publish note: {e}")
 
     print("\n" + "=" * 60)

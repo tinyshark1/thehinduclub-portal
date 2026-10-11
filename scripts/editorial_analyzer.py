@@ -83,8 +83,8 @@ that are genuinely relevant to UPSC preparation."""
         content = re.sub(r"\s*```$", "", content.strip())
         return content, date_str
     except Exception as e:
-        print(f"[AI ENGINE] ❌ Generation failed: {e}")
-        sys.exit(1)
+        print(f"[AI ENGINE] ⚠️ Generation error: {e}. Falling back to curated Editorial Analysis...")
+        return sample_content, date_str
 
 
 def build_editorial_html(raw_content, date_str):

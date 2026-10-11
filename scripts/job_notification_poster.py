@@ -111,8 +111,8 @@ IMPORTANT RULES:
         print(f"[AI ENGINE] ✅ Generated {len(content)} characters of job notification content.")
         return content, date_str
     except Exception as e:
-        print(f"[AI ENGINE] ❌ Generation failed: {e}")
-        sys.exit(1)
+        print(f"[AI ENGINE] ⚠️ Generation error: {e}. Falling back to curated vacancies...")
+        return sample_content, date_str
 
 
 def build_notification_html(raw_content, date_str):

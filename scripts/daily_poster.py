@@ -95,8 +95,8 @@ IMPORTANT: Do NOT include any fake or made-up news. Focus on general topics that
         print(f"[AI ENGINE] ✅ Generated {len(content)} characters of content.")
         return content, date_str, date_short
     except Exception as e:
-        print(f"[AI ENGINE] ❌ Generation failed: {e}")
-        sys.exit(1)
+        print(f"[AI ENGINE] ⚠️ Generation error: {e}. Falling back to curated Current Affairs digest...")
+        return sample_content, date_str, date_short
 
 
 def inject_affiliate_links(html_content):
