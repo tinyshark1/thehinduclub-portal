@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Tools Suite for Government Exam Aspirants | TheHindu.Club</title>
+    <meta name="description" content="100% Free online tools for SSC, UPSC, Banking, and Railway aspirants. Exam photo resizer, age eligibility calculator, typing speed test simulator, and daily notes.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --secondary: #6366f1;
+            --accent: #10b981;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 16px;
+            --shadow: 0 10px 15px -3px rgba(0,0,0,0.06), 0 4px 6px -4px rgba(0,0,0,0.04);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 50%, #2563eb 100%);
+            color: white;
+            padding: 50px 20px 60px;
+            text-align: center;
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+        .hero h1 {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+        }
+        .hero p {
+            font-size: 16px;
+            opacity: 0.9;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1040px;
+            margin: -30px auto 40px;
+            padding: 0 20px;
+        }
+
+        /* Grid */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 24px;
+        }
+
+        .tool-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 28px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .tool-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        .tool-icon {
+            font-size: 38px;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+        .tool-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .tool-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+        .tool-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .tool-tag {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .btn-launch {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            text-align: center;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .btn-launch:hover { background: var(--primary-dark); }
+
+        /* Feature section */
+        .features-strip {
+            background: white;
+            border-radius: var(--radius);
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            text-align: center;
+        }
+        .feature-item h3 { font-size: 16px; margin: 8px 0 4px; font-weight: 700; }
+        .feature-item p { font-size: 13px; color: var(--text-muted); }
+
+        /* CTA Banners */
+        .banner {
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-top: 24px;
+            text-align: center;
+            color: white;
+        }
+        .banner-testbook {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        }
+        .banner-telegram {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+        }
+        .banner a {
+            display: inline-block;
+            background: white;
+            color: #1e293b;
+            font-weight: 700;
+            padding: 10px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 14px;
+            margin-top: 12px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .footer a { color: var(--primary); text-decoration: none; }
+
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 24px; }
+            .hero { padding: 40px 16px 50px; }
+            .container { padding: 0 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero">
+        <div class="hero-badge">⚡ THEHINDU.CLUB UTILITY HUB</div>
+        <h1>Free Tools for Indian Exam Aspirants</h1>
+        <p>Zero registrations, 100% private in-browser utilities built to save you time and help you clear SSC, UPSC, Banking & Railways exams.</p>
+    </header>
+
+    <div class="container">
+
+        <div class="tools-grid">
+
+            <!-- Tool 1: Age Calculator -->
+            <div class="tool-card">
+                <div>
+                    <span class="tool-icon">🎂</span>
+                    <h2 class="tool-title">Government Exam Age Calculator</h2>
+                    <p class="tool-desc">
+                        Check your exact age eligibility for SSC CGL, CHSL, UPSC Civil Services, IBPS Bank PO, and Railways with official category relaxation (OBC +3 yrs, SC/ST +5 yrs, PwBD +10 yrs).
+                    </p>
+                    <div class="tool-tags">
+                        <span class="tool-tag">Category Relaxation</span>
+                        <span class="tool-tag">Multi-Exam</span>
+                        <span class="tool-tag">Official Cutoffs</span>
+                    </div>
+                </div>
+                <a href="age-calculator.html" class="btn-launch">Open Age Calculator →</a>
+            </div>
+
+            <!-- Tool 2: Photo, Signature & Declaration Resizer -->
+            <div class="tool-card">
+                <div>
+                    <span class="tool-icon">📷</span>
+                    <h2 class="tool-title">Photo, Signature & Declaration Resizer</h2>
+                    <p class="tool-desc">
+                        Compress & format Passport Photo (20–50 KB), Signature (10–20 KB), Handwritten Declaration (50–100 KB), and Thumb Impression. Includes Name & Date (DOP) stamp generator, paper background whitener, and copyable IBPS/SBI declaration snippets. 100% private in-browser canvas.
+                    </p>
+                    <div class="tool-tags">
+                        <span class="tool-tag">Photo (20–50 KB)</span>
+                        <span class="tool-tag">Sign (10–20 KB)</span>
+                        <span class="tool-tag">Declaration (50–100 KB)</span>
+                        <span class="tool-tag">DOP Stamp</span>
+                    </div>
+                </div>
+                <a href="photo-resizer.html" class="btn-launch">Open Document Resizer →</a>
+            </div>
+
+            <!-- Tool 3: Typing Test -->
+            <div class="tool-card">
+                <div>
+                    <span class="tool-icon">⌨️</span>
+                    <h2 class="tool-title">SSC CGL / CHSL Typing Simulator</h2>
+                    <p class="tool-desc">
+                        Official DEST pattern typing speed test with real exam timer (15 mins & 10 mins), live key depression counter, net WPM, accuracy, and official error penalty percentage evaluation.
+                    </p>
+                    <div class="tool-tags">
+                        <span class="tool-tag">DEST 15 Mins</span>
+                        <span class="tool-tag">Error Penalty Calc</span>
+                        <span class="tool-tag">Live Keystrokes</span>
+                    </div>
+                </div>
+                <a href="typing-test.html" class="btn-launch">Start Typing Test →</a>
+            </div>
+
+            <!-- Card 4: Daily Editorial -->
+            <div class="tool-card">
+                <div>
+                    <span class="tool-icon">📰</span>
+                    <h2 class="tool-title">The Hindu Daily Editorial Analysis</h2>
+                    <p class="tool-desc">
+                        Daily comprehensive breakdown of The Hindu's front-page editorials, key vocabulary with mnemonics, mains answer writing practice questions, and prelims MCQs.
+                    </p>
+                    <div class="tool-tags">
+                        <span class="tool-tag">Updated 6:30 AM</span>
+                        <span class="tool-tag">Mains Practice</span>
+                        <span class="tool-tag">Prelims MCQs</span>
+                    </div>
+                </div>
+                <a href="https://www.thehindu.club/search/label/The%20Hindu%20Analysis" class="btn-launch">Read Daily Editorial →</a>
+            </div>
+
+            <!-- Card 5: Daily Current Affairs -->
+            <div class="tool-card">
+                <div>
+                    <span class="tool-icon">🌐</span>
+                    <h2 class="tool-title">Daily Current Affairs Digest</h2>
+                    <p class="tool-desc">
+                        High-yield daily current affairs covering National Affairs, Economy, Science & Tech, Environment, and International Relations tailored for all competitive exams.
+                    </p>
+                    <div class="tool-tags">
+                        <span class="tool-tag">Updated 7:00 AM</span>
+                        <span class="tool-tag">UPSC & SSC</span>
+                        <span class="tool-tag">Quick Bullet Points</span>
+                    </div>
+                </div>
+                <a href="https://www.thehindu.club/search/label/Daily%20Current%20Affairs" class="btn-launch">Read Current Affairs →</a>
+            </div>
+
+            <!-- Card 6: Job Notifications Hub -->
+            <div class="tool-card">
+                <div>
+                    <span class="tool-icon">📢</span>
+                    <h2 class="tool-title">Latest Government Job Vacancies</h2>
+                    <p class="tool-desc">
+                        Daily updated tracker of ongoing and upcoming vacancies across SSC, Banking, Railways, State PSC, Defence, and Central Ministries with eligibility & apply links.
+                    </p>
+                    <div class="tool-tags">
+                        <span class="tool-tag">Daily Vacancy Alerts</span>
+                        <span class="tool-tag">Eligibility Matrix</span>
+                        <span class="tool-tag">Direct Apply</span>
+                    </div>
+                </div>
+                <a href="https://www.thehindu.club/search/label/Government%20Job" class="btn-launch">Browse Vacancies →</a>
+            </div>
+
+        </div>
+
+        <!-- Trust & Features Strip -->
+        <div class="features-strip">
+            <div class="feature-item">
+                <div style="font-size: 28px;">⚡</div>
+                <h3>100% Free Forever</h3>
+                <p>No paywalls, no login required, no subscriptions</p>
+            </div>
+            <div class="feature-item">
+                <div style="font-size: 28px;">🔒</div>
+                <h3>Client-Side Privacy</h3>
+                <p>Your photos & documents never leave your browser</p>
+            </div>
+            <div class="feature-item">
+                <div style="font-size: 28px;">📱</div>
+                <h3>Mobile Friendly</h3>
+                <p>Optimized for smartphones, tablets, and laptops</p>
+            </div>
+            <div class="feature-item">
+                <div style="font-size: 28px;">🎯</div>
+                <h3>Official Exam Patterns</h3>
+                <p>Calculated precisely according to official SSC & UPSC guidelines</p>
+            </div>
+        </div>
+
+        <!-- Testbook Affiliate Banner -->
+        <div class="banner banner-testbook">
+            <h2 style="font-size: 20px; margin-bottom: 6px;">🚀 Supercharge Your Exam Preparation</h2>
+            <p style="font-size: 14px; opacity: 0.9;">Access 50,000+ Mock Tests & Previous Year Papers on India's #1 Learning Platform</p>
+            <a href="https://testbook.com/?ref=thehinduclub" target="_blank" rel="nofollow sponsored">Get Testbook Pass Pro Offer →</a>
+        </div>
+
+        <!-- Telegram Banner -->
+        <div class="banner banner-telegram">
+            <h2 style="font-size: 20px; margin-bottom: 6px;">🔔 Join 10,000+ Aspirants on Telegram</h2>
+            <p style="font-size: 14px; opacity: 0.9;">Receive instant job notifications, daily editorial summaries, and free monthly PDF compilations</p>
+            <a href="https://t.me/thehindubackups" target="_blank">Join @thehindubackups →</a>
+        </div>
+
+    </div>
+
+    <footer class="footer">
+        <p>© 2026 <a href="https://www.thehindu.club">TheHindu.Club</a> — Dedicated to Indian Competitive Exam Aspirants.</p>
+        <p style="margin-top: 6px;">
+            <a href="https://www.thehindu.club/p/privacy-policy.html">Privacy Policy</a> •
+            <a href="https://www.thehindu.club/p/terms-and-conditions.html">Terms</a> •
+            <a href="https://www.thehindu.club/p/mydisclaimer.html">Disclaimer</a>
+        </p>
+    </footer>
+
+</body>
+</html>

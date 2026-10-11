@@ -1,0 +1,222 @@
+"""
+TheHindu.Club — WordPress REST API Publisher
+==============================================
+Provides high-reliability publishing to WordPress using native Application
+Passwords and the standard WP REST API (/wp-json/wp/v2).
+
+Features:
+- Publish or draft posts with HTML formatting
+- Auto-handles categories and tags (creates them if they do not exist)
+- Upload media (images, PDFs, magazines) directly to the WP media library
+- Zero OAuth2 expiration issues; works flawlessly in GitHub Actions
+
+Usage:
+  from wp_publisher import publish_post, test_connection
+"""
+
+import sys
+import base64
+import mimetypes
+from pathlib import Path
+from typing import List, Optional, Dict, Any
+
+import requests
+
+from config import WP_URL, WP_USERNAME, WP_APP_PASSWORD
+
+# Ensure UTF-8 output across all environments
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+
+def _get_auth_header() -> Dict[str, str]:
+    """Generate Basic Auth header using WordPress Application Password."""
+    if not WP_USERNAME or not WP_APP_PASSWORD:
+        raise ValueError(
+            "WordPress credentials missing! Ensure WP_USERNAME and WP_APP_PASSWORD "
+            "are configured in your .env file or GitHub Secrets."
+        )
+
+    # Clean potential spaces in Application Passwords (e.g., 'xxxx yyyy zzzz')
+    clean_password = WP_APP_PASSWORD.replace(" ", "")
+    user_pass = f"{WP_USERNAME}:{clean_password}"
+    encoded = base64.b64encode(user_pass.encode("utf-8")).decode("utf-8")
+    return {
+        "Authorization": f"Basic {encoded}",
+        "User-Agent": "TheHinduClub-AutoPoster/2.0",
+    }
+
+
+def _clean_base_url() -> str:
+    """Ensure base URL is formatted correctly without trailing slashes."""
+    url = WP_URL.strip().rstrip("/")
+    if not url.startswith("http://") and not url.startswith("https://"):
+        url = f"https://{url}"
+    return url
+
+
+def test_connection() -> bool:
+    """Test connection to the WordPress REST API and authenticate user."""
+    base_url = _clean_base_url()
+    endpoint = f"{base_url}/wp-json/wp/v2/users/me"
+
+    print(f"[WP] Testing WordPress REST API connection to: {base_url}...")
+    try:
+        headers = _get_auth_header()
+        res = requests.get(endpoint, headers=headers, timeout=15)
+
+        if res.status_code == 200:
+            user_data = res.json()
+            user_name = user_data.get("name", WP_USERNAME)
+            user_roles = user_data.get("roles", [])
+            print(f"✅ Connection successful! Authenticated as: {user_name} (Roles: {', '.join(user_roles)})")
+            return True
+        elif res.status_code == 401:
+            print(f"❌ Authentication failed (401 Unauthorized).")
+            print("   Check your WP_USERNAME and WP_APP_PASSWORD.")
+            return False
+        else:
+            print(f"⚠️ WordPress responded with status {res.status_code}: {res.text[:200]}")
+            return False
+    except Exception as e:
+        print(f"❌ Connection error: {e}")
+        return False
+
+
+def get_or_create_term(taxonomy: str, name: str) -> Optional[int]:
+    """Retrieve an existing category/tag ID or create it dynamically."""
+    base_url = _clean_base_url()
+    endpoint = f"{base_url}/wp-json/wp/v2/{taxonomy}"
+    headers = _get_auth_header()
+
+    try:
+        # 1. Search for existing term
+        search_res = requests.get(endpoint, headers=headers, params={"search": name}, timeout=10)
+        if search_res.status_code == 200:
+            terms = search_res.json()
+            for t in terms:
+                if t.get("name", "").lower() == name.lower():
+                    return t.get("id")
+
+        # 2. Term does not exist -> Create it
+        create_res = requests.post(endpoint, headers=headers, json={"name": name}, timeout=10)
+        if create_res.status_code in (200, 201):
+            return create_res.json().get("id")
+    except Exception as e:
+        print(f"[WP] Warning: Could not resolve taxonomy {taxonomy} for '{name}': {e}")
+
+    return None
+
+
+def upload_media(file_path: Path, alt_text: str = "") -> Optional[Dict[str, Any]]:
+    """Upload a media file (Image or PDF) to the WordPress Media Library."""
+    file_path = Path(file_path)
+    if not file_path.exists():
+        print(f"[WP] ❌ File not found for media upload: {file_path}")
+        return None
+
+    base_url = _clean_base_url()
+    endpoint = f"{base_url}/wp-json/wp/v2/media"
+    headers = _get_auth_header()
+
+    mime_type, _ = mimetypes.guess_type(str(file_path))
+    if not mime_type:
+        mime_type = "application/octet-stream"
+
+    headers["Content-Disposition"] = f'attachment; filename="{file_path.name}"'
+    headers["Content-Type"] = mime_type
+
+    print(f"[WP] Uploading {file_path.name} ({mime_type}) to WordPress Media Library...")
+    try:
+        with open(file_path, "rb") as f:
+            data = f.read()
+
+        res = requests.post(endpoint, headers=headers, data=data, timeout=30)
+        if res.status_code in (200, 201):
+            media_data = res.json()
+            media_id = media_data.get("id")
+            source_url = media_data.get("source_url", "")
+            print(f"✅ Uploaded successfully! Media ID: {media_id} | URL: {source_url}")
+            return media_data
+        else:
+            print(f"❌ Media upload failed: {res.status_code} - {res.text[:200]}")
+            return None
+    except Exception as e:
+        print(f"❌ Media upload exception: {e}")
+        return None
+
+
+def publish_post(
+    title: str,
+    content: str,
+    categories: Optional[List[str]] = None,
+    tags: Optional[List[str]] = None,
+    is_draft: bool = False,
+    featured_media_id: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Publish a post to WordPress using the REST API."""
+    base_url = _clean_base_url()
+    endpoint = f"{base_url}/wp-json/wp/v2/posts"
+    headers = _get_auth_header()
+
+    # Resolve category IDs
+    cat_ids = []
+    if categories:
+        for cat in categories:
+            cid = get_or_create_term("categories", cat.strip())
+            if cid:
+                cat_ids.append(cid)
+
+    # Resolve tag IDs
+    tag_ids = []
+    if tags:
+        for tag in tags:
+            tid = get_or_create_term("tags", tag.strip())
+            if tid:
+                tag_ids.append(tid)
+
+    payload: Dict[str, Any] = {
+        "title": title,
+        "content": content,
+        "status": "draft" if is_draft else "publish",
+    }
+
+    if cat_ids:
+        payload["categories"] = cat_ids
+    if tag_ids:
+        payload["tags"] = tag_ids
+    if featured_media_id:
+        payload["featured_media"] = featured_media_id
+
+    action_label = "Drafting" if is_draft else "Publishing"
+    print(f"[WP] {action_label} post: '{title}'...")
+
+    try:
+        res = requests.post(endpoint, headers=headers, json=payload, timeout=25)
+        if res.status_code in (200, 201):
+            post_data = res.json()
+            post_url = post_data.get("link", "")
+            post_id = post_data.get("id")
+            print(f"✅ Post {'drafted' if is_draft else 'published'} successfully!")
+            print(f"   ID:  {post_id}")
+            print(f"   URL: {post_url}")
+            return {
+                "id": post_id,
+                "url": post_url,
+                "status": "draft" if is_draft else "published",
+                "title": title,
+            }
+        else:
+            print(f"❌ Publishing failed ({res.status_code}): {res.text[:300]}")
+            sys.exit(1)
+    except Exception as e:
+        print(f"❌ Failed to reach WordPress REST API: {e}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    if "--test" in sys.argv:
+        test_connection()
+    else:
+        print("Run with --test to verify WordPress connection:")
+        print("  python wp_publisher.py --test")

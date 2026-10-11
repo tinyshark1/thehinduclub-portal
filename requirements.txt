@@ -1,0 +1,11 @@
+# TheHindu.Club Automation System - Dependencies
+# Install with: pip install -r requirements.txt
+
+google-api-python-client>=2.100.0
+google-auth-httplib2>=0.2.0
+google-auth-oauthlib>=1.2.0
+google-generativeai>=0.8.0
+requests>=2.31.0
+feedparser>=6.0.10
+python-dateutil>=2.8.2
+reportlab>=4.0.0

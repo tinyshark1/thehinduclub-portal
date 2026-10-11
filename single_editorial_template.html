@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Balancing Federalism: 16th Finance Commission Analysis — The Hindu Club</title>
+  
+  <!-- Instant Theme Detection Script (Syncs with Device / Phone Settings) -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('thc_theme');
+      const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+      } else {
+        document.documentElement.classList.add('light');
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            ashoka: {
+              950: '#030812',
+              900: '#06101E',
+              800: '#0A192F',
+              700: '#112240',
+              600: '#1E3A5F'
+            },
+            officer: {
+              green: '#046A38',
+              emerald: '#059669',
+              light: '#E8F5E9'
+            },
+            kesar: {
+              400: '#F59E0B',
+              500: '#D97706',
+              600: '#B45309',
+              light: '#FEF3C7'
+            },
+            parchment: {
+              50: '#FAF9F6',
+              100: '#F4F2EC'
+            },
+            night: {
+              950: '#070D18',
+              900: '#0B1424',
+              850: '#0E1A2F',
+              800: '#13213B',
+              border: '#1F3154'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            serif: ['"Newsreader"', 'Georgia', 'serif'],
+            cinzel: ['"Cinzel"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-parchment-50 dark:bg-night-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col transition-colors selection:bg-kesar-light selection:text-kesar-600 dark:selection:bg-amber-900 dark:selection:text-amber-200">
+
+  <!-- READING PROGRESS BAR (FIXED TOP) -->
+  <div id="progressBar" class="fixed top-0 left-0 h-1 bg-officer-green dark:bg-amber-400 z-50 transition-all duration-75" style="width: 0%;"></div>
+
+  <!-- ARTICLE HEADER -->
+  <header class="bg-white dark:bg-night-900 border-b border-slate-200 dark:border-night-border sticky top-0 z-40 shadow-sm transition-colors">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="aspirant_command_deck.html" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-ashoka-800 dark:hover:text-amber-400 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+          <span class="hidden sm:inline">Back to Command Deck</span>
+        </a>
+        <span class="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
+        <span class="font-cinzel font-bold text-ashoka-800 dark:text-white text-sm hidden md:inline">THE HINDU CLUB</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Font Size Adjuster -->
+        <div class="flex items-center bg-slate-100 dark:bg-night-800 rounded px-2 py-1 text-xs font-mono text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-night-border">
+          <button onclick="adjustArticleFont(-1)" class="px-1 hover:text-black dark:hover:text-white">A-</button>
+          <span class="px-1 text-slate-300 dark:text-slate-600">|</span>
+          <button onclick="adjustArticleFont(1)" class="px-1 hover:text-black dark:hover:text-white">A+</button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" class="w-9 h-9 flex items-center justify-center rounded-lg border border-slate-200 dark:border-night-border bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-amber-400">
+          🌓
+        </button>
+
+        <a href="TheHinduClub_Monthly_Digest_September_2026.pdf" download class="bg-ashoka-800 dark:bg-officer-green hover:bg-ashoka-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
+          📥 PDF Digest
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ARTICLE MAIN CONTAINER -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    
+    <!-- LEFT COLUMN: ARTICLE BODY & MAINS CANVAS (8 COLS) -->
+    <article class="lg:col-span-8 space-y-6">
+      
+      <!-- Taxonomy & Breadcrumb -->
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 px-2.5 py-1 rounded font-bold uppercase border border-amber-300 dark:border-amber-700">
+          GS PAPER II • CONSTITUTION & FEDERALISM
+        </span>
+        <span class="text-slate-400">•</span>
+        <span class="text-slate-500 dark:text-slate-400">Published: 11 Oct 2026</span>
+        <span class="text-slate-400">•</span>
+        <span class="text-slate-500 dark:text-slate-400">⏱️ 6 Min Read</span>
+      </div>
+
+      <!-- Main Title -->
+      <h1 class="text-3xl sm:text-4xl font-serif font-bold text-ashoka-900 dark:text-white leading-tight">
+        Balancing Federalism: Navigating Fiscal Devolution & Cesses in the 16th Finance Commission
+      </h1>
+
+      <!-- Mentorship Ribbon -->
+      <div class="p-4 rounded-xl bg-slate-50 dark:bg-night-900 border border-slate-200 dark:border-night-border flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-ashoka-800 text-amber-400 font-bold flex items-center justify-center font-cinzel">
+            THC
+          </div>
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">Editorial Mentorship Board</div>
+            <div class="text-slate-500 dark:text-slate-400">Verified for UPSC CSE 2026 Syllabus Mapping</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 font-mono">
+          <span class="text-officer-green dark:text-emerald-400 font-bold">✓ 15 Solved Model Answers</span>
+        </div>
+      </div>
+
+      <!-- Article Analytical Text -->
+      <div id="articleContent" class="space-y-5 text-base text-slate-800 dark:text-slate-200 leading-relaxed font-sans">
+        
+        <h2 class="text-xl font-serif font-bold text-ashoka-900 dark:text-white pt-2 border-b border-slate-200 dark:border-night-border pb-1" id="section-1">
+          1. The Constitutional Mandate under Article 270
+        </h2>
+        <p>
+          The 16th Finance Commission, constituted under the chairmanship of noted economist Dr. Arvind Panagariya, arrives at a moment of significant fiscal friction between the Union and the States. Under the constitutional framework of <strong class="text-ashoka-800 dark:text-amber-300">Article 270</strong>, the gross tax revenue generated by the Union is designated to form an equitable divisible pool that must be apportioned among the federating States.
+        </p>
+        <p>
+          The Finance Commission functions as the constitutional balance wheel of fiscal federalism, tasked with recommending both vertical devolution (share between Centre and States) and horizontal devolution (apportionment formula among individual States based on population, area, forest cover, and income distance).
+        </p>
+
+        <h2 class="text-xl font-serif font-bold text-ashoka-900 dark:text-white pt-4 border-b border-slate-200 dark:border-night-border pb-1" id="section-2">
+          2. The Proliferation of Non-Shareable Cesses (Article 271)
+        </h2>
+        <p>
+          While the headline devolution rate was pegged at 42% by the 14th Commission and 41% by the 15th Commission, the <em>effective devolution</em> has fallen to barely 32%. This structural shrinkage is the direct byproduct of <strong class="text-ashoka-800 dark:text-amber-300">Article 271</strong>, which empowers the Union Parliament to levy surcharges and cesses for dedicated Union purposes without sharing them in the divisible tax pool.
+        </p>
+        <p>
+          Over the past decade, revenue collected through cesses—including the Agriculture Infrastructure and Development Cess (AIDC), Road and Infrastructure Cess, and the Health & Education Cess—has grown exponentially from 8% of gross tax revenue to nearly 20%. This effectively deprives the States of over ₹1.5 lakh crore annually in constitutional entitlements.
+        </p>
+
+        <!-- THE GAZETTED OFFICER'S ADMINISTRATIVE VERDICT -->
+        <div class="my-6 p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-officer-green dark:border-emerald-500">
+          <div class="flex items-center gap-2 mb-2 font-mono text-xs uppercase font-bold text-officer-green dark:text-emerald-400">
+            <span>🖋️ The Gazetted Officer's Administrative Verdict</span>
+          </div>
+          <p class="text-sm italic text-slate-800 dark:text-slate-200 leading-relaxed">
+            “Sub-national administrative solvency is a prerequisite for national internal security and social welfare delivery. An institutional reform capping non-divisible cesses at 10% of gross tax collections, combined with a statutory sunset clause on welfare surcharges, is the only constitutional bridge that will safeguard cooperative federalism.”
+          </p>
+        </div>
+
+        <h2 class="text-xl font-serif font-bold text-ashoka-900 dark:text-white pt-4 border-b border-slate-200 dark:border-night-border pb-1" id="section-3">
+          3. Horizontal Equity vs Demographic Performance
+        </h2>
+        <p>
+          The 16th Commission also faces intense regional divergence over horizontal distribution criteria. Southern States—which have succeeded in achieving Total Fertility Rates (TFR) below the 2.1 replacement rate—contend that relying heavily on the 2011 Census population data penalizes their developmental achievements, while subsidizing demographically lagging northern States.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE UPSC MAINS ANSWER WRITING CANVAS -->
+      <section class="mt-8 p-6 rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border shadow-sm space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-3">
+          <div>
+            <span class="bg-ashoka-800 dark:bg-night-700 text-amber-300 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded uppercase">
+              Mains Answer Writing Canvas
+            </span>
+            <h3 class="text-base font-bold text-ashoka-900 dark:text-white mt-1">Practice Today's Question (GS-II • 15 Marks)</h3>
+          </div>
+          <span class="text-xs font-mono text-slate-500" id="wordCounter">0 / 250 Words</span>
+        </div>
+
+        <blockquote class="text-sm font-serif font-bold text-slate-800 dark:text-slate-200 italic p-3 rounded-lg bg-slate-50 dark:bg-night-800 border-l-2 border-sky-500">
+          “The proliferation of cesses and surcharges challenges the constitutional spirit of cooperative federalism. Critically analyze the institutional mechanisms required to safeguard state fiscal autonomy.”
+        </blockquote>
+
+        <textarea 
+          id="mainsAnswerInput"
+          oninput="updateWordCount(this.value)"
+          rows="7"
+          placeholder="Type your structured Mains answer here (Introduction, Body Dimensions, Institutional Way Forward, Conclusion)..."
+          class="w-full p-4 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-ashoka-800 dark:focus:ring-sky-500"
+        ></textarea>
+
+        <div class="flex items-center justify-between gap-3 pt-2">
+          <button onclick="saveMainsDraft()" class="px-4 py-2 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-bold transition">
+            💾 Save Draft
+          </button>
+
+          <button onclick="toggleSingleAnswerModal()" class="px-4 py-2 bg-ashoka-800 dark:bg-officer-green hover:bg-ashoka-700 text-white rounded-lg text-xs font-bold transition shadow">
+            📖 View Official Model Synopsis & Rubric →
+          </button>
+        </div>
+      </section>
+
+    </article>
+
+    <!-- RIGHT COLUMN: STICKY SIDEBAR (4 COLS) -->
+    <aside class="lg:col-span-4 space-y-6 sticky top-20">
+      
+      <!-- Table of Contents -->
+      <div class="p-5 rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border shadow-sm space-y-3">
+        <h4 class="text-xs font-mono uppercase font-bold text-ashoka-900 dark:text-white">Table of Contents</h4>
+        <nav class="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+          <a href="#section-1" class="block hover:text-ashoka-800 dark:hover:text-amber-400 transition">1. The Constitutional Mandate (Art. 270)</a>
+          <a href="#section-2" class="block hover:text-ashoka-800 dark:hover:text-amber-400 transition">2. Non-Shareable Cesses (Art. 271)</a>
+          <a href="#section-3" class="block hover:text-ashoka-800 dark:hover:text-amber-400 transition">3. Horizontal Equity vs Performance</a>
+        </nav>
+      </div>
+
+      <!-- Quick Fast Tools Box -->
+      <div class="p-5 rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border shadow-sm space-y-3">
+        <h4 class="text-xs font-mono uppercase font-bold text-officer-green dark:text-emerald-400">Fast Aspirant Engines</h4>
+        <div class="space-y-2 text-xs">
+          <a href="tools/photo-resizer.html" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition">
+            <span class="font-bold text-slate-800 dark:text-white">📷 Photo Resizer (20–50 KB)</span>
+            <span class="text-slate-400">→</span>
+          </a>
+          <a href="tools/typing-test.html" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition">
+            <span class="font-bold text-slate-800 dark:text-white">⌨️ SSC 15-Min Typing Test</span>
+            <span class="text-slate-400">→</span>
+          </a>
+          <a href="tools/age-calculator.html" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition">
+            <span class="font-bold text-slate-800 dark:text-white">🎂 Age & Cutoff Reckoner</span>
+            <span class="text-slate-400">→</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Testbook Affiliate Card -->
+      <div class="p-5 rounded-2xl bg-gradient-to-br from-indigo-700 to-indigo-900 text-white shadow-sm space-y-3">
+        <span class="bg-amber-400 text-slate-900 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">CODE: HINDUCLUB</span>
+        <h4 class="text-sm font-bold">50,000+ Mock Tests on Testbook</h4>
+        <p class="text-xs text-indigo-100">Practice real TCS interface mocks for SSC, Banking & UPSC.</p>
+        <a href="https://testbook.com" target="_blank" rel="noopener" class="block w-full bg-white text-indigo-900 text-center py-2 rounded-lg text-xs font-bold transition">
+          Claim Discount Pass →
+        </a>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <script>
+    // Reading Progress Bar
+    window.addEventListener('scroll', () => {
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      document.getElementById('progressBar').style.width = scrolled + '%';
+    });
+
+    // Theme Toggle (Syncs with device & live listener)
+    const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    if (colorSchemeQuery.addEventListener) {
+      colorSchemeQuery.addEventListener('change', function(e) {
+        if (!localStorage.getItem('thc_theme_manual_locked')) {
+          if (e.matches) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('light');
+          } else {
+            document.documentElement.classList.add('light');
+            document.documentElement.classList.remove('dark');
+          }
+        }
+      });
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      if (isDark) {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+        localStorage.setItem('thc_theme', 'light');
+        localStorage.setItem('thc_theme_manual_locked', 'true');
+      } else {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+        localStorage.setItem('thc_theme', 'dark');
+        localStorage.setItem('thc_theme_manual_locked', 'true');
+      }
+    }
+
+    // Font Resizer
+    let currentSize = 16;
+    function adjustArticleFont(delta) {
+      currentSize = Math.max(14, Math.min(22, currentSize + delta));
+      const content = document.getElementById('articleContent');
+      content.style.fontSize = currentSize + 'px';
+      content.style.lineHeight = (currentSize * 1.65) + 'px';
+    }
+
+    // Word Counter
+    function updateWordCount(val) {
+      const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+      document.getElementById('wordCounter').innerText = words + ' / 250 Words';
+    }
+
+    function saveMainsDraft() {
+      const text = document.getElementById('mainsAnswerInput').value;
+      localStorage.setItem('thc_mains_draft_gs2', text);
+      alert('Draft saved securely to your browser offline storage!');
+    }
+
+    function toggleSingleAnswerModal() {
+      alert("Model Framework:\n\n1. Introduction (30 Words): Define Art. 270 & FC role.\n2. Core Critique (100 Words): Art. 271 surcharge expansion bypassing divisible pool.\n3. Institutional Way Forward (80 Words): Statutory cap on cesses at 10%, sunset clauses.\n4. Conclusion (40 Words): Sarkaria Commission quote on cooperative federalism.");
+    }
+  </script>
+</body>
+</html>

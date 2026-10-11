@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"surface-container-low":"#eff4ff","ink-primary":"#071326","ink-secondary":"#334155","on-primary-container":"#79849c","secondary":"#4c5e86","error":"#ba1a1a","surface-bright":"#f8f9ff","surface-dim":"#cbdbf5","outline":"#75777d","surface-container-lowest":"#ffffff","on-primary-fixed-variant":"#3c475c","canvas-slate":"#f4f6f9","on-tertiary-fixed":"#251a00","on-secondary":"#ffffff","secondary-fixed-dim":"#b4c6f4","on-primary-fixed":"#101c2f","on-tertiary-container":"#513d00","surface-variant":"#d3e4fe","primary":"#000000","surface-container-highest":"#d3e4fe","border-crisp":"#e2e8f0","testbook-indigo":"#4f46e5","secondary-fixed":"#d9e2ff","primary-fixed-dim":"#bbc7e1","surface-tint":"#535f75","on-secondary-fixed":"#041a3f","on-tertiary":"#ffffff","on-tertiary-fixed-variant":"#5a4300","emerald-verified":"#059669","border-dark":"#071326","on-primary":"#ffffff","sky-action":"#0284c7","surface":"#f8f9ff","on-secondary-fixed-variant":"#34466d","tertiary-fixed-dim":"#eec14b","inverse-surface":"#213145","pure-paper":"#ffffff","tertiary-fixed":"#ffdf98","on-error":"#ffffff","on-secondary-container":"#46577f","secondary-container":"#bccefd","inverse-primary":"#bbc7e1","on-surface":"#0b1c30","primary-container":"#101c2f","outline-variant":"#c5c6cd","telegram-blue":"#0088cc","on-error-container":"#93000a","primary-fixed":"#d7e3fd","background":"#f8f9ff","amber-prestige":"#c59b27","on-background":"#0b1c30","inverse-on-surface":"#eaf1ff","surface-container":"#e5eeff","error-container":"#ffdad6","urgent-crimson":"#dc2626","tertiary-container":"#d1a632","tertiary":"#775a00","surface-container-high":"#dce9ff","on-surface-variant":"#45474d"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-2xl":"2rem","space-2xs":"0.125rem","space-sm":"0.5rem","gutter":"1rem","margin":"1rem","gutter-desktop":"1.5rem","space-xl":"1.5rem","space-md":"0.75rem","space-lg":"1rem","space-xs":"0.25rem","margin-desktop":"2.5rem"},"fontFamily":{"masthead-title-mobile":["Playfair Display"],"editorial-headline-sm":["Newsreader"],"editorial-headline-xl-mobile":["Newsreader"],"body-reading-md":["Inter"],"editorial-headline-xl":["Newsreader"],"body-reading-lg":["Inter"],"ui-badge-label":["Plus Jakarta Sans"],"editorial-headline-lg":["Newsreader"],"hud-metric-mono-lg":["JetBrains Mono"],"body-reading-sm":["Inter"],"masthead-title":["Playfair Display"],"ui-nav-link":["Plus Jakarta Sans"],"hud-metric-mono":["JetBrains Mono"]},"fontSize":{"masthead-title-mobile":["28px",{"lineHeight":"32px","letterSpacing":"0.05em","fontWeight":"700"}],"editorial-headline-sm":["17px",{"lineHeight":"22px","fontWeight":"600"}],"editorial-headline-xl-mobile":["24px",{"lineHeight":"30px","fontWeight":"700"}],"body-reading-md":["14px",{"lineHeight":"22px","fontWeight":"400"}],"editorial-headline-xl":["32px",{"lineHeight":"40px","fontWeight":"700"}],"body-reading-lg":["16px",{"lineHeight":"27px","fontWeight":"400"}],"ui-badge-label":["11px",{"lineHeight":"14px","letterSpacing":"0.06em","fontWeight":"800"}],"editorial-headline-lg":["22px",{"lineHeight":"28px","fontWeight":"700"}],"hud-metric-mono-lg":["20px",{"lineHeight":"24px","fontWeight":"700"}],"body-reading-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}],"masthead-title":["48px",{"lineHeight":"52px","letterSpacing":"0.08em","fontWeight":"700"}],"ui-nav-link":["13px",{"lineHeight":"16px","letterSpacing":"0.01em","fontWeight":"700"}],"hud-metric-mono":["13px",{"lineHeight":"16px","fontWeight":"600"}]}}}};</script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/></head><body class="bg-canvas-slate text-ink-primary font-body-reading-md antialiased"><header class="w-full"><div class="bg-ink-primary text-on-primary h-[34px] flex items-center px-gutter lg:px-margin-desktop"><div class="max-w-[1380px] w-full mx-auto flex items-center justify-between font-hud-metric-mono text-body-reading-sm"><div class="flex items-center gap-space-sm"><span class="bg-amber-prestige text-ink-primary font-ui-badge-label text-ui-badge-label px-space-xs py-space-2xs uppercase">LIVE EDITION</span><span class="text-on-primary hidden sm:inline">Sunday, 11 October 2026 • UPSC CSE 2026 & State PSC Focus</span><span class="text-on-primary sm:hidden">UPSC CSE 2026</span></div><div class="flex items-center gap-space-md"><span class="hidden lg:inline text-on-primary-container text-body-reading-sm">Server: LiteSpeed Mumbai</span><a class="inline-flex items-center gap-space-xs bg-telegram-blue text-on-primary font-ui-badge-label text-ui-badge-label px-space-sm py-space-2xs hover:opacity-95 transition-opacity" href="#"><span class="material-symbols-outlined text-[12px]">send</span><span>Join Telegram (10k+)</span></a></div></div></div><div class="bg-pure-paper border-b border-border-crisp px-gutter lg:px-margin-desktop py-space-md"><div class="max-w-[1380px] mx-auto flex flex-col items-center text-center"><p class="text-ink-secondary text-body-reading-sm font-ui-badge-label uppercase tracking-widest">Democratizing Civil Services & Competitive Exam Intelligence Across India</p><div class="flex items-center justify-between w-full my-space-xs border-y border-border-dark py-space-xs"><div class="hidden md:flex flex-col text-left font-hud-metric-mono text-body-reading-sm text-ink-secondary"><span class="font-bold text-ink-primary">VOL. XIV NO. 284</span><span>REGD. NO. DEL/CS-492/2026</span></div><div class="flex items-center justify-center gap-space-md mx-auto"><img alt="The Hindu Club Brand Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1UZGaUDE0EOLCkRimA3qz_WQ01FdKe2cvIMO_rqLiCu1lL9BiVnC-_Fu3zDQ7KavkIQLeUMKcy097ohX2uotaHkKaDQ5mIJ-4qbpO3WCsH-Iz9Oah0cgL8Nm5IyqkWJ4Ug42wQNYLukCO4iDx0NT5_RhLc4x-RhNiJ89tPJ4m4pfjDma9j6bvdinHpoczkntmlSSnccZmPnXvPk5jTYcMUnJyY3hRIeiDPqek6T2N0nhGzb1o5dfhkOPOI"/><h1 class="font-masthead-title text-masthead-title-mobile lg:text-masthead-title uppercase tracking-widest text-ink-primary">The Hindu Club</h1></div><div class="hidden md:flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><p class="text-amber-prestige font-editorial-headline-sm text-editorial-headline-sm italic">From Daily Headlines to the Merit List • अख़बार से अफ़सर तक</p></div></div><div class="sticky top-0 z-40 bg-pure-paper border-b border-border-crisp h-11 px-gutter lg:px-margin-desktop shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="max-w-[1380px] mx-auto h-full flex items-center justify-between gap-space-md"><nav class="flex items-center gap-space-sm overflow-x-auto whitespace-nowrap h-full" data-active-classes="bg-ink-primary text-on-primary font-bold"><a aria-current="page" class="px-space-sm py-space-xs transition-colors bg-ink-primary text-on-primary font-bold" data-path="daily-editorial" href="#">Daily Editorial</a><a class="font-ui-nav-link text-ui-nav-link text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs transition-colors" data-path="current-affairs-digest" href="#">Current Affairs Digest</a><a class="font-ui-nav-link text-ui-nav-link text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs transition-colors" data-path="job-vacancy-radar" href="#">Job Vacancy Radar [14k+]</a><a class="font-ui-nav-link text-ui-nav-link text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs transition-colors" data-path="free-aspirant-tools" href="#">Free Aspirant Tools</a><a class="font-ui-nav-link text-ui-nav-link text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs transition-colors" data-path="photo-resizer" href="#">Photo Resizer (20-50 KB)</a><a class="font-ui-nav-link text-ui-nav-link text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs transition-colors" data-path="ssc-typing-simulator" href="#">SSC Typing Simulator</a><a class="font-ui-nav-link text-ui-nav-link text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs transition-colors" data-path="age-calculator" href="#">Age Calculator</a><a class="font-ui-nav-link text-ui-nav-link text-on-surface-variant hover:text-on-surface px-space-sm py-space-xs transition-colors" data-path="monthly-pdf-magazine" href="#">Monthly PDF Magazine</a></nav><div class="hidden xl:flex items-center gap-space-xs border border-border-crisp bg-surface-bright px-space-sm py-space-2xs"><span class="material-symbols-outlined text-[16px] text-ink-secondary">search</span><input class="bg-transparent text-body-reading-sm font-ui-nav-link text-ink-primary focus:outline-none w-32" placeholder="Search Notes..." type="text"/><kbd class="font-hud-metric-mono text-body-reading-sm bg-border-crisp text-ink-secondary px-space-2xs">⌘K</kbd></div></div></div></header><main class="w-full bg-canvas-slate pt-0"><div class="flex flex-col w-full">
+<!-- Urgent Breaking Alert Strip -->
+<section class="w-full bg-error-container/40 border-b border-urgent-crimson/30 px-gutter lg:px-margin-desktop py-space-xs">
+<div class="max-w-[1380px] mx-auto flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="relative flex h-2.5 w-2.5 shrink-0">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-urgent-crimson opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-urgent-crimson"></span>
+</span>
+<span class="font-ui-badge-label text-ui-badge-label uppercase text-urgent-crimson tracking-wider shrink-0">URGENT ALERT:</span>
+<p class="font-body-reading-sm text-body-reading-sm text-ink-primary truncate">
+          SSC CGL 2026 Tier-1 notification announced with <strong class="font-bold text-ink-primary">14,500+ vacancies</strong>. Photo upload requires exact 20–50 KB compression.
+        </p>
+</div>
+<a class="shrink-0 font-ui-nav-link text-ui-nav-link text-urgent-crimson hover:text-ink-primary underline underline-offset-2 flex items-center gap-space-2xs transition-colors" href="#photo-resizer">
+<span>Resize Photo Now</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</section>
+<!-- Main Content Layout Container -->
+<div class="w-full max-w-[1380px] mx-auto px-gutter lg:px-margin-desktop py-space-lg space-y-space-xl">
+<!-- 1. The Hero Split Grid (2.2fr / 1.2fr ratio) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Lead Editorial Analysis Column (approx 2.2fr -> 8 cols of 12) -->
+<article class="lg:col-span-8 bg-pure-paper border border-border-crisp p-space-lg shadow-sm hover:border-ink-secondary/30 transition-all flex flex-col justify-between">
+<div>
+<!-- Category & Status Badge Row -->
+<div class="flex flex-wrap items-center justify-between gap-space-sm mb-space-sm pb-space-xs border-b border-border-crisp">
+<span class="inline-flex items-center gap-space-2xs bg-amber-prestige/10 border border-amber-prestige/40 text-ink-primary font-ui-badge-label text-ui-badge-label px-space-sm py-space-2xs uppercase tracking-wider">
+<span class="material-symbols-outlined text-[13px] text-amber-prestige">menu_book</span>
+              GS Paper II • Indian Constitution & Federalism
+            </span>
+<div class="font-hud-metric-mono text-body-reading-sm text-ink-secondary flex items-center gap-space-sm">
+<span>ISSN: 2455-8915</span>
+<span>•</span>
+<span class="text-emerald-verified font-bold">SYLLABUS VERIFIED</span>
+</div>
+</div>
+<!-- Editorial Lead Headline -->
+<h2 class="font-editorial-headline-xl text-editorial-headline-xl-mobile md:text-editorial-headline-xl text-ink-primary tracking-tight leading-tight mb-space-xs">
+            Balancing Federalism: Navigating Fiscal Devolution & Cesses in the 16th Finance Commission
+          </h2>
+<!-- Metadata Ribbon -->
+<div class="flex flex-wrap items-center gap-x-space-md gap-y-space-2xs text-ink-secondary font-hud-metric-mono text-body-reading-sm pb-space-sm mb-space-md border-b border-border-crisp">
+<span class="inline-flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[15px]">draw</span>Mentorship Board</span>
+<span>•</span>
+<span class="inline-flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[15px]">schedule</span>6 Min Read</span>
+<span>•</span>
+<span class="inline-flex items-center gap-space-2xs text-ink-primary font-bold"><span class="material-symbols-outlined text-[15px]">update</span>Updated Today at 6:30 AM IST</span>
+</div>
+<!-- Visual Article Breakout Asset & Core Editorial Body -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-md mb-space-md">
+<div class="md:col-span-5 relative">
+<img class="w-full h-48 md:h-full object-cover border border-border-crisp" data-alt="High-contrast black and white architectural portrait of the North Block building and Ministry of Finance in New Delhi, India. Classical sandstone pillars framing harsh early morning sunlight with bureaucratic order, journalistic integrity, and deep shadows matching historic national broadsheet printing." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAplnq7TiKWI7iIlG_c67PcblYIxrPVbK-PbQR6cWY9ZCXmKPCZm5ZaqdO4bX5BtPx2gG_Wzp5Np2lSR-tqpNkTFwWjgLEFI-4OaClYlU19IQ9l44Zy6JeVFTlpaVW_myStoKws-RO3iLZjuNMXCzz7Upk-xoVG-APfBfytpp2Q7fNV62gMhRvqM1UbEpUTnJjqr40stXO5eoaDxmiosAYkk8CgMHkYIPQaNG2ukM8bRg6Yp4jIEqc3"/>
+<span class="absolute bottom-1 right-1 bg-ink-primary/90 text-on-primary font-hud-metric-mono text-[9px] px-1 py-0.5 tracking-widest uppercase">FILE REF: FIN-DIV-2026</span>
+</div>
+<div class="md:col-span-7 space-y-space-sm font-body-reading-md text-ink-secondary leading-relaxed">
+<p>
+                The forthcoming recommendations of the 16th Finance Commission, presided over by Dr. Arvind Panagariya, arrive at a precarious constitutional inflection point. Under the structural mandate of <strong class="text-ink-primary font-bold">Article 270</strong>, the gross tax revenue generated by the Union must be apportioned among the federating States. However, the systematic escalation in earmarked cesses and surcharges—which bypass the divisible pool altogether—has shrunk the effective transfers to a rate far below the 41% baseline prescribed by the 15th Commission.
+              </p>
+<p>
+                This asymmetrical extraction strains cooperative federalism, forcing sub-national governments to absorb burgeoning developmental expenditure while their borrowing space remains tethered by rigid Fiscal Responsibility and Budget Management (FRBM) glide paths. Reconciling <strong class="text-ink-primary font-bold">horizontal equity</strong> with growth performance criteria remains the decisive challenge for the Republic’s fiscal cohesion.
+              </p>
+</div>
+</div>
+<!-- Vocabulary Drawer / Keyword Chips -->
+<div class="bg-surface-container-low p-space-sm border border-border-crisp mb-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-ui-badge-label text-ui-badge-label uppercase tracking-wider text-ink-primary font-bold flex items-center gap-space-2xs">
+<span class="material-symbols-outlined text-[14px] text-sky-action">label</span>
+                Syllabus Anchor Vocabulary (Prelims & Mains Keywords)
+              </span>
+<span class="font-hud-metric-mono text-body-reading-sm text-ink-secondary">5 Core Terminology Units</span>
+</div>
+<div class="flex flex-wrap gap-space-xs">
+<span class="bg-pure-paper border border-border-crisp px-space-xs py-space-2xs font-hud-metric-mono text-body-reading-sm text-ink-primary hover:border-ink-primary cursor-help"># Divisible Pool</span>
+<span class="bg-pure-paper border border-border-crisp px-space-xs py-space-2xs font-hud-metric-mono text-body-reading-sm text-ink-primary hover:border-ink-primary cursor-help"># Article 270</span>
+<span class="bg-pure-paper border border-border-crisp px-space-xs py-space-2xs font-hud-metric-mono text-body-reading-sm text-ink-primary hover:border-ink-primary cursor-help"># Horizontal Equity</span>
+<span class="bg-pure-paper border border-border-crisp px-space-xs py-space-2xs font-hud-metric-mono text-body-reading-sm text-ink-primary hover:border-ink-primary cursor-help"># FRBM Glide Path</span>
+<span class="bg-pure-paper border border-border-crisp px-space-xs py-space-2xs font-hud-metric-mono text-body-reading-sm text-ink-primary hover:border-ink-primary cursor-help"># Cess Proliferation</span>
+</div>
+</div>
+</div>
+<!-- UPSC Mains Model Question Box (High Visibility Level 2 Component) -->
+<div class="bg-[#f0f6fc] border-l-4 border-sky-action border border-border-crisp p-space-md mt-space-xs">
+<div class="flex items-center justify-between gap-space-sm mb-space-xs">
+<span class="bg-sky-action text-on-primary font-ui-badge-label text-ui-badge-label px-space-xs py-space-2xs uppercase">
+              UPSC MAINS 2026 PRACTICE DRILL
+            </span>
+<span class="font-hud-metric-mono text-body-reading-sm text-sky-action font-bold">GS-II • 15 MARKS • 250 WORDS</span>
+</div>
+<p class="font-editorial-headline-sm text-editorial-headline-sm text-ink-primary mb-space-sm italic leading-snug">
+            “The proliferation of cesses and surcharges challenges the constitutional spirit of cooperative federalism. Critically analyze the institutional mechanisms required to safeguard state fiscal autonomy.”
+          </p>
+<div class="flex items-center justify-between pt-space-xs border-t border-sky-action/20">
+<span class="font-body-reading-sm text-body-reading-sm text-ink-secondary">Evaluation Criteria: Art. 270 Analysis • 16th FC Terms • Sub-national Debt</span>
+<a class="font-ui-nav-link text-ui-nav-link text-sky-action hover:text-ink-primary font-bold inline-flex items-center gap-space-2xs group" href="#">
+<span>View Model Answer & Synopsis</span>
+<span class="material-symbols-outlined text-[15px] group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+</a>
+</div>
+</div>
+</article>
+<!-- Right Column: Daily Current Affairs Radar (approx 1.2fr -> 4 cols of 12) -->
+<aside class="lg:col-span-4 bg-pure-paper border border-border-crisp p-space-md flex flex-col justify-between">
+<div>
+<!-- Radar Header & Dynamic Filter Simulation -->
+<div class="border-b-2 border-ink-primary pb-space-sm mb-space-md">
+<div class="flex items-center justify-between mb-space-xs">
+<h3 class="font-ui-badge-label text-ui-badge-label uppercase tracking-widest text-ink-primary font-bold flex items-center gap-space-2xs">
+<span class="text-urgent-crimson material-symbols-outlined text-[16px]">bolt</span>
+                Current Affairs Radar
+              </h3>
+<span class="font-hud-metric-mono text-body-reading-sm bg-surface-container-low px-space-xs py-space-2xs border border-border-crisp">11 OCT 2026</span>
+</div>
+<!-- Quick Filter Chips -->
+<div class="flex items-center gap-space-2xs overflow-x-auto whitespace-nowrap pt-space-xs">
+<button class="bg-ink-primary text-on-primary font-hud-metric-mono text-body-reading-sm px-space-xs py-space-2xs rounded-none">ALL (18)</button>
+<button class="bg-canvas-slate text-ink-secondary hover:text-ink-primary font-hud-metric-mono text-body-reading-sm px-space-xs py-space-2xs border border-border-crisp">GS-I</button>
+<button class="bg-canvas-slate text-ink-secondary hover:text-ink-primary font-hud-metric-mono text-body-reading-sm px-space-xs py-space-2xs border border-border-crisp">GS-II</button>
+<button class="bg-canvas-slate text-ink-secondary hover:text-ink-primary font-hud-metric-mono text-body-reading-sm px-space-xs py-space-2xs border border-border-crisp">GS-III</button>
+</div>
+</div>
+<!-- Radar Micro-card Feed -->
+<div class="space-y-space-md">
+<!-- Feed Item 1 -->
+<div class="border-b border-border-crisp pb-space-sm group">
+<div class="flex items-center justify-between gap-space-xs mb-space-2xs">
+<span class="bg-surface-container-high text-secondary font-ui-badge-label text-[10px] px-1.5 py-0.5 tracking-wider uppercase font-bold">GS-III • Tech</span>
+<span class="font-hud-metric-mono text-body-reading-sm text-ink-secondary">08:15 AM</span>
+</div>
+<h4 class="font-editorial-headline-sm text-editorial-headline-sm text-ink-primary group-hover:text-sky-action transition-colors leading-snug">
+<a href="#">ISRO Gaganyaan: Integrated Crew Module Air-Drop Test Successfully Validated</a>
+</h4>
+<p class="font-body-reading-sm text-body-reading-sm text-ink-secondary line-clamp-2 mt-space-2xs">
+                Apex drogue parachute deployment sequence cleared at Sriharikota, verifying high-altitude terminal deceleration parameters for crew survival envelope.
+              </p>
+</div>
+<!-- Feed Item 2 -->
+<div class="border-b border-border-crisp pb-space-sm group">
+<div class="flex items-center justify-between gap-space-xs mb-space-2xs">
+<span class="bg-surface-container-high text-secondary font-ui-badge-label text-[10px] px-1.5 py-0.5 tracking-wider uppercase font-bold">GS-II • Polity</span>
+<span class="font-hud-metric-mono text-body-reading-sm text-ink-secondary">07:40 AM</span>
+</div>
+<h4 class="font-editorial-headline-sm text-editorial-headline-sm text-ink-primary group-hover:text-sky-action transition-colors leading-snug">
+<a href="#">Supreme Court 7-Judge Bench Upholds Sub-Classification within SC/ST Categories</a>
+</h4>
+<p class="font-body-reading-sm text-body-reading-sm text-ink-secondary line-clamp-2 mt-space-2xs">
+                Landmark 6:1 verdict affirms states possess constitutional competence under Article 341 to identify most marginalized sub-groups for affirmative action.
+              </p>
+</div>
+<!-- Feed Item 3 -->
+<div class="border-b border-border-crisp pb-space-sm group">
+<div class="flex items-center justify-between gap-space-xs mb-space-2xs">
+<span class="bg-surface-container-high text-secondary font-ui-badge-label text-[10px] px-1.5 py-0.5 tracking-wider uppercase font-bold">GS-III • Economy</span>
+<span class="font-hud-metric-mono text-body-reading-sm text-ink-secondary">06:50 AM</span>
+</div>
+<h4 class="font-editorial-headline-sm text-editorial-headline-sm text-ink-primary group-hover:text-sky-action transition-colors leading-snug">
+<a href="#">NPCI Expands Bilateral Real-Time Remittances Across Key ASEAN Corridors</a>
+</h4>
+<p class="font-body-reading-sm text-body-reading-sm text-ink-secondary line-clamp-2 mt-space-2xs">
+                Direct UPI-PayNow linkage framework expands coverage to Thailand and Malaysia, bypassing legacy SWIFT correspondent banking charges.
+              </p>
+</div>
+<!-- Feed Item 4 -->
+<div class="pb-space-2xs group">
+<div class="flex items-center justify-between gap-space-xs mb-space-2xs">
+<span class="bg-surface-container-high text-secondary font-ui-badge-label text-[10px] px-1.5 py-0.5 tracking-wider uppercase font-bold">GS-III • Environment</span>
+<span class="font-hud-metric-mono text-body-reading-sm text-ink-secondary">06:10 AM</span>
+</div>
+<h4 class="font-editorial-headline-sm text-editorial-headline-sm text-ink-primary group-hover:text-sky-action transition-colors leading-snug">
+<a href="#">National Green Hydrogen Mission Allocates Tranche-II Domestic SIGHT Subsidies</a>
+</h4>
+<p class="font-body-reading-sm text-body-reading-sm text-ink-secondary line-clamp-2 mt-space-2xs">
+                Strategic Interventions for Green Hydrogen Transition scheme clears ₹4,440 crore incentive tranche targeting indigenous electrolyser fabrication.
+              </p>
+</div>
+</div>
+</div>
+<!-- Radar Bottom Call to Action -->
+<div class="pt-space-md mt-space-md border-t border-border-crisp">
+<a class="w-full bg-ink-primary hover:bg-ink-secondary text-on-primary font-ui-nav-link text-ui-nav-link py-space-xs px-space-sm flex items-center justify-center gap-space-xs text-center transition-colors" href="#">
+<span>View All 18 Items in Today's Digest</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</aside>
+</div>
+<!-- 2. Free Aspirant Utilities Showcase (3-Card High-Utility Grid) -->
+<section class="w-full" id="photo-resizer">
+<div class="flex flex-col md:flex-row md:items-end justify-between border-b-2 border-border-dark pb-space-xs mb-space-md">
+<div>
+<span class="font-ui-badge-label text-ui-badge-label text-amber-prestige uppercase tracking-widest">Client-Side Zero-Latency Engines</span>
+<h3 class="font-editorial-headline-lg text-editorial-headline-lg text-ink-primary">Free Aspirant Essential Utilities</h3>
+</div>
+<p class="font-hud-metric-mono text-body-reading-sm text-ink-secondary mt-1 md:mt-0">
+          100% Client-Side In-Browser Execution • Zero Server File Uploads • 100% Privacy Preserved
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Tool Card 1: Photo & Signature Resizer -->
+<div class="bg-pure-paper border border-border-crisp p-space-md flex flex-col justify-between hover:shadow-[2px_2px_0px_#071326] transition-all">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<div class="w-10 h-10 bg-canvas-slate border border-border-crisp flex items-center justify-center text-ink-primary text-xl">
+                📷
+              </div>
+<span class="font-hud-metric-mono text-body-reading-sm bg-surface-container-high px-space-xs py-space-2xs text-ink-primary font-bold">20–50 KB EXACT</span>
+</div>
+<h4 class="font-editorial-headline-sm text-editorial-headline-sm text-ink-primary font-bold mb-space-xs">
+              Exam Photo & Signature Resizer
+            </h4>
+<p class="font-body-reading-sm text-body-reading-sm text-ink-secondary mb-space-md">
+              Compress to exact 20–50 KB, 3.5×4.5 cm with SSC, UPSC & IBPS presets. Zero uploads; processed 100% offline inside your browser canvas engine.
+            </p>
+<div class="bg-surface-bright border border-border-crisp p-space-xs space-y-1 font-hud-metric-mono text-[11px] text-ink-secondary mb-space-md">
+<div class="flex justify-between"><span>Preset SSC CGL:</span><span class="text-ink-primary font-bold">3.5 x 4.5 cm (20-50 KB)</span></div>
+<div class="flex justify-between"><span>Preset UPSC CSE:</span><span class="text-ink-primary font-bold">350 x 350 px (30-100 KB)</span></div>
+<div class="flex justify-between"><span>Format:</span><span class="text-emerald-verified font-bold">Standard JPEG / 300 DPI</span></div>
+</div>
+</div>
+<a class="w-full bg-ink-primary hover:bg-ink-secondary text-on-primary font-ui-nav-link text-ui-nav-link py-space-xs text-center flex items-center justify-center gap-space-2xs transition-colors" href="#">
+<span>Open Photo Resizer</span>
+<span class="material-symbols-outlined text-[15px]">open_in_new</span>
+</a>
+</div>
+<!-- Tool Card 2: SSC Typing Simulator -->
+<div class="bg-pure-paper border border-border-crisp p-space-md flex flex-col justify-between hover:shadow-[2px_2px_0px_#071326] transition-all">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<div class="w-10 h-10 bg-canvas-slate border border-border-crisp flex items-center justify-center text-ink-primary text-xl">
+                ⌨️
+              </div>
+<span class="font-hud-metric-mono text-body-reading-sm bg-surface-container-high px-space-xs py-space-2xs text-ink-primary font-bold">2000 KEY DEPRESSIONS</span>
+</div>
+<h4 class="font-editorial-headline-sm text-editorial-headline-sm text-ink-primary font-bold mb-space-xs">
+              SSC Typing Speed Simulator
+            </h4>
+<p class="font-body-reading-sm text-body-reading-sm text-ink-secondary mb-space-md">
+              15-minute official DEST interface. Measures key depressions, gross/net WPM, accuracy %, and official SSC penalty error percentage with strict backspace rule toggles.
+            </p>
+<div class="bg-surface-bright border border-border-crisp p-space-xs space-y-1 font-hud-metric-mono text-[11px] text-ink-secondary mb-space-md">
+<div class="flex justify-between"><span>Target Speed:</span><span class="text-ink-primary font-bold">27-30 WPM (8000 KDPH)</span></div>
+<div class="flex justify-between"><span>Max Allowed Error:</span><span class="text-urgent-crimson font-bold">5% (UR) / 7% (Reserved)</span></div>
+<div class="flex justify-between"><span>Mode:</span><span class="text-emerald-verified font-bold">Official SSC Dual Pane</span></div>
+</div>
+</div>
+<a class="w-full bg-ink-primary hover:bg-ink-secondary text-on-primary font-ui-nav-link text-ui-nav-link py-space-xs text-center flex items-center justify-center gap-space-2xs transition-colors" href="#">
+<span>Start 15-Min Test</span>
+<span class="material-symbols-outlined text-[15px]">keyboard</span>
+</a>
+</div>
+<!-- Tool Card 3: Age & Cutoff Reckoner -->
+<div class="bg-pure-paper border border-border-crisp p-space-md flex flex-col justify-between hover:shadow-[2px_2px_0px_#071326] transition-all">
+<div>
+<div class="flex items-center justify-between mb-space-sm">
+<div class="w-10 h-10 bg-canvas-slate border border-border-crisp flex items-center justify-center text-ink-primary text-xl">
+                🎂
+              </div>
+<span class="font-hud-metric-mono text-body-reading-sm bg-surface-container-high px-space-xs py-space-2xs text-ink-primary font-bold">OFFICIAL CUT-OFF MATRIX</span>
+</div>
+<h4 class="font-editorial-headline-sm text-editorial-headline-sm text-ink-primary font-bold mb-space-xs">
+              Government Exam Age Calculator
+            </h4>
+<p class="font-body-reading-sm text-body-reading-sm text-ink-secondary mb-space-md">
+              Calculates exact cut-off eligibility as of 01-08-2026 with statutory reservation relaxations for OBC (+3y), SC/ST (+5y), and PwBD (+10y) across UPSC, SSC, and Banking.
+            </p>
+<div class="bg-surface-bright border border-border-crisp p-space-xs space-y-1 font-hud-metric-mono text-[11px] text-ink-secondary mb-space-md">
+<div class="flex justify-between"><span>Benchmark Reference:</span><span class="text-ink-primary font-bold">01 August 2026</span></div>
+<div class="flex justify-between"><span>Category Offset:</span><span class="text-ink-primary font-bold">Auto Rule Matrix Calc</span></div>
+<div class="flex justify-between"><span>Max Attempts Counter:</span><span class="text-emerald-verified font-bold">Integrated UPSC / State</span></div>
+</div>
+</div>
+<a class="w-full bg-ink-primary hover:bg-ink-secondary text-on-primary font-ui-nav-link text-ui-nav-link py-space-xs text-center flex items-center justify-center gap-space-2xs transition-colors" href="#">
+<span>Check Eligibility</span>
+<span class="material-symbols-outlined text-[15px]">calculate</span>
+</a>
+</div>
+</div>
+</section>
+<!-- 3. Active Government Career Radar (Compact High-Density Tabular Radar) -->
+<section class="w-full bg-pure-paper border border-border-crisp">
+<div class="p-space-md bg-canvas-slate border-b border-border-crisp flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="w-2 h-2 rounded-full bg-emerald-verified"></span>
+<h3 class="font-editorial-headline-sm text-editorial-headline-sm text-ink-primary font-bold">
+              Active Government Career Vacancy Radar
+            </h3>
+</div>
+<p class="font-body-reading-sm text-body-reading-sm text-ink-secondary">
+            Verified official notifications with active application portals across Central & Public Sector units.
+          </p>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="font-hud-metric-mono text-body-reading-sm text-ink-secondary">Live Tally:</span>
+<span class="bg-ink-primary text-on-primary font-hud-metric-mono text-body-reading-sm px-space-xs py-space-2xs font-bold">25,072 Open Posts</span>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-ink-primary text-on-primary font-ui-badge-label text-[11px] tracking-wider uppercase">
+<th class="py-space-sm px-space-md border-r border-ink-secondary/30">Recruiting Body</th>
+<th class="py-space-sm px-space-md border-r border-ink-secondary/30">Post Name & Ref</th>
+<th class="py-space-sm px-space-md border-r border-ink-secondary/30 text-right">Vacancies</th>
+<th class="py-space-sm px-space-md border-r border-ink-secondary/30">Minimum Eligibility</th>
+<th class="py-space-sm px-space-md border-r border-ink-secondary/30">Last Date</th>
+<th class="py-space-sm px-space-md text-center">Action</th>
+</tr>
+</thead>
+<tbody class="font-body-reading-sm text-ink-primary divide-y divide-border-crisp">
+<!-- Row 1: SSC CGL -->
+<tr class="bg-pure-paper hover:bg-surface-container-low transition-colors">
+<td class="py-space-sm px-space-md border-r border-border-crisp font-bold font-hud-metric-mono text-ink-primary">
+                Staff Selection Commission (SSC)
+              </td>
+<td class="py-space-sm px-space-md border-r border-border-crisp">
+<span class="font-bold text-ink-primary">Combined Graduate Level (CGL 2026)</span>
+<span class="block text-body-reading-sm text-ink-secondary">Group B & C Non-Gazetted</span>
+</td>
+<td class="py-space-sm px-space-md border-r border-border-crisp text-right font-hud-metric-mono text-ink-primary font-bold">
+                14,500+
+              </td>
+<td class="py-space-sm px-space-md border-r border-border-crisp text-ink-secondary">
+                Bachelor's Degree (18–32 Yrs)
+              </td>
+<td class="py-space-sm px-space-md border-r border-border-crisp font-hud-metric-mono">
+<span class="inline-flex items-center gap-1 text-urgent-crimson font-bold">
+<span class="material-symbols-outlined text-[13px]">alarm</span> 30 Oct 2026 (Active)
+                </span>
+</td>
+<td class="py-space-sm px-space-md text-center">
+<a class="inline-block bg-sky-action hover:bg-sky-action/90 text-on-primary font-ui-badge-label text-[10px] uppercase px-space-sm py-space-2xs transition-colors" href="#">
+                  Apply Online
+                </a>
+</td>
+</tr>
+<!-- Row 2: SBI PO -->
+<tr class="bg-surface-bright hover:bg-surface-container-low transition-colors">
+<td class="py-space-sm px-space-md border-r border-border-crisp font-bold font-hud-metric-mono text-ink-primary">
+                State Bank of India (SBI)
+              </td>
+<td class="py-space-sm px-space-md border-r border-border-crisp">
+<span class="font-bold text-ink-primary">Probationary Officer (SBI PO 2026)</span>
+<span class="block text-body-reading-sm text-ink-secondary">Junior Management Grade Scale I</span>
+</td>
+<td class="py-space-sm px-space-md border-r border-border-crisp text-right font-hud-metric-mono text-ink-primary font-bold">
+                2,000
+              </td>
+<td class="py-space-sm px-space-md border-r border-border-crisp text-ink-secondary">
+                Degree in Any Discipline (21–30 Yrs)
+              </td>
+<td class="py-space-sm px-space-md border-r border-border-crisp font-hud-metric-mono">
+<span class="text-ink-primary font-bold">25 Oct 2026</span>
+</td>
+<td class="py-space-sm px-space-md text-center">
+<a class="inline-block bg-ink-primary hover:bg-ink-secondary text-on-primary font-ui-badge-label text-[10px] uppercase px-space-sm py-space-2xs transition-colors" href="#">
+                  Apply Online
+                </a>
+</td>
+</tr>
+<!-- Row 3: RRB NTPC -->
+<tr class="bg-pure-paper hover:bg-surface-container-low transition-colors">
+<td class="py-space-sm px-space-md border-r border-border-crisp font-bold font-hud-metric-mono text-ink-primary">
+                Railway RRB
+              </td>
+<td class="py-space-sm px-space-md border-r border-border-crisp">
+<span class="font-bold text-ink-primary">NTPC Graduate Level</span>
+<span class="block text-body-reading-sm text-ink-secondary">Station Master, Goods Train Manager</span>
+</td>
+<td class="py-space-sm px-space-md border-r border-border-crisp text-right font-hud-metric-mono text-ink-primary font-bold">
+                8,113
+              </td>
+<td class="py-space-sm px-space-md border-r border-border-crisp text-ink-secondary">
+                Degree (18–33 Yrs) + Vision Std
+              </td>
+<td class="py-space-sm px-space-md border-r border-border-crisp font-hud-metric-mono">
+<span class="text-amber-prestige font-bold">Upcoming Window</span>
+</td>
+<td class="py-space-sm px-space-md text-center">
+<a class="inline-block bg-canvas-slate border border-border-crisp hover:bg-border-crisp text-ink-primary font-ui-badge-label text-[10px] uppercase px-space-sm py-space-2xs transition-colors" href="#">
+                  View Notice
+                </a>
+</td>
+</tr>
+<!-- Row 4: UPSC CDS II -->
+<tr class="bg-surface-bright hover:bg-surface-container-low transition-colors">
+<td class="py-space-sm px-space-md border-r border-border-crisp font-bold font-hud-metric-mono text-ink-primary">
+                Union Public Service Commission
+              </td>
+<td class="py-space-sm px-space-md border-r border-border-crisp">
+<span class="font-bold text-ink-primary">Combined Defence Services (CDS II)</span>
+<span class="block text-body-reading-sm text-ink-secondary">IMA, INA, AFA, Officers Training Academy</span>
+</td>
+<td class="py-space-sm px-space-md border-r border-border-crisp text-right font-hud-metric-mono text-ink-primary font-bold">
+                459
+              </td>
+<td class="py-space-sm px-space-md border-r border-border-crisp text-ink-secondary">
+                Degree / Engineering Graduate
+              </td>
+<td class="py-space-sm px-space-md border-r border-border-crisp font-hud-metric-mono">
+<span class="text-emerald-verified font-bold">Active Registration</span>
+</td>
+<td class="py-space-sm px-space-md text-center">
+<a class="inline-block bg-ink-primary hover:bg-ink-secondary text-on-primary font-ui-badge-label text-[10px] uppercase px-space-sm py-space-2xs transition-colors" href="#">
+                  Apply Online
+                </a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- 4. Dual Sponsorship & Lead Magnet Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+<!-- Card 1: Testbook Indigo Gradient CTA -->
+<div class="bg-gradient-to-r from-testbook-indigo to-[#3730a3] text-on-primary p-space-lg flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="relative z-10">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="bg-pure-paper/20 backdrop-blur text-on-primary font-ui-badge-label text-ui-badge-label px-space-xs py-space-2xs uppercase tracking-wider">
+              OFFICIAL TEST PARTNER OFFER
+            </span>
+<span class="font-hud-metric-mono text-body-reading-sm bg-pure-paper text-testbook-indigo px-space-xs py-space-2xs font-bold">
+              CODE: HINDUCLUB
+            </span>
+</div>
+<h3 class="font-editorial-headline-lg text-editorial-headline-lg text-on-primary mb-space-xs leading-snug">
+            🎯 Ready to Clear Tier-1 & Tier-2? Practice 50,000+ Mock Tests
+          </h3>
+<p class="font-body-reading-md text-body-reading-md text-on-primary/90 mb-space-md">
+            India's premier real-time exam replication portal. Authentic bilingual questions mapped exactly to latest 2026 TCS exam patterns with sectional time clamps.
+          </p>
+</div>
+<div class="relative z-10 pt-space-sm border-t border-on-primary/20">
+<a class="inline-flex items-center justify-between w-full bg-pure-paper hover:bg-surface-bright text-testbook-indigo font-ui-nav-link text-ui-nav-link py-space-xs px-space-md transition-colors font-bold" href="#">
+<span>Get Testbook Pass Pro Today</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Card 2: September 2026 Monthly Magazine Lead Magnet (Forest Emerald) -->
+<div class="bg-gradient-to-r from-emerald-verified to-[#065f46] text-on-primary p-space-lg flex flex-col justify-between shadow-sm relative overflow-hidden">
+<div class="relative z-10">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="bg-pure-paper/20 backdrop-blur text-on-primary font-ui-badge-label text-ui-badge-label px-space-xs py-space-2xs uppercase tracking-wider">
+              MONTHLY REVISION DOSSIER
+            </span>
+<span class="font-hud-metric-mono text-body-reading-sm bg-pure-paper text-emerald-verified px-space-xs py-space-2xs font-bold">
+              FREE PDF RELEASE
+            </span>
+</div>
+<h3 class="font-editorial-headline-lg text-editorial-headline-lg text-on-primary mb-space-xs leading-snug">
+            📄 September 2026 Monthly Magazine Out • 50-Page Academic Digest
+          </h3>
+<p class="font-body-reading-md text-body-reading-md text-on-primary/90 mb-space-md">
+            Comprehensive revision digest compiling every major broadsheet editorial, PIB summary, and 15 solved Prelims MCQs with detailed constitutional commentary.
+          </p>
+</div>
+<div class="relative z-10 pt-space-sm border-t border-on-primary/20">
+<a class="inline-flex items-center justify-between w-full bg-pure-paper hover:bg-surface-bright text-emerald-verified font-ui-nav-link text-ui-nav-link py-space-xs px-space-md transition-colors font-bold" href="#">
+<span>Download Free PDF (24 MB)</span>
+<span class="material-symbols-outlined text-[16px]">download</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Editorial Integrity & Print Syndicate Footer Note -->
+<div class="border-t border-border-crisp pt-space-md pb-space-lg flex flex-col md:flex-row items-center justify-between text-body-reading-sm font-hud-metric-mono text-ink-secondary gap-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="inline-block w-2 h-2 bg-amber-prestige"></span>
+<span>BROADSHEET CORRESPONDENCE DESK: ROOM 402, PRESS ENCLAVE, NEW DELHI</span>
+</div>
+<div>
+<span>AUTHENTICATED REVISION CADENCE: SYNCED @ 06:00 & 18:00 IST</span>
+</div>
+</div>
+</div>
+</div></main><footer class="w-full bg-ink-primary text-on-primary border-t-2 border-border-dark pt-space-2xl pb-space-xl px-gutter lg:px-margin-desktop"><div class="max-w-[1380px] mx-auto"><div class="border-b border-on-primary-fixed-variant pb-space-xl mb-space-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md"><div><h2 class="font-masthead-title text-editorial-headline-xl text-on-primary uppercase tracking-wider">The Hindu Club</h2><p class="font-editorial-headline-sm text-editorial-headline-sm text-amber-prestige italic">From Daily Headlines to the Merit List • अख़बार से अफ़सर तक</p></div><div class="flex items-center gap-space-sm"><span class="font-hud-metric-mono text-body-reading-sm text-on-primary-container">ARCHIVE INDEX #2026.10</span></div></div><div class="grid grid-cols-1 md:grid-cols-3 gap-space-2xl pb-space-xl border-b border-on-primary-fixed-variant"><div><h3 class="font-ui-badge-label text-ui-badge-label uppercase text-amber-prestige mb-space-md tracking-wider">Aspirant Tools</h3><ul class="space-y-space-sm font-ui-nav-link text-body-reading-sm text-surface-container-high"><li class="hover:text-on-primary"><a href="#">UPSC & SSC Photo Resizer (20-50 KB)</a></li><li class="hover:text-on-primary"><a href="#">Signature Compression & DPI Calibrator</a></li><li class="hover:text-on-primary"><a href="#">Live SSC CGL 15-Minute Typing Simulator</a></li><li class="hover:text-on-primary"><a href="#">Cutoff Eligibility & Age Reckoner</a></li><li class="hover:text-on-primary"><a href="#">Syllabus Mapping Matrix (GS I - IV)</a></li></ul></div><div><h3 class="font-ui-badge-label text-ui-badge-label uppercase text-amber-prestige mb-space-md tracking-wider">Examination Streams</h3><ul class="space-y-space-sm font-ui-nav-link text-body-reading-sm text-surface-container-high"><li class="hover:text-on-primary"><a href="#">UPSC Civil Services Examination (CSE)</a></li><li class="hover:text-on-primary"><a href="#">State Public Service Commissions (BPSC, UPPSC, MPSC)</a></li><li class="hover:text-on-primary"><a href="#">SSC Combined Graduate Level (CGL)</a></li><li class="hover:text-on-primary"><a href="#">Banking Personnel Selection (IBPS & SBI PO)</a></li><li class="hover:text-on-primary"><a href="#">Indian Railways Recruitment Boards (RRB)</a></li></ul></div><div><h3 class="font-ui-badge-label text-ui-badge-label uppercase text-amber-prestige mb-space-md tracking-wider">Legal & Fair Dealing</h3><ul class="space-y-space-sm font-ui-nav-link text-body-reading-sm text-surface-container-high"><li class="hover:text-on-primary"><a href="#">Fair Use Academic Study Exemption Notice</a></li><li class="hover:text-on-primary"><a href="#">Intellectual Property & Broadsheet Syndicate</a></li><li class="hover:text-on-primary"><a href="#">Aspirant Privacy & Secure Offline Processing</a></li><li class="hover:text-on-primary"><a href="#">Terms of Service & Archival Access</a></li><li class="hover:text-on-primary"><a href="#">Editorial Corrections & Ombudsman Desk</a></li></ul></div></div><div class="pt-space-lg flex flex-col md:flex-row items-center justify-between text-body-reading-sm text-on-primary-container gap-space-sm"><p>© 2026 TheHindu.Club — All Rights Reserved. Built for Indian Competitive Exam Aspirants.</p><p class="font-hud-metric-mono text-body-reading-sm">Non-commercial public service academic portal.</p></div></div></footer></body></html>

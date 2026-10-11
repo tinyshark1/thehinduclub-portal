@@ -1,0 +1,128 @@
+# TheHindu.Club — Automated Daily Publishing
+# =============================================
+# Runs every day at 7:00 AM and 8:00 AM IST automatically.
+#
+# Setup:
+#   1. Push this repo to GitHub
+#   2. Go to repo Settings > Secrets and add:
+#      - GEMINI_API_KEY
+#      - TELEGRAM_BOT_TOKEN
+#      - GOOGLE_CREDENTIALS_B64 (base64-encoded credentials.json)
+#      - GOOGLE_TOKEN_B64 (base64-encoded token.pickle)
+#   3. Enable GitHub Actions on the repo
+#
+# The workflow publishes 3 posts daily:
+#   - 7:00 AM IST: Daily Current Affairs
+#   - 8:00 AM IST: Editorial Analysis
+#   - 11:00 AM IST: Government Job Notifications
+
+name: Daily Auto-Publish
+
+on:
+  # Run daily at 1:30 AM UTC (7:00 AM IST), 2:30 AM UTC (8:00 AM IST), and 5:30 AM UTC (11:00 AM IST)
+  schedule:
+    - cron: '30 1 * * *'   # 7:00 AM IST — Current Affairs
+    - cron: '30 2 * * *'   # 8:00 AM IST — Editorial Analysis
+    - cron: '30 5 * * *'   # 11:00 AM IST — Government Job Notifications
+  
+  # Allow manual trigger from GitHub Actions UI
+  workflow_dispatch:
+    inputs:
+      post_type:
+        description: 'Which post to publish'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - current_affairs
+          - editorial
+          - jobs
+          - all
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      PUBLISH_PLATFORM: ${{ secrets.PUBLISH_PLATFORM || 'wordpress' }}
+      WP_URL: ${{ secrets.WP_URL || 'https://www.thehindu.club' }}
+      WP_USERNAME: ${{ secrets.WP_USERNAME }}
+      WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore Blogger credentials (if configured)
+        if: env.PUBLISH_PLATFORM == 'blogger' && secrets.GOOGLE_CREDENTIALS_B64 != ''
+        env:
+          GOOGLE_CREDENTIALS_B64: ${{ secrets.GOOGLE_CREDENTIALS_B64 }}
+          GOOGLE_TOKEN_B64: ${{ secrets.GOOGLE_TOKEN_B64 }}
+        run: |
+          echo "$GOOGLE_CREDENTIALS_B64" | base64 -d > credentials.json
+          echo "$GOOGLE_TOKEN_B64" | base64 -d > token.pickle
+
+      - name: Determine which post to publish
+        id: determine
+        run: |
+          # Check if this is a scheduled run or manual
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            HOUR=$(date -u +%H)
+            if [ "$HOUR" = "01" ]; then
+              echo "post_type=current_affairs" >> $GITHUB_OUTPUT
+            elif [ "$HOUR" = "02" ]; then
+              echo "post_type=editorial" >> $GITHUB_OUTPUT
+            else
+              echo "post_type=jobs" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "post_type=${{ github.event.inputs.post_type }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Publish Daily Current Affairs
+        if: steps.determine.outputs.post_type == 'current_affairs' || steps.determine.outputs.post_type == 'all'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        working-directory: scripts
+        run: python daily_poster.py
+
+      - name: Wait between posts
+        if: steps.determine.outputs.post_type == 'all'
+        run: sleep 60
+
+      - name: Publish Editorial Analysis
+        if: steps.determine.outputs.post_type == 'editorial' || steps.determine.outputs.post_type == 'all'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        working-directory: scripts
+        run: python editorial_analyzer.py
+
+      - name: Wait between posts
+        if: steps.determine.outputs.post_type == 'all'
+        run: sleep 60
+
+      - name: Publish Government Job Notifications
+        if: steps.determine.outputs.post_type == 'jobs' || steps.determine.outputs.post_type == 'all'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        working-directory: scripts
+        run: python job_notification_poster.py
+
+      - name: Share to Telegram (catch any missed posts)
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        working-directory: scripts
+        run: python telegram_sharer.py
+

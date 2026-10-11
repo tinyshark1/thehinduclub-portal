@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government Exam Age Calculator | TheHindu.Club</title>
+    <meta name="description" content="Free Age Calculator for Government Exams - Check your eligibility for SSC, UPSC, Banking, Railways with category-wise age relaxation (OBC, SC/ST, PwBD).">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0369a1;
+            --primary-light: #e0f2fe;
+            --accent: #059669;
+            --accent-light: #d1fae5;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0369a1 0%, #0c4a6e 100%);
+            color: white;
+            padding: 24px 16px;
+            text-align: center;
+        }
+        .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+        .header p { font-size: 13px; opacity: 0.85; }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .card h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+            background: white;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #0369a1, #0c4a6e);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+            font-family: inherit;
+        }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(3,105,161,0.4); }
+        .btn:active { transform: translateY(0); }
+
+        .result-box {
+            display: none;
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            border: 2px solid var(--accent);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-top: 16px;
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .age-display {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 8px 0;
+        }
+        .age-detail {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .eligibility-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            font-size: 13px;
+        }
+        .eligibility-table th {
+            background: var(--primary);
+            color: white;
+            padding: 8px 10px;
+            text-align: left;
+            font-weight: 600;
+        }
+        .eligibility-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .eligibility-table tr:nth-child(even) { background: var(--primary-light); }
+
+        .status-eligible {
+            color: var(--accent);
+            font-weight: 600;
+        }
+        .status-not-eligible {
+            color: var(--danger);
+            font-weight: 600;
+        }
+        .status-check {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .cta-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            color: white;
+            margin-top: 16px;
+        }
+        .cta-banner p { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+        .cta-banner a {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+            padding: 8px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .footer a { color: var(--primary); text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>🧮 Government Exam Age Calculator</h1>
+    <p>Check your eligibility with category-wise age relaxation</p>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h2>📝 Enter Your Details</h2>
+
+        <div class="form-group">
+            <label for="dob">Date of Birth</label>
+            <input type="date" id="dob" max="2010-12-31">
+        </div>
+
+        <div class="form-group">
+            <label for="cutoff">Cut-Off Date (as per notification)</label>
+            <input type="date" id="cutoff">
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category">
+                    <option value="general">General / EWS</option>
+                    <option value="obc">OBC (Non-Creamy Layer)</option>
+                    <option value="sc">SC</option>
+                    <option value="st">ST</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="pwbd">PwBD?</label>
+                <select id="pwbd">
+                    <option value="no">No</option>
+                    <option value="yes">Yes (PwBD)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="gender">Gender</label>
+            <select id="gender">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+            </select>
+        </div>
+
+        <button class="btn" onclick="calculateAge()">Calculate Age & Check Eligibility</button>
+
+        <div id="result" class="result-box">
+            <p class="age-detail">Your Age as on Cut-Off Date:</p>
+            <p class="age-display" id="ageDisplay"></p>
+            <p class="age-detail" id="ageExact"></p>
+        </div>
+    </div>
+
+    <div class="card" id="eligibilityCard" style="display:none;">
+        <h2>📋 Exam Eligibility Check</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+            Based on your age (<span id="userAgeSpan"></span>) and category (<span id="userCatSpan"></span>):
+        </p>
+        <table class="eligibility-table">
+            <thead>
+                <tr>
+                    <th>Exam</th>
+                    <th>Age Limit</th>
+                    <th>Your Status</th>
+                </tr>
+            </thead>
+            <tbody id="eligibilityBody">
+            </tbody>
+        </table>
+        <p style="font-size:11px; color:var(--text-muted); margin-top:12px; font-style:italic;">
+            * Age limits shown include applicable relaxation for your category. Always verify with official notification.
+        </p>
+    </div>
+
+    <div class="cta-banner">
+        <p>📚 Start Preparing for Government Exams Today</p>
+        <a href="https://testbook.com/?ref=thehinduclub" target="_blank" rel="nofollow sponsored">Try Testbook Free →</a>
+    </div>
+
+    <div class="footer">
+        <p>Built by <a href="https://www.thehindu.club">TheHindu.Club</a> — Your Free Exam Companion</p>
+        <p style="margin-top:4px;">
+            <a href="https://t.me/thehindubackups">📱 Join Telegram</a> •
+            <a href="https://www.thehindu.club">📰 Daily Current Affairs</a>
+        </p>
+    </div>
+</div>
+
+<script>
+// Exam age limits: [minAge, maxAge_General, OBC_relaxation, SC_ST_relaxation, PwBD_relaxation]
+const EXAMS = [
+    { name: "SSC CGL",          min: 18, max: 32, obc: 3, scst: 5, pwbd: 10 },
+    { name: "SSC CHSL",         min: 18, max: 27, obc: 3, scst: 5, pwbd: 10 },
+    { name: "SSC MTS",          min: 18, max: 27, obc: 3, scst: 5, pwbd: 10 },
+    { name: "UPSC CSE",         min: 21, max: 32, obc: 3, scst: 5, pwbd: 10 },
+    { name: "UPSC CDS",         min: 19, max: 25, obc: 0, scst: 0, pwbd: 0 },
+    { name: "UPSC NDA",         min: 16, max: 19, obc: 0, scst: 0, pwbd: 0 },
+    { name: "IBPS PO",          min: 20, max: 30, obc: 3, scst: 5, pwbd: 10 },
+    { name: "IBPS Clerk",       min: 20, max: 28, obc: 3, scst: 5, pwbd: 10 },
+    { name: "SBI PO",           min: 21, max: 30, obc: 3, scst: 5, pwbd: 10 },
+    { name: "SBI Clerk",        min: 20, max: 28, obc: 3, scst: 5, pwbd: 10 },
+    { name: "RBI Grade B",      min: 21, max: 30, obc: 3, scst: 5, pwbd: 10 },
+    { name: "RRB NTPC (Grad.)", min: 18, max: 33, obc: 3, scst: 5, pwbd: 10 },
+    { name: "RRB Group D",      min: 18, max: 33, obc: 3, scst: 5, pwbd: 10 },
+    { name: "CTET",             min: 18, max: 99, obc: 0, scst: 0, pwbd: 0 },
+    { name: "State PSC (Avg.)", min: 21, max: 40, obc: 3, scst: 5, pwbd: 10 },
+];
+
+function calculateAge() {
+    const dobInput = document.getElementById('dob').value;
+    const cutoffInput = document.getElementById('cutoff').value;
+    const category = document.getElementById('category').value;
+    const isPwbd = document.getElementById('pwbd').value === 'yes';
+
+    if (!dobInput) { alert('Please enter your Date of Birth'); return; }
+
+    const dob = new Date(dobInput);
+    const cutoff = cutoffInput ? new Date(cutoffInput) : new Date();
+
+    if (dob >= cutoff) { alert('Date of Birth must be before the Cut-Off Date'); return; }
+
+    // Calculate exact age
+    let years = cutoff.getFullYear() - dob.getFullYear();
+    let months = cutoff.getMonth() - dob.getMonth();
+    let days = cutoff.getDate() - dob.getDate();
+
+    if (days < 0) {
+        months--;
+        const prevMonth = new Date(cutoff.getFullYear(), cutoff.getMonth(), 0);
+        days += prevMonth.getDate();
+    }
+    if (months < 0) {
+        years--;
+        months += 12;
+    }
+
+    // Display result
+    document.getElementById('ageDisplay').textContent = `${years} Years`;
+    document.getElementById('ageExact').textContent = `${years} years, ${months} months, ${days} days`;
+    document.getElementById('result').style.display = 'block';
+
+    // Eligibility check
+    const categoryLabel = { general: 'General', obc: 'OBC', sc: 'SC', st: 'ST' }[category];
+    document.getElementById('userAgeSpan').textContent = `${years} yrs ${months} mo`;
+    document.getElementById('userCatSpan').textContent = categoryLabel + (isPwbd ? ' + PwBD' : '');
+
+    const tbody = document.getElementById('eligibilityBody');
+    tbody.innerHTML = '';
+
+    const ageDecimal = years + (months / 12) + (days / 365);
+
+    EXAMS.forEach(exam => {
+        let maxAge = exam.max;
+        if (category === 'obc') maxAge += exam.obc;
+        else if (category === 'sc' || category === 'st') maxAge += exam.scst;
+        if (isPwbd) maxAge += exam.pwbd;
+
+        let status, statusClass;
+        if (ageDecimal < exam.min) {
+            status = '⏳ Too Young';
+            statusClass = 'status-check';
+        } else if (ageDecimal <= maxAge) {
+            status = '✅ Eligible';
+            statusClass = 'status-eligible';
+        } else {
+            status = '❌ Over Age';
+            statusClass = 'status-not-eligible';
+        }
+
+        const limitText = `${exam.min}–${maxAge} yrs`;
+
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td><strong>${exam.name}</strong></td>
+            <td>${limitText}</td>
+            <td class="${statusClass}">${status}</td>
+        `;
+        tbody.appendChild(row);
+    });
+
+    document.getElementById('eligibilityCard').style.display = 'block';
+    document.getElementById('eligibilityCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Set default cutoff to today
+document.getElementById('cutoff').valueAsDate = new Date();
+</script>
+
+</body>
+</html>

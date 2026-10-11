@@ -1,0 +1,42 @@
+/*
+Theme Name: The Hindu Club — Sovereign Study Suite
+Theme URI: https://thehindu.club
+Author: The Hindu Club Engineering Team
+Author URI: https://thehindu.club
+Description: High-authority, zero-confusion educational and civil services study deck theme. Engineered for Indian competitive exam aspirants (UPSC CSE, SSC CGL, Banking, State PSC). Features native Dark/Light mode, client-side tools integration, and Mains model answer frameworks.
+Version: 1.0.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: thehinduclub
+Tags: education, blog, broadsheet, dark-mode, responsive-layout, grid-layout
+*/
+
+:root {
+  --color-ashoka-900: #06101e;
+  --color-ashoka-800: #0a192f;
+  --color-officer-green: #046a38;
+  --color-kesar-gold: #d97706;
+  --color-parchment: #faf9f6;
+  --color-card-bg: #ffffff;
+  --color-text-main: #0f172a;
+  --color-text-muted: #64748b;
+  --color-border: #e2e8f0;
+}
+
+html.dark {
+  --color-ashoka-900: #030812;
+  --color-ashoka-800: #070d18;
+  --color-officer-green: #059669;
+  --color-kesar-gold: #f59e0b;
+  --color-parchment: #070d18;
+  --color-card-bg: #0b1424;
+  --color-text-main: #f1f5f9;
+  --color-text-muted: #94a3b8;
+  --color-border: #1f3154;
+}
+
+body {
+  background-color: var(--color-parchment);
+  color: var(--color-text-main);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}

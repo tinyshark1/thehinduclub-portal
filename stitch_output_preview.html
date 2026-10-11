@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"secondary":"#006399","on-error-container":"#93000a","text-muted":"#64748b","primary-fixed":"#cce5ff","border-subtle":"#e2e8f0","surface-tint":"#006398","on-tertiary":"#ffffff","surface-card":"#ffffff","secondary-fixed-dim":"#94ccff","surface-container-low":"#f2f3ff","tertiary-fixed":"#e2dfff","on-tertiary-fixed-variant":"#3323cc","on-error":"#ffffff","inverse-surface":"#283044","outline-variant":"#bfc7d2","on-background":"#131b2e","on-primary-container":"#fdfcff","on-primary":"#ffffff","tertiary-container":"#645efb","tertiary-fixed-dim":"#c3c0ff","surface-bright":"#faf8ff","surface":"#faf8ff","surface-container":"#eaedff","telegram-blue":"#0088cc","error-container":"#ffdad6","error":"#ba1a1a","on-secondary-container":"#004f7b","surface-container-highest":"#dae2fd","on-primary-fixed-variant":"#004b73","on-secondary-fixed-variant":"#004b74","outline":"#707881","primary-fixed-dim":"#93ccff","surface-variant":"#dae2fd","inverse-on-surface":"#eef0ff","secondary-container":"#7bc2ff","on-secondary-fixed":"#001d32","primary-container":"#007bb9","on-tertiary-fixed":"#0f0069","background":"#faf8ff","surface-container-high":"#e2e7ff","on-surface-variant":"#3f4850","on-tertiary-container":"#fffbff","paper-bg":"#f8fafc","surface-dim":"#d2d9f4","accent-green":"#10b981","on-secondary":"#ffffff","tertiary":"#4b41e1","primary":"#006194","accent-gold":"#f59e0b","surface-container-lowest":"#ffffff","on-surface":"#131b2e","accent-red":"#ef4444","inverse-primary":"#93ccff","on-primary-fixed":"#001d31","secondary-fixed":"#cde5ff"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"space-xs":"0.25rem","space-sm":"0.5rem","space-xl":"2.5rem","gutter-mobile":"0.75rem","gutter":"1.5rem","margin-mobile":"1rem","margin":"2rem","space-lg":"1.5rem","space-md":"1rem"},"fontFamily":{"label-mono":["JetBrains Mono"],"body-lg":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"headline-lg":["Newsreader"],"display-hero":["Newsreader"],"headline-md":["Newsreader"],"badge-ui":["Plus Jakarta Sans"],"headline-lg-mobile":["Newsreader"],"body-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"display-hero-mobile":["Newsreader"],"label-hud":["JetBrains Mono"],"title-md":["Plus Jakarta Sans"]},"fontSize":{"label-mono":["13px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"600"}],"body-lg":["17px",{"lineHeight":"28px","fontWeight":"400"}],"headline-sm":["18px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"700"}],"headline-lg":["36px",{"lineHeight":"42px","letterSpacing":"-0.02em","fontWeight":"700"}],"display-hero":["48px",{"lineHeight":"54px","letterSpacing":"-0.025em","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"30px","letterSpacing":"-0.015em","fontWeight":"600"}],"badge-ui":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"700"}],"headline-lg-mobile":["26px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"700"}],"body-sm":["13px",{"lineHeight":"20px","fontWeight":"400"}],"body-md":["15px",{"lineHeight":"24px","fontWeight":"400"}],"display-hero-mobile":["32px",{"lineHeight":"38px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-hud":["20px",{"lineHeight":"24px","letterSpacing":"-0.02em","fontWeight":"700"}],"title-md":["16px",{"lineHeight":"22px","fontWeight":"600"}]}}}}</script></head><body class="bg-paper-bg text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 left-0 w-full z-50 bg-surface/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-36 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-between"><div class="h-9 flex items-center justify-between text-xs font-body-sm text-on-surface-variant border-b border-border-subtle/60"><div class="flex items-center gap-4 divide-x divide-border-subtle/80"><span class="font-label-mono text-label-mono text-on-surface-variant">Sunday, 11 October 2026</span><span class="pl-4 hidden sm:inline-flex items-center gap-1.5 font-body-sm text-body-sm"><span class="w-2 h-2 rounded-full bg-accent-green inline-block"></span>Live Edition: New Delhi / UPSC CSE Edition</span></div><div class="flex items-center gap-4"><a class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-telegram-blue text-on-primary font-badge-ui text-badge-ui uppercase tracking-wider hover:opacity-95 transition-opacity" href="https://t.me/thehindubackups" target="_blank"><span class="material-symbols-outlined text-[14px]">send</span>@thehindubackups</a><button aria-label="Toggle Dark Mode" class="p-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">light_mode</span></button></div></div><div class="h-18 flex items-center justify-between gap-6 py-2"><div class="flex items-center gap-3"><img alt="TheHindu.Club Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1_q_19XRLiZ5mhgamR9UvqWZuhRJSCsl-e64DHvRDasRoYszukLgA_L_e48P8b1AuNeb28y078ZeQOsk36VVwTRvW9ZafAXbbM6-h4Bbkesp2mPeVtiQgUrn9gMDvpVwaTznzr1z34mdAkim4rxCLLqjid2OfcV1TH1uO6EKlvxp4h5xQcdcC8fArdxggKNJa4yvVMDXTS5dQCE5eHsb0ZyWleEDDpHWkzYI3bUofJJUs2W_7yCSe"/><div class="flex flex-col"><span class="font-headline-md text-headline-md tracking-tight text-on-surface leading-none">TheHindu.Club</span><span class="font-badge-ui text-[10px] tracking-widest uppercase text-on-surface-variant">Civil Services &amp; Govt Exam Journal</span></div></div><div class="hidden md:flex flex-1 max-w-md items-center"><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline">search</span><input class="w-full pl-9 pr-4 py-1.5 text-body-sm font-body-sm bg-surface-container-lowest border border-border-subtle rounded-lg text-on-surface placeholder:text-outline focus:outline-none focus:border-primary" placeholder="Search editorial analysis, GS topics, vacancy alerts..." type="search"/></div></div><div class="flex items-center gap-3"><a class="hidden sm:inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-title-md text-body-sm hover:bg-on-primary-fixed-variant transition-colors shadow-sm" href="#">Join Community</a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><nav class="h-9 flex items-center justify-between border-t border-border-subtle/80 overflow-x-auto" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded"><div class="flex items-center gap-1 sm:gap-2"><a aria-current="page" class="px-2.5 py-1 whitespace-nowrap transition-colors bg-primary-container text-on-primary-container font-semibold rounded" data-path="home" href="#">Daily Editorial</a><a class="px-2.5 py-1 text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container whitespace-nowrap transition-colors" data-path="current-affairs" href="#">Current Affairs</a><a class="px-2.5 py-1 text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container whitespace-nowrap transition-colors" data-path="government-jobs" href="#">Government Jobs</a><a class="px-2.5 py-1 text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container whitespace-nowrap transition-colors" data-path="free-tools" href="#">Free Tools</a><a class="px-2.5 py-1 text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container whitespace-nowrap transition-colors" data-path="monthly-magazine" href="#">Monthly PDF Magazine</a><a class="px-2.5 py-1 text-body-sm font-body-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container whitespace-nowrap transition-colors" data-path="upsc-hub" href="#">UPSC Prelims/Mains Hub</a></div></nav></div><div class="w-full bg-surface-container-high border-t border-border-subtle"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center gap-3 overflow-hidden text-body-sm font-body-sm"><span class="shrink-0 inline-flex items-center gap-1 font-badge-ui text-badge-ui uppercase tracking-wider text-accent-red font-bold"><span class="w-2 h-2 rounded-full bg-accent-red animate-pulse"></span>High-Yield Ticker:</span><div class="truncate text-on-surface font-body-sm"><span class="font-label-mono text-label-mono text-primary mr-2">[GS-II]</span>Supreme Court 5-Judge Constitution Bench Verdict on Electoral Transparency; UPSC CSE 2026 Detailed Application Form-II window active.</div></div></div></header><main class="w-full pt-44 bg-paper-bg min-h-screen"><div class="flex flex-col w-full">
+<!-- Top Announcement Bar -->
+<section class="w-full bg-surface-container py-2.5 px-4 sm:px-6 lg:px-8">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-body-sm font-body-sm">
+<div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto text-on-surface">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent-red/10 text-accent-red font-badge-ui text-badge-ui uppercase tracking-wider shrink-0">
+<span class="w-1.5 h-1.5 rounded-full bg-accent-red animate-ping"></span>
+          Live Dispatch
+        </span>
+<span class="truncate font-medium">UPSC CSE 2026 Notification Released • SSC CGL Tier-1 Admit Card Live • Daily Editorial Analysis for Oct 11 Updated</span>
+</div>
+<div class="flex items-center gap-4 shrink-0 text-on-surface-variant text-xs">
+<span class="font-label-mono text-label-mono text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">verified</span>
+          Verified UPSC Feed
+        </span>
+<span class="hidden sm:inline font-label-mono text-label-mono">IST 06:30 AM Edition</span>
+</div>
+</div>
+</section>
+<!-- Section 1: Broadsheet Split Hero (65% / 35%) -->
+<section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Column (Lead Broadsheet Editorial) ~65% -->
+<article class="lg:col-span-8 bg-surface-card rounded-xl p-6 sm:p-8 shadow-sm flex flex-col justify-between">
+<div>
+<!-- Classification Banner & Meta -->
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded bg-secondary-fixed text-on-secondary-fixed font-badge-ui text-badge-ui uppercase tracking-wide">
+                GS Paper II • Polity &amp; Governance
+              </span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-mono text-xs">
+                Syllabus: Federalism &amp; Finance Comm.
+              </span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant text-body-sm font-body-sm">
+<span class="material-symbols-outlined text-[16px] text-accent-gold" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-mono text-xs text-text-muted">High-Yield Mains Focus</span>
+</div>
+</div>
+<!-- Editorial Lead Headline -->
+<h1 class="font-headline-lg text-headline-lg text-on-surface hover:text-primary transition-colors cursor-pointer mb-4 leading-tight">
+            Evaluating the Federal Equilibrium: Fiscal Devolution and Finance Commission Mandates in Post-Pandemic India
+          </h1>
+<!-- Author, Duration, Audio pill -->
+<div class="flex flex-wrap items-center gap-3 text-body-sm font-body-sm text-on-surface-variant pb-6 mb-6 bg-surface-container-low/60 p-3 rounded-lg">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold text-xs">
+                RS
+              </div>
+<span class="font-semibold text-on-surface">Dr. R. Sundaram (Retd. IAS)</span>
+</div>
+<span>•</span>
+<span class="flex items-center gap-1 font-label-mono text-xs">
+<span class="material-symbols-outlined text-[15px]">schedule</span> 8 min analytical read
+            </span>
+<span>•</span>
+<span class="font-label-mono text-xs text-text-muted">Updated 2 hrs ago</span>
+<button class="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-card shadow-sm hover:bg-surface-container text-primary font-body-sm text-xs font-semibold transition-all" type="button">
+<span class="material-symbols-outlined text-[16px]">play_circle</span>
+<span>Audio Summary (5:20)</span>
+</button>
+</div>
+<!-- Editorial Context Body -->
+<div class="space-y-4 font-body-lg text-body-lg text-on-surface leading-relaxed">
+<p>
+              The constitutional architecture forged under Article 280 posits the Finance Commission as the prime balancing wheel of fiscal federalism. However, the post-pandemic macro-fiscal landscape reveals acute structural friction: despite horizontal devolution metrics hovering near 41%, states increasingly grapple with shrinking real receipts due to central cesses and surcharges excluded from the divisible tax pool.
+            </p>
+<p>
+              While the vertical tax transfer framework ensures statutory equity, discretionary outlays under Article 282 have expanded exponentially. State finance secretariats cite the compression of untied funds, emphasizing that sustainable health, education, and capital infrastructure spending requires an institutional re-calibration of cess capping alongside predictable GST compensation formulas.
+            </p>
+</div>
+<!-- Key Conceptual Terms Pills -->
+<div class="pt-6 mt-6">
+<span class="font-label-mono text-xs text-text-muted uppercase tracking-wider block mb-2.5">
+              High-Yield Terminology to Anchor in Mains Answers:
+            </span>
+<div class="flex flex-wrap gap-2">
+<span class="px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface font-label-mono text-label-mono">
+                Vertical Devolution (41%)
+              </span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface font-label-mono text-label-mono">
+                Divisible Pool (Art. 270)
+              </span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface font-label-mono text-label-mono">
+                Article 282 Discretionary Grants
+              </span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container-high text-on-surface font-label-mono text-label-mono">
+                Tax Buoyancy &amp; Cesses
+              </span>
+</div>
+</div>
+</div>
+<!-- Mains Practice Callout Box with Copy Trigger -->
+<div class="mt-8 bg-surface-container-lowest p-5 rounded-lg shadow-sm">
+<div class="flex items-center justify-between gap-3 mb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">edit_note</span>
+<span class="font-title-md text-title-md text-primary font-bold">UPSC Mains Model Framework (GS-2 • 15 Marks / 250 Words)</span>
+</div>
+<button class="inline-flex items-center gap-1 px-3 py-1 rounded bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors font-label-mono text-xs" id="copyQuestionBtn" onclick="copyMainsQuestion()" type="button">
+<span class="material-symbols-outlined text-[15px]" id="copyIcon">content_copy</span>
+<span id="copyText">Copy Prompt</span>
+</button>
+</div>
+<p class="font-body-md text-body-md text-on-surface font-medium italic pl-1" id="mainsQuestionText">
+            "Examine how the proliferation of cesses and surcharges impacts the fiscal autonomy of states in India. In light of contemporary Finance Commission recommendations, discuss institutional mechanisms to safeguard constitutional federalism."
+          </p>
+<div class="mt-4 pt-3 flex flex-wrap items-center justify-between gap-3 text-xs font-body-sm text-text-muted">
+<div class="flex items-center gap-3">
+<span>Approach: Intro (Art 270/280) → Body (Trends in cess share, impact on state CAPEX) → Way Forward (N.K. Singh panel views)</span>
+</div>
+<a class="text-primary font-semibold hover:underline flex items-center gap-1" href="#">
+              Read 250-Word Model Answer <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+</div>
+</div>
+</article>
+<!-- Right Column: Current Affairs Real-Time Feed ~35% -->
+<aside class="lg:col-span-4 flex flex-col gap-6">
+<div class="bg-surface-card rounded-xl p-5 sm:p-6 shadow-sm">
+<div class="flex items-center justify-between pb-4 mb-4">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-accent-green animate-pulse"></span>
+<h2 class="font-title-md text-title-md text-on-surface font-bold tracking-tight">Daily Current Affairs Feed</h2>
+</div>
+<span class="font-label-mono text-xs text-text-muted">Oct 11, 2026</span>
+</div>
+<!-- Feed Stream List -->
+<div class="space-y-4">
+<!-- Feed Item 1 -->
+<div class="group p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-badge-ui text-badge-ui">
+                  GS-III • Economy
+                </span>
+<span class="font-label-mono text-xs text-text-muted">45m ago</span>
+</div>
+<p class="font-body-sm text-body-sm font-semibold text-on-surface group-hover:text-primary transition-colors">
+                RBI Monetary Policy Committee maintains Repo Rate at 6.50% citing volatile food inflation trajectories.
+              </p>
+<div class="mt-2 flex items-center gap-3 text-xs text-text-muted font-label-mono">
+<span>Core Inflation: 3.1%</span>
+<span>•</span>
+<a class="text-primary hover:underline" href="#">Read Analysis</a>
+</div>
+</div>
+<!-- Feed Item 2 -->
+<div class="group p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-badge-ui text-badge-ui">
+                  GS-III • Environment
+                </span>
+<span class="font-label-mono text-xs text-text-muted">2h ago</span>
+</div>
+<p class="font-body-sm text-body-sm font-semibold text-on-surface group-hover:text-primary transition-colors">
+                NGT reviews environmental clearance for ₹72,000-crore Great Nicobar Island transshipment port project.
+              </p>
+<div class="mt-2 flex items-center gap-3 text-xs text-text-muted font-label-mono">
+<span>Shompen Tribe Rights</span>
+<span>•</span>
+<a class="text-primary hover:underline" href="#">Prelims Map Point</a>
+</div>
+</div>
+<!-- Feed Item 3 -->
+<div class="group p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-badge-ui text-badge-ui">
+                  GS-II • Diplomacy
+                </span>
+<span class="font-label-mono text-xs text-text-muted">3h ago</span>
+</div>
+<p class="font-body-sm text-body-sm font-semibold text-on-surface group-hover:text-primary transition-colors">
+                SCO Summit Joint Declaration signed; delegates prioritize counter-terrorism intelligence and RATS reform.
+              </p>
+<div class="mt-2 flex items-center gap-3 text-xs text-text-muted font-label-mono">
+<span>Samarkand Blueprint</span>
+<span>•</span>
+<a class="text-primary hover:underline" href="#">Fact Sheet</a>
+</div>
+</div>
+<!-- Feed Item 4 -->
+<div class="group p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-badge-ui text-badge-ui">
+                  GS-III • Space &amp; Tech
+                </span>
+<span class="font-label-mono text-xs text-text-muted">5h ago</span>
+</div>
+<p class="font-body-sm text-body-sm font-semibold text-on-surface group-hover:text-primary transition-colors">
+                ISRO successfully hot-tests cryogenic upper stage CE-20 for crewed Gaganyaan orbital module flight.
+              </p>
+<div class="mt-2 flex items-center gap-3 text-xs text-text-muted font-label-mono">
+<span>Mahendragiri Facility</span>
+<span>•</span>
+<a class="text-primary hover:underline" href="#">Tech Brief</a>
+</div>
+</div>
+<!-- Feed Item 5 -->
+<div class="group p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors">
+<div class="flex items-center justify-between mb-1.5">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-badge-ui text-badge-ui">
+                  GS-II • Constitution
+                </span>
+<span class="font-label-mono text-xs text-text-muted">6h ago</span>
+</div>
+<p class="font-body-sm text-body-sm font-semibold text-on-surface group-hover:text-primary transition-colors">
+                Law Commission submits comprehensive report examining simultaneous Lok Sabha and Vidhan Sabha elections.
+              </p>
+<div class="mt-2 flex items-center gap-3 text-xs text-text-muted font-label-mono">
+<span>Kovind Panel Report</span>
+<span>•</span>
+<a class="text-primary hover:underline" href="#">Key Points</a>
+</div>
+</div>
+</div>
+<!-- Bottom Sticky Action CTA -->
+<div class="pt-5 mt-4">
+<a class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-title-md text-title-md font-semibold transition-colors shadow-sm" href="#">
+<span class="material-symbols-outlined text-[19px]">download</span>
+<span>Download Today's 2-Page Daily Capsule (PDF)</span>
+</a>
+<p class="text-center text-xs text-text-muted mt-2 font-label-mono">Compiled in high-density print format • 1.2 MB</p>
+</div>
+</div>
+<!-- Telegram Instant Push Widget -->
+<div class="p-5 rounded-xl bg-telegram-blue text-on-primary shadow-sm flex items-center gap-4">
+<div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">send</span>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-title-md text-title-md font-bold leading-tight">6:00 AM Daily PDF Dispatch</h3>
+<p class="font-body-sm text-body-sm opacity-90 truncate">Direct delivery to 25,000+ aspirants</p>
+</div>
+<a class="px-3.5 py-2 rounded-lg bg-white text-telegram-blue font-title-md text-body-sm font-bold shadow hover:bg-surface-bright transition-colors shrink-0" href="https://t.me/thehindubackups" target="_blank">
+            Join
+          </a>
+</div>
+</aside>
+</div>
+</section>
+<!-- Section 2: Active Government Job Vacancies Matrix -->
+<section class="w-full bg-surface-container-low/70 py-14">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<!-- Section Header & Filters -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+<div>
+<div class="flex items-center gap-2 mb-1.5">
+<span class="px-2 py-0.5 rounded bg-accent-green/10 text-accent-green font-badge-ui text-badge-ui uppercase">
+              Real-Time Verification
+            </span>
+<span class="font-label-mono text-xs text-text-muted">Updated Every 30 Mins</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Active Central &amp; State Recruitment Matrix</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Authenticated vacancies with official notification PDFs and direct application links</p>
+</div>
+<div class="flex items-center gap-3">
+<div class="relative w-full sm:w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-text-muted">filter_alt</span>
+<input class="w-full pl-9 pr-3 py-1.5 rounded-lg bg-surface-card text-on-surface font-body-sm text-body-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Filter by post or board..." type="text"/>
+</div>
+<a class="hidden sm:inline-flex items-center gap-1 font-title-md text-body-sm font-semibold text-primary hover:underline whitespace-nowrap" href="#">
+            View All 120+ Notifications <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+</div>
+</div>
+<!-- Filter Tabs -->
+<div class="flex items-center gap-2 overflow-x-auto pb-4 mb-6">
+<button class="px-3.5 py-1.5 rounded-lg bg-primary text-on-primary font-badge-ui text-body-sm font-semibold shadow-sm shrink-0" type="button">
+          All Notifications (28)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-card hover:bg-surface-container text-on-surface font-badge-ui text-body-sm font-semibold shadow-sm transition-colors shrink-0" type="button">
+          SSC (7)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-card hover:bg-surface-container text-on-surface font-badge-ui text-body-sm font-semibold shadow-sm transition-colors shrink-0" type="button">
+          Banking &amp; IBPS (6)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-card hover:bg-surface-container text-on-surface font-badge-ui text-body-sm font-semibold shadow-sm transition-colors shrink-0" type="button">
+          Railways RRB (4)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-card hover:bg-surface-container text-on-surface font-badge-ui text-body-sm font-semibold shadow-sm transition-colors shrink-0" type="button">
+          State PSCs (8)
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg bg-surface-card hover:bg-surface-container text-on-surface font-badge-ui text-body-sm font-semibold shadow-sm transition-colors shrink-0" type="button">
+          UPSC &amp; Defence (3)
+        </button>
+</div>
+<!-- Vacancy Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Vacancy Card 1: SSC CGL -->
+<div class="bg-surface-card rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between gap-3 mb-3">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-lg bg-surface-container-high flex items-center justify-center text-primary font-label-mono text-label-hud font-bold">
+                  SSC
+                </div>
+<div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">SSC CGL 2026 Examination</h3>
+<span class="font-body-sm text-body-sm text-text-muted">Staff Selection Commission</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-accent-green/10 text-accent-green font-label-mono text-xs font-bold shrink-0">
+                14,500+ Posts
+              </span>
+</div>
+<!-- Urgent Countdown Pill -->
+<div class="my-3.5 p-2 rounded-lg bg-error-container/60 text-on-error-container flex items-center gap-2 text-xs font-body-sm font-semibold">
+<span class="material-symbols-outlined text-accent-red text-[16px] animate-pulse">timer</span>
+<span>URGENT: Application window closes in 3 Days (Oct 14, 23:59 IST)</span>
+</div>
+<div class="space-y-2 py-2 text-body-sm font-body-sm">
+<div class="flex justify-between text-on-surface-variant">
+<span>Eligibility</span>
+<span class="font-semibold text-on-surface">Graduation (Any Stream)</span>
+</div>
+<div class="flex justify-between text-on-surface-variant">
+<span>Age Limit</span>
+<span class="font-label-mono text-xs font-semibold text-on-surface">18 – 32 Years (Relaxable)</span>
+</div>
+<div class="flex justify-between text-on-surface-variant">
+<span>Selection Stage</span>
+<span class="text-on-surface font-medium">Tier-I CBT + Tier-II DEST</span>
+</div>
+</div>
+</div>
+<div class="pt-5 mt-4 grid grid-cols-2 gap-2">
+<button class="py-2 px-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-md text-xs font-semibold text-center transition-colors" onclick="scrollAndFocusTool('ageCalculator')" type="button">
+              Check Age
+            </button>
+<a class="py-2 px-3 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-title-md text-xs font-semibold text-center transition-colors shadow-sm" href="#">
+              Apply Online
+            </a>
+</div>
+</div>
+<!-- Vacancy Card 2: IBPS PO -->
+<div class="bg-surface-card rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between gap-3 mb-3">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed font-label-mono text-label-hud font-bold">
+                  IBPS
+                </div>
+<div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">IBPS PO / MT XVI (2026)</h3>
+<span class="font-body-sm text-body-sm text-text-muted">Inst. of Banking Personnel Selection</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-mono text-xs font-bold shrink-0">
+                4,455 Posts
+              </span>
+</div>
+<!-- Standard Deadline Pill -->
+<div class="my-3.5 p-2 rounded-lg bg-surface-container text-on-surface-variant flex items-center gap-2 text-xs font-body-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+<span>Deadline: Closes on Oct 28, 2026</span>
+</div>
+<div class="space-y-2 py-2 text-body-sm font-body-sm">
+<div class="flex justify-between text-on-surface-variant">
+<span>Eligibility</span>
+<span class="font-semibold text-on-surface">Bachelor's Degree in Any Discipline</span>
+</div>
+<div class="flex justify-between text-on-surface-variant">
+<span>Age Limit</span>
+<span class="font-label-mono text-xs font-semibold text-on-surface">20 – 30 Years</span>
+</div>
+<div class="flex justify-between text-on-surface-variant">
+<span>Participating Banks</span>
+<span class="text-on-surface font-medium">11 Public Sector Banks</span>
+</div>
+</div>
+</div>
+<div class="pt-5 mt-4 grid grid-cols-2 gap-2">
+<button class="py-2 px-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-md text-xs font-semibold text-center transition-colors" onclick="scrollAndFocusTool('ageCalculator')" type="button">
+              Check Age
+            </button>
+<a class="py-2 px-3 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-title-md text-xs font-semibold text-center transition-colors shadow-sm" href="#">
+              Apply Online
+            </a>
+</div>
+</div>
+<!-- Vacancy Card 3: RRB NTPC -->
+<div class="bg-surface-card rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+<div>
+<div class="flex items-start justify-between gap-3 mb-3">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary font-label-mono text-label-hud font-bold">
+                  RRB
+                </div>
+<div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">RRB NTPC CEN 05/2026</h3>
+<span class="font-body-sm text-body-sm text-text-muted">Railway Recruitment Boards</span>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-accent-green/10 text-accent-green font-label-mono text-xs font-bold shrink-0">
+                11,558 Posts
+              </span>
+</div>
+<!-- Standard Deadline Pill -->
+<div class="my-3.5 p-2 rounded-lg bg-surface-container text-on-surface-variant flex items-center gap-2 text-xs font-body-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+<span>Deadline: Closes on Nov 04, 2026</span>
+</div>
+<div class="space-y-2 py-2 text-body-sm font-body-sm">
+<div class="flex justify-between text-on-surface-variant">
+<span>Eligibility</span>
+<span class="font-semibold text-on-surface">12th Pass / Graduate Posts</span>
+</div>
+<div class="flex justify-between text-on-surface-variant">
+<span>Age Limit</span>
+<span class="font-label-mono text-xs font-semibold text-on-surface">18 – 33 Years (+3 Covid Relief)</span>
+</div>
+<div class="flex justify-between text-on-surface-variant">
+<span>Scale of Pay</span>
+<span class="text-on-surface font-medium">Level 2 to Level 6 (7th CPC)</span>
+</div>
+</div>
+</div>
+<div class="pt-5 mt-4 grid grid-cols-2 gap-2">
+<button class="py-2 px-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-md text-xs font-semibold text-center transition-colors" onclick="scrollAndFocusTool('ageCalculator')" type="button">
+              Check Age
+            </button>
+<a class="py-2 px-3 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-title-md text-xs font-semibold text-center transition-colors shadow-sm" href="#">
+              Apply Online
+            </a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 3: Interactive Aspirant Utility Tools Suite (3 Feature Cards) -->
+<section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+<!-- Section Title & Intro -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+<div>
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-secondary-fixed text-on-secondary-fixed font-badge-ui text-badge-ui uppercase tracking-wider mb-2">
+<span class="material-symbols-outlined text-[15px]">offline_bolt</span>
+          Client-Side In-Browser Processing • Zero Server Uploads
+        </div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Free Aspirant Daily Utilities Suite</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Engineered specifically to solve form rejection and skill test benchmarking without commercial software</p>
+</div>
+<div class="flex items-center gap-2 font-label-mono text-xs text-text-muted">
+<span class="w-2 h-2 rounded-full bg-accent-green"></span>
+<span>100% Private • Local WASM &amp; Canvas Core</span>
+</div>
+</div>
+<!-- Utilities Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+<!-- Utility 1: Photo & Signature Resizer -->
+<div class="bg-surface-card rounded-xl p-6 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">photo_size_select_large</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Photo &amp; Signature Resizer</h3>
+<p class="font-body-sm text-body-sm text-text-muted">Strict KB &amp; DPI compliance for SSC/UPSC</p>
+</div>
+</div>
+<!-- Drop Area -->
+<div class="bg-surface-container-low rounded-xl p-6 text-center cursor-pointer hover:bg-surface-container transition-colors mb-4" id="dropZone">
+<span class="material-symbols-outlined text-outline text-[36px] mb-1">cloud_upload</span>
+<p class="font-title-md text-body-sm font-semibold text-on-surface">Click to select or drag photo / signature</p>
+<p class="font-body-sm text-xs text-text-muted mt-1">JPEG, JPG, PNG up to 10 MB</p>
+</div>
+<!-- Presets -->
+<div class="mb-4">
+<label class="font-label-mono text-xs text-text-muted uppercase tracking-wider block mb-2">Commission Quick Preset</label>
+<div class="grid grid-cols-3 gap-2">
+<button class="px-2 py-1.5 rounded bg-surface-container text-on-surface font-label-mono text-xs font-semibold hover:bg-primary hover:text-on-primary transition-colors text-center" onclick="setPreset(50, '350x350')" type="button">
+                SSC (20-50 KB)
+              </button>
+<button class="px-2 py-1.5 rounded bg-surface-container text-on-surface font-label-mono text-xs font-semibold hover:bg-primary hover:text-on-primary transition-colors text-center" onclick="setPreset(100, '350x350')" type="button">
+                UPSC (350px)
+              </button>
+<button class="px-2 py-1.5 rounded bg-surface-container text-on-surface font-label-mono text-xs font-semibold hover:bg-primary hover:text-on-primary transition-colors text-center" onclick="setPreset(20, '140x60')" type="button">
+                IBPS Sign (10-20KB)
+              </button>
+</div>
+</div>
+<!-- Target Slider -->
+<div class="space-y-2 mb-4">
+<div class="flex justify-between font-label-mono text-xs">
+<span class="text-text-muted">Target Max Size:</span>
+<span class="font-bold text-primary" id="sliderValueText">45 KB</span>
+</div>
+<input class="w-full accent-primary h-2 bg-surface-container rounded-lg cursor-pointer" id="sizeSlider" max="200" min="10" oninput="updateSliderVal(this.value)" type="range" value="45"/>
+</div>
+<!-- HUD Telemetry Indicator -->
+<div class="p-3 rounded-lg bg-inverse-surface text-inverse-on-surface flex items-center justify-between font-label-mono text-xs">
+<span>Render Engine: Canvas2D</span>
+<span class="text-accent-green font-bold">Output: 300 DPI / 42.4 KB</span>
+</div>
+</div>
+<div class="pt-6">
+<button class="w-full py-2.5 px-4 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-title-md text-body-sm font-semibold transition-colors shadow-sm flex items-center justify-center gap-2" onclick="simulateResize()" type="button">
+<span class="material-symbols-outlined text-[18px]">crop_free</span>
+<span id="resizeBtnText">Process &amp; Download Exact JPEG</span>
+</button>
+</div>
+</div>
+<!-- Utility 2: SSC / CGL DEST Typing Test Simulator -->
+<div class="bg-surface-card rounded-xl p-6 shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">keyboard</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">SSC DEST Typing Simulator</h3>
+<p class="font-body-sm text-body-sm text-text-muted">Exact 2000 keystroke test engine</p>
+</div>
+</div>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-mono text-xs font-bold">15:00</span>
+</div>
+<!-- HUD Metrics Header -->
+<div class="grid grid-cols-3 gap-2 mb-4 text-center">
+<div class="p-2.5 rounded-lg bg-surface-container-low">
+<span class="font-label-mono text-xs text-text-muted block">Speed</span>
+<span class="font-label-hud text-label-hud font-bold text-primary" id="wpmMetric">36.4</span>
+<span class="font-label-mono text-[10px] text-text-muted">WPM</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low">
+<span class="font-label-mono text-xs text-text-muted block">Keystrokes</span>
+<span class="font-label-hud text-label-hud font-bold text-on-surface" id="keystrokesMetric">1,840</span>
+<span class="font-label-mono text-[10px] text-text-muted">/ 2,000 Target</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low">
+<span class="font-label-mono text-xs text-text-muted block">Error Rate</span>
+<span class="font-label-hud text-label-hud font-bold text-accent-green">1.2%</span>
+<span class="font-label-mono text-[10px] text-accent-green">PASS</span>
+</div>
+</div>
+<!-- Typing Exercise Sandbox -->
+<div class="space-y-2 mb-4">
+<div class="p-3 rounded-lg bg-surface-container text-on-surface-variant font-label-mono text-xs leading-relaxed select-none h-24 overflow-hidden">
+<span class="text-on-surface font-semibold bg-primary-fixed/50">India's balance of payments position remains resilient</span> despite geopolitical headwinds in crude oil transportation. The current account deficit narrowed substantially in the preceding quarter due to software service receipts...
+            </div>
+<textarea class="w-full p-2.5 rounded-lg bg-surface-card text-on-surface font-label-mono text-xs shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Type the text snippet here to test live speed..." rows="2"></textarea>
+</div>
+<!-- Mode Chips -->
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1 rounded bg-secondary-fixed text-on-secondary-fixed font-label-mono text-xs font-bold" type="button">CGL DEST</button>
+<button class="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-mono text-xs" type="button">CHSL LDC (35 WPM)</button>
+<button class="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-mono text-xs" type="button">Custom 5-Min</button>
+</div>
+</div>
+<div class="pt-6">
+<button class="w-full py-2.5 px-4 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-title-md text-body-sm font-semibold transition-colors shadow-sm flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">timer</span>
+<span>Launch Full-Screen Mock Test (15 Min)</span>
+</button>
+</div>
+</div>
+<!-- Utility 3: Official Age Eligibility Calculator -->
+<div class="bg-surface-card rounded-xl p-6 shadow-sm flex flex-col justify-between" id="ageCalculator">
+<div>
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">calculate</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md font-bold text-on-surface">Age Eligibility Calculator</h3>
+<p class="font-body-sm text-body-sm text-text-muted">UPSC CSE 2026 &amp; SSC CGL Cut-off Verification</p>
+</div>
+</div>
+<!-- Inputs -->
+<div class="space-y-3 mb-4">
+<div>
+<label class="font-label-mono text-xs text-text-muted uppercase tracking-wider block mb-1">Your Date of Birth</label>
+<input class="w-full p-2 rounded-lg bg-surface-container-low text-on-surface font-label-mono text-xs shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" id="dobInput" onchange="computeEligibility()" type="date" value="2000-03-24"/>
+</div>
+<div>
+<label class="font-label-mono text-xs text-text-muted uppercase tracking-wider block mb-1">Target Exam Cut-off Date</label>
+<select class="w-full p-2 rounded-lg bg-surface-container-low text-on-surface font-label-mono text-xs shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" id="cutoffSelect" onchange="computeEligibility()">
+<option value="2026-08-01">UPSC CSE 2026 (01 August 2026)</option>
+<option value="2026-08-01">SSC CGL 2026 (01 August 2026)</option>
+<option value="2026-07-01">IBPS PO 2026 (01 July 2026)</option>
+<option value="2026-01-01">RRB NTPC 2026 (01 January 2026)</option>
+</select>
+</div>
+</div>
+<!-- Category Relaxation Chips -->
+<div class="mb-4">
+<label class="font-label-mono text-xs text-text-muted uppercase tracking-wider block mb-1.5">Reservation Category</label>
+<div class="grid grid-cols-2 gap-2">
+<button class="p-1.5 rounded text-center font-label-mono text-xs bg-primary text-on-primary font-bold" id="catGen" onclick="setCategory('GEN')" type="button">
+                General (UR)
+              </button>
+<button class="p-1.5 rounded text-center font-label-mono text-xs bg-surface-container text-on-surface hover:bg-surface-container-high" id="catObc" onclick="setCategory('OBC')" type="button">
+                OBC (+3 Yrs)
+              </button>
+<button class="p-1.5 rounded text-center font-label-mono text-xs bg-surface-container text-on-surface hover:bg-surface-container-high" id="catScst" onclick="setCategory('SCST')" type="button">
+                SC / ST (+5 Yrs)
+              </button>
+<button class="p-1.5 rounded text-center font-label-mono text-xs bg-surface-container text-on-surface hover:bg-surface-container-high" id="catPwbd" onclick="setCategory('PWBD')" type="button">
+                PwBD (+10 Yrs)
+              </button>
+</div>
+</div>
+<!-- Calculated Output Card -->
+<div class="p-3.5 rounded-lg bg-surface-container-high flex flex-col gap-1" id="ageOutputCard">
+<span class="font-label-mono text-xs text-text-muted">Calculated Exact Age on Cut-off Date:</span>
+<span class="font-title-md text-title-md font-bold text-on-surface" id="calculatedAgeText">26 Yrs, 4 Mos, 8 Days</span>
+<div class="mt-1 flex items-center gap-1.5 text-accent-green font-label-mono text-xs font-bold">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span id="statusEligibility">Eligible for UPSC CSE (Att. 4 of 6 Remaining)</span>
+</div>
+</div>
+</div>
+<div class="pt-6">
+<button class="w-full py-2.5 px-4 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-md text-body-sm font-semibold transition-colors flex items-center justify-center gap-1.5" onclick="computeEligibility()" type="button">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Download Official Eligibility Matrix</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 4: Monthly Revision Magazine Download Hub -->
+<section class="w-full bg-surface-container py-14">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="bg-surface-card rounded-2xl p-6 sm:p-10 shadow-sm flex flex-col lg:flex-row items-center gap-10">
+<!-- 3D Book Mockup Visual -->
+<div class="w-full lg:w-5/12 flex justify-center">
+<div class="relative group">
+<div class="w-64 sm:w-72 h-96 rounded-xl bg-inverse-surface text-inverse-on-surface p-6 shadow-2xl flex flex-col justify-between transform -rotate-1 group-hover:rotate-0 transition-transform duration-300">
+<div class="space-y-2">
+<div class="flex items-center justify-between text-xs font-label-mono opacity-80">
+<span>THEHINDU.CLUB</span>
+<span class="text-secondary-fixed-dim">ISSUE #28</span>
+</div>
+<div class="h-0.5 w-12 bg-secondary-fixed"></div>
+<h3 class="font-headline-md text-headline-md text-white font-bold leading-tight pt-2">
+                  Monthly Editorial Digest
+                </h3>
+<p class="font-label-mono text-xs text-secondary-fixed-dim uppercase tracking-wider">
+                  September 2026 Edition
+                </p>
+</div>
+<!-- Magazine Cover Badge Details -->
+<div class="space-y-2.5 my-auto py-4 font-body-sm text-xs opacity-90">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-accent-green"></span>
+<span>Complete GS 1-4 Mains Mindmaps</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-accent-gold"></span>
+<span>250+ High-Yield Prelims MCQs</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span>PIB &amp; NITI Aayog Policy Decoders</span>
+</div>
+</div>
+<div class="pt-2 flex items-center justify-between text-xs font-label-mono opacity-70">
+<span>94 Pages • PDF format</span>
+<span>Verified Content</span>
+</div>
+</div>
+<div class="absolute -bottom-3 -right-3 w-64 sm:w-72 h-96 rounded-xl bg-surface-container-highest -z-10 transform rotate-3"></div>
+</div>
+</div>
+<!-- Magazine Description & Download CTAs -->
+<div class="w-full lg:w-7/12 space-y-6">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-secondary-fixed text-on-secondary-fixed font-badge-ui text-badge-ui uppercase">
+            Official Publication • Zero Commercial Ads
+          </div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface leading-tight">
+            The Hindu Club Monthly Digest: Comprehensive September 2026 Review
+          </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+            Consolidated by our editorial panel of former civil servants and subject matter specialists. Every major broadsheet analysis, government gazette update, and policy whitepaper distilled into crisp 250-word mains frameworks with preliminary factual anchors.
+          </p>
+<!-- Key Feature Pillars -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0">task_alt</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Complete GS 1, 2, 3 &amp; 4 Syllabus Tagging</span>
+</div>
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0">task_alt</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">250+ Rapid-Fire Prelims Questions with Explanations</span>
+</div>
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0">task_alt</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Cabinet Decisions &amp; Parliamentary Acts Decoded</span>
+</div>
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0">task_alt</span>
+<span class="font-body-sm text-body-sm text-on-surface font-medium">Full Color Data Charts &amp; Supreme Court Case Laws</span>
+</div>
+</div>
+<!-- Social Proof Counter & Buttons -->
+<div class="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+<a class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-title-md text-title-md font-bold transition-colors shadow-md" href="#">
+<span class="material-symbols-outlined text-[20px]">download</span>
+<span>Download Free 94-Page PDF (18 MB)</span>
+</a>
+<a class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-title-md text-body-sm font-semibold transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">menu_book</span>
+<span>Read Online in Interactive Flipbook</span>
+</a>
+</div>
+<div class="flex items-center gap-2 text-xs font-label-mono text-text-muted">
+<span class="material-symbols-outlined text-accent-green text-[16px]">verified</span>
+<span>Downloaded by 48,290+ Aspirants across Delhi, Bengaluru, Hyderabad, and Chennai centers</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Section 5: High-CTR Sponsored & Recommended Literature Grid -->
+<section class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+<!-- Sponsored edtech banner -->
+<div class="rounded-2xl bg-gradient-to-r from-tertiary via-primary to-secondary text-white p-6 sm:p-8 shadow-md mb-12 flex flex-col lg:flex-row items-center justify-between gap-6">
+<div class="space-y-2">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-white/20 text-white font-badge-ui text-badge-ui uppercase">
+            Sponsored Aspirant Partner
+          </span>
+<span class="font-label-mono text-xs opacity-80">Testbook Pass Pro</span>
+</div>
+<h3 class="font-headline-md text-headline-md font-bold leading-tight">
+          Ace Tier-1 &amp; Tier-2 Exams: 50,000+ Mock Tests &amp; PYQ Solutions
+        </h3>
+<p class="font-body-md text-body-md opacity-90">
+          Real exam simulation matching TCS interface for SSC CGL, Railways NTPC, and IBPS PO.
+        </p>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-3 shrink-0">
+<div class="px-3.5 py-2 rounded-lg bg-white/10 backdrop-blur-md text-center font-label-mono text-xs">
+          Use Code: <span class="font-bold text-accent-gold">HINDUCLUB</span> for 15% OFF
+        </div>
+<a class="px-5 py-3 rounded-lg bg-white text-on-surface font-title-md text-body-sm font-bold shadow hover:bg-surface-bright transition-colors whitespace-nowrap" href="#">
+          Claim Pass Pro Offer →
+        </a>
+</div>
+</div>
+<!-- Essential Reference Books Recommendation Strip -->
+<div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface font-bold uppercase tracking-wide">
+            UPSC CSE 2026 Standard Syllabus Compendium (Amazon Verified)
+          </h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Standard texts recommended by Dr. Sundaram and the editorial board</p>
+</div>
+<span class="font-label-mono text-xs text-text-muted">Direct Publisher Links</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Book 1: Indian Polity -->
+<div class="bg-surface-card rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow flex items-center gap-4">
+<div class="w-16 h-20 bg-surface-container flex items-center justify-center rounded text-primary shrink-0">
+<span class="material-symbols-outlined text-[32px]">menu_book</span>
+</div>
+<div class="flex-1 min-w-0">
+<span class="font-badge-ui text-[10px] text-text-muted uppercase tracking-wider block">GS-II Core Text</span>
+<h4 class="font-title-md text-body-sm font-bold text-on-surface truncate">Indian Polity (7th Edition)</h4>
+<span class="font-body-sm text-xs text-text-muted block">M. Laxmikanth • McGraw Hill</span>
+<div class="mt-2 flex items-center justify-between">
+<span class="font-label-mono text-xs font-bold text-primary">₹749</span>
+<a class="px-2.5 py-1 rounded bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface font-body-sm text-xs font-semibold transition-colors flex items-center gap-1" href="https://amazon.in" target="_blank">
+<span>Buy Amazon</span>
+<span class="material-symbols-outlined text-[13px]">open_in_new</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Book 2: Indian Economy -->
+<div class="bg-surface-card rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow flex items-center gap-4">
+<div class="w-16 h-20 bg-surface-container flex items-center justify-center rounded text-primary shrink-0">
+<span class="material-symbols-outlined text-[32px]">analytics</span>
+</div>
+<div class="flex-1 min-w-0">
+<span class="font-badge-ui text-[10px] text-text-muted uppercase tracking-wider block">GS-III Core Text</span>
+<h4 class="font-title-md text-body-sm font-bold text-on-surface truncate">Indian Economy (15th Edition)</h4>
+<span class="font-body-sm text-xs text-text-muted block">Ramesh Singh • McGraw Hill</span>
+<div class="mt-2 flex items-center justify-between">
+<span class="font-label-mono text-xs font-bold text-primary">₹680</span>
+<a class="px-2.5 py-1 rounded bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface font-body-sm text-xs font-semibold transition-colors flex items-center gap-1" href="https://amazon.in" target="_blank">
+<span>Buy Amazon</span>
+<span class="material-symbols-outlined text-[13px]">open_in_new</span>
+</a>
+</div>
+</div>
+</div>
+<!-- Book 3: Environment -->
+<div class="bg-surface-card rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow flex items-center gap-4">
+<div class="w-16 h-20 bg-surface-container flex items-center justify-center rounded text-primary shrink-0">
+<span class="material-symbols-outlined text-[32px]">eco</span>
+</div>
+<div class="flex-1 min-w-0">
+<span class="font-badge-ui text-[10px] text-text-muted uppercase tracking-wider block">GS-III Biodiversity</span>
+<h4 class="font-title-md text-body-sm font-bold text-on-surface truncate">Environment (9th Revised Ed.)</h4>
+<span class="font-body-sm text-xs text-text-muted block">Shankar IAS Academy</span>
+<div class="mt-2 flex items-center justify-between">
+<span class="font-label-mono text-xs font-bold text-primary">₹440</span>
+<a class="px-2.5 py-1 rounded bg-surface-container hover:bg-primary hover:text-on-primary text-on-surface font-body-sm text-xs font-semibold transition-colors flex items-center gap-1" href="https://amazon.in" target="_blank">
+<span>Buy Amazon</span>
+<span class="material-symbols-outlined text-[13px]">open_in_new</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Utility Logic -->
+<script>
+    function copyMainsQuestion() {
+      const qText = document.getElementById('mainsQuestionText').innerText;
+      navigator.clipboard.writeText(qText).then(() => {
+        const textElem = document.getElementById('copyText');
+        const iconElem = document.getElementById('copyIcon');
+        textElem.innerText = 'Copied to Clipboard!';
+        iconElem.innerText = 'check';
+        setTimeout(() => {
+          textElem.innerText = 'Copy Prompt';
+          iconElem.innerText = 'content_copy';
+        }, 2500);
+      });
+    }
+
+    function scrollAndFocusTool(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('ring-2', 'ring-primary');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-primary'), 2000);
+      }
+    }
+
+    function updateSliderVal(val) {
+      document.getElementById('sliderValueText').innerText = val + ' KB';
+    }
+
+    function setPreset(kb, dim) {
+      document.getElementById('sizeSlider').value = kb;
+      updateSliderVal(kb);
+    }
+
+    function simulateResize() {
+      const btn = document.getElementById('resizeBtnText');
+      const orig = btn.innerText;
+      btn.innerText = 'Processing Canvas Pixels...';
+      setTimeout(() => {
+        btn.innerText = '✓ Download Ready: 42.1 KB';
+        setTimeout(() => { btn.innerText = orig; }, 3000);
+      }, 700);
+    }
+
+    let selectedCategory = 'GEN';
+    function setCategory(cat) {
+      selectedCategory = cat;
+      ['catGen', 'catObc', 'catScst', 'catPwbd'].forEach(id => {
+        const btn = document.getElementById(id);
+        btn.className = 'p-1.5 rounded text-center font-label-mono text-xs bg-surface-container text-on-surface hover:bg-surface-container-high';
+      });
+
+      const activeMap = {
+        'GEN': 'catGen',
+        'OBC': 'catObc',
+        'SCST': 'catScst',
+        'PWBD': 'catPwbd'
+      };
+      const activeBtn = document.getElementById(activeMap[cat]);
+      if (activeBtn) {
+        activeBtn.className = 'p-1.5 rounded text-center font-label-mono text-xs bg-primary text-on-primary font-bold';
+      }
+      computeEligibility();
+    }
+
+    function computeEligibility() {
+      const dobVal = document.getElementById('dobInput').value;
+      const cutoffVal = document.getElementById('cutoffSelect').value;
+      if (!dobVal || !cutoffVal) return;
+
+      const dob = new Date(dobVal);
+      const cutoff = new Date(cutoffVal);
+
+      let years = cutoff.getFullYear() - dob.getFullYear();
+      let months = cutoff.getMonth() - dob.getMonth();
+      let days = cutoff.getDate() - dob.getDate();
+
+      if (days < 0) {
+        months--;
+        days += 30;
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+
+      document.getElementById('calculatedAgeText').innerText = `${years} Yrs, ${months} Mos, ${days} Days`;
+      
+      let maxAge = 32;
+      if (selectedCategory === 'OBC') maxAge = 35;
+      if (selectedCategory === 'SCST') maxAge = 37;
+      if (selectedCategory === 'PWBD') maxAge = 42;
+
+      const statusEl = document.getElementById('statusEligibility');
+      if (years >= 21 && years <= maxAge) {
+        statusEl.className = 'text-accent-green font-label-mono text-xs font-bold';
+        statusEl.innerText = `Eligible for Target Exam (Max Cap: ${maxAge} Yrs)`;
+      } else if (years < 21) {
+        statusEl.className = 'text-accent-gold font-label-mono text-xs font-bold';
+        statusEl.innerText = `Under-age (Minimum 21 Yrs Required on Cut-off)`;
+      } else {
+        statusEl.className = 'text-accent-red font-label-mono text-xs font-bold';
+        statusEl.innerText = `Age limit exceeded for ${selectedCategory} category (Max ${maxAge} Yrs)`;
+      }
+    }
+  </script>
+</div></main><footer class="w-full bg-surface-card border-t border-border-subtle mt-16"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-border-subtle"><div class="space-y-3"><div class="flex items-center gap-2"><img alt="TheHindu.Club Logo" class="h-6 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1_q_19XRLiZ5mhgamR9UvqWZuhRJSCsl-e64DHvRDasRoYszukLgA_L_e48P8b1AuNeb28y078ZeQOsk36VVwTRvW9ZafAXbbM6-h4Bbkesp2mPeVtiQgUrn9gMDvpVwaTznzr1z34mdAkim4rxCLLqjid2OfcV1TH1uO6EKlvxp4h5xQcdcC8fArdxggKNJa4yvVMDXTS5dQCE5eHsb0ZyWleEDDpHWkzYI3bUofJJUs2W_7yCSe"/><span class="font-headline-sm text-headline-sm text-on-surface">TheHindu.Club</span></div><p class="font-body-sm text-body-sm text-on-surface-variant">The non-commercial broadsheet analysis portal engineered for UPSC CSE, State PCS, SSC CGL, and Banking aspirants. Dedicated to high-speed current affairs and editorial deconstruction.</p><div class="pt-2"><span class="inline-block px-2.5 py-1 bg-surface-container text-on-surface-variant font-label-mono text-xs rounded">UPSC CSE 2026 Cycle</span></div></div><div><h3 class="font-title-md text-title-md text-on-surface mb-3 uppercase tracking-wide text-xs">Editorials by GS Paper</h3><ul class="space-y-2 font-body-sm text-body-sm text-on-surface-variant"><li><a class="hover:text-primary transition-colors" href="#">GS Paper I: Heritage, History, Geography</a></li><li><a class="hover:text-primary transition-colors" href="#">GS Paper II: Governance, Polity, IR</a></li><li><a class="hover:text-primary transition-colors" href="#">GS Paper III: Economy, Environment, Security</a></li><li><a class="hover:text-primary transition-colors" href="#">GS Paper IV: Ethics, Integrity, Aptitude</a></li><li><a class="hover:text-primary transition-colors" href="#">Daily Mains Answer Frameworks</a></li></ul></div><div><h3 class="font-title-md text-title-md text-on-surface mb-3 uppercase tracking-wide text-xs">Active Vacancies by Commission</h3><ul class="space-y-2 font-body-sm text-body-sm text-on-surface-variant"><li><a class="hover:text-primary transition-colors" href="#">UPSC Civil Services / IFS</a></li><li><a class="hover:text-primary transition-colors" href="#">SSC CGL, CHSL &amp; CPO</a></li><li><a class="hover:text-primary transition-colors" href="#">IBPS PO / Clerk / Specialist</a></li><li><a class="hover:text-primary transition-colors" href="#">Indian Railways RRB NTPC</a></li><li><a class="hover:text-primary transition-colors" href="#">State Public Service Commissions</a></li></ul></div><div><h3 class="font-title-md text-title-md text-on-surface mb-3 uppercase tracking-wide text-xs">Free Aspirant Utilities</h3><ul class="space-y-2 font-body-sm text-body-sm text-on-surface-variant"><li><a class="hover:text-primary transition-colors" href="#">Photo &amp; Signature Resizer (Client-side)</a></li><li><a class="hover:text-primary transition-colors" href="#">Live Typing Speed Test (WPM / Accuracy)</a></li><li><a class="hover:text-primary transition-colors" href="#">Official Age Eligibility Calculator</a></li><li><a class="hover:text-primary transition-colors" href="#">Monthly Editorial Compilations (PDF)</a></li><li><a class="hover:text-primary transition-colors" href="#">Mains Question Copy Pad</a></li></ul></div></div><div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 font-body-sm text-body-sm text-on-surface-variant"><div>© 2026 TheHindu.Club. Educational research and editorial analysis repository. All rights reserved.</div><div class="flex items-center gap-6"><a class="hover:text-on-surface transition-colors" href="#">Disclaimer &amp; Academic Use</a><a class="hover:text-on-surface transition-colors" href="#">Privacy Policy</a><a class="hover:text-on-surface transition-colors" href="#">Syllabus Terms</a><a class="inline-flex items-center gap-1 text-telegram-blue hover:underline font-semibold" href="https://t.me/thehindubackups" target="_blank"><span class="material-symbols-outlined text-[16px]">send</span>Telegram Channel</a></div></div></div></footer><aside class="fixed bottom-4 right-4 z-40"><a class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-telegram-blue text-on-primary shadow-lg hover:brightness-105 transition-all text-body-sm font-semibold" href="https://t.me/thehindubackups" target="_blank"><span class="material-symbols-outlined text-[20px]">send</span><span>Join Daily Alerts</span></a></aside></body></html>

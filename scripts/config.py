@@ -1,0 +1,123 @@
+"""
+TheHindu.Club Automation - Configuration
+==========================================
+All API keys and settings are loaded from environment variables.
+NEVER hardcode secrets in this file.
+
+Setup:
+  1. Copy .env.example to .env
+  2. Fill in your API keys
+  3. The scripts will load from .env automatically
+"""
+
+import os
+import sys
+from pathlib import Path
+
+# Ensure UTF-8 output across all scripts on Windows
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
+
+# ---------------------------------------------------------------------------
+# Load .env file if present (for local development)
+# ---------------------------------------------------------------------------
+_env_path = Path(__file__).resolve().parent.parent / ".env"
+if _env_path.exists():
+    with open(_env_path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                key, _, value = line.partition("=")
+                os.environ.setdefault(key.strip(), value.strip())
+
+
+# ---------------------------------------------------------------------------
+# Platform Configuration ('wordpress' or 'blogger')
+# ---------------------------------------------------------------------------
+PUBLISH_PLATFORM = os.environ.get("PUBLISH_PLATFORM", "wordpress").lower()
+
+# WordPress REST API Settings
+WP_URL = os.environ.get("WP_URL", "https://www.thehindu.club")
+WP_USERNAME = os.environ.get("WP_USERNAME", "")
+WP_APP_PASSWORD = os.environ.get("WP_APP_PASSWORD", "")
+
+# Blogger Settings (Legacy / Fallback)
+BLOG_ID = os.environ.get("BLOG_ID", "3693692115809557890")
+BLOG_URL = os.environ.get("BLOG_URL", "https://www.thehindu.club")
+BLOG_FEED_URL = f"{BLOG_URL}/feeds/posts/default"
+
+# ---------------------------------------------------------------------------
+# Google / Gemini API
+# ---------------------------------------------------------------------------
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
+
+# Path to the OAuth2 credentials JSON downloaded from Google Cloud Console
+CREDENTIALS_FILE = os.environ.get(
+    "GOOGLE_CREDENTIALS_FILE",
+    str(Path(__file__).resolve().parent.parent / "credentials.json"),
+)
+
+# Token file is auto-generated after first OAuth2 flow
+TOKEN_FILE = os.environ.get(
+    "GOOGLE_TOKEN_FILE",
+    str(Path(__file__).resolve().parent.parent / "token.pickle"),
+)
+
+# OAuth2 scopes needed for Blogger
+BLOGGER_SCOPES = ["https://www.googleapis.com/auth/blogger"]
+
+# ---------------------------------------------------------------------------
+# Telegram Bot
+# ---------------------------------------------------------------------------
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_CHANNEL_ID = os.environ.get("TELEGRAM_CHANNEL_ID", "@thehindubackups")
+
+# ---------------------------------------------------------------------------
+# Affiliate Links
+# ---------------------------------------------------------------------------
+AMAZON_AFFILIATE_TAG = os.environ.get("AMAZON_AFFILIATE_TAG", "thehinduclub-21")
+TESTBOOK_AFFILIATE_URL = os.environ.get(
+    "TESTBOOK_AFFILIATE_URL",
+    "https://testbook.com/?ref=thehinduclub",
+)
+CUELINKS_ID = os.environ.get("CUELINKS_ID", "")
+
+# ---------------------------------------------------------------------------
+# Content Settings
+# ---------------------------------------------------------------------------
+# Gemini model to use for content generation
+GEMINI_MODEL = "gemini-2.0-flash"
+
+# Maximum posts per day (to avoid Blogger API rate limits)
+MAX_POSTS_PER_DAY = 3
+
+# Post labels/tags
+DEFAULT_LABELS = ["Daily Current Affairs", "CURRENT AFFAIRS", "For UPSC IAS Preparation"]
+EDITORIAL_LABELS = ["The Hindu Analysis", "UPSC Daily Dose", "For UPSC IAS Preparation"]
+NOTIFICATION_LABELS = ["Government Job", "Result"]
+
+# ---------------------------------------------------------------------------
+# Book Affiliate Links (Amazon)
+# These are the most commonly recommended UPSC books.
+# Each key is a keyword; if it appears in content, we link to the Amazon page.
+# ---------------------------------------------------------------------------
+BOOK_AFFILIATE_LINKS = {
+    "Laxmikant": f"https://www.amazon.in/dp/9355324413?tag={AMAZON_AFFILIATE_TAG}",
+    "Indian Polity": f"https://www.amazon.in/dp/9355324413?tag={AMAZON_AFFILIATE_TAG}",
+    "Spectrum": f"https://www.amazon.in/dp/9355324512?tag={AMAZON_AFFILIATE_TAG}",
+    "Modern India": f"https://www.amazon.in/dp/9355324512?tag={AMAZON_AFFILIATE_TAG}",
+    "Ramesh Singh": f"https://www.amazon.in/dp/9355324444?tag={AMAZON_AFFILIATE_TAG}",
+    "Indian Economy": f"https://www.amazon.in/dp/9355324444?tag={AMAZON_AFFILIATE_TAG}",
+    "Shankar IAS": f"https://www.amazon.in/dp/9352534832?tag={AMAZON_AFFILIATE_TAG}",
+    "Environment": f"https://www.amazon.in/dp/9352534832?tag={AMAZON_AFFILIATE_TAG}",
+    "Bipan Chandra": f"https://www.amazon.in/dp/8125036881?tag={AMAZON_AFFILIATE_TAG}",
+    "NCERT": f"https://www.amazon.in/s?k=NCERT+books+UPSC&tag={AMAZON_AFFILIATE_TAG}",
+    "Sriram IAS": f"https://www.amazon.in/s?k=Sriram+IAS+economy&tag={AMAZON_AFFILIATE_TAG}",
+}
+
+# ---------------------------------------------------------------------------
+# File tracking (to avoid duplicate Telegram shares)
+# ---------------------------------------------------------------------------
+SENT_POSTS_FILE = str(Path(__file__).resolve().parent.parent / "sent_posts.txt")

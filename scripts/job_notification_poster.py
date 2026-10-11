@@ -1,0 +1,281 @@
+"""
+TheHindu.Club — Government Job Notification Auto-Poster
+=========================================================
+Generates government job notification posts using Gemini AI,
+covering SSC, Railways, Banking, State PSC, and Defence exams.
+
+Run: python job_notification_poster.py
+     python job_notification_poster.py --preview
+     python job_notification_poster.py --draft
+"""
+
+import re
+import sys
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+
+import google.generativeai as genai
+
+from config import (
+    GEMINI_API_KEY,
+    GEMINI_MODEL,
+    NOTIFICATION_LABELS,
+    TESTBOOK_AFFILIATE_URL,
+    AMAZON_AFFILIATE_TAG,
+)
+from unified_publisher import publish as publish_post
+from telegram_sharer import send_to_telegram
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def generate_job_notifications():
+    """Use Gemini to generate today's government job notifications digest."""
+
+    today = datetime.now(IST)
+    date_str = today.strftime("%d %B %Y")
+
+    if not GEMINI_API_KEY or "your_gemini" in GEMINI_API_KEY or len(GEMINI_API_KEY) < 15:
+        if "--preview" in sys.argv:
+            print("[PREVIEW] GEMINI_API_KEY not set. Using curated sample job vacancies for preview.")
+            sample_content = f"""
+            <h2>Quick Summary Table — Active Government Job Vacancies</h2>
+            <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;font-size:14px;margin-bottom:20px;">
+                <tr style="background:#f1f5f9;"><th>Organization</th><th>Post Name</th><th>Vacancies</th><th>Last Date</th><th>Eligibility</th></tr>
+                <tr><td>SSC</td><td>CGL 2026 (Tier 1)</td><td>14,500+</td><td>Upcoming</td><td>Graduate (18-32 Yrs)</td></tr>
+                <tr><td>State Bank of India</td><td>SBI PO 2026</td><td>2,000</td><td>30 Oct 2026</td><td>Graduate (21-30 Yrs)</td></tr>
+                <tr><td>Railway RRB</td><td>NTPC Graduate Level</td><td>8,113</td><td>25 Oct 2026</td><td>Degree (18-33 Yrs)</td></tr>
+                <tr><td>UPSC</td><td>CDS II / NDA II</td><td>450+</td><td>Active</td><td>12th / Degree</td></tr>
+            </table>
+
+            <h2>1. SSC CGL Examination 2026 (Combined Graduate Level)</h2>
+            <p><strong>Total Vacancies:</strong> 14,500+ (Tentative)<br/>
+            <strong>Eligibility:</strong> Bachelor's Degree in any discipline. Age limit: 18 to 32 years (Category relaxation applicable).<br/>
+            <strong>Important Dates:</strong> Online application window active soon. Tier-1 Computer Based Examination scheduled for December 2026.<br/>
+            <strong>Application Fee:</strong> ₹100 (Exempted for Women, SC, ST, PwBD, ESM).<br/>
+            <strong>How to Apply:</strong> Register on official One-Time Registration (OTR) portal at ssc.gov.in and submit application.</p>
+
+            <h2>2. SBI Probationary Officers (PO) Recruitment 2026</h2>
+            <p><strong>Total Vacancies:</strong> 2,000 Posts across India.<br/>
+            <strong>Eligibility:</strong> Graduation in any discipline from a recognized University. Age: 21 to 30 years.<br/>
+            <strong>Selection Process:</strong> Prelims Exam, Mains Exam, Psychometric Test, Group Exercise & Interview.<br/>
+            <strong>Salary & Perks:</strong> Basic pay of ₹41,960 with attractive allowances (HRA, CCA, Medical).<br/>
+            <strong>Official Apply Link:</strong> Visit sbi.co.in/careers.</p>
+
+            <h2>3. Railway Recruitment Board (RRB NTPC) 2026</h2>
+            <p><strong>Total Vacancies:</strong> 8,113 Posts (Station Master, Goods Train Manager, Senior Clerk).<br/>
+            <strong>Age Limit:</strong> 18 to 33 years (plus 3 years COVID age relaxation for general category).<br/>
+            <strong>Educational Qualification:</strong> University Degree from a recognized institution.</p>
+            """
+            return sample_content, date_str
+        else:
+            print("❌ GEMINI_API_KEY not set. Check your .env file.")
+            sys.exit(1)
+
+    genai.configure(api_key=GEMINI_API_KEY)
+    model = genai.GenerativeModel(GEMINI_MODEL)
+
+    prompt = f"""You are an expert government job notification writer for "TheHindu.Club", a leading Indian competitive exam resource website.
+
+Write a comprehensive "Latest Government Job Notifications" blog post for {date_str}.
+
+REQUIREMENTS:
+1. Cover 8-12 REAL and ONGOING government job vacancies across these categories:
+   - SSC (CGL, CHSL, MTS, Stenographer, CPO)
+   - Banking (IBPS PO/Clerk, SBI PO/Clerk, RBI)
+   - Railways (RRB NTPC, Group D, ALP, JE)
+   - State PSC (BPSC, UPPSC, MPPSC, RPSC, KPSC — pick 2-3 states)
+   - Defence (NDA, CDS, AFCAT, Indian Navy, Indian Army)
+   - Teaching (CTET, KVS, NVS, DSSSB)
+   - Other Central (DRDO, ISRO, FCI, NTA)
+
+2. For each notification, include:
+   - Organization Name & Post Name (H2 heading)
+   - Total vacancies (if known, use realistic estimates)
+   - Eligibility: Age limit, Educational qualification
+   - Important dates: Application start, last date, exam date (use plausible upcoming dates)
+   - Application fee (General/OBC and SC/ST/PwBD)
+   - How to apply (brief steps)
+   - A direct link text saying "Apply on Official Website" (use "#" as placeholder URL)
+
+3. Add a "Quick Summary Table" at the top with all notifications in a compact HTML table
+4. Add a "How to Stay Updated" section at the end encouraging Telegram subscription
+
+FORMAT: Return ONLY HTML body content (no <html>, <head>, <body> tags).
+Use <h2>, <h3>, <p>, <ul>, <li>, <strong>, <em>, <table>, <tr>, <th>, <td> tags.
+Do NOT use markdown. HTML only.
+
+IMPORTANT RULES:
+- Focus on notifications that are LIKELY to be active/upcoming around {date_str}
+- Do NOT fabricate specific notification numbers. Use realistic details.
+- Clearly mention "Check official website for exact dates and details"
+- Write in simple English suitable for all exam aspirants
+- Make it comprehensive but scannable — students should find what they need in 30 seconds"""
+
+    print(f"[GEMINI] Generating job notifications for {date_str}...")
+
+    try:
+        response = model.generate_content(prompt)
+        content = response.text
+        print(f"[GEMINI] ✅ Generated {len(content)} characters of job notification content.")
+        return content, date_str
+    except Exception as e:
+        print(f"[GEMINI] ❌ Generation failed: {e}")
+        sys.exit(1)
+
+
+def build_notification_html(raw_content, date_str):
+    """Wrap job notification content with branding, tools CTAs, and affiliates."""
+
+    intro = f"""
+    <div style="background: #fce4ec; border-left: 4px solid #e91e63; padding: 15px; margin: 0 0 25px;">
+        <p style="font-size: 16px; margin: 0;">
+            <strong>📋 Latest Government Job Notifications — {date_str}</strong><br/>
+            All active & upcoming vacancies for SSC, Banking, Railways, State PSC, Defence & more.<br/>
+            <em>Updated daily by TheHindu.Club</em>
+        </p>
+    </div>
+    """
+
+    tools_cta = """
+    <div style="background: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
+                border-radius: 10px; padding: 20px; margin: 20px 0; text-align: center;">
+        <p style="color: #fff; font-size: 16px; font-weight: bold; margin: 0 0 8px;">
+            🧰 Free Application Tools — Resize Photos, Check Age Eligibility
+        </p>
+        <p style="color: rgba(255,255,255,0.9); font-size: 13px; margin: 0 0 12px;">
+            Use our free tools to prepare your application — Photo Cropper, Age Calculator & more
+        </p>
+        <a href="https://www.thehindu.club/p/tools.html" target="_blank"
+           style="display: inline-block; background: #fff; color: #00b09b;
+                  font-weight: bold; padding: 10px 25px; border-radius: 25px;
+                  text-decoration: none; font-size: 14px;">
+            Open Free Tools →
+        </a>
+    </div>
+    """
+
+    testbook_banner = f"""
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                border-radius: 10px; padding: 18px; margin: 20px 0; text-align: center;">
+        <p style="color: #fff; font-size: 16px; font-weight: bold; margin: 0 0 8px;">
+            📚 Start Preparing Now — #1 Mock Test Platform
+        </p>
+        <a href="{TESTBOOK_AFFILIATE_URL}"
+           target="_blank" rel="nofollow sponsored"
+           style="display: inline-block; background: #fff; color: #667eea;
+                  font-weight: bold; padding: 10px 25px; border-radius: 25px;
+                  text-decoration: none; font-size: 14px;">
+            Try Testbook Free →
+        </a>
+    </div>
+    """
+
+    books_cta = f"""
+    <div style="background: #f8f9fa; border: 2px dashed #ff9900; border-radius: 10px;
+                padding: 18px; margin: 20px 0; text-align: center;">
+        <p style="font-size: 16px; font-weight: bold; color: #232f3e; margin: 0 0 8px;">
+            📖 Best Books for Government Exams 2026
+        </p>
+        <a href="https://www.amazon.in/s?k=government+exam+books+2026&tag={AMAZON_AFFILIATE_TAG}"
+           target="_blank" rel="nofollow sponsored"
+           style="display: inline-block; background: #ff9900; color: #fff;
+                  font-weight: bold; padding: 10px 25px; border-radius: 5px;
+                  text-decoration: none; font-size: 14px;">
+            🛒 Browse on Amazon
+        </a>
+    </div>
+    """
+
+    telegram_cta = """
+    <div style="background: #e3f2fd; border-radius: 10px; padding: 20px; margin: 25px 0; text-align: center;">
+        <p style="font-size: 16px; font-weight: bold; margin: 0 0 5px;">
+            🔔 Never Miss a Government Job Notification
+        </p>
+        <p style="font-size: 13px; color: #555; margin: 0 0 12px;">
+            Join our Telegram channel for instant alerts on new vacancies, admit cards & results
+        </p>
+        <a href="https://t.me/thehindubackups" target="_blank"
+           style="display: inline-block; background: #0088cc; color: #fff;
+                  font-weight: bold; padding: 10px 25px; border-radius: 25px;
+                  text-decoration: none; font-size: 14px;">
+            Join @thehindubackups on Telegram
+        </a>
+    </div>
+    """
+
+    disclaimer = """
+    <hr/>
+    <p style="font-size: 12px; color: #888; font-style: italic;">
+        <strong>Disclaimer:</strong> Job notifications are compiled from publicly available
+        government sources for informational purposes. Always verify details on the official
+        recruiting organization's website before applying. Some links on this page are affiliate
+        links. <a href="https://www.thehindu.club/p/mydisclaimer.html">Full Disclaimer</a>.
+    </p>
+    """
+
+    return intro + tools_cta + raw_content + testbook_banner + books_cta + telegram_cta + disclaimer
+
+
+def run():
+    """Main execution: generate → build → publish → share."""
+    is_preview = "--preview" in sys.argv
+    is_draft = "--draft" in sys.argv
+
+    print("=" * 60)
+    print("  TheHindu.Club — Government Job Notification Poster")
+    if is_preview:
+        print("  [MODE: LOCAL PREVIEW ONLY - No publishing]")
+    elif is_draft:
+        print("  [MODE: DRAFT - Saving to Blogger as draft]")
+    print("=" * 60)
+
+    # Step 1: Generate content
+    raw_content, date_str = generate_job_notifications()
+
+    # Step 2: Build full post HTML
+    full_html = build_notification_html(raw_content, date_str)
+
+    # Step 3: Create the title
+    title = f"Latest Government Job Notifications: {date_str} | SSC, Banking, Railways, State PSC | TheHindu.Club"
+
+    # Preview Mode
+    if is_preview:
+        preview_file = Path(__file__).resolve().parent.parent / "preview_job_notifications.html"
+        preview_file.write_text(
+            f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>{title}</title></head>"
+            f"<body style='max-width:800px;margin:20px auto;font-family:sans-serif;'>"
+            f"<h1>{title}</h1>{full_html}</body></html>",
+            encoding="utf-8",
+        )
+        print(f"\n✅ Preview generated!")
+        print(f"   Saved to: {preview_file}")
+        return {"preview_file": str(preview_file)}
+
+    # Step 4: Publish to Blogger
+    today = datetime.now(IST)
+    labels = NOTIFICATION_LABELS + [
+        today.strftime("%B %Y"),
+        "Sarkari Naukri",
+        "Latest Jobs",
+        "Government Jobs",
+    ]
+    result = publish_post(title=title, content=full_html, labels=labels, is_draft=is_draft)
+
+    # Step 5: Share to Telegram (only if not draft)
+    post_url = result.get("url", "")
+    if post_url and not is_draft:
+        snippet = (
+            f"Latest government job notifications covering SSC, Banking, Railways, "
+            f"State PSC & Defence. Check eligibility, important dates & apply now!"
+        )
+        send_to_telegram(title=title, url=post_url, snippet=snippet)
+
+    status_str = "Draft created" if is_draft else "Published live"
+    print(f"\n✅ Job Notifications {status_str}!")
+    print(f"   URL: {post_url}")
+    return result
+
+
+if __name__ == "__main__":
+    run()

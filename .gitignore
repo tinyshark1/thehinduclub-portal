@@ -1,0 +1,9 @@
+# Secrets - never commit
+.env
+credentials.json
+token.pickle
+sent_posts.txt
+__pycache__/
+*.pyc
+preview_*.html
+debug.log
