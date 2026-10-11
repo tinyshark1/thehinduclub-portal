@@ -145,7 +145,7 @@ def generate_text(prompt: str, system_prompt: str = "") -> str:
 
     # 4. GOOGLE GEMINI
     elif provider in ("gemini", "google"):
-        candidate_models = ["gemini-2.5-flash", "gemini-1.5-flash"]
+        candidate_models = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-1.5-flash"]
         if AI_MODEL and AI_MODEL != "default":
             candidate_models.insert(0, AI_MODEL)
 
@@ -207,7 +207,7 @@ def generate_text(prompt: str, system_prompt: str = "") -> str:
         if GEMINI_API_KEY:
             print("[AI ENGINE] ⚡ OpenRouter requires account top-up. Seamlessly switching to Google Gemini...")
             full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
-            for m in ["gemini-2.5-flash", "gemini-1.5-flash"]:
+            for m in ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-1.5-flash"]:
                 try:
                     import google.generativeai as genai
                     genai.configure(api_key=GEMINI_API_KEY)
