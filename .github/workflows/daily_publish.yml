@@ -43,16 +43,30 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      PUBLISH_PLATFORM: ${{ secrets.PUBLISH_PLATFORM || 'wordpress' }}
-      WP_URL: ${{ secrets.WP_URL || 'https://www.thehindu.club' }}
+      PUBLISH_PLATFORM: ${{ secrets.PUBLISH_PLATFORM != '' && secrets.PUBLISH_PLATFORM || 'wordpress' }}
+      WP_URL: ${{ secrets.WP_URL != '' && secrets.WP_URL || 'https://mediumturquoise-dog-510606.hostingersite.com' }}
       WP_USERNAME: ${{ secrets.WP_USERNAME }}
       WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      GOOGLE_CREDENTIALS_B64: ${{ secrets.GOOGLE_CREDENTIALS_B64 }}
+      GOOGLE_TOKEN_B64: ${{ secrets.GOOGLE_TOKEN_B64 }}
     
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Verify Required Secrets
+        run: |
+          echo "=== The Hindu Club Automation Pre-flight Check ==="
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::warning ::GEMINI_API_KEY is not configured in GitHub Secrets. Automated AI post generation will pause."
+          fi
+          if [ "$PUBLISH_PLATFORM" = "wordpress" ] && [ -z "$WP_APP_PASSWORD" ]; then
+            echo "::warning ::WP_APP_PASSWORD is not configured in GitHub Secrets. WordPress publishing requires an Application Password."
+          fi
+          echo "Platform Target: $PUBLISH_PLATFORM"
+          echo "Target WordPress URL: $WP_URL"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -63,10 +77,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Restore Blogger credentials (if configured)
-        if: env.PUBLISH_PLATFORM == 'blogger' && secrets.GOOGLE_CREDENTIALS_B64 != ''
-        env:
-          GOOGLE_CREDENTIALS_B64: ${{ secrets.GOOGLE_CREDENTIALS_B64 }}
-          GOOGLE_TOKEN_B64: ${{ secrets.GOOGLE_TOKEN_B64 }}
+        if: env.PUBLISH_PLATFORM == 'blogger' && env.GOOGLE_CREDENTIALS_B64 != ''
         run: |
           echo "$GOOGLE_CREDENTIALS_B64" | base64 -d > credentials.json
           echo "$GOOGLE_TOKEN_B64" | base64 -d > token.pickle
@@ -84,45 +95,37 @@ jobs:
             else
               echo "post_type=jobs" >> $GITHUB_OUTPUT
             fi
-          else
+          elif [ -n "${{ github.event.inputs.post_type }}" ]; then
             echo "post_type=${{ github.event.inputs.post_type }}" >> $GITHUB_OUTPUT
+          else
+            echo "post_type=all" >> $GITHUB_OUTPUT
           fi
 
       - name: Publish Daily Current Affairs
         if: steps.determine.outputs.post_type == 'current_affairs' || steps.determine.outputs.post_type == 'all'
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         working-directory: scripts
         run: python daily_poster.py
 
       - name: Wait between posts
         if: steps.determine.outputs.post_type == 'all'
-        run: sleep 60
+        run: sleep 30
 
       - name: Publish Editorial Analysis
         if: steps.determine.outputs.post_type == 'editorial' || steps.determine.outputs.post_type == 'all'
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         working-directory: scripts
         run: python editorial_analyzer.py
 
       - name: Wait between posts
         if: steps.determine.outputs.post_type == 'all'
-        run: sleep 60
+        run: sleep 30
 
       - name: Publish Government Job Notifications
         if: steps.determine.outputs.post_type == 'jobs' || steps.determine.outputs.post_type == 'all'
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         working-directory: scripts
         run: python job_notification_poster.py
 
       - name: Share to Telegram (catch any missed posts)
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        if: env.TELEGRAM_BOT_TOKEN != ''
         working-directory: scripts
         run: python telegram_sharer.py
 
