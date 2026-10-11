@@ -29,11 +29,12 @@ on:
   workflow_dispatch:
     inputs:
       post_type:
-        description: 'Which post to publish'
+        description: 'Which action to perform'
         required: true
         default: 'all'
         type: choice
         options:
+          - setup_site
           - current_affairs
           - editorial
           - jobs
@@ -117,6 +118,11 @@ jobs:
           else
             echo "post_type=all" >> $GITHUB_OUTPUT
           fi
+
+      - name: Build and Configure Entire Website (Pages, Categories, Legal)
+        if: steps.determine.outputs.post_type == 'setup_site'
+        working-directory: scripts
+        run: python setup_entire_website.py
 
       - name: Publish Daily Current Affairs
         if: steps.determine.outputs.post_type == 'current_affairs' || steps.determine.outputs.post_type == 'all'
