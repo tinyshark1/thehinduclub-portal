@@ -87,7 +87,7 @@ def generate_text(prompt: str, system_prompt: str = "") -> str:
 
     # 1. DEEPSEEK
     if provider == "deepseek":
-        model = AI_MODEL or "deepseek-chat"
+        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "deepseek-chat"
         messages = []
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
@@ -104,7 +104,7 @@ def generate_text(prompt: str, system_prompt: str = "") -> str:
 
     # 2. OPENAI (ChatGPT)
     elif provider in ("openai", "chatgpt"):
-        model = AI_MODEL or "gpt-4o-mini"
+        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "gpt-4o-mini"
         messages = []
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
@@ -121,7 +121,7 @@ def generate_text(prompt: str, system_prompt: str = "") -> str:
 
     # 3. ANTHROPIC CLAUDE
     elif provider in ("claude", "anthropic"):
-        model = AI_MODEL or "claude-3-5-sonnet-20241022"
+        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "claude-3-5-sonnet-20241022"
         payload = {
             "model": model,
             "max_tokens": 4096,
@@ -145,7 +145,7 @@ def generate_text(prompt: str, system_prompt: str = "") -> str:
 
     # 4. GOOGLE GEMINI
     elif provider in ("gemini", "google"):
-        model = AI_MODEL or "gemini-2.0-flash"
+        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "gemini-2.0-flash"
         try:
             import google.generativeai as genai
             genai.configure(api_key=api_key)
@@ -161,9 +161,9 @@ def generate_text(prompt: str, system_prompt: str = "") -> str:
             resp.raise_for_status()
             return resp.json()["candidates"][0]["content"]["parts"][0]["text"]
 
-    # 5. OPENROUTER (Mini / Nano / Banana / Open-Source)
+    # 5. OPENROUTER (DeepSeek, Claude, Llama, Mini/Nano via OpenRouter)
     elif provider == "openrouter":
-        model = AI_MODEL or "deepseek/deepseek-chat"
+        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "deepseek/deepseek-chat"
         messages = []
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
