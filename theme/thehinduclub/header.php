@@ -109,23 +109,19 @@
   <header class="bg-white dark:bg-night-900 border-b border-slate-200 dark:border-night-border sticky top-0 z-40 shadow-sm transition-colors">
     <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
       
-      <!-- Brand Seal -->
+      <!-- Brand Logo -->
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-lg bg-ashoka-800 dark:bg-night-800 text-amber-400 border border-ashoka-700 dark:border-night-border flex flex-col items-center justify-center shadow-sm shrink-0">
-          <span class="font-cinzel font-bold text-sm leading-none">THC</span>
-          <span class="text-[8px] font-mono tracking-tighter text-slate-300 dark:text-slate-400 uppercase mt-0.5">CLUB</span>
-        </div>
-        
-        <div>
+        <a href="<?php echo esc_url(home_url('/')); ?>" class="flex items-center gap-2">
+          <img src="<?php echo esc_url(get_template_directory_uri() . '/images/logo.png'); ?>" alt="theHINDU.club" class="h-8 sm:h-9 w-auto object-contain bg-white dark:bg-white/95 px-2 py-1 rounded-md shadow-sm">
+        </a>
+        <div class="hidden sm:block">
           <div class="flex items-center gap-2">
-            <a href="<?php echo esc_url(home_url('/')); ?>" class="text-xl sm:text-2xl font-cinzel font-bold tracking-wide text-ashoka-800 dark:text-white hover:text-ashoka-700 dark:hover:text-amber-400 transition-colors">
-              THE HINDU CLUB
-            </a>
-            <span class="hidden sm:inline-block bg-emerald-50 dark:bg-emerald-950/40 text-officer-green dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">
+            <span class="text-xs font-mono font-bold uppercase tracking-wider text-ashoka-800 dark:text-slate-200">EXAM PORTAL</span>
+            <span class="bg-emerald-50 dark:bg-emerald-950/40 text-officer-green dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">
               STUDY SUITE
             </span>
           </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
             From Daily Headlines to the Merit List • <span class="text-kesar-600 dark:text-amber-400 font-semibold">अख़बार से अफ़सर तक</span>
           </p>
         </div>
