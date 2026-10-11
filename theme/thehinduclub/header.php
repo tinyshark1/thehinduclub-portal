@@ -173,7 +173,7 @@
           </svg>
         </button>
 
-        <a href="#tools-suite" class="hidden sm:inline-flex items-center gap-1.5 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-transparent dark:border-night-border px-3 py-2 rounded-lg text-xs font-bold transition">
+        <a href="<?php echo esc_url(home_url('/#tools-suite')); ?>" class="hidden sm:inline-flex items-center gap-1.5 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-transparent dark:border-night-border px-3 py-2 rounded-lg text-xs font-bold transition">
           <span>🛠️ 3 Tools</span>
         </a>
 
@@ -193,13 +193,13 @@
     <!-- Category Navigation Strip -->
     <nav class="bg-slate-50 dark:bg-night-950 border-t border-slate-200 dark:border-night-border px-4 py-1.5 overflow-x-auto whitespace-nowrap custom-scroll transition-colors">
       <div class="max-w-7xl mx-auto flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-        <a href="#editorial-analysis" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-white transition">📰 Daily Editorial Breakdown</a>
+        <a href="<?php echo esc_url(home_url('/#editorial-analysis')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-white transition">📰 Daily Editorial Breakdown</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <a href="#current-affairs" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-white transition">⚡ 5-Min Current Affairs</a>
+        <a href="<?php echo esc_url(home_url('/#current-affairs')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-white transition">⚡ 5-Min Current Affairs</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <a href="#daily-quiz" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-white transition">🎯 Question of the Day</a>
+        <a href="<?php echo esc_url(home_url('/#daily-quiz')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-white transition">🎯 Question of the Day</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <a href="#job-radar" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-white transition">💼 Active Job Radar <span class="bg-red-500 text-white px-1.5 py-0.2 rounded-full text-[10px] ml-1">14k+</span></a>
+        <a href="<?php echo esc_url(home_url('/#job-radar')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-white transition">💼 Active Job Radar <span class="bg-red-500 text-white px-1.5 py-0.2 rounded-full text-[10px] ml-1">14k+</span></a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
         <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-sky-400 text-sky-700 dark:text-sky-400 transition">📷 Photo Resizer (20-50 KB)</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>

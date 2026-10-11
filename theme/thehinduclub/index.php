@@ -49,7 +49,7 @@ get_header(); ?>
       <span class="font-bold text-amber-900 dark:text-amber-300">URGENT NOTICE:</span>
       <span class="text-amber-800 dark:text-amber-200">SSC CGL 2026 Tier-1 notification announced with 14,500+ vacancies. Photo upload requires exact 20–50 KB compression.</span>
     </div>
-    <a href="<?php echo esc_url(home_url('/tools/photo-resizer.html')); ?>" class="shrink-0 bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 text-white font-bold px-3 py-1 rounded text-xs transition">
+    <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="shrink-0 bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 text-white font-bold px-3 py-1 rounded text-xs transition">
       Resize Photo Now →
     </a>
   </div>
@@ -261,7 +261,7 @@ get_header(); ?>
               <h3 class="text-sm font-bold text-ashoka-900 dark:text-white">Photo, Sign & Declaration Resizer</h3>
               <p class="text-xs text-slate-600 dark:text-slate-400">Compress Photo (20–50 KB), Signature (10–20 KB), Declaration (50–100 KB) & Thumb. With DOP stamp generator & paper whitener.</p>
             </div>
-            <a href="<?php echo esc_url(home_url('/tools/photo-resizer.html')); ?>" class="mt-4 block w-full bg-ashoka-800 dark:bg-night-700 hover:bg-ashoka-700 dark:hover:bg-night-600 text-white text-center py-2 rounded-lg text-xs font-bold transition">
+            <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="mt-4 block w-full bg-ashoka-800 dark:bg-night-700 hover:bg-ashoka-700 dark:hover:bg-night-600 text-white text-center py-2 rounded-lg text-xs font-bold transition">
               Open Resizer →
             </a>
           </div>
@@ -276,7 +276,7 @@ get_header(); ?>
               <h3 class="text-sm font-bold text-ashoka-900 dark:text-white">SSC Typing Speed Simulator</h3>
               <p class="text-xs text-slate-600 dark:text-slate-400">Official DEST 2000-key test. Real-time net WPM, accuracy %, and official SSC penalty.</p>
             </div>
-            <a href="<?php echo esc_url(home_url('/tools/typing-test.html')); ?>" class="mt-4 block w-full bg-officer-green hover:bg-emerald-700 text-white text-center py-2 rounded-lg text-xs font-bold transition">
+            <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="mt-4 block w-full bg-officer-green hover:bg-emerald-700 text-white text-center py-2 rounded-lg text-xs font-bold transition">
               Start 15-Min Test →
             </a>
           </div>
@@ -291,7 +291,7 @@ get_header(); ?>
               <h3 class="text-sm font-bold text-ashoka-900 dark:text-white">Government Exam Age Calculator</h3>
               <p class="text-xs text-slate-600 dark:text-slate-400">Check cutoff eligibility as of 01-08-2026 with statutory OBC (+3y), SC/ST (+5y) relaxations.</p>
             </div>
-            <a href="<?php echo esc_url(home_url('/tools/age-calculator.html')); ?>" class="mt-4 block w-full bg-kesar-600 dark:bg-amber-600 hover:bg-amber-700 dark:hover:bg-amber-500 text-white text-center py-2 rounded-lg text-xs font-bold transition">
+            <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="mt-4 block w-full bg-kesar-600 dark:bg-amber-600 hover:bg-amber-700 dark:hover:bg-amber-500 text-white text-center py-2 rounded-lg text-xs font-bold transition">
               Check Eligibility →
             </a>
           </div>
