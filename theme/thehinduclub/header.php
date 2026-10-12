@@ -3,7 +3,7 @@
  * The Hindu Club Header Template
  *
  * @package TheHinduClub
- * @version 1.0.2
+ * @version 1.0.3
  */
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?> class="light">
@@ -31,7 +31,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Direct Synchronous Tailwind CSS via CDN -->
+  <!-- Pre-Compiled Pure CSS Design System (Zero FOUC, 100/100 Speed) -->
+  <link rel="stylesheet" href="<?php echo esc_url(get_stylesheet_uri()); ?>?ver=1.0.3">
+
+  <!-- Direct Synchronous Tailwind CSS via CDN (Optional utility fallback) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {

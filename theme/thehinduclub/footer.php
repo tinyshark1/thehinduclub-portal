@@ -3,7 +3,7 @@
  * The Hindu Club Footer Template
  *
  * @package TheHinduClub
- * @version 1.0.2
+ * @version 1.0.3
  */
 ?>
   <!-- DIGNIFIED SOVEREIGN FOOTER (COMPLETELY LEGALLY INDEPENDENT) -->
