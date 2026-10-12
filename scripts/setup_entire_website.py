@@ -196,6 +196,132 @@ def setup_website():
     """
     create_or_update_page("Contact The Hindu Club", "contact", contact_html)
 
+    # 4. Google Sitelink & High-Intent Search Pillars (Preserving Google Indexing Equity)
+    print("\n[3.5/4] Creating Google Sitelink & High-Authority SEO Pillar Pages...")
+
+    telegram_html = """
+    <div class="space-y-6">
+        <div class="bg-sky-50 dark:bg-night-800 p-6 rounded-2xl border border-sky-200 dark:border-sky-900/50">
+            <h2 class="text-2xl font-bold text-sky-900 dark:text-sky-300 mb-2">📲 Official Telegram Community (@thehindubackups)</h2>
+            <p class="text-slate-700 dark:text-slate-300 mb-4">Join over <strong>10,000+ serious competitive examination aspirants</strong> receiving distilled, high-yield examination resources daily at 07:00 AM IST.</p>
+            <a href="https://t.me/thehindubackups" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-500 text-white font-bold px-6 py-3 rounded-xl transition text-sm">
+                Join @thehindubackups on Telegram →
+            </a>
+        </div>
+        <div class="prose dark:prose-invert max-w-none">
+            <h3>What You Receive Daily on the Channel:</h3>
+            <ul>
+                <li><strong>07:00 AM IST:</strong> 5-Minute Prelims Current Affairs Flashcard (Factual & Objective).</li>
+                <li><strong>08:00 AM IST:</strong> The Hindu Daily Editorial Analysis mapped to UPSC GS Papers I, II, III & IV.</li>
+                <li><strong>11:00 AM IST:</strong> Official Gazetted & Non-Gazetted Employment Radar (UPSC, SSC, Banking, State PSCs).</li>
+                <li><strong>Monthly Compilations:</strong> Distilled Current Affairs PDF digests with zero clutter.</li>
+            </ul>
+            <p><em>Note: We do not distribute pirated content. All editorial commentary, model answers, and summaries are original pedagogical works produced by The Hindu Club editorial desk under Fair Use.</em></p>
+        </div>
+    </div>
+    """
+    create_or_update_page("Join Telegram Channel for Daily PDFs & Study Notes", "telegram", telegram_html)
+
+    how_to_html = """
+    <div class="prose dark:prose-invert max-w-none space-y-4">
+        <h2>How to Read & Analyze The Hindu Newspaper for UPSC CSE (Complete Guide)</h2>
+        <p>For decades, <em>The Hindu</em> has remained the cornerstone of Civil Services Examination preparation. However, reading a 24-page broadsheet without a strategy consumes 3 to 4 hours daily—time an aspirant cannot afford.</p>
+        
+        <h3>1. The 60-Minute Reading Rule</h3>
+        <p>An ideal newspaper reading session must not exceed <strong>45 to 60 minutes</strong>. The objective is not general reading, but extracting syllabus-relevant policy evaluations.</p>
+        
+        <h3>2. What to Read vs. What to Skip</h3>
+        <table class="w-full text-left border-collapse border border-slate-300 dark:border-night-border text-sm">
+            <thead>
+                <tr class="bg-slate-100 dark:bg-night-800">
+                    <th class="p-2 border">Section</th>
+                    <th class="p-2 border">Action</th>
+                    <th class="p-2 border">Syllabus Link</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="p-2 border">Editorial & Op-Ed (Center Pages)</td>
+                    <td class="p-2 border font-bold text-emerald-600 dark:text-emerald-400">Must Read</td>
+                    <td class="p-2 border">GS Papers II & III (Governance, Economy, Security)</td>
+                </tr>
+                <tr>
+                    <td class="p-2 border">National News & Supreme Court Verdicts</td>
+                    <td class="p-2 border font-bold text-emerald-600 dark:text-emerald-400">Must Read</td>
+                    <td class="p-2 border">GS Paper II (Polity, Constitution)</td>
+                </tr>
+                <tr>
+                    <td class="p-2 border">Economy & Business</td>
+                    <td class="p-2 border font-bold text-emerald-600 dark:text-emerald-400">Must Read</td>
+                    <td class="p-2 border">GS Paper III (Macroeconomics, Monetary Policy)</td>
+                </tr>
+                <tr>
+                    <td class="p-2 border">City/Regional Crime & Political Rallies</td>
+                    <td class="p-2 border font-bold text-red-600 dark:text-red-400">Completely Skip</td>
+                    <td class="p-2 border">Zero UPSC Weightage</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>3. Daily Editorial Summaries & Model Answers</h3>
+        <p>Short on time? You can read our structured daily breakdown mapped directly to GS syllabus points with model answers every morning on <a href="/#editorial-analysis">The Hindu Club Editorial Deck</a>.</p>
+    </div>
+    """
+    create_or_update_page("How To Read & Analyze The Hindu Newspaper for UPSC CSE", "how-to-download-the-hindu-newspaper-pdf", how_to_html)
+
+    materials_html = """
+    <div class="prose dark:prose-invert max-w-none space-y-4">
+        <h2>UPSC CSE IAS Study Materials & Foundation Guide</h2>
+        <p>A comprehensive repository of standard foundational texts, GS paper breakdowns, and high-yield revision resources for the Civil Services Examination.</p>
+
+        <h3>1. Standard Foundational Reference Books</h3>
+        <ul>
+            <li><strong>Polity & Constitution (GS II):</strong> <em>Indian Polity</em> by M. Laxmikanth</li>
+            <li><strong>Modern Indian History (GS I):</strong> <em>A Brief History of Modern India</em> (Spectrum) by Rajiv Ahir</li>
+            <li><strong>Geography (GS I):</strong> NCERT Class XI & XII (Physical & Human Geography) + GC Leong</li>
+            <li><strong>Indian Economy (GS III):</strong> <em>Indian Economy</em> by Nitin Singhania / Ramesh Singh + Union Budget & Economic Survey</li>
+            <li><strong>Environment & Ecology (GS III):</strong> Shankar IAS Environment / PMF IAS</li>
+            <li><strong>Ethics, Integrity & Aptitude (GS IV):</strong> Lexicon for Ethics + Subba Rao</li>
+        </ul>
+
+        <h3>2. Digital Study Aids & Fast Utilities</h3>
+        <p>Explore our free client-side tools designed for examination form filling and preparation:</p>
+        <ul>
+            <li><a href="/photo-resizer/">Exam Photo & Signature Resizer (20–50 KB)</a></li>
+            <li><a href="/typing-test/">15-Minute Official DEST Typing Simulator</a></li>
+            <li><a href="/age-calculator/">Statutory Age & Cut-off Eligibility Reckoner</a></li>
+        </ul>
+    </div>
+    """
+    create_or_update_page("UPSC CSE IAS Materials, Syllabus & Foundation Notes", "upsc-cse-materials", materials_html)
+
+    tools_html = """
+    <div class="prose dark:prose-invert max-w-none space-y-6">
+        <h2>Free Examination Utilities & Document Tools</h2>
+        <p>All tools run 100% in your browser using HTML5 Canvas and JavaScript. No documents are uploaded to our servers, ensuring total privacy.</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 not-prose my-6">
+            <div class="p-6 rounded-2xl bg-white dark:bg-night-800 border border-slate-200 dark:border-night-border shadow-sm">
+                <h3 class="text-lg font-bold mb-2">📷 Photo & Signature Resizer</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mb-4">Compress images to 20–50 KB with UPSC, SSC, and IBPS presets and Date of Photograph (DOP) stamp.</p>
+                <a href="/photo-resizer/" class="inline-block bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">Open Resizer →</a>
+            </div>
+            <div class="p-6 rounded-2xl bg-white dark:bg-night-800 border border-slate-200 dark:border-night-border shadow-sm">
+                <h3 class="text-lg font-bold mb-2">⌨️ SSC Typing Simulator</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mb-4">15-minute official DEST simulator with real-time WPM, accuracy %, and 2000 KDPH key depression tracker.</p>
+                <a href="/typing-test/" class="inline-block bg-officer-green hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">Start Test →</a>
+            </div>
+            <div class="p-6 rounded-2xl bg-white dark:bg-night-800 border border-slate-200 dark:border-night-border shadow-sm">
+                <h3 class="text-lg font-bold mb-2">🎂 Age Eligibility Reckoner</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-400 mb-4">Calculate exact age in years, months, days and verify statutory cutoff eligibility for UR, OBC, SC, ST, EWS.</p>
+                <a href="/age-calculator/" class="inline-block bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition">Check Eligibility →</a>
+            </div>
+        </div>
+    </div>
+    """
+    create_or_update_page("Free Examination Tools & Utilities Directory", "tools", tools_html)
+
+
     # 4. Starter Content (Current Affairs & Job Radar)
     print("\n[4/4] Verifying and Publishing Initial Starter Content...")
     try:

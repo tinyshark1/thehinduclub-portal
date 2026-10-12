@@ -51,3 +51,60 @@ function thehinduclub_register_cpts() {
     ));
 }
 add_action('init', 'thehinduclub_register_cpts');
+
+/**
+ * SEO & Redirection Engine
+ * Eliminates 404s for legacy /tools/*.html paths and old Blogger URLs, preserving Google search equity.
+ */
+function thehinduclub_seo_redirects() {
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    
+    // Tools aliases
+    if (strpos($uri, '/tools/photo-resizer.html') !== false) {
+        wp_redirect(home_url('/photo-resizer/'), 301);
+        exit;
+    }
+    if (strpos($uri, '/tools/typing-test.html') !== false) {
+        wp_redirect(home_url('/typing-test/'), 301);
+        exit;
+    }
+    if (strpos($uri, '/tools/age-calculator.html') !== false) {
+        wp_redirect(home_url('/age-calculator/'), 301);
+        exit;
+    }
+    if (strpos($uri, '/tools/index.html') !== false || rtrim($uri, '/') === '/tools') {
+        wp_redirect(home_url('/#tools-suite'), 301);
+        exit;
+    }
+
+    // Legacy Blogger URL pattern: /YYYY/MM/post-title.html
+    if (preg_match('#^/\d{4}/\d{2}/([^/]+)\.html$#i', $uri, $matches)) {
+        $slug = sanitize_title($matches[1]);
+        $target_post = get_page_by_path($slug, OBJECT, 'post');
+        if ($target_post) {
+            wp_redirect(get_permalink($target_post->ID), 301);
+            exit;
+        }
+    }
+}
+add_action('template_redirect', 'thehinduclub_seo_redirects');
+
+/**
+ * Filter robots.txt for Google Search Engine Optimization
+ */
+function thehinduclub_robots_txt($output, $public) {
+    if (!$public) {
+        return $output;
+    }
+    $custom = "User-agent: *\n";
+    $custom .= "Allow: /\n";
+    $custom .= "Disallow: /wp-admin/\n";
+    $custom .= "Allow: /wp-admin/admin-ajax.php\n";
+    $custom .= "Disallow: /wp-includes/\n";
+    $custom .= "Disallow: /readme.html\n";
+    $custom .= "Disallow: /license.txt\n\n";
+    $custom .= "Sitemap: " . esc_url(home_url('/wp-sitemap.xml')) . "\n";
+    return $custom;
+}
+add_filter('robots_txt', 'thehinduclub_robots_txt', 10, 2);
+

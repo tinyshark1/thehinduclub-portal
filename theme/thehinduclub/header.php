@@ -87,6 +87,113 @@
     };
   </script>
 
+  <!-- Dynamic Technical SEO & Social Graph Meta Tags -->
+  <?php
+    $page_title = wp_get_document_title();
+    $page_url = esc_url(get_permalink());
+    if (is_front_page()) {
+        $page_url = esc_url(home_url('/'));
+        $page_desc = "Free UPSC, SSC & Banking preparation portal. Daily The Hindu editorial analysis, 5-minute current affairs, job alerts, and zero-server-upload photo resizer & typing tools.";
+    } elseif (is_single()) {
+        $post_excerpt = get_the_excerpt();
+        $page_desc = !empty($post_excerpt) ? esc_attr(wp_strip_all_tags($post_excerpt)) : esc_attr(wp_trim_words(get_the_content(), 28));
+    } else {
+        $page_desc = "The Hindu Club — Authoritative civil service editorial breakdowns, daily prelims current affairs, and examination utility engines.";
+    }
+    $page_desc = wp_strip_all_tags($page_desc);
+  ?>
+  <meta name="description" content="<?php echo esc_attr($page_desc); ?>">
+  <link rel="canonical" href="<?php echo $page_url; ?>">
+
+  <!-- OpenGraph / Facebook -->
+  <meta property="og:type" content="<?php echo is_single() ? 'article' : 'website'; ?>">
+  <meta property="og:title" content="<?php echo esc_attr($page_title); ?>">
+  <meta property="og:description" content="<?php echo esc_attr($page_desc); ?>">
+  <meta property="og:url" content="<?php echo $page_url; ?>">
+  <meta property="og:site_name" content="The Hindu Club">
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<?php echo esc_attr($page_title); ?>">
+  <meta name="twitter:description" content="<?php echo esc_attr($page_desc); ?>">
+
+  <!-- Dynamic Schema.org JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "<?php echo esc_url(home_url('/#website')); ?>",
+        "url": "<?php echo esc_url(home_url('/')); ?>",
+        "name": "The Hindu Club",
+        "alternateName": ["TheHinduClub", "TheHindu.Club"],
+        "description": "Daily UPSC Editorial Analysis, 5-Min Current Affairs & Civil Service Tools",
+        "publisher": {
+          "@type": "Organization",
+          "name": "The Hindu Club",
+          "url": "<?php echo esc_url(home_url('/')); ?>"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "<?php echo esc_url(home_url('/?s={search_term_string}')); ?>",
+          "query-input": "required name=search_term_string"
+        }
+      }
+      <?php if (is_single()) : ?>
+      ,{
+        "@type": "NewsArticle",
+        "@id": "<?php echo $page_url; ?>#article",
+        "isPartOf": { "@id": "<?php echo esc_url(home_url('/#website')); ?>" },
+        "headline": "<?php echo esc_attr(get_the_title()); ?>",
+        "datePublished": "<?php echo get_the_date('c'); ?>",
+        "dateModified": "<?php echo get_the_modified_date('c'); ?>",
+        "mainEntityOfPage": "<?php echo $page_url; ?>",
+        "description": "<?php echo esc_attr($page_desc); ?>",
+        "publisher": {
+          "@type": "Organization",
+          "name": "The Hindu Club",
+          "url": "<?php echo esc_url(home_url('/')); ?>"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "The Hindu Club Editorial Board",
+          "url": "<?php echo esc_url(home_url('/about/')); ?>"
+        }
+      }
+      <?php endif; ?>
+      <?php if (is_page('photo-resizer') || strpos($page_url, 'photo-resizer') !== false) : ?>
+      ,{
+        "@type": "SoftwareApplication",
+        "name": "SSC & UPSC Photo Resizer (20–50 KB)",
+        "operatingSystem": "All Web Browsers (Chrome, Safari, Edge, Firefox, Mobile)",
+        "applicationCategory": "UtilitiesApplication",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+        "description": "Client-side image cropper and compressor for UPSC, SSC, IBPS with date stamp and KB compression."
+      }
+      <?php elseif (is_page('typing-test') || strpos($page_url, 'typing-test') !== false) : ?>
+      ,{
+        "@type": "SoftwareApplication",
+        "name": "SSC Typing Test & DEST Simulator (2000 KDPH)",
+        "operatingSystem": "All Web Browsers",
+        "applicationCategory": "EducationalApplication",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+        "description": "15-minute SSC CGL and CHSL typing test simulator calculating WPM, accuracy, and key depressions."
+      }
+      <?php elseif (is_page('age-calculator') || strpos($page_url, 'age-calculator') !== false) : ?>
+      ,{
+        "@type": "SoftwareApplication",
+        "name": "Government Exam Age Eligibility Reckoner",
+        "operatingSystem": "All Web Browsers",
+        "applicationCategory": "UtilitiesApplication",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+        "description": "Calculates candidate age and cutoff eligibility for UPSC CSE, SSC, and Banking notifications."
+      }
+      <?php endif; ?>
+    ]
+  }
+  </script>
+
   <?php wp_head(); ?>
 </head>
 <body <?php body_class('bg-parchment-50 dark:bg-night-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-kesar-light selection:text-kesar-600 dark:selection:bg-amber-900 dark:selection:text-amber-200'); ?>>
