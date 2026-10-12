@@ -36,6 +36,23 @@ def load_tool_html(filename: str) -> str:
     return f"{style}\n{body}"
 
 
+def safe_request(method, url, headers=None, **kwargs):
+    """Execute HTTP request with automatic retry on transient network failures."""
+    if headers is None:
+        headers = {}
+    headers["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) TheHinduClub-ToolManager/2.0"
+    for attempt in range(5):
+        try:
+            r = requests.request(method, url, headers=headers, timeout=30, **kwargs)
+            return r
+        except Exception as e:
+            if attempt == 4:
+                raise
+            wait_time = (attempt + 1) * 3
+            print(f"  ⏳ Network retry {attempt+1}/4 ({e}), pausing {wait_time}s...")
+            time.sleep(wait_time)
+
+
 def activate_tools():
     print("=" * 65)
     print("  TheHindu.Club — Activating Live Tool Routing on WordPress")
@@ -48,12 +65,13 @@ def activate_tools():
     print("\n[1/4] Checking and clearing empty-template page placeholders...")
     slugs_to_convert = ["typing-test", "age-calculator", "about", "disclaimer", "contact"]
     for slug in slugs_to_convert:
-        r = requests.get(f"{base_url}/wp-json/wp/v2/pages?slug={slug}&status=any", headers=headers)
+        time.sleep(1)
+        r = safe_request("GET", f"{base_url}/wp-json/wp/v2/pages?slug={slug}&status=any", headers=headers)
         if r.status_code == 200 and len(r.json()) > 0:
             for page in r.json():
                 pid = page["id"]
                 print(f"  🗑️ Removing page placeholder '{slug}' (ID: {pid}) to enable single template routing...")
-                del_res = requests.delete(f"{base_url}/wp-json/wp/v2/pages/{pid}?force=true", headers=headers)
+                del_res = safe_request("DELETE", f"{base_url}/wp-json/wp/v2/pages/{pid}?force=true", headers=headers)
                 if del_res.status_code in [200, 204]:
                     print(f"  ✅ Removed page ID {pid} successfully.")
                 else:
@@ -63,12 +81,13 @@ def activate_tools():
     print("\n[2/4] Publishing interactive tool post for SSC Typing Simulator...")
     typing_html = load_tool_html("typing-test.html")
     if typing_html:
-        # Check if post already exists
-        r_post = requests.get(f"{base_url}/wp-json/wp/v2/posts?slug=typing-test&status=any", headers=headers)
+        time.sleep(1)
+        r_post = safe_request("GET", f"{base_url}/wp-json/wp/v2/posts?slug=typing-test&status=any", headers=headers)
         if r_post.status_code == 200 and len(r_post.json()) > 0:
             post_id = r_post.json()[0]["id"]
             print(f"  🔄 Updating existing Typing Test post ID {post_id} with full simulator...")
-            up_res = requests.post(
+            up_res = safe_request(
+                "POST",
                 f"{base_url}/wp-json/wp/v2/posts/{post_id}",
                 headers=headers,
                 json={
@@ -81,7 +100,8 @@ def activate_tools():
                 print(f"  ✅ Updated Typing Test: {up_res.json().get('link')}")
         else:
             cat_id = get_or_create_term("categories", "Free Tools & Utilities")
-            new_p = requests.post(
+            new_p = safe_request(
+                "POST",
                 f"{base_url}/wp-json/wp/v2/posts",
                 headers=headers,
                 json={
@@ -100,11 +120,13 @@ def activate_tools():
     print("\n[3/4] Publishing interactive tool post for Government Exam Age Calculator...")
     age_html = load_tool_html("age-calculator.html")
     if age_html:
-        r_post = requests.get(f"{base_url}/wp-json/wp/v2/posts?slug=age-calculator&status=any", headers=headers)
+        time.sleep(1)
+        r_post = safe_request("GET", f"{base_url}/wp-json/wp/v2/posts?slug=age-calculator&status=any", headers=headers)
         if r_post.status_code == 200 and len(r_post.json()) > 0:
             post_id = r_post.json()[0]["id"]
             print(f"  🔄 Updating existing Age Calculator post ID {post_id}...")
-            up_res = requests.post(
+            up_res = safe_request(
+                "POST",
                 f"{base_url}/wp-json/wp/v2/posts/{post_id}",
                 headers=headers,
                 json={
@@ -117,7 +139,8 @@ def activate_tools():
                 print(f"  ✅ Updated Age Calculator: {up_res.json().get('link')}")
         else:
             cat_id = get_or_create_term("categories", "Free Tools & Utilities")
-            new_p = requests.post(
+            new_p = safe_request(
+                "POST",
                 f"{base_url}/wp-json/wp/v2/posts",
                 headers=headers,
                 json={
@@ -150,10 +173,12 @@ def activate_tools():
     for route, title, content in [
         ("about", "About The Hindu Club", about_content),
     ]:
-        r_p = requests.get(f"{base_url}/wp-json/wp/v2/posts?slug={route}&status=any", headers=headers)
+        time.sleep(1)
+        r_p = safe_request("GET", f"{base_url}/wp-json/wp/v2/posts?slug={route}&status=any", headers=headers)
         if not (r_p.status_code == 200 and len(r_p.json()) > 0):
             cat_id = get_or_create_term("categories", "About The Hindu Club")
-            requests.post(
+            safe_request(
+                "POST",
                 f"{base_url}/wp-json/wp/v2/posts",
                 headers=headers,
                 json={
