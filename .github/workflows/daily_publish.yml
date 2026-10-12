@@ -36,6 +36,7 @@ on:
         options:
           - setup_site
           - clean_and_refresh
+          - fix_tools
           - current_affairs
           - editorial
           - jobs
@@ -129,6 +130,11 @@ jobs:
         if: steps.determine.outputs.post_type == 'clean_and_refresh'
         working-directory: scripts
         run: python clean_and_refresh_site.py
+
+      - name: Activate Live Interactive Tool Routing
+        if: steps.determine.outputs.post_type == 'fix_tools'
+        working-directory: scripts
+        run: python fix_tools_live.py
 
       - name: Publish Daily Current Affairs
         if: steps.determine.outputs.post_type == 'current_affairs' || steps.determine.outputs.post_type == 'all'
