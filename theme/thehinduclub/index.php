@@ -3,7 +3,7 @@
  * The Hindu Club Master Index Template
  *
  * @package TheHinduClub
- * @version 1.0.1
+ * @version 1.0.2
  */
 
 get_header(); ?>
