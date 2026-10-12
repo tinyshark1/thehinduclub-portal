@@ -51,16 +51,23 @@ def create_or_update_page(title: str, slug: str, content: str, template: str = "
     if res.status_code == 200 and len(res.json()) > 0:
         page_data = res.json()[0]
         page_id = page_data["id"]
-        # Update template if needed
+        # Ensure status is publish and update content/template if needed
+        needs_update = {}
+        if page_data.get("status") != "publish":
+            needs_update["status"] = "publish"
         if template and page_data.get("template") != template:
+            needs_update["template"] = template
+        if page_data.get("status") != "publish" or not page_data.get("content", {}).get("rendered"):
+            needs_update["content"] = content
+            
+        if needs_update:
             try:
-                update_payload = {"template": template}
-                requests.post(f"{base_url}/wp-json/wp/v2/pages/{page_id}", headers=headers, json=update_payload)
-                print(f"  ℹ️ Updated Page '{title}' template to '{template}' (ID: {page_id})")
+                requests.post(f"{base_url}/wp-json/wp/v2/pages/{page_id}", headers=headers, json=needs_update)
+                print(f"  ✅ Published/Updated Page '{title}' (ID: {page_id})")
             except Exception as e:
-                print(f"  ℹ️ Page '{title}' already exists (ID: {page_id})")
+                print(f"  ⚠️ Could not update Page '{title}' (ID: {page_id}): {e}")
         else:
-            print(f"  ℹ️ Page '{title}' already exists (ID: {page_id})")
+            print(f"  ℹ️ Page '{title}' already published (ID: {page_id})")
         return page_id
 
     payload = {
