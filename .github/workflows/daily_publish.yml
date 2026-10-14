@@ -42,9 +42,14 @@ on:
           - jobs
           - all
 
+concurrency:
+  group: thehinduclub-publish
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       PUBLISH_PLATFORM: ${{ vars.PUBLISH_PLATFORM != '' && vars.PUBLISH_PLATFORM || secrets.PUBLISH_PLATFORM != '' && secrets.PUBLISH_PLATFORM || 'wordpress' }}
       WP_URL: ${{ vars.WP_URL != '' && vars.WP_URL || secrets.WP_URL != '' && secrets.WP_URL || 'https://mediumturquoise-dog-510606.hostingersite.com' }}
@@ -65,6 +70,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Verify Required Secrets & Providers
         run: |
@@ -92,6 +99,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: 'pip'
 
       - name: Install dependencies
         run: pip install -r requirements.txt
