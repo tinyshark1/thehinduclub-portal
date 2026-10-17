@@ -3,7 +3,7 @@
  * The Hindu Club Header Template
  *
  * @package TheHinduClub
- * @version 1.0.6
+ * @version 1.0.7
  */
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?> class="light">
@@ -31,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 
   <!-- Pre-Compiled Pure CSS Design System (Zero FOUC, 100/100 Speed) -->
-  <link rel="stylesheet" href="<?php echo esc_url(get_stylesheet_uri()); ?>?ver=1.0.5">
+  <link rel="stylesheet" href="<?php echo esc_url(get_stylesheet_uri()); ?>?ver=1.0.7">
 
   <!-- Direct Synchronous Tailwind CSS via CDN (Optional utility fallback) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -317,7 +317,7 @@
         <span class="text-slate-300 dark:text-slate-700">/</span>
         <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-sky-400 text-sky-700 dark:text-sky-400 font-bold transition">📷 Photo Resizer (20-50 KB)</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-emerald-400 text-emerald-700 dark:text-emerald-400 font-bold transition">⌨️ SSC Typing Simulator</a>
+        <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-emerald-400 text-emerald-700 dark:text-emerald-400 font-bold transition">⌨️ Multi-Exam Typing Simulator</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
         <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-amber-400 text-amber-700 dark:text-amber-400 font-bold transition">🎂 Age Reckoner</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>

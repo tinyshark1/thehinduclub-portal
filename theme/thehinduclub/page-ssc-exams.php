@@ -204,7 +204,7 @@ get_header(); ?>
               <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Tier-2 Typing Live Soon</p>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
-              <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="block bg-emerald-700 hover:bg-emerald-600 text-white px-2 py-1 rounded text-[10px] font-bold font-mono transition">Practice DEST →</a>
+              <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="block bg-emerald-700 hover:bg-emerald-600 text-white px-2 py-1 rounded text-[10px] font-bold font-mono transition">Practice DEST →</a>
               <a href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CHSL_2026.pdf" 
                  download="SSC-CHSL-2026-Official-Notification-[thehindu.club].pdf"
                  onclick="thcBrandedPdf(event, this.href, 'SSC-CHSL-2026-Official-Notification-[thehindu.club].pdf')"
@@ -262,7 +262,7 @@ get_header(); ?>
       <span class="text-2xl">⌨️</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">Official SSC DEST Simulator</h3>
       <p class="text-slate-600 dark:text-slate-400 text-[11px]">Exact 15-minute 2000-key depression engine with real-time error penalty calculation.</p>
-      <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="inline-block text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Start DEST Practice →</a>
+      <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="inline-block text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Start DEST Practice →</a>
     </div>
 
     <div class="p-4 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 space-y-2">

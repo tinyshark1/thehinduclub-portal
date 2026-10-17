@@ -243,8 +243,8 @@ get_header(); ?>
               </div>
             </div>
 
-            <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="btn-primary-action btn-emerald mt-2">
-              Launch 15-Min Official Test →
+            <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="btn-primary-action btn-emerald mt-2">
+              Launch 22-Exam Typing Simulator →
             </a>
           </div>
 

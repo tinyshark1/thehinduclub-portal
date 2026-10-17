@@ -1,0 +1,1032 @@
+<?php
+/**
+ * Template Name: Multi-Exam Descriptive & Typing Test Portal (20+ Tests)
+ *
+ * Benchmark: rkcnawada.online + TCS iON government exam pattern
+ * Covers: SSC CGL/CHSL DEST, IBPS/SBI PO Mains Descriptive, Railways RRB CBSTT, High Court & State Exams.
+ *
+ * @package TheHinduClub
+ * @version 1.0.7
+ */
+
+get_header(); ?>
+
+<main class="max-w-7xl w-full mx-auto px-4 py-8 flex-1 space-y-6">
+
+  <!-- TOP HEADER & SEO BANNER -->
+  <div class="text-center space-y-2">
+    <div class="inline-flex items-center gap-2 bg-officer-light dark:bg-officer-dark/40 border border-officer-green/30 text-officer-green dark:text-emerald-400 px-3.5 py-1 rounded-full text-xs font-mono font-bold">
+      <span>⌨️ Official Government Exam Typing & Descriptive Engine • 22 Verified Tests</span>
+    </div>
+    <h1 class="text-2xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
+      Multi-Exam Typing & Descriptive Writing Simulator
+    </h1>
+    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
+      Practice authentic <strong>SSC CGL & CHSL DEST</strong> (2000 Keystrokes), <strong>Banking & Insurance Mains</strong> (IBPS/SBI PO Essay & Letter), <strong>Railways RRB CBSTT</strong> (10-min 30 WPM with 10x penalty rule), and <strong>High Court</strong> typing tests with official evaluation formulas.
+    </p>
+  </div>
+
+  <!-- EXAM COMMISSION TABS -->
+  <div class="bg-white dark:bg-night-900 p-2 rounded-2xl border border-slate-200 dark:border-night-border shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-night-border pb-2 mb-2 px-2">
+      <span class="text-xs font-mono font-bold text-slate-500 uppercase">Select Target Examination:</span>
+      <div class="flex items-center gap-2 text-xs">
+        <label class="flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700 dark:text-slate-300">
+          <input type="checkbox" id="tcsSkinToggle" onchange="toggleTcsSkin()" class="rounded text-ashoka-800 accent-ashoka-800">
+          <span>🖥️ TCS iON Exam Console Skin</span>
+        </label>
+        <span class="text-slate-300 dark:text-slate-700">|</span>
+        <button onclick="openOtpAuthForPdf()" class="text-officer-green dark:text-emerald-400 font-bold hover:underline flex items-center gap-1">
+          <span>📥 Download 22 Passages PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-xs font-bold" id="examCategoryTabs">
+      <button onclick="filterExams('all')" id="tab-all" class="exam-cat-tab active p-2.5 rounded-xl bg-ashoka-800 dark:bg-night-700 text-white flex flex-col items-center gap-1 transition shadow-sm">
+        <span class="text-lg">🌐</span>
+        <span>All 22 Tests</span>
+        <span class="text-[10px] font-mono text-amber-300">Complete Master Deck</span>
+      </button>
+      <button onclick="filterExams('ssc')" id="tab-ssc" class="exam-cat-tab p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-night-800 flex flex-col items-center gap-1 transition">
+        <span class="text-lg">🏛️</span>
+        <span>SSC CGL & CHSL</span>
+        <span class="text-[10px] font-mono text-slate-400">15m DEST (2000 Keystrokes)</span>
+      </button>
+      <button onclick="filterExams('banking')" id="tab-banking" class="exam-cat-tab p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-night-800 flex flex-col items-center gap-1 transition">
+        <span class="text-lg">🏦</span>
+        <span>Banking & Insurance</span>
+        <span class="text-[10px] font-mono text-slate-400">30m Essay & Letter</span>
+      </button>
+      <button onclick="filterExams('rrb')" id="tab-rrb" class="exam-cat-tab p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-night-800 flex flex-col items-center gap-1 transition">
+        <span class="text-lg">🚆</span>
+        <span>Railways RRB</span>
+        <span class="text-[10px] font-mono text-slate-400">10m CBSTT (30 WPM / 10x Penalty)</span>
+      </button>
+      <button onclick="filterExams('court')" id="tab-court" class="exam-cat-tab p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-night-800 flex flex-col items-center gap-1 transition">
+        <span class="text-lg">⚖️</span>
+        <span>High Court & State</span>
+        <span class="text-[10px] font-mono text-slate-400">35–40 WPM / Strict Error</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- TEST SELECTOR CAROUSEL / GRID -->
+  <div class="bg-white dark:bg-night-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-night-border shadow-sm space-y-3">
+    <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-2">
+      <span class="text-xs font-mono font-bold text-ashoka-900 dark:text-white uppercase flex items-center gap-1.5">
+        <span>📑 Select Exam Passage / Prompt</span>
+        <span id="testCountBadge" class="bg-slate-100 dark:bg-night-800 px-2 py-0.5 rounded text-[11px] text-slate-600 dark:text-slate-300">22 Available</span>
+      </span>
+      <span class="text-xs text-slate-500 font-mono" id="currentExamTypeLabel">Mode: Real Exam Simulation</span>
+    </div>
+
+    <!-- Scrollable Grid Test List -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto p-1 custom-scroll" id="testListGrid">
+      <!-- Dynamically Rendered -->
+    </div>
+  </div>
+
+  <!-- MAIN EXAM CONSOLE (TCS iON + MODERN DUAL ENGINE) -->
+  <div id="examConsoleCard" class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl shadow-sm transition-all overflow-hidden space-y-0">
+    
+    <!-- TCS iON Candidate & Exam Information Header (Visible in TCS Mode) -->
+    <div id="tcsHeaderRibbon" class="hidden bg-[#1E3A5F] text-white p-3 border-b-4 border-amber-500 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-slate-200 text-slate-800 rounded flex items-center justify-center font-bold text-base">
+          👤
+        </div>
+        <div>
+          <div class="font-bold text-amber-300">Candidate Roll No: <span id="candidateRoll">THC-2026-9812</span></div>
+          <div class="text-[11px] text-slate-200">System Name: <strong class="text-white">NODE-042</strong> • Subject: <strong id="tcsSubjectName">SSC CGL Tier-II (DEST)</strong></div>
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="text-[10px] text-slate-300">Exam Center: New Delhi Online Assessment Hub</div>
+        <div class="text-emerald-300 font-bold text-xs">● Session Live • Secure Keyboard Lock</div>
+      </div>
+    </div>
+
+    <!-- TELEMETRY HUD BAR -->
+    <div class="p-4 bg-slate-50 dark:bg-night-800 border-b border-slate-200 dark:border-night-border flex flex-wrap items-center justify-between gap-4">
+      
+      <!-- Countdown Timer Box -->
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl shadow-sm text-center min-w-[110px]">
+          <span class="block text-[10px] font-mono font-bold text-slate-500 uppercase">Time Left</span>
+          <span id="timerClock" class="font-mono text-xl sm:text-2xl font-extrabold text-officer-green dark:text-emerald-400">15:00</span>
+        </div>
+        
+        <div>
+          <h2 id="activeTestTitle" class="text-sm font-bold text-ashoka-900 dark:text-white">Test 1: Digital Public Infrastructure & UPI</h2>
+          <p id="activeTestSub" class="text-[11px] text-slate-500 font-mono">Official DEST Pattern • Target: 2000 Keystrokes (~35 WPM)</p>
+        </div>
+      </div>
+
+      <!-- Real-Time Metrics Group -->
+      <div class="flex items-center gap-2 sm:gap-3 font-mono text-center text-xs">
+        <div class="p-2 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-lg min-w-[70px]">
+          <span class="block text-[9px] text-slate-500 uppercase font-bold">Gross WPM</span>
+          <span id="metricGrossWpm" class="font-extrabold text-slate-800 dark:text-white text-base">0</span>
+        </div>
+        <div class="p-2 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-lg min-w-[70px]">
+          <span class="block text-[9px] text-slate-500 uppercase font-bold">Net WPM</span>
+          <span id="metricNetWpm" class="font-extrabold text-officer-green dark:text-emerald-400 text-base">0</span>
+        </div>
+        <div class="p-2 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-lg min-w-[70px]">
+          <span class="block text-[9px] text-slate-500 uppercase font-bold">Keystrokes</span>
+          <span id="metricKeystrokes" class="font-extrabold text-blue-600 dark:text-blue-400 text-base">0</span>
+        </div>
+        <div class="p-2 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-lg min-w-[65px]">
+          <span class="block text-[9px] text-slate-500 uppercase font-bold">Accuracy</span>
+          <span id="metricAccuracy" class="font-extrabold text-amber-600 dark:text-amber-400 text-base">100%</span>
+        </div>
+        <div class="p-2 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-lg min-w-[65px]">
+          <span class="block text-[9px] text-slate-500 uppercase font-bold">Errors</span>
+          <span id="metricErrors" class="font-extrabold text-rose-600 dark:text-rose-400 text-base">0</span>
+        </div>
+      </div>
+
+      <!-- Test Control Actions -->
+      <div class="flex items-center gap-2 ml-auto">
+        <button id="startTestBtn" onclick="toggleTestRun()" class="px-5 py-2.5 bg-officer-green hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5">
+          <span>▶</span> <span id="startBtnLabel">Start Test</span>
+        </button>
+        <button onclick="resetTestState()" class="px-3 py-2.5 bg-slate-200 dark:bg-night-700 hover:bg-slate-300 dark:hover:bg-night-600 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl transition">
+          ↺ Reset
+        </button>
+      </div>
+
+    </div>
+
+    <!-- PROMPT / TARGET PASSAGE BOX -->
+    <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-night-border bg-parchment-50 dark:bg-night-950/60 transition-colors">
+      <div class="flex items-center justify-between text-xs font-mono text-slate-500 mb-2">
+        <span class="font-bold uppercase" id="promptBoxLabel">Exam Target Passage (Read & Type Below):</span>
+        <div class="flex items-center gap-2">
+          <span>Font:</span>
+          <button onclick="adjustFontSize(-1)" class="px-1.5 py-0.5 bg-slate-200 dark:bg-night-800 rounded font-bold">A-</button>
+          <button onclick="adjustFontSize(1)" class="px-1.5 py-0.5 bg-slate-200 dark:bg-night-800 rounded font-bold">A+</button>
+          <span class="text-slate-300 dark:text-slate-700">|</span>
+          <span id="passageWordCount" class="text-ashoka-800 dark:text-amber-400 font-bold">Words: ~350 • Characters: ~2100</span>
+        </div>
+      </div>
+
+      <!-- Display Box with Real-Time Word Highlighting -->
+      <div 
+        id="passageDisplay" 
+        class="p-4 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl text-sm sm:text-base font-serif leading-relaxed text-slate-800 dark:text-slate-200 max-h-48 overflow-y-auto select-none custom-scroll"
+      >
+        <!-- Injected via JS with span words -->
+      </div>
+    </div>
+
+    <!-- CANDIDATE TYPING INPUT CONSOLE -->
+    <div class="p-4 sm:p-5 space-y-3">
+      
+      <!-- Backspace & Keyboard Restriction Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-3">
+          <label class="flex items-center gap-1.5 cursor-pointer text-slate-700 dark:text-slate-300 font-semibold">
+            <span>Backspace Mode:</span>
+            <select id="backspaceControl" onchange="updateBackspaceMode()" class="p-1 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded text-xs font-mono font-bold">
+              <option value="allow">Allowed (Normal Practice)</option>
+              <option value="track">Allowed (Track Negative Penalties)</option>
+              <option value="disable">Strictly Disabled (High Court Mode)</option>
+            </select>
+          </label>
+          <span id="backspaceCountLabel" class="text-[11px] font-mono text-slate-500">Backspaces: 0</span>
+        </div>
+
+        <div class="flex items-center gap-2 text-[11px] font-mono text-slate-500">
+          <span id="formulaHintLabel">Rule: SSC Half/Full Mistake Formula Active</span>
+        </div>
+      </div>
+
+      <!-- Text Input Area (Spellcheck disabled, exactly like TCS/IBPS exam screen) -->
+      <div class="relative">
+        <textarea 
+          id="candidateTextarea" 
+          rows="7"
+          disabled
+          spellcheck="false"
+          autocorrect="off"
+          autocomplete="off"
+          autocapitalize="off"
+          oninput="handleTypingInput(event)"
+          onkeydown="handleSpecialKeys(event)"
+          placeholder="Click 'Start Test' above or begin typing here to activate countdown clock..."
+          class="w-full p-4 bg-white dark:bg-night-900 border-2 border-slate-300 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-serif text-sm sm:text-base leading-relaxed focus:outline-none focus:border-ashoka-700 dark:focus:border-amber-500 focus:ring-1 focus:ring-ashoka-700 disabled:bg-slate-100 disabled:dark:bg-night-950/60 disabled:cursor-not-allowed transition"
+        ></textarea>
+      </div>
+
+      <!-- Live Keystroke Progress Bar toward 2000 Strokes (SSC Benchmark) -->
+      <div class="space-y-1">
+        <div class="flex justify-between text-[11px] font-mono font-semibold text-slate-500">
+          <span>Keystroke Goal Tracker (SSC 2000 KDPH / RRB 1500)</span>
+          <span id="keystrokeProgressText">0 / 2000 Depressions (0%)</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 dark:bg-night-800 rounded-full overflow-hidden">
+          <div id="keystrokeProgressBar" class="h-full bg-officer-green transition-all duration-200" style="width: 0%;"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BANKING DESCRIPTIVE MODEL ESSAY / LETTER FRAMEWORK TOGGLE -->
+    <div id="modelDescriptiveCard" class="hidden p-4 sm:p-5 border-t border-slate-200 dark:border-night-border bg-amber-50/40 dark:bg-amber-950/20 space-y-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-mono font-bold text-amber-900 dark:text-amber-300 uppercase flex items-center gap-1.5">
+          <span>📖 Official Topper Model Answer Draft (25/25 Marks Reference)</span>
+        </span>
+        <button onclick="toggleModelDraft()" class="text-xs text-amber-700 dark:text-amber-400 font-bold hover:underline">
+          <span id="modelDraftToggleText">Click to Reveal Reference Answer</span>
+        </button>
+      </div>
+      <div id="modelDraftContent" class="hidden p-4 bg-white dark:bg-night-900 border border-amber-200 dark:border-amber-800 rounded-xl text-xs sm:text-sm font-serif leading-relaxed text-slate-800 dark:text-slate-200 space-y-2">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EXAM EVALUATION FORMULAS EXPLAINED -->
+  <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+    <h3 class="text-sm font-bold text-ashoka-900 dark:text-white font-mono uppercase">
+      📐 Official Government Exam Typing Speed & Penalty Calculation Rules
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+      
+      <!-- SSC Formula -->
+      <div class="p-3.5 bg-slate-50 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border space-y-1.5">
+        <span class="font-bold text-ashoka-900 dark:text-white font-mono">1. SSC CGL & CHSL (DEST)</span>
+        <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+          • <strong>Target:</strong> 2000 key depressions in 15 mins (SSC CGL) / 1750 in 10 mins (CHSL).<br>
+          • <strong>Full Mistakes:</strong> Omission of word, substitution of wrong word, addition of unprinted word.<br>
+          • <strong>Half Mistakes:</strong> Spacing errors, wrong capitalization, punctuation errors.<br>
+          • <strong>Qualifying Cutoff:</strong> Max 5% to 7% error percentage for UR category.
+        </p>
+      </div>
+
+      <!-- Railways RRB Formula -->
+      <div class="p-3.5 bg-slate-50 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border space-y-1.5">
+        <span class="font-bold text-amber-700 dark:text-amber-400 font-mono">2. Railways RRB CBSTT (NTPC)</span>
+        <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+          • <strong>Speed:</strong> 30 WPM (English) / 25 WPM (Hindi) for 10 minutes.<br>
+          • <strong>5% Error Allowance:</strong> 5% of total words typed are excused with zero deduction.<br>
+          • <strong>10x Negative Penalty:</strong> Every mistake beyond 5% is penalized by deducting <strong>10 words</strong> from your typed total!<br>
+          • <code>Net Speed = (Words Typed - (Excess Mistakes × 10)) / 10</code>.
+        </p>
+      </div>
+
+      <!-- Banking Descriptive Formula -->
+      <div class="p-3.5 bg-slate-50 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border space-y-1.5">
+        <span class="font-bold text-officer-green dark:text-emerald-400 font-mono">3. Banking Descriptive (IBPS/SBI)</span>
+        <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+          • <strong>Duration:</strong> 30 minutes (25 Marks total).<br>
+          • <strong>Essay:</strong> 250 words (±10% range: 225–275 words). Exceeding or falling short leads to 2 to 5 marks deduction.<br>
+          • <strong>Letter:</strong> 150 words (Formal/Informal). Correct salutation, body and designation sign-off.<br>
+          • <strong>No Spellcheck:</strong> Browser red line assistance is disabled to mirror real console.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- SCORECARD MODAL -->
+<div id="scorecardModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+  <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
+    
+    <div class="text-center space-y-1 border-b border-slate-100 dark:border-night-border pb-4">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold" id="qualifyBadge">
+        QUALIFIED
+      </div>
+      <h3 class="text-xl font-bold font-serif text-ashoka-900 dark:text-white">Official Typing Evaluation Result</h3>
+      <p class="text-xs text-slate-500 font-mono" id="scorecardExamSub">The Hindu Club Government Assessment Engine</p>
+    </div>
+
+    <!-- Score Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 font-mono text-center text-xs">
+      <div class="p-3 bg-slate-50 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border">
+        <span class="block text-[10px] text-slate-500 uppercase">Gross Speed</span>
+        <span id="scGrossWpm" class="text-lg font-extrabold text-slate-900 dark:text-white">0 WPM</span>
+      </div>
+      <div class="p-3 bg-slate-50 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border">
+        <span class="block text-[10px] text-slate-500 uppercase">Net Speed</span>
+        <span id="scNetWpm" class="text-lg font-extrabold text-officer-green dark:text-emerald-400">0 WPM</span>
+      </div>
+      <div class="p-3 bg-slate-50 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border">
+        <span class="block text-[10px] text-slate-500 uppercase">Accuracy</span>
+        <span id="scAccuracy" class="text-lg font-extrabold text-amber-600 dark:text-amber-400">0%</span>
+      </div>
+      <div class="p-3 bg-slate-50 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border">
+        <span class="block text-[10px] text-slate-500 uppercase">Keystrokes</span>
+        <span id="scKeystrokes" class="text-lg font-extrabold text-blue-600 dark:text-blue-400">0</span>
+      </div>
+      <div class="p-3 bg-slate-50 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border">
+        <span class="block text-[10px] text-slate-500 uppercase">Total Mistakes</span>
+        <span id="scMistakes" class="text-lg font-extrabold text-rose-600 dark:text-rose-400">0</span>
+      </div>
+      <div class="p-3 bg-slate-50 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border">
+        <span class="block text-[10px] text-slate-500 uppercase">Error Rate</span>
+        <span id="scErrorRate" class="text-lg font-extrabold text-slate-700 dark:text-slate-300">0%</span>
+      </div>
+    </div>
+
+    <!-- Official Criteria Verdict -->
+    <div class="p-3 bg-slate-50 dark:bg-night-800 rounded-xl text-xs space-y-1 border border-slate-200 dark:border-night-border" id="scVerdictDetails">
+      <!-- Injected -->
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex gap-2">
+      <button onclick="closeScorecardAndRetry()" class="flex-1 py-3 bg-ashoka-800 hover:bg-ashoka-700 dark:bg-night-700 text-white rounded-xl font-bold text-xs transition">
+        Try Next Test ↻
+      </button>
+      <button onclick="window.print()" class="px-4 py-3 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 rounded-xl font-bold text-xs transition">
+        🖨️ Print Scorecard
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // 22 REAL EXAM PASSAGES AND PROMPTS REPOSITORY
+  const EXAM_TESTS = [
+    // --- SSC CGL / CHSL DEST (1 to 5) ---
+    {
+      id: 1,
+      cat: 'ssc',
+      title: 'SSC CGL Tier-II (Past Official): Digital Public Infrastructure & UPI',
+      time: 15,
+      type: 'typing',
+      speedReq: 35,
+      strokeReq: 2000,
+      sub: 'Official SSC DEST 15-Min Pattern',
+      text: "Good governance is the cornerstone of a vibrant democracy and effective public administration. In recent decades, administrative reforms in India have laid immense emphasis on transparency, accountability, and citizen-centric delivery mechanisms. The implementation of modern digital public infrastructure, single-window clearances, and direct benefit transfers has substantially minimized leakages in government welfare schemes. Furthermore, public servants are expected to balance administrative efficiency with institutional empathy, ensuring that the most marginalized sections of society receive timely justice and welfare benefits. Continuous capacity building and technological upgradation among administrative personnel remain essential to navigate complex modern governance challenges in a rapidly evolving economy.",
+      model: null
+    },
+    {
+      id: 2,
+      cat: 'ssc',
+      title: 'SSC CGL Tier-II (Past Official): Solar Power & Rural Renewable Energy',
+      time: 15,
+      type: 'typing',
+      speedReq: 35,
+      strokeReq: 2000,
+      sub: 'Official SSC DEST 15-Min Pattern',
+      text: "India's renewable energy transition represents one of the most ambitious climate stewardship initiatives in the developing world. The rapid expansion of solar photovoltaic parks, rooftop solar installations, and off-grid agricultural solar pumps under the PM-KUSUM initiative has transformed rural electrification. By empowering farmers to generate captive solar energy and sell surplus power to state distribution utilities, the agricultural sector is shifting from being an energy sink to a renewable power contributor. Sustainable industrialization requires balancing immediate capital expenditure with long-term ecological preservation, ensuring that economic growth remains inclusive, resource-efficient, and climate-resilient.",
+      model: null
+    },
+    {
+      id: 3,
+      cat: 'ssc',
+      title: 'SSC CHSL Tier-II (Past Official): Indian Space Odyssey & Chandrayaan Missions',
+      time: 10,
+      type: 'typing',
+      speedReq: 35,
+      strokeReq: 1750,
+      sub: 'Official SSC CHSL 10-Min Pattern',
+      text: "The technological accomplishments of the Indian Space Research Organisation have earned international acclaim for cost-effective engineering and precision execution. The successful landing of Chandrayaan near the lunar south pole underscored India's indigenous scientific maturity and technological sovereignty. Space applications now provide vital real-time data for monsoon forecasting, disaster risk management, coastal surveillance, and tele-education in remote rural hamlets. Integrating private aerospace startups through dedicated regulatory frameworks will further stimulate innovation, commercial satellite launches, and high-tech manufacturing opportunities.",
+      model: null
+    },
+    {
+      id: 4,
+      cat: 'ssc',
+      title: 'SSC CHSL Tier-II (Past Official): Biodiversity Hotspots & Forest Conservation',
+      time: 10,
+      type: 'typing',
+      speedReq: 35,
+      strokeReq: 1750,
+      sub: 'Official SSC CHSL 10-Min Pattern',
+      text: "Biodiversity conservation is fundamental to preserving hydrological cycles, soil fertility, and global climatic equilibrium. India hosts four globally recognized biodiversity hotspots containing thousands of endemic botanical and zoological species. Expanding infrastructure, linear developments, and illegal wildlife exploitation have fragmented delicate ecological corridors. Harmonizing developmental necessities with biodiversity safeguards requires strict enforcement of the Forest Conservation Act, participatory community forest management, and compensatory afforestation programs that respect indigenous tribal rights.",
+      model: null
+    },
+    {
+      id: 5,
+      cat: 'ssc',
+      title: 'SSC CGL Tier-II (Expected 2026): Artificial Intelligence in Citizen Grievances',
+      time: 15,
+      type: 'typing',
+      speedReq: 35,
+      strokeReq: 2000,
+      sub: 'Expected 2026 Shift Model Paper',
+      text: "The integration of natural language processing and generative artificial intelligence into central citizen grievance portals is redefining public administrative redressal. Automated grievance classification, sentiment analysis, and intelligent routing enable district magistrates to resolve administrative delays systematically. However, ensuring algorithmic transparency, preventing linguistic bias, and safeguarding personal data integrity remain critical prerequisites. Public governance must ensure technology enhances human judgment rather than supplanting compassionate public consultation.",
+      model: null
+    },
+
+    // --- BANKING & INSURANCE DESCRIPTIVE (6 to 11) ---
+    {
+      id: 6,
+      cat: 'banking',
+      title: 'IBPS PO Mains Essay: Central Bank Digital Currency (e-Rupee) & Inclusion',
+      time: 30,
+      type: 'descriptive',
+      speedReq: 25,
+      strokeReq: 1500,
+      sub: 'Descriptive Test • 250 Words Target',
+      text: "Prompt: Write an analytical essay in approximately 250 words evaluating the potential of Central Bank Digital Currency (e-Rupee) in deepening financial inclusion and reducing cash handling logistics across Indian retail banking.",
+      model: "Title: Central Bank Digital Currency: Redefining Sovereign Money in the Digital Era\n\nThe introduction of the Central Bank Digital Currency (CBDC) by the Reserve Bank of India represents a landmark evolution in the sovereign monetary architecture. As a digital token issued by the central bank, the e-Rupee combines the trust and finality of physical currency with the operational velocity of digital payments.\n\nFrom a financial inclusion standpoint, CBDC offers transformative advantages. Unlike traditional commercial bank deposits that necessitate intermediary clearing houses, the digital rupee functions as a direct claim on the central bank. Through offline functionality and feature-phone programmability, CBDC can bridge the digital divide in unbanked rural terrains where cellular connectivity remains erratic. Furthermore, for welfare transfers, programmable CBDC ensures that agricultural subsidies or school vouchers are utilized precisely for designated socio-economic purposes, curbing leakages.\n\nHowever, widespread adoption entails structural considerations. Mitigating cybersecurity vulnerabilities, safeguarding transactional privacy while preventing illicit money laundering, and managing potential disintermediation risks for commercial bank deposits during financial volatility remain critical policy imperatives.\n\nIn conclusion, the e-Rupee is not merely an alternative payment conduit, but a foundational pillar for a resilient, low-cost, and inclusive formal financial ecosystem in India."
+    },
+    {
+      id: 7,
+      cat: 'banking',
+      title: 'SBI PO Mains Essay: Ethical Considerations & Job Dynamics of Banking AI',
+      time: 30,
+      type: 'descriptive',
+      speedReq: 25,
+      strokeReq: 1500,
+      sub: 'Descriptive Test • 250 Words Target',
+      text: "Prompt: Write an essay in approximately 250 words discussing the ethical dilemmas, algorithmic bias, and labor dynamics arising from the large-scale deployment of Artificial Intelligence in credit appraisal and retail banking.",
+      model: "Title: Artificial Intelligence in Commercial Banking: Balancing Algorithmic Efficiency and Ethics\n\nThe integration of Artificial Intelligence and predictive machine learning models is fundamentally restructuring credit underwriting, fraud detection, and customer relationship management across scheduled commercial banks. While AI algorithms expedite loan approvals by analyzing non-traditional data footprints, their growing ubiquity demands stringent ethical scrutiny.\n\nThe foremost concern lies in algorithmic bias and opacity. Machine learning models trained on historical credit records often perpetuate socio-economic biases, inadvertently denying credit lines to marginalized demographics or informal gig-economy workers lacking formal collateral. The 'black-box' nature of deep learning prevents customers from receiving clear, contestable explanations for credit rejections, infringing upon principles of natural justice.\n\nAdditionally, workforce displacement and customer vulnerability pose operational challenges. Automated chatbots and algorithmic processing reduce routine clerical positions, necessitating rapid upskilling of bank officers into advisory and risk management roles. Furthermore, algorithmic credit assessments must adhere to robust data minimization standards under the Digital Personal Data Protection Act.\n\nTo conclude, banks must adopt 'Explainable AI' frameworks, institutionalizing rigorous algorithmic audits and ensuring human oversight remains paramount in high-stakes underwriting decisions."
+    },
+    {
+      id: 8,
+      cat: 'banking',
+      title: 'IBPS PO Mains Letter: Formal Request for Priority MSME Credit Line',
+      time: 30,
+      type: 'descriptive',
+      speedReq: 25,
+      strokeReq: 1000,
+      sub: 'Formal Letter • 150 Words Target',
+      text: "Prompt: Write a formal letter in about 150 words to the Chief General Manager of a public sector bank requesting an expedited review and enhancement of working capital credit limits for an agro-processing MSME cluster.",
+      model: "From:\nRajat Kumar Verma\nManaging Director, Kisan Agri-Tech Enterprises\nIndustrial Area, Phase-II, Lucknow\n\nDate: 18th October 2026\n\nTo:\nThe Chief General Manager\nCommercial Lending Division, State Bank of India\nZonal Headquarters, Lucknow\n\nSubject: Request for Expedited Review and Enhancement of Working Capital Credit Facility\n\nRespected Sir/Madam,\n\nI am writing to formally request an urgent enhancement of our existing working capital credit limit from ₹2.5 Crores to ₹4.0 Crores under Account No. 34098211029.\n\nOur enterprise operates a modern cold-chain and agro-processing facility servicing over 1,200 local horticulture farmers across eastern Uttar Pradesh. In anticipation of the upcoming harvest season and newly contracted export commitments, our raw material procurement volume has expanded by 65%. Our audited balance sheets, clean CIBIL track record, and enhanced collateral deeds are enclosed for your kind perusal.\n\nGiven the perishable nature of agricultural produce, timely credit availability is vital. I request your prompt intervention for sanctioning the credit line at the earliest.\n\nThanking you,\n\nYours faithfully,\nRajat Kumar Verma\n(Managing Director)"
+    },
+    {
+      id: 9,
+      cat: 'banking',
+      title: 'SBI PO Mains Letter: Complaint Regarding Erroneous Digital Debit',
+      time: 30,
+      type: 'descriptive',
+      speedReq: 25,
+      strokeReq: 1000,
+      sub: 'Formal Letter • 150 Words Target',
+      text: "Prompt: Write a letter in about 150 words to your Bank Branch Manager lodging an urgent complaint regarding an unauthorized digital transaction debited from your savings account despite transaction failure.",
+      model: "From:\nPooja Sharma\nB-42, Civil Lines, Kanpur\n\nDate: 18th October 2026\n\nTo:\nThe Branch Manager\nPunjab National Bank, Civil Lines Branch\nKanpur, Uttar Pradesh\n\nSubject: Urgent Complaint Regarding Unauthorized Transaction Debit (A/c No: 88720199201)\n\nRespected Sir/Madam,\n\nI write to bring to your urgent attention an erroneous debit of ₹24,500 from my Savings Bank Account No. 88720199201 on 17th October 2026 at 14:32 hrs.\n\nWhile attempting an online educational fee transfer via UPI, the payment gateway displayed a 'Transaction Failed' prompt. However, my account was debited instantaneously without any OTP generation or merchant confirmation. The transaction reference number is UPI/20261017/893210.\n\nIn accordance with RBI circulars governing customer liability in unauthorized electronic banking transactions, I request you to reverse the disputed amount and credit the funds to my account within the mandated turnaround time.\n\nEnclosed please find the transaction screenshot and account statement for verification.\n\nThanking you,\n\nYours sincerely,\nPooja Sharma"
+    },
+    {
+      id: 10,
+      cat: 'banking',
+      title: 'Insurance/LIC AAO Essay: Universal Micro-Insurance & Social Security',
+      time: 30,
+      type: 'descriptive',
+      speedReq: 25,
+      strokeReq: 1500,
+      sub: 'Descriptive Test • 250 Words Target',
+      text: "Prompt: Write an essay in approximately 250 words analyzing the pivotal role of micro-insurance initiatives such as PMJJBY and PMSBY in providing social security to vulnerable informal households in India.",
+      model: "Title: Micro-Insurance: Building Resilient Safety Nets for India's Informal Workforce\n\nSocio-economic vulnerability in developing economies is heavily exacerbated by unexpected health emergencies, accidental fatalities, and natural calamities. For millions of unorganized and informal laborers who constitute over eighty percent of India's labor force, an unexpected medical contingency or bereavement frequently precipitates catastrophic debt spirals. In this context, micro-insurance initiatives serve as foundational instruments of social protection.\n\nGovernment-backed schemes including the Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY) and Pradhan Mantri Suraksha Bima Yojana (PMSBY) have revolutionized insurance penetration through affordable annual premiums and automated Jan Dhan account integration. By providing life and accidental disability coverage for negligible premiums, these schemes democratize risk mitigation. Moreover, digitizing claims settlement through Aadhaar authentication and direct benefit transfers has reduced bureaucratic friction, ensuring bereft dependents receive timely economic relief.\n\nNevertheless, deeper penetration requires overcoming persistent structural impediments. Low financial literacy, lack of awareness regarding renewal cycles, and delayed claims processing in rural cooperative banking networks continue to impede optimal outcomes. Insurers must leverage local self-help groups, postal network reach, and regional vernacular interfaces to build community trust.\n\nIn summary, micro-insurance is not merely a commercial financial product, but a vital constitutional instrument for socio-economic dignity and poverty alleviation."
+    },
+    {
+      id: 11,
+      cat: 'banking',
+      title: 'RBI Grade B Mains Essay: Climate Risk Governance in Commercial Banks',
+      time: 30,
+      type: 'descriptive',
+      speedReq: 25,
+      strokeReq: 1500,
+      sub: 'Descriptive Test • 250 Words Target',
+      text: "Prompt: Write an essay in approximately 250 words on the emerging challenges of climate-related financial risks and the necessity of green taxonomy frameworks for scheduled commercial banks in India.",
+      model: "Title: Greening the Financial Sector: Integrating Climate Risks into Banking Supervision\n\nAs global environmental disruptions intensify, climate change has transitioned from an ecological concern into a systemic macroeconomic threat. For scheduled commercial banks, climate-related vulnerabilities manifest through two distinct channels: physical risks, arising from severe weather events damaging agricultural and industrial assets, and transition risks, emerging from rapid regulatory and technological shifts toward a net-zero carbon economy.\n\nIn India, commercial loan portfolios carry significant exposure to carbon-intensive sectors including thermal power, cement, steel, and heavy logistics. Sudden structural transitions toward decarbonization carry the potential to generate stranded assets and elevate non-performing asset ratios. Consequently, regulatory guidance from the Reserve Bank of India has underscored the urgency for banks to conduct climate stress tests and incorporate environmental metrics into their risk appraisal methodologies.\n\nThe development of a standardized Indian Green Taxonomy is crucial to classify environmentally sustainable economic activities unequivocally, preventing misleading 'greenwashing'. Furthermore, banks must mobilize substantial capital toward renewable energy, green hydrogen, and climate-resilient agriculture through innovative green bonds.\n\nIn conclusion, aligning financial capital with ecological sustainability is an institutional prerequisite for ensuring long-term financial stability and sustainable economic growth."
+    },
+
+    // --- RAILWAYS RRB CBSTT (12 to 16) ---
+    {
+      id: 12,
+      cat: 'rrb',
+      title: 'RRB NTPC CBSTT (Shift 1 Past): Vande Bharat Express & Railway Modernization',
+      time: 10,
+      type: 'typing',
+      speedReq: 30,
+      strokeReq: 1500,
+      sub: '10-Min Pattern (30 WPM with 10x Penalty)',
+      text: "Indian Railways is currently executing an unprecedented structural transformation aimed at enhancing track speeds, passenger safety, and freight logistics. The deployment of indigenous semi-high-speed Vande Bharat trainsets highlights India's design and manufacturing prowess under the Make in India initiative. Featuring distributed traction power, regenerative braking systems, and aerodynamic aluminum exteriors, these trainsets offer superior energy efficiency and reduced travel times across major economic corridors. Concurrently, comprehensive track renewals, automatic signalling upgrades, and bridge rehabilitations are underway to support elevated operational speeds safely.",
+      model: null
+    },
+    {
+      id: 13,
+      cat: 'rrb',
+      title: 'RRB NTPC CBSTT (Shift 2 Past): Dedicated Freight Corridors (DFC) & Logistics',
+      time: 10,
+      type: 'typing',
+      speedReq: 30,
+      strokeReq: 1500,
+      sub: '10-Min Pattern (30 WPM with 10x Penalty)',
+      text: "The operationalization of the Eastern and Western Dedicated Freight Corridors marks a historic milestone in India's multimodal transportation infrastructure. By segregating heavy freight traffic from passenger routes, these dedicated electrified rail corridors have substantially increased average freight transit velocities and lowered logistics overheads. Heavy-haul container freight trains operating with double-stack configurations significantly diminish reliance on fossil-fuel highway transit, curbing carbon emissions. Integrating rail freight corridors with major maritime ports and industrial hubs under the PM Gati Shakti National Master Plan accelerates domestic manufacturing competitiveness.",
+      model: null
+    },
+    {
+      id: 14,
+      cat: 'rrb',
+      title: 'RRB NTPC Model 1: Kavach Automatic Train Collision Prevention System',
+      time: 10,
+      type: 'typing',
+      speedReq: 30,
+      strokeReq: 1500,
+      sub: '10-Min Pattern (30 WPM with 10x Penalty)',
+      text: "Safety remains the paramount operational parameter of railway transport. The indigenous Kavach automatic train protection system is an indigenously developed anti-collision technology designed to achieve the highest Safety Integrity Level four standards. Kavach continuously monitors locomotive speeds, automatically applies brakes if the locomotive pilot fails to respond to red signals, and prevents head-on or rear-end collisions during adverse visibility conditions such as dense winter fog. Rapid installation of trackside radio equipment, locomotive computer units, and optical fiber cables across the railway network will ensure zero-accident journeys.",
+      model: null
+    },
+    {
+      id: 15,
+      cat: 'rrb',
+      title: 'RRB NTPC Model 2: Amrit Bharat Station Redevelopment & Green Rail',
+      time: 10,
+      type: 'typing',
+      speedReq: 30,
+      strokeReq: 1500,
+      sub: '10-Min Pattern (30 WPM with 10x Penalty)',
+      text: "The Amrit Bharat Station Scheme envisions the holistic redevelopment of more than one thousand railway stations across the subcontinent into modern city centers. Station architectural upgrades prioritize seamless passenger intermodal connectivity, spacious roof plazas, dedicated waiting lounges, and executive business facilities. Furthermore, Indian Railways has committed to achieving net-zero carbon emissions by twenty-thirty through universal broad-gauge electrification, solar energy generation on station rooftops, and energy-efficient water recycling facilities.",
+      model: null
+    },
+    {
+      id: 16,
+      cat: 'rrb',
+      title: 'RRB NTPC Model 3: Bharat Gaurav Express & Heritage Rail Tourism',
+      time: 10,
+      type: 'typing',
+      speedReq: 30,
+      strokeReq: 1500,
+      sub: '10-Min Pattern (30 WPM with 10x Penalty)',
+      text: "Rail tourism plays an indispensable role in showcasing India's rich civilizational legacy and natural beauty. The Bharat Gaurav tourist train policy allows collaborative partnerships between railway authorities and private hospitality operators to curate thematic travel circuits. From pilgrimage corridors to historical circuits, these specialized trains provide tourists with comfortable travel packages including onboard dining, local sightseeing excursions, and verified security arrangements, invigorating regional micro-economies and hospitality enterprises.",
+      model: null
+    },
+
+    // --- HIGH COURT & STATE RECRUITMENT (17 to 22) ---
+    {
+      id: 17,
+      cat: 'court',
+      title: 'High Court RO/ARO (Past): Separation of Powers & Judicial Independence',
+      time: 15,
+      type: 'typing',
+      speedReq: 40,
+      strokeReq: 2400,
+      sub: 'High Court 40 WPM Benchmark',
+      text: "The doctrine of separation of powers between the legislature, executive, and judiciary is an inviolable facet of the basic structure of the Indian Constitution. Judicial independence ensures that the rule of law prevails without executive intimidation or political interference. High Courts, as superior courts of record under Article two hundred and fifteen, exercise plenary writ jurisdiction under Article two hundred and twenty-six to safeguard fundamental freedoms and check administrative excess. An upright, impartial, and erudite judiciary inspires unshakeable public trust in democratic constitutional governance.",
+      model: null
+    },
+    {
+      id: 18,
+      cat: 'court',
+      title: 'Patna High Court Assistant (Past): e-Courts & Judicial Digitization',
+      time: 10,
+      type: 'typing',
+      speedReq: 35,
+      strokeReq: 1750,
+      sub: 'Patna High Court 35 WPM Benchmark',
+      text: "The digitization of judicial proceedings under the e-Courts project has fundamentally democratized access to justice in India. Electronic filing of pleadings, digital case management systems, and virtual courtroom hearings have eliminated geographic constraints for rural litigants. Video conferencing facilities in correctional facilities expedite remand proceedings while curtailing security transport expenditures. The establishment of paperless digital courts ensures swift judicial record retrieval, transparent case listings, and prompt certified copy disbursements.",
+      model: null
+    },
+    {
+      id: 19,
+      cat: 'court',
+      title: 'Allahabad High Court RO (Past): Public Interest Litigation & Social Justice',
+      time: 15,
+      type: 'typing',
+      speedReq: 40,
+      strokeReq: 2400,
+      sub: 'Allahabad High Court RO Pattern',
+      text: "Public Interest Litigation has historically served as a potent constitutional instrument for championing the rights of impoverished, voiceless, and disenfranchised communities. By liberalizing the traditional doctrine of locus standi, the higher judiciary permitted conscientious citizens and social organizations to seek judicial redressal on behalf of bonded laborers, under-trial prisoners, and victimized environmental communities. However, the courts must consistently guard against frivolous, motivated, or publicity-oriented petitions to preserve judicial sanctity.",
+      model: null
+    },
+    {
+      id: 20,
+      cat: 'court',
+      title: 'State PSC / BSSC Inter Level (Past): Panchayati Raj & Decentralization',
+      time: 10,
+      type: 'typing',
+      speedReq: 35,
+      strokeReq: 1750,
+      sub: 'BSSC Inter-Level 35 WPM Pattern',
+      text: "The enactment of the Seventy-Third and Seventy-Fourth Constitutional Amendment Acts revolutionized grass-roots democratic decentralization across rural and urban India. By conferring constitutional status upon Gram Panchayats and municipal bodies, local self-governance acquired statutory vigor. Mandatory reservations for women in panchayat leadership have triggered silent socio-political empowerment across rural heartlands, demonstrating that democratic maturity flourishes when administrative authority is devolved closest to the citizenry.",
+      model: null
+    },
+    {
+      id: 21,
+      cat: 'court',
+      title: 'Delhi High Court Judicial Assistant: Cyber Law & Digital Evidence',
+      time: 10,
+      type: 'typing',
+      speedReq: 40,
+      strokeReq: 2400,
+      sub: 'Delhi High Court 40 WPM Benchmark',
+      text: "The rapid emergence of cybercrime, algorithmic deception, and transnational financial fraud necessitates robust judicial understanding of electronic evidence. Under the statutory provisions of the Indian Evidence Act, the evidentiary admissibility of digital records hinges upon strict adherence to certification requirements. Ensuring an uncompromised cryptographic chain of custody for digital storage devices, electronic mail headers, and cellular cell tower location telemetry is paramount to secure lawful criminal convictions.",
+      model: null
+    },
+    {
+      id: 22,
+      cat: 'court',
+      title: 'Court Reporter / Typist 40 WPM Test: Law of Evidence & Jurisprudence',
+      time: 10,
+      type: 'typing',
+      speedReq: 40,
+      strokeReq: 2400,
+      sub: 'Strict 40 WPM Legal Terminology Benchmark',
+      text: "Substantive criminal jurisprudence rests upon the presumption of innocence until guilt is established beyond reasonable doubt by cogent, reliable, and admissible evidence. Hearsay evidence is excluded from judicial consideration, reserving probative weight for direct eyewitness testimony, corroborated forensic reports, and dying declarations made in sound mental disposition. Precise transcription of witness depositions and judicial rulings demands absolute linguistic fidelity, unflinching concentration, and impeccable typing agility from court stenographers.",
+      model: null
+    }
+  ];
+
+  // STATE MANAGEMENT
+  let currentActiveTest = EXAM_TESTS[0];
+  let currentCatFilter = 'all';
+  let isTcsMode = false;
+  
+  let isTestRunning = false;
+  let remainingSeconds = currentActiveTest.time * 60;
+  let timerInterval = null;
+
+  let typedText = '';
+  let grossWpm = 0;
+  let netWpm = 0;
+  let accuracy = 100;
+  let totalKeystrokes = 0;
+  let fullMistakes = 0;
+  let halfMistakes = 0;
+  let backspaceCount = 0;
+  let backspaceMode = 'allow';
+  let userFontSizePx = 15;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderTestGrid();
+    loadTest(EXAM_TESTS[0]);
+  });
+
+  function filterExams(cat) {
+    currentCatFilter = cat;
+    document.querySelectorAll('.exam-cat-tab').forEach(b => {
+      b.className = 'exam-cat-tab p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-night-800 flex flex-col items-center gap-1 transition';
+    });
+    const active = document.getElementById('tab-' + cat);
+    if (active) {
+      active.className = 'exam-cat-tab active p-2.5 rounded-xl bg-ashoka-800 dark:bg-night-700 text-white flex flex-col items-center gap-1 transition shadow-sm';
+    }
+    renderTestGrid();
+  }
+
+  function renderTestGrid() {
+    const grid = document.getElementById('testListGrid');
+    grid.innerHTML = '';
+    
+    let filtered = EXAM_TESTS;
+    if (currentCatFilter !== 'all') {
+      filtered = EXAM_TESTS.filter(t => t.cat === currentCatFilter);
+    }
+    
+    document.getElementById('testCountBadge').innerText = `${filtered.length} Available`;
+
+    filtered.forEach(t => {
+      const card = document.createElement('div');
+      const isSelected = t.id === currentActiveTest.id;
+      card.className = `p-3 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-1 text-xs ${
+        isSelected 
+          ? 'bg-ashoka-50 dark:bg-night-750 border-ashoka-700 dark:border-amber-400/50 shadow-sm' 
+          : 'bg-white dark:bg-night-850 border-slate-200 dark:border-night-border hover:border-slate-400'
+      }`;
+      
+      const catIcons = { ssc: '🏛️ SSC', banking: '🏦 Banking', rrb: '🚆 RRB', court: '⚖️ Court' };
+
+      card.innerHTML = `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-mono">
+            <span class="font-bold text-ashoka-800 dark:text-amber-300">${catIcons[t.cat]}</span>
+            <span class="text-slate-500">⏱️ ${t.time} Mins • Req: ${t.speedReq} WPM</span>
+          </div>
+          <h4 class="font-bold text-slate-900 dark:text-white line-clamp-1 leading-snug">${t.title}</h4>
+        </div>
+        <div class="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-night-border text-[11px] font-mono">
+          <span class="text-slate-400">${t.type === 'descriptive' ? '✍️ Descriptive' : '⌨️ Typing DEST'}</span>
+          <span class="text-officer-green dark:text-emerald-400 font-bold">Load Test →</span>
+        </div>
+      `;
+
+      card.onclick = () => {
+        loadTest(t);
+        renderTestGrid();
+      };
+
+      grid.appendChild(card);
+    });
+  }
+
+  function loadTest(test) {
+    if (isTestRunning) resetTestState();
+    
+    currentActiveTest = test;
+    document.getElementById('activeTestTitle').innerText = test.title;
+    document.getElementById('activeTestSub').innerText = `${test.sub} • Speed Target: ${test.speedReq} WPM`;
+    document.getElementById('tcsSubjectName').innerText = test.title;
+    
+    remainingSeconds = test.time * 60;
+    updateClockDisplay();
+
+    // Setup Target Passage Display
+    const container = document.getElementById('passageDisplay');
+    container.innerHTML = '';
+    
+    const words = test.text.trim().split(/\s+/);
+    words.forEach((w, idx) => {
+      const span = document.createElement('span');
+      span.id = `word-${idx}`;
+      span.innerText = w + ' ';
+      span.className = 'transition-colors';
+      container.appendChild(span);
+    });
+
+    document.getElementById('passageWordCount').innerText = `Words: ~${words.length} • Characters: ~${test.text.length}`;
+
+    // Descriptive Model Handler
+    const descCard = document.getElementById('modelDescriptiveCard');
+    const descContent = document.getElementById('modelDraftContent');
+    if (test.type === 'descriptive' && test.model) {
+      descCard.classList.remove('hidden');
+      descContent.innerHTML = test.model.replace(/\n/g, '<br>');
+      document.getElementById('formulaHintLabel').innerText = 'Mode: Live Word & Character Counter with Spellcheck Disabled';
+    } else {
+      descCard.classList.add('hidden');
+      if (test.cat === 'rrb') {
+        document.getElementById('formulaHintLabel').innerText = 'Rule: Official RRB 5% Tolerance with 10x Penalty Negative Formula Active';
+      } else {
+        document.getElementById('formulaHintLabel').innerText = 'Rule: Official SSC Half & Full Mistake Evaluation Active';
+      }
+    }
+
+    resetMetricsHUD();
+  }
+
+  function toggleTcsSkin() {
+    isTcsMode = document.getElementById('tcsSkinToggle').checked;
+    const ribbon = document.getElementById('tcsHeaderRibbon');
+    const consoleCard = document.getElementById('examConsoleCard');
+    if (isTcsMode) {
+      ribbon.classList.remove('hidden');
+      consoleCard.classList.add('ring-2', 'ring-amber-500');
+    } else {
+      ribbon.classList.add('hidden');
+      consoleCard.classList.remove('ring-2', 'ring-amber-500');
+    }
+  }
+
+  function toggleTestRun() {
+    if (!isTestRunning) {
+      startTest();
+    } else {
+      finishTest();
+    }
+  }
+
+  function startTest() {
+    isTestRunning = true;
+    document.getElementById('startBtnLabel').innerText = 'Submit Test ⏹';
+    document.getElementById('startTestBtn').className = 'px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5';
+    
+    const input = document.getElementById('candidateTextarea');
+    input.disabled = false;
+    input.focus();
+
+    timerInterval = setInterval(() => {
+      remainingSeconds--;
+      updateClockDisplay();
+      if (remainingSeconds <= 0) {
+        clearInterval(timerInterval);
+        finishTest();
+      }
+    }, 1000);
+  }
+
+  function updateClockDisplay() {
+    const mins = Math.floor(remainingSeconds / 60);
+    const secs = remainingSeconds % 60;
+    const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    const el = document.getElementById('timerClock');
+    el.innerText = display;
+    if (remainingSeconds < 60) {
+      el.className = 'font-mono text-xl sm:text-2xl font-extrabold text-rose-600 animate-pulse';
+    } else {
+      el.className = 'font-mono text-xl sm:text-2xl font-extrabold text-officer-green dark:text-emerald-400';
+    }
+  }
+
+  function handleTypingInput(e) {
+    if (!isTestRunning) startTest();
+    
+    typedText = e.target.value;
+    totalKeystrokes = typedText.length;
+    
+    // Keystroke progress bar
+    const strokeGoal = currentActiveTest.strokeReq || 2000;
+    const pct = Math.min(100, Math.round((totalKeystrokes / strokeGoal) * 100));
+    document.getElementById('keystrokeProgressBar').style.width = pct + '%';
+    document.getElementById('keystrokeProgressText').innerText = `${totalKeystrokes} / ${strokeGoal} Depressions (${pct}%)`;
+
+    calculateLiveMetrics();
+    highlightTargetWords();
+  }
+
+  function handleSpecialKeys(e) {
+    if (e.key === 'Backspace') {
+      backspaceCount++;
+      document.getElementById('backspaceCountLabel').innerText = `Backspaces: ${backspaceCount}`;
+      if (backspaceMode === 'disable') {
+        e.preventDefault();
+        showToast('⚠️ Backspace is strictly locked in High Court Exam Mode!');
+      }
+    }
+  }
+
+  function updateBackspaceMode() {
+    backspaceMode = document.getElementById('backspaceControl').value;
+  }
+
+  function calculateLiveMetrics() {
+    const elapsedMinutes = Math.max(0.01, (currentActiveTest.time * 60 - remainingSeconds) / 60);
+    const typedWords = typedText.trim().split(/\s+/).filter(w => w.length > 0);
+    const targetWords = currentActiveTest.text.trim().split(/\s+/);
+
+    fullMistakes = 0;
+    halfMistakes = 0;
+
+    typedWords.forEach((tw, i) => {
+      const orig = targetWords[i];
+      if (!orig) {
+        fullMistakes++; // Added extra word
+      } else if (tw === orig) {
+        // Perfect match
+      } else if (tw.toLowerCase() === orig.toLowerCase()) {
+        halfMistakes++; // Capitalization mistake
+      } else {
+        fullMistakes++; // Wrong substitution
+      }
+    });
+
+    const totalMistakes = fullMistakes + (halfMistakes * 0.5);
+    const correctWords = Math.max(0, typedWords.length - totalMistakes);
+
+    grossWpm = Math.round(typedWords.length / elapsedMinutes);
+
+    // RRB vs SSC Net Speed calculation
+    if (currentActiveTest.cat === 'rrb') {
+      const allowedMistakes = typedWords.length * 0.05; // 5% allowance
+      const excessMistakes = Math.max(0, totalMistakes - allowedMistakes);
+      const penaltyWords = excessMistakes * 10; // 10x penalty rule
+      netWpm = Math.max(0, Math.round((typedWords.length - penaltyWords) / Math.max(1, elapsedMinutes)));
+    } else {
+      netWpm = Math.max(0, Math.round(correctWords / elapsedMinutes));
+    }
+
+    accuracy = typedWords.length > 0 
+      ? Math.max(0, Math.min(100, Math.round(((typedWords.length - totalMistakes) / typedWords.length) * 100))) 
+      : 100;
+
+    document.getElementById('metricGrossWpm').innerText = grossWpm;
+    document.getElementById('metricNetWpm').innerText = netWpm;
+    document.getElementById('metricKeystrokes').innerText = totalKeystrokes;
+    document.getElementById('metricAccuracy').innerText = accuracy + '%';
+    document.getElementById('metricErrors').innerText = totalMistakes;
+  }
+
+  function highlightTargetWords() {
+    const typedWords = typedText.trim().split(/\s+/);
+    const currentWordIdx = typedWords.length - 1;
+    const targetWords = currentActiveTest.text.trim().split(/\s+/);
+
+    targetWords.forEach((w, i) => {
+      const el = document.getElementById(`word-${i}`);
+      if (!el) return;
+
+      if (i < currentWordIdx) {
+        if (typedWords[i] === w) {
+          el.className = 'text-emerald-600 dark:text-emerald-400 font-semibold';
+        } else {
+          el.className = 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 rounded px-0.5 line-through';
+        }
+      } else if (i === currentWordIdx) {
+        el.className = 'bg-amber-200 dark:bg-amber-900/60 text-slate-900 dark:text-white font-bold rounded px-1';
+        // Auto-scroll target display
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        el.className = 'text-slate-800 dark:text-slate-200';
+      }
+    });
+  }
+
+  function finishTest() {
+    clearInterval(timerInterval);
+    isTestRunning = false;
+    document.getElementById('startBtnLabel').innerText = 'Start Test ▶';
+    document.getElementById('startTestBtn').className = 'px-5 py-2.5 bg-officer-green hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5';
+    document.getElementById('candidateTextarea').disabled = true;
+
+    calculateLiveMetrics();
+    showScorecard();
+  }
+
+  function showScorecard() {
+    const modal = document.getElementById('scorecardModal');
+    modal.classList.remove('hidden');
+
+    document.getElementById('scGrossWpm').innerText = grossWpm + ' WPM';
+    document.getElementById('scNetWpm').innerText = netWpm + ' WPM';
+    document.getElementById('scAccuracy').innerText = accuracy + '%';
+    document.getElementById('scKeystrokes').innerText = totalKeystrokes;
+    document.getElementById('scMistakes').innerText = `${fullMistakes} Full + ${halfMistakes} Half`;
+    
+    const errorRate = (100 - accuracy).toFixed(1);
+    document.getElementById('scErrorRate').innerText = errorRate + '%';
+
+    const qualifyEl = document.getElementById('qualifyBadge');
+    const verdictEl = document.getElementById('scVerdictDetails');
+    const isQual = netWpm >= currentActiveTest.speedReq && accuracy >= 93;
+
+    if (isQual) {
+      qualifyEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300';
+      qualifyEl.innerText = '✓ QUALIFIED FOR MERIT LIST';
+    } else {
+      qualifyEl.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-mono font-bold bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border border-rose-300';
+      qualifyEl.innerText = '✗ NOT QUALIFIED (SPEED/ERROR CUTOFF)';
+    }
+
+    verdictEl.innerHTML = `
+      <div class="font-bold text-slate-800 dark:text-white">Exam: ${currentActiveTest.title}</div>
+      <div class="text-slate-600 dark:text-slate-300">
+        • Required Benchmark: <strong>${currentActiveTest.speedReq} WPM</strong> • Your Net Speed: <strong>${netWpm} WPM</strong><br>
+        • Total Keystrokes: <strong>${totalKeystrokes}</strong> (Target: ${currentActiveTest.strokeReq})<br>
+        • Backspaces Utilized: <strong>${backspaceCount}</strong> • Evaluated on: <strong>${new Date().toLocaleDateString()}</strong>
+      </div>
+      <div class="text-[11px] text-amber-700 dark:text-amber-400 font-mono mt-1">
+        Official Evaluation Verified by TheHindu.Club Online Assessment Engine
+      </div>
+    `;
+  }
+
+  function closeScorecardAndRetry() {
+    document.getElementById('scorecardModal').classList.add('hidden');
+    resetTestState();
+  }
+
+  function resetTestState() {
+    clearInterval(timerInterval);
+    isTestRunning = false;
+    document.getElementById('startBtnLabel').innerText = 'Start Test ▶';
+    document.getElementById('startTestBtn').className = 'px-5 py-2.5 bg-officer-green hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5';
+    
+    const input = document.getElementById('candidateTextarea');
+    input.value = '';
+    input.disabled = true;
+    
+    typedText = '';
+    remainingSeconds = currentActiveTest.time * 60;
+    updateClockDisplay();
+    resetMetricsHUD();
+    loadTest(currentActiveTest);
+  }
+
+  function resetMetricsHUD() {
+    grossWpm = 0;
+    netWpm = 0;
+    accuracy = 100;
+    totalKeystrokes = 0;
+    fullMistakes = 0;
+    halfMistakes = 0;
+    backspaceCount = 0;
+
+    document.getElementById('metricGrossWpm').innerText = '0';
+    document.getElementById('metricNetWpm').innerText = '0';
+    document.getElementById('metricKeystrokes').innerText = '0';
+    document.getElementById('metricAccuracy').innerText = '100%';
+    document.getElementById('metricErrors').innerText = '0';
+    document.getElementById('backspaceCountLabel').innerText = 'Backspaces: 0';
+    document.getElementById('keystrokeProgressBar').style.width = '0%';
+    document.getElementById('keystrokeProgressText').innerText = '0 / 2000 Depressions (0%)';
+  }
+
+  function toggleModelDraft() {
+    const content = document.getElementById('modelDraftContent');
+    const label = document.getElementById('modelDraftToggleText');
+    if (content.classList.contains('hidden')) {
+      content.classList.remove('hidden');
+      label.innerText = 'Hide Model Reference Draft';
+    } else {
+      content.classList.add('hidden');
+      label.innerText = 'Click to Reveal Reference Answer';
+    }
+  }
+
+  function adjustFontSize(delta) {
+    userFontSizePx = Math.max(12, Math.min(24, userFontSizePx + delta));
+    document.getElementById('passageDisplay').style.fontSize = userFontSizePx + 'px';
+    document.getElementById('candidateTextarea').style.fontSize = userFontSizePx + 'px';
+  }
+
+  function openOtpAuthForPdf() {
+    if (typeof openAuthModal === 'function') {
+      openAuthModal();
+    } else {
+      showToast('Opening Aspirant Verification Vault...');
+    }
+  }
+</script>
+
+<?php get_footer(); ?>

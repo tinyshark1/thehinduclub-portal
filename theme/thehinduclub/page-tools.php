@@ -56,32 +56,32 @@ get_header(); ?>
       </div>
     </div>
 
-    <!-- TOOL 2: SSC DEST TYPING SIMULATOR -->
+    <!-- TOOL 2: MULTI-EXAM TYPING & DESCRIPTIVE SIMULATOR -->
     <div class="bg-white dark:bg-night-900 rounded-2xl border border-slate-200 dark:border-night-border p-6 shadow-sm flex flex-col justify-between hover:border-emerald-500/50 hover:shadow-md transition">
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <span class="text-3xl">⌨️</span>
           <span class="text-[10px] font-mono font-bold uppercase bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded">
-            Official DEST Replica
+            22 Real Exam Tests
           </span>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">SSC DEST Typing Simulator</h2>
+          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">Multi-Exam Typing & Descriptive Simulator</h2>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-            Full-screen 15-minute Data Entry Skill Test (DEST) replicating the official TCS iON exam software interface. Accurately calculates gross/net WPM, accuracy %, and full/half mistakes.
+            Benchmarked against rkcnawada & TCS iON: 22 real exam tests for SSC CGL Tier-II (2000 Strokes), IBPS/SBI PO Mains Descriptive (Essay & Letter), Railways RRB CBSTT (10x penalty rule), and High Courts.
           </p>
         </div>
         <ul class="text-xs text-slate-500 dark:text-slate-400 space-y-1.5 font-mono">
-          <li>✓ 2000-Keystroke Official Passage</li>
-          <li>✓ 15-Minute Countdown with Auto-Submit</li>
-          <li>✓ Exact Half & Full Mistake Breakdown</li>
-          <li>✓ SSC CGL, CHSL, JSA, Steno Criteria</li>
+          <li>✓ 22 Categorized Real Exam Passages & Prompts</li>
+          <li>✓ Banking PO Mains Essay & Letter Live Evaluator</li>
+          <li>✓ RRB NTPC 10x Penalty Negative Speed Formula</li>
+          <li>✓ TCS iON Examination Interface Mode Toggle</li>
         </ul>
       </div>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
-        <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="block w-full text-center bg-officer-green hover:bg-officer-emerald text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
-          Launch Typing Simulator →
+        <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="block w-full text-center bg-officer-green hover:bg-officer-emerald text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
+          Launch 22-Test Typing Simulator →
         </a>
       </div>
     </div>

@@ -30,8 +30,8 @@
         <div>
           <h4 class="font-bold text-amber-400 uppercase font-mono mb-2">Essential Fast Tools</h4>
           <ul class="space-y-1.5 text-slate-300">
-            <li><a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hover:text-white transition">SSC/UPSC Photo Resizer (20–50 KB)</a></li>
-            <li><a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="hover:text-white transition">Live 15-Min SSC Typing Simulator</a></li>
+            <li><a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hover:text-white transition">SSC/UPSC/RRB Photo Resizer (20–70 KB)</a></li>
+            <li><a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="hover:text-white transition">Multi-Exam Typing Simulator (22 Tests)</a></li>
             <li><a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="hover:text-white transition">Official Age & Cutoff Reckoner</a></li>
             <li><a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hover:text-white transition">All Tools Directory</a></li>
           </ul>
@@ -109,9 +109,9 @@
           <div class="font-bold text-sky-600 dark:text-sky-400">📷 SSC / UPSC Photo Resizer (20–50 KB)</div>
           <div class="text-slate-500 dark:text-slate-400">Client-side offline image compressor with DOP stamp</div>
         </a>
-        <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
-          <div class="font-bold text-emerald-600 dark:text-emerald-400">⌨️ 15-Minute Official DEST Typing Simulator</div>
-          <div class="text-slate-500 dark:text-slate-400">Measure key depressions and SSC error penalties</div>
+        <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+          <div class="font-bold text-emerald-600 dark:text-emerald-400">⌨️ Multi-Exam Typing & Descriptive Simulator (22 Tests)</div>
+          <div class="text-slate-500 dark:text-slate-400">SSC DEST, Banking PO Essay & Letter, RRB NTPC 10x penalty</div>
         </a>
         <a href="#job-radar" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
           <div class="font-bold text-amber-600 dark:text-amber-400">💼 SSC CGL 2026 (14,500+ Vacancies)</div>
@@ -162,7 +162,7 @@
     </div>
   </div>
 
-  <!-- ASPIRANT MEMBERSHIP & SIGNUP MODAL -->
+  <!-- ASPIRANT MEMBERSHIP & OTP VERIFICATION VAULT MODAL -->
   <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity">
     <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl max-w-md w-full p-6 shadow-2xl relative space-y-5 animate-in fade-in zoom-in-95 duration-150">
       
@@ -171,65 +171,133 @@
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
 
-      <!-- Modal Header -->
+      <!-- Modal Brand Header -->
       <div class="text-center space-y-1">
-        <div class="w-12 h-12 mx-auto rounded-xl bg-ashoka-800 dark:bg-night-800 text-amber-400 flex items-center justify-center border border-ashoka-700 dark:border-night-border mb-2">
+        <div class="w-12 h-12 mx-auto rounded-xl bg-ashoka-800 dark:bg-night-800 text-amber-400 flex items-center justify-center border border-ashoka-700 dark:border-night-border mb-2 shadow-sm">
           <span class="font-cinzel font-bold text-base">THC</span>
         </div>
-        <h3 class="text-lg font-bold text-ashoka-900 dark:text-white font-cinzel">Join The Hindu Club</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Save notes, bookmark Mains questions, and track daily MCQ streaks.</p>
+        <h3 class="text-lg font-bold text-ashoka-900 dark:text-white font-cinzel">The Hindu Club Aspirant Vault</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400" id="otpModalSubtext">Instant email verification for unrestricted access to all current affairs PDFs & tools.</p>
       </div>
 
-      <!-- Auth Tabs: Sign In / Create Account -->
-      <div class="flex p-1 bg-slate-100 dark:bg-night-800 rounded-lg text-xs font-bold">
-        <button onclick="switchAuthTab('login')" id="authTabLogin" class="flex-1 py-2 rounded-md bg-white dark:bg-night-700 text-ashoka-800 dark:text-white shadow-sm transition">
-          Sign In
-        </button>
-        <button onclick="switchAuthTab('signup')" id="authTabSignup" class="flex-1 py-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
-          Create Account
-        </button>
-      </div>
-
-      <!-- Form Inputs -->
-      <form onsubmit="handleAuthSubmit(event)" class="space-y-3 text-xs">
-        <div id="signupNameField" class="hidden space-y-1">
-          <label class="font-bold text-slate-700 dark:text-slate-300">Full Name</label>
-          <input type="text" id="userNameInput" placeholder="e.g. Rajat Verma" class="w-full px-3 py-2 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-ashoka-800">
+      <!-- VIEW 1: ENTER EMAIL (STEP 1) -->
+      <div id="otpStep1Area" class="space-y-4">
+        <div class="space-y-1.5 text-xs">
+          <label class="block font-bold text-slate-700 dark:text-slate-300">Aspirant Email Address</label>
+          <div class="relative">
+            <input 
+              type="email" 
+              id="otpEmailInput" 
+              placeholder="candidate@example.com" 
+              class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-ashoka-800"
+            >
+          </div>
+          <p class="text-[11px] text-slate-400">We will email a 6-digit access code. No password required.</p>
         </div>
 
-        <div class="space-y-1">
-          <label class="font-bold text-slate-700 dark:text-slate-300">Email Address</label>
-          <input type="email" required placeholder="aspirant@example.com" class="w-full px-3 py-2 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-ashoka-800">
-        </div>
-
-        <div class="space-y-1">
-          <label class="font-bold text-slate-700 dark:text-slate-300">Password</label>
-          <input type="password" required placeholder="••••••••" class="w-full px-3 py-2 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-ashoka-800">
-        </div>
-
-        <div id="signupExamField" class="hidden space-y-1">
-          <label class="font-bold text-slate-700 dark:text-slate-300">Target Examination</label>
-          <select class="w-full px-3 py-2 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-lg text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-ashoka-800">
-            <option>UPSC Civil Services (CSE 2026)</option>
-            <option>SSC CGL / CHSL</option>
-            <option>State PSC (UPPSC, BPSC, MPSC, MPPSC)</option>
-            <option>Banking (SBI PO / IBPS PO)</option>
-            <option>Railways (RRB NTPC)</option>
+        <div class="space-y-1 text-xs">
+          <label class="block font-bold text-slate-700 dark:text-slate-300">Target Examination</label>
+          <select id="otpExamSelect" class="w-full px-3 py-2 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-ashoka-800">
+            <option value="UPSC Civil Services (CSE 2026/2027)">🏛️ UPSC Civil Services (CSE 2026/2027)</option>
+            <option value="SSC CGL / CHSL DEST">🏛️ SSC CGL / CHSL Tier-II DEST</option>
+            <option value="Banking (SBI PO / IBPS PO Mains)">🏦 Banking (SBI PO / IBPS PO / RBI Grade B)</option>
+            <option value="Railways (RRB NTPC / ALP / Tech)">🚆 Railways (RRB NTPC / ALP / Tech)</option>
+            <option value="State PSC & High Court Recruitment">⚖️ State PSC & High Court Recruitment</option>
           </select>
         </div>
 
-        <button type="submit" id="authSubmitBtn" class="w-full mt-2 py-2.5 bg-ashoka-800 hover:bg-ashoka-700 dark:bg-amber-500 dark:hover:bg-amber-600 text-white dark:text-slate-950 rounded-lg font-bold text-xs shadow transition">
-          Continue to Study Deck →
+        <button 
+          type="button" 
+          id="btnSendOtp" 
+          onclick="requestOtpCode()" 
+          class="w-full py-3 bg-officer-green hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md transition flex items-center justify-center gap-2"
+        >
+          <span>Send 6-Digit Access Code 🚀</span>
         </button>
-      </form>
+      </div>
+
+      <!-- VIEW 2: ENTER 6-DIGIT OTP (STEP 2) -->
+      <div id="otpStep2Area" class="hidden space-y-4">
+        <div class="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs flex items-center justify-between">
+          <div class="truncate">
+            <span class="text-slate-500 dark:text-slate-400">Code sent to: </span>
+            <strong id="otpTargetEmailLabel" class="text-slate-800 dark:text-white font-mono">user@example.com</strong>
+          </div>
+          <button onclick="backToStep1()" class="text-emerald-700 dark:text-emerald-400 font-bold hover:underline text-[11px] ml-2 shrink-0">Change</button>
+        </div>
+
+        <div class="space-y-2 text-center">
+          <label class="block font-bold text-slate-700 dark:text-slate-300 text-xs">Enter 6-Digit OTP</label>
+          <div class="flex items-center justify-center gap-2" id="otpBoxContainer">
+            <input type="text" maxlength="1" id="digit-1" class="otp-digit w-10 h-12 text-center text-xl font-mono font-extrabold bg-slate-50 dark:bg-night-800 border-2 border-slate-300 dark:border-night-border rounded-xl focus:border-ashoka-800 focus:outline-none">
+            <input type="text" maxlength="1" id="digit-2" class="otp-digit w-10 h-12 text-center text-xl font-mono font-extrabold bg-slate-50 dark:bg-night-800 border-2 border-slate-300 dark:border-night-border rounded-xl focus:border-ashoka-800 focus:outline-none">
+            <input type="text" maxlength="1" id="digit-3" class="otp-digit w-10 h-12 text-center text-xl font-mono font-extrabold bg-slate-50 dark:bg-night-800 border-2 border-slate-300 dark:border-night-border rounded-xl focus:border-ashoka-800 focus:outline-none">
+            <input type="text" maxlength="1" id="digit-4" class="otp-digit w-10 h-12 text-center text-xl font-mono font-extrabold bg-slate-50 dark:bg-night-800 border-2 border-slate-300 dark:border-night-border rounded-xl focus:border-ashoka-800 focus:outline-none">
+            <input type="text" maxlength="1" id="digit-5" class="otp-digit w-10 h-12 text-center text-xl font-mono font-extrabold bg-slate-50 dark:bg-night-800 border-2 border-slate-300 dark:border-night-border rounded-xl focus:border-ashoka-800 focus:outline-none">
+            <input type="text" maxlength="1" id="digit-6" class="otp-digit w-10 h-12 text-center text-xl font-mono font-extrabold bg-slate-50 dark:bg-night-800 border-2 border-slate-300 dark:border-night-border rounded-xl focus:border-ashoka-800 focus:outline-none">
+          </div>
+          <p id="devOtpBanner" class="text-[11px] text-amber-700 dark:text-amber-400 font-mono hidden"></p>
+        </div>
+
+        <button 
+          type="button" 
+          id="btnVerifyOtp" 
+          onclick="submitOtpVerification()" 
+          class="w-full py-3 bg-officer-green hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md transition flex items-center justify-center gap-2"
+        >
+          <span>Verify & Unlock Exclusive Vault 🔓</span>
+        </button>
+
+        <div class="text-center text-[11px] text-slate-500">
+          Didn't receive code? 
+          <button id="resendOtpBtn" onclick="requestOtpCode()" class="text-sky-600 dark:text-sky-400 font-bold hover:underline">Resend in 60s</button>
+        </div>
+      </div>
+
+      <!-- VIEW 3: VERIFIED MEMBER VAULT DASHBOARD -->
+      <div id="otpVerifiedVaultArea" class="hidden space-y-4 text-xs">
+        <div class="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-xl space-y-1">
+          <div class="flex items-center gap-2 text-officer-green dark:text-emerald-400 font-bold">
+            <span class="text-base">✓</span>
+            <span class="font-mono uppercase">Verified Aspirant Member</span>
+          </div>
+          <p class="text-slate-600 dark:text-slate-300" id="vaultUserEmailText">user@example.com</p>
+        </div>
+
+        <div class="space-y-2">
+          <span class="block font-bold text-slate-700 dark:text-slate-300 font-mono uppercase text-[11px]">Instant Vault Downloads:</span>
+          <a href="<?php echo esc_url(home_url('/TheHinduClub_Monthly_Digest_September_2026.pdf')); ?>" target="_blank" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
+            <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>📄</span> 2026 Monthly Current Affairs Digest
+            </span>
+            <span class="text-[11px] text-officer-green dark:text-emerald-400 font-mono font-bold">PDF ↓</span>
+          </a>
+          <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
+            <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>⌨️</span> 22 Real Exam Typing & Descriptive Simulator
+            </span>
+            <span class="text-[11px] text-blue-600 dark:text-blue-400 font-mono font-bold">Launch →</span>
+          </a>
+          <a href="<?php echo esc_url(home_url('/TheHinduClub_Project_Masterplan.pdf')); ?>" target="_blank" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
+            <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>🗺️</span> 2026-2027 Examination Blueprint & Calendars
+            </span>
+            <span class="text-[11px] text-officer-green dark:text-emerald-400 font-mono font-bold">PDF ↓</span>
+          </a>
+        </div>
+
+        <button onclick="logOutSubscriber()" class="w-full py-2 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-rose-600 dark:text-rose-400 rounded-xl font-bold transition">
+          Sign Out / Switch Account
+        </button>
+      </div>
 
       <!-- Member Perks Checklist -->
-      <div class="p-3 bg-slate-50 dark:bg-night-800 rounded-lg text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
+      <div class="p-3 bg-slate-50 dark:bg-night-800 rounded-lg text-[11px] text-slate-600 dark:text-slate-300 space-y-1 border border-slate-200 dark:border-night-border">
         <div class="flex items-center gap-1.5 font-bold text-slate-800 dark:text-white">
-          <span>✓</span> 100% Free Aspirant Membership Perks:
+          <span>🔒</span> 100% Free Aspirant Privacy Promise:
         </div>
         <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-normal">
-          • Auto-save Mains model answers • Track daily MCQ accuracy streaks • Zero ad popups • Instant Telegram alerts.
+          Zero passwords stored • Direct PDF downloads carry <code>[thehindu.club]</code> • Ad-free study deck.
         </p>
       </div>
 
@@ -453,42 +521,250 @@
       }
     });
 
-    function openAuthModal() {
-      const m = document.getElementById('authModal');
-      if (m) m.classList.remove('hidden');
-    }
-    function closeAuthModal() {
-      const m = document.getElementById('authModal');
-      if (m) m.classList.add('hidden');
-    }
-    function switchAuthTab(tab) {
-      const btnLogin = document.getElementById('authTabLogin');
-      const btnSignup = document.getElementById('authTabSignup');
-      const nameField = document.getElementById('signupNameField');
-      const examField = document.getElementById('signupExamField');
-      const submitBtn = document.getElementById('authSubmitBtn');
+    let currentPendingEmail = '';
+    let otpResendTimer = null;
 
-      if (tab === 'signup') {
-        btnLogin.className = 'flex-1 py-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
-        btnSignup.className = 'flex-1 py-2 rounded-md bg-white dark:bg-night-700 text-ashoka-800 dark:text-white shadow-sm transition';
-        nameField.classList.remove('hidden');
-        examField.classList.remove('hidden');
-        submitBtn.innerText = 'Create Free Aspirant Account →';
-      } else {
-        btnSignup.className = 'flex-1 py-2 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
-        btnLogin.className = 'flex-1 py-2 rounded-md bg-white dark:bg-night-700 text-ashoka-800 dark:text-white shadow-sm transition';
-        nameField.classList.add('hidden');
-        examField.classList.add('hidden');
-        submitBtn.innerText = 'Sign In to Study Deck →';
+    document.addEventListener('DOMContentLoaded', function() {
+      initSubscriberState();
+      setupOtpInputHandlers();
+    });
+
+    function initSubscriberState() {
+      try {
+        const sub = JSON.parse(localStorage.getItem('thc_subscriber') || 'null');
+        const userBtnLabel = document.getElementById('headerUserLabel');
+        if (sub && sub.verified) {
+          if (userBtnLabel) userBtnLabel.innerText = '🟢 Member Vault';
+          const emailDisplay = document.getElementById('vaultUserEmailText');
+          if (emailDisplay) emailDisplay.innerText = sub.email;
+        } else {
+          if (userBtnLabel) userBtnLabel.innerText = 'Sign In';
+        }
+      } catch (err) {
+        console.warn('Sub state init:', err);
       }
     }
 
-    function handleAuthSubmit(e) {
-      e.preventDefault();
+    function openAuthModal() {
+      const modal = document.getElementById('authModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+
+      const sub = JSON.parse(localStorage.getItem('thc_subscriber') || 'null');
+      if (sub && sub.verified) {
+        document.getElementById('otpStep1Area').classList.add('hidden');
+        document.getElementById('otpStep2Area').classList.add('hidden');
+        document.getElementById('otpVerifiedVaultArea').classList.remove('hidden');
+        document.getElementById('vaultUserEmailText').innerText = sub.email;
+        document.getElementById('otpModalSubtext').innerText = 'Welcome back! You have full access to all exclusive PDFs & tools.';
+      } else {
+        document.getElementById('otpStep1Area').classList.remove('hidden');
+        document.getElementById('otpStep2Area').classList.add('hidden');
+        document.getElementById('otpVerifiedVaultArea').classList.add('hidden');
+        document.getElementById('otpModalSubtext').innerText = 'Instant email verification for unrestricted access to all current affairs PDFs & tools.';
+        setTimeout(() => {
+          const inp = document.getElementById('otpEmailInput');
+          if (inp) inp.focus();
+        }, 100);
+      }
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('authModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function backToStep1() {
+      document.getElementById('otpStep1Area').classList.remove('hidden');
+      document.getElementById('otpStep2Area').classList.add('hidden');
+      document.getElementById('otpVerifiedVaultArea').classList.add('hidden');
+    }
+
+    async function requestOtpCode() {
+      const emailInput = document.getElementById('otpEmailInput');
+      const email = emailInput ? emailInput.value.trim() : '';
+      const examSelect = document.getElementById('otpExamSelect');
+      const exam = examSelect ? examSelect.value : 'UPSC & Competitive Exams';
+
+      if (!email || !email.includes('@') || !email.includes('.')) {
+        showToast('⚠️ Please enter a valid email address.');
+        if (emailInput) emailInput.focus();
+        return;
+      }
+
+      currentPendingEmail = email;
+      const sendBtn = document.getElementById('btnSendOtp');
+      const origText = sendBtn.innerHTML;
+      sendBtn.disabled = true;
+      sendBtn.innerHTML = '<span>Sending 6-Digit Code... ⏳</span>';
+
+      try {
+        const resp = await fetch('<?php echo esc_url(rest_url('thehinduclub/v1/send-otp')); ?>', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, exam: exam })
+        });
+        const data = await resp.json();
+
+        if (data.success) {
+          showToast('✓ 6-Digit verification code sent to ' + email);
+          document.getElementById('otpStep1Area').classList.add('hidden');
+          document.getElementById('otpStep2Area').classList.remove('hidden');
+          document.getElementById('otpTargetEmailLabel').innerText = email;
+
+          // Dev OTP display for local environments without active SMTP
+          const devBanner = document.getElementById('devOtpBanner');
+          if (data.dev_otp && devBanner) {
+            devBanner.innerText = 'Dev/Test Code: ' + data.dev_otp;
+            devBanner.classList.remove('hidden');
+          }
+
+          // Clear previous digits & focus first box
+          for (let i = 1; i <= 6; i++) {
+            const box = document.getElementById('digit-' + i);
+            if (box) box.value = '';
+          }
+          const firstBox = document.getElementById('digit-1');
+          if (firstBox) firstBox.focus();
+
+          startResendCountdown();
+        } else {
+          showToast('⚠️ ' + (data.message || 'Failed to send OTP code.'));
+        }
+      } catch (err) {
+        console.error('Send OTP error:', err);
+        showToast('⚠️ Network error. Please try again.');
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.innerHTML = origText;
+      }
+    }
+
+    function startResendCountdown() {
+      const btn = document.getElementById('resendOtpBtn');
+      if (!btn) return;
+      let seconds = 60;
+      btn.disabled = true;
+      btn.classList.add('opacity-50', 'cursor-not-allowed');
+      if (otpResendTimer) clearInterval(otpResendTimer);
+
+      otpResendTimer = setInterval(() => {
+        seconds--;
+        btn.innerText = `Resend in ${seconds}s`;
+        if (seconds <= 0) {
+          clearInterval(otpResendTimer);
+          btn.disabled = false;
+          btn.innerText = 'Resend Code';
+          btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+      }, 1000);
+    }
+
+    async function submitOtpVerification() {
+      let code = '';
+      for (let i = 1; i <= 6; i++) {
+        const box = document.getElementById('digit-' + i);
+        if (box) code += box.value.trim();
+      }
+
+      if (code.length < 6) {
+        showToast('⚠️ Please enter all 6 digits of your OTP.');
+        return;
+      }
+
+      const verifyBtn = document.getElementById('btnVerifyOtp');
+      const origText = verifyBtn.innerHTML;
+      verifyBtn.disabled = true;
+      verifyBtn.innerHTML = '<span>Verifying Code... ⏳</span>';
+
+      try {
+        const resp = await fetch('<?php echo esc_url(rest_url('thehinduclub/v1/verify-otp')); ?>', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: currentPendingEmail, otp: code })
+        });
+        const data = await resp.json();
+
+        if (data.success && data.verified) {
+          showToast('✓ Welcome to The Hindu Club Member Vault!');
+          
+          // Save verified state to browser storage
+          const subData = {
+            email: currentPendingEmail,
+            verified: true,
+            token: data.token,
+            verifiedAt: Date.now()
+          };
+          localStorage.setItem('thc_subscriber', JSON.stringify(subData));
+
+          // Update header
+          const userBtnLabel = document.getElementById('headerUserLabel');
+          if (userBtnLabel) userBtnLabel.innerText = '🟢 Member Vault';
+
+          // Show Vault Dashboard
+          document.getElementById('otpStep2Area').classList.add('hidden');
+          document.getElementById('otpVerifiedVaultArea').classList.remove('hidden');
+          document.getElementById('vaultUserEmailText').innerText = currentPendingEmail;
+        } else {
+          showToast('⚠️ ' + (data.message || 'Invalid OTP code. Please check and re-enter.'));
+        }
+      } catch (err) {
+        console.error('Verify OTP error:', err);
+        showToast('⚠️ Verification failed. Check network connection.');
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.innerHTML = origText;
+      }
+    }
+
+    function logOutSubscriber() {
+      localStorage.removeItem('thc_subscriber');
+      const userBtnLabel = document.getElementById('headerUserLabel');
+      if (userBtnLabel) userBtnLabel.innerText = 'Sign In';
       closeAuthModal();
-      showToast('✓ Welcome back! Study session synced.');
-      const label = document.getElementById('headerUserLabel');
-      if (label) label.innerText = 'Rajat (Aspirant)';
+      showToast('Signed out of Member Vault.');
+    }
+
+    function setupOtpInputHandlers() {
+      for (let i = 1; i <= 6; i++) {
+        const box = document.getElementById('digit-' + i);
+        if (!box) continue;
+
+        box.addEventListener('input', function(e) {
+          const val = this.value;
+          if (val.length === 1 && i < 6) {
+            const next = document.getElementById('digit-' + (i + 1));
+            if (next) next.focus();
+          }
+          if (i === 6 && val.length === 1) {
+            submitOtpVerification();
+          }
+        });
+
+        box.addEventListener('keydown', function(e) {
+          if (e.key === 'Backspace' && this.value === '' && i > 1) {
+            const prev = document.getElementById('digit-' + (i - 1));
+            if (prev) {
+              prev.focus();
+              prev.value = '';
+            }
+          }
+        });
+
+        box.addEventListener('paste', function(e) {
+          e.preventDefault();
+          const pasteData = (e.clipboardData || window.clipboardData).getData('text').trim();
+          if (/^\d{6}$/.test(pasteData)) {
+            for (let j = 0; j < 6; j++) {
+              const b = document.getElementById('digit-' + (j + 1));
+              if (b) b.value = pasteData[j];
+            }
+            const submitBtn = document.getElementById('btnVerifyOtp');
+            if (submitBtn) submitBtn.focus();
+            submitOtpVerification();
+          }
+        });
+      }
     }
 
     function showToast(msg) {
@@ -497,7 +773,7 @@
       if (toast && msgEl) {
         msgEl.innerText = msg;
         toast.classList.remove('hidden');
-        setTimeout(() => toast.classList.add('hidden'), 3500);
+        setTimeout(() => toast.classList.add('hidden'), 4000);
       }
     }
   </script>

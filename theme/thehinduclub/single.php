@@ -66,8 +66,8 @@ get_header(); ?>
           <span class="font-bold text-slate-800 dark:text-white">📷 Photo Resizer (20–50 KB)</span>
           <span class="text-slate-400">→</span>
         </a>
-        <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition">
-          <span class="font-bold text-slate-800 dark:text-white">⌨️ SSC 15-Min Typing Test</span>
+        <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition">
+          <span class="font-bold text-slate-800 dark:text-white">⌨️ Multi-Exam Typing Test</span>
           <span class="text-slate-400">→</span>
         </a>
         <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition">

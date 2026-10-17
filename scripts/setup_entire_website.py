@@ -142,6 +142,13 @@ def setup_website():
 
     typing_html = load_tool_html("typing-test.html")
     create_or_update_page(
+        title="Multi-Exam Typing & Descriptive Portal (22 Tests)",
+        slug="descriptive-typing",
+        content="<p>Authentic government exam typing tests for SSC CGL Tier-II DEST, IBPS/SBI PO Mains Descriptive (Essay & Letter), Railways RRB CBSTT (10x penalty rule), and High Courts.</p>",
+        template="page-typing-tests.php"
+    )
+
+    create_or_update_page(
         title="SSC Typing Speed Simulator (DEST)",
         slug="typing-test",
         content=typing_html,

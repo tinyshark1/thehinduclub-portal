@@ -145,12 +145,26 @@ get_header(); ?>
       <span class="text-xs font-mono text-slate-500" id="currentDocLabel">Mode: Passport Photograph</span>
     </div>
 
+    <!-- COMMISSION FILTER PILLS -->
+    <div class="space-y-1.5">
+      <label class="block font-bold text-slate-700 dark:text-slate-300 text-xs">Filter by Examination Commission</label>
+      <div class="flex flex-wrap items-center gap-1.5" id="commFilterPills">
+        <button type="button" onclick="setCommissionFilter('all')" class="comm-pill active px-3 py-1 rounded-lg text-xs font-bold bg-ashoka-800 dark:bg-night-700 text-white transition shadow-sm" data-comm="all">All Exams</button>
+        <button type="button" onclick="setCommissionFilter('rrb')" class="comm-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition" data-comm="rrb">🚆 Railways RRB</button>
+        <button type="button" onclick="setCommissionFilter('upsc')" class="comm-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition" data-comm="upsc">⚖️ UPSC (OTR)</button>
+        <button type="button" onclick="setCommissionFilter('ssc')" class="comm-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition" data-comm="ssc">🏛️ SSC</button>
+        <button type="button" onclick="setCommissionFilter('banking')" class="comm-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition" data-comm="banking">🏦 Banking & Insurance</button>
+        <button type="button" onclick="setCommissionFilter('state')" class="comm-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition" data-comm="state">👮 State PSC & Police</button>
+      </div>
+    </div>
+
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
       <div>
         <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Target Examination Preset</label>
-        <select id="examPresetSelect" onchange="applyPresetDropdown()" class="w-full p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none">
+        <select id="examPresetSelect" onchange="applyPresetDropdown()" class="w-full p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-ashoka-700">
           <!-- Dynamically populated -->
         </select>
+        <p id="presetHint" class="text-[11px] text-amber-700 dark:text-amber-400 font-medium mt-1 hidden"></p>
       </div>
 
       <div class="grid grid-cols-2 gap-2">
@@ -329,55 +343,89 @@ get_header(); ?>
 
   <!-- OFFICIAL EXAM SPECIFICATIONS MATRIX -->
   <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 transition-colors">
-    <h3 class="text-sm font-bold text-ashoka-900 dark:text-white font-mono uppercase">
-      📋 Official Exam Upload Guidelines (2026 Reference Matrix)
-    </h3>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-night-border pb-3">
+      <h3 class="text-sm font-bold text-ashoka-900 dark:text-white font-mono uppercase">
+        📋 Official Exam Upload Guidelines (2026 Reference Matrix)
+      </h3>
+      <span class="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-md">
+        Verified with RRB CEN 01/2024, UPSC OTR & SSC Portal
+      </span>
+    </div>
+
     <div class="overflow-x-auto text-xs">
       <table class="w-full text-left border-collapse">
         <thead>
           <tr class="bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 font-mono uppercase border-b border-slate-200 dark:border-night-border">
-            <th class="p-2.5">Exam Body</th>
+            <th class="p-2.5">Exam Commission</th>
             <th class="p-2.5">Document</th>
-            <th class="p-2.5">File Size</th>
+            <th class="p-2.5">Allowed Size</th>
             <th class="p-2.5">Dimensions</th>
-            <th class="p-2.5">Mandatory Rules</th>
+            <th class="p-2.5">Mandatory Rules & Pitfalls</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-night-border">
+          <!-- RAILWAYS RRB -->
+          <tr class="hover:bg-slate-50 dark:hover:bg-night-850 bg-amber-50/30 dark:bg-amber-950/20">
+            <td class="p-2.5 font-bold font-mono text-amber-900 dark:text-amber-300">Railways (RRB ALP / NTPC / Tech / Group D)</td>
+            <td class="p-2.5 font-bold">Passport Photo</td>
+            <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">30 to 70 KB</td>
+            <td class="p-2.5 font-mono">35mm x 45mm (350x450 px)</td>
+            <td class="p-2.5 text-slate-600 dark:text-slate-300">White background, straight frontal face. No sunglasses/caps. Strict CEN 01/2024 size band.</td>
+          </tr>
+          <tr class="hover:bg-slate-50 dark:hover:bg-night-850 bg-amber-50/30 dark:bg-amber-950/20">
+            <td class="p-2.5 font-bold font-mono text-amber-900 dark:text-amber-300">Railways (RRB ALP / NTPC / Tech)</td>
+            <td class="p-2.5 font-bold">Signature</td>
+            <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">30 to 70 KB</td>
+            <td class="p-2.5 font-mono">50mm x 20mm (280x112 px)</td>
+            <td class="p-2.5 text-rose-600 dark:text-rose-400 font-medium">⚠️ RUNNING HANDWRITING ONLY. Signatures in CAPITAL / BLOCK letters are rejected!</td>
+          </tr>
+
+          <!-- UPSC -->
+          <tr class="hover:bg-slate-50 dark:hover:bg-night-850 bg-purple-50/30 dark:bg-purple-950/20">
+            <td class="p-2.5 font-bold font-mono text-purple-900 dark:text-purple-300">UPSC OTR (Civil Services CSE / NDA / CDS)</td>
+            <td class="p-2.5 font-bold">Passport Photo</td>
+            <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">20 to 300 KB</td>
+            <td class="p-2.5 font-mono">350x350 to 1000x1000 px</td>
+            <td class="p-2.5 text-purple-800 dark:text-purple-300">⚠️ MANDATORY: Candidate Name & Date of Photo (within 10 days) stamped at bottom. 3/4th face.</td>
+          </tr>
+          <tr class="hover:bg-slate-50 dark:hover:bg-night-850 bg-purple-50/30 dark:bg-purple-950/20">
+            <td class="p-2.5 font-bold font-mono text-purple-900 dark:text-purple-300">UPSC OTR (CSE / NDA / CDS / CAPF)</td>
+            <td class="p-2.5 font-bold">Signature</td>
+            <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">20 to 300 KB</td>
+            <td class="p-2.5 font-mono">350x350 to 1000x1000 px</td>
+            <td class="p-2.5 text-slate-600 dark:text-slate-300">Black ink pen on white paper. Clear scan without pixelation.</td>
+          </tr>
+
+          <!-- SSC -->
           <tr class="hover:bg-slate-50 dark:hover:bg-night-850">
-            <td class="p-2.5 font-bold font-mono">SSC (CGL/CHSL/MTS)</td>
+            <td class="p-2.5 font-bold font-mono">SSC (CGL / CHSL / MTS / GD)</td>
             <td class="p-2.5">Passport Photo</td>
             <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">20 to 50 KB</td>
             <td class="p-2.5 font-mono">3.5 x 4.5 cm (350x450 px)</td>
-            <td class="p-2.5 text-slate-500">No spectacles/caps. DOP required for select notices.</td>
+            <td class="p-2.5 text-slate-500">Live capture / uploaded photo. No cap, mask or spectacles.</td>
           </tr>
           <tr class="hover:bg-slate-50 dark:hover:bg-night-850">
-            <td class="p-2.5 font-bold font-mono">SSC (CGL/CHSL/MTS)</td>
+            <td class="p-2.5 font-bold font-mono">SSC (CGL / CHSL / MTS)</td>
             <td class="p-2.5">Signature</td>
             <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">10 to 20 KB</td>
             <td class="p-2.5 font-mono">4.0 x 2.0 cm (280x140 px)</td>
             <td class="p-2.5 text-slate-500">Black/blue ink on clean white paper.</td>
           </tr>
+
+          <!-- BANKING -->
           <tr class="hover:bg-slate-50 dark:hover:bg-night-850">
             <td class="p-2.5 font-bold font-mono">IBPS / SBI PO & Clerk</td>
             <td class="p-2.5 font-bold text-amber-600 dark:text-amber-400">Declaration</td>
             <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">50 to 100 KB</td>
             <td class="p-2.5 font-mono">800 x 400 px (10x5 cm)</td>
-            <td class="p-2.5 text-slate-500">Black ink pen. Candidate's own handwriting. No capital letters.</td>
+            <td class="p-2.5 text-slate-500">Black ink pen. Candidate's own handwriting. NO ALL CAPS.</td>
           </tr>
           <tr class="hover:bg-slate-50 dark:hover:bg-night-850">
-            <td class="p-2.5 font-bold font-mono">IBPS / SBI PO</td>
+            <td class="p-2.5 font-bold font-mono">IBPS / SBI PO & Clerk</td>
             <td class="p-2.5">Left Thumb (LTI)</td>
             <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">20 to 50 KB</td>
             <td class="p-2.5 font-mono">240 x 240 px (3x3 cm)</td>
             <td class="p-2.5 text-slate-500">Blue or black ink pad. Clear ridges without smudges.</td>
-          </tr>
-          <tr class="hover:bg-slate-50 dark:hover:bg-night-850">
-            <td class="p-2.5 font-bold font-mono">UPSC (CSE/CDS/NDA)</td>
-            <td class="p-2.5">Photo & Signature</td>
-            <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">20 to 300 KB</td>
-            <td class="p-2.5 font-mono">350 x 350 px min</td>
-            <td class="p-2.5 text-slate-500">Clear contrast, name & date optional but accepted.</td>
           </tr>
         </tbody>
       </table>
@@ -396,32 +444,39 @@ get_header(); ?>
 </div>
 
 <script>
-  // PRESET DATA REPOSITORY
+  // PRESET DATA REPOSITORY WITH COMMISSIONS & OFFICIAL SPECS
   const DOC_PRESETS = {
     photo: [
-      { id: 'ssc_cgl_photo', label: 'SSC CGL / CHSL / MTS — Photo (20–50 KB, 350x450 px)', w: 350, h: 450, min: 20, max: 50 },
-      { id: 'ibps_photo', label: 'IBPS PO / Clerk / SBI PO — Photo (20–50 KB, 200x230 px)', w: 200, h: 230, min: 20, max: 50 },
-      { id: 'upsc_photo', label: 'UPSC Civil Services — Photo (20–300 KB, 350x350 px min)', w: 400, h: 400, min: 20, max: 300 },
-      { id: 'rrb_photo', label: 'Railway RRB NTPC — Photo (20–50 KB, 240x320 px)', w: 240, h: 320, min: 20, max: 50 },
-      { id: 'custom_photo', label: 'Custom Passport Photo Dimensions', w: 350, h: 450, min: 20, max: 50 }
+      { id: 'rrb_cen_photo', label: 'Railways RRB ALP / NTPC / Tech (CEN 2024-2026) — Photo (30–70 KB, 35x45mm)', w: 350, h: 450, min: 30, max: 70, comm: 'rrb', notes: 'RRB CEN Official: 30 to 70 KB. Plain white background, full face frontal view.' },
+      { id: 'rrb_std_photo', label: 'Railways RRB NTPC / Group D (Older Pattern) — Photo (20–50 KB, 240x320 px)', w: 240, h: 320, min: 20, max: 50, comm: 'rrb', notes: '20 to 50 KB for older RRB / RRC Group D application portals.' },
+      { id: 'upsc_otr_photo', label: 'UPSC Civil Services / NDA / CDS (OTR 10-Day Rule) — Photo (20–300 KB, 500x500 px)', w: 500, h: 500, min: 20, max: 300, comm: 'upsc', dopRequired: true, notes: 'UPSC Mandatory: Candidate Name & Date of Photo (taken within 10 days) stamped at bottom.' },
+      { id: 'upsc_std_photo', label: 'UPSC CSE / CDS / CAPF / EPFO — Photo (20–300 KB, 350x350 px min)', w: 350, h: 350, min: 20, max: 300, comm: 'upsc', notes: 'Standard square format for UPSC OTR and Examination portals.' },
+      { id: 'ssc_cgl_photo', label: 'SSC CGL / CHSL / MTS / GD — Photo (20–50 KB, 350x450 px)', w: 350, h: 450, min: 20, max: 50, comm: 'ssc', notes: 'Staff Selection Commission: 20–50 KB, frontal view, ears visible, no spectacles/cap.' },
+      { id: 'ibps_photo', label: 'IBPS PO / Clerk / SBI PO / RBI Grade B — Photo (20–50 KB, 200x230 px)', w: 200, h: 230, min: 20, max: 50, comm: 'banking', notes: 'Banking Standard: 200 x 230 pixels, 20 to 50 KB.' },
+      { id: 'state_psc_photo', label: 'State PSC (BPSC / UPPSC / MPSC / MPPSC) — Photo (20–100 KB, 350x450 px)', w: 350, h: 450, min: 20, max: 100, comm: 'state', notes: 'State Public Service Commissions: 20–100 KB range.' },
+      { id: 'custom_photo', label: 'Custom Passport Photo Dimensions & Weight', w: 350, h: 450, min: 20, max: 50, comm: 'all', notes: 'Custom configurable dimensions and target file weight.' }
     ],
     sign: [
-      { id: 'ssc_cgl_sign', label: 'SSC CGL / CHSL / MTS — Signature (10–20 KB, 280x140 px)', w: 280, h: 140, min: 10, max: 20 },
-      { id: 'ibps_sign', label: 'IBPS PO / Clerk / SBI PO — Signature (10–20 KB, 140x60 px)', w: 140, h: 60, min: 10, max: 20 },
-      { id: 'upsc_sign', label: 'UPSC Civil Services — Signature (20–300 KB, 350x350 px)', w: 350, h: 350, min: 20, max: 300 },
-      { id: 'rrb_sign', label: 'Railway RRB NTPC — Signature (10–40 KB, 140x60 px)', w: 140, h: 60, min: 10, max: 40 },
-      { id: 'custom_sign', label: 'Custom Signature Dimensions', w: 280, h: 140, min: 10, max: 20 }
+      { id: 'rrb_cen_sign', label: 'Railways RRB ALP / NTPC / Tech (CEN 2024-2026) — Signature (30–70 KB, 50x20mm)', w: 280, h: 112, min: 30, max: 70, comm: 'rrb', notes: '⚠️ RRB Strict Rule: Sign in running handwriting only. Block capital signatures are rejected!' },
+      { id: 'rrb_std_sign', label: 'Railways RRB NTPC / Group D (Older Pattern) — Signature (10–40 KB, 140x60 px)', w: 140, h: 60, min: 10, max: 40, comm: 'rrb', notes: 'Older 10 to 40 KB threshold for RRB / RRC recruitments.' },
+      { id: 'upsc_sign', label: 'UPSC Civil Services / NDA / CDS / CAPF — Signature (20–300 KB, 350x350 px)', w: 350, h: 350, min: 20, max: 300, comm: 'upsc', notes: 'Black ink pen on white paper, 350x350 px minimum resolution.' },
+      { id: 'ssc_cgl_sign', label: 'SSC CGL / CHSL / MTS — Signature (10–20 KB, 280x140 px)', w: 280, h: 140, min: 10, max: 20, comm: 'ssc', notes: 'SSC Standard: 4.0 cm x 2.0 cm, 10 to 20 KB.' },
+      { id: 'ibps_sign', label: 'IBPS PO / Clerk / SBI PO — Signature (10–20 KB, 140x60 px, Black Ink)', w: 140, h: 60, min: 10, max: 20, comm: 'banking', notes: 'Strictly black ink. Signature in CAPITAL letters not accepted.' },
+      { id: 'state_sign', label: 'State PSC & High Court Recruitment — Signature (10–50 KB, 280x140 px)', w: 280, h: 140, min: 10, max: 50, comm: 'state', notes: 'High Courts, Police & State Commission signature standard.' },
+      { id: 'custom_sign', label: 'Custom Signature Dimensions & Weight', w: 280, h: 140, min: 10, max: 20, comm: 'all', notes: 'Custom configurable signature dimensions.' }
     ],
     declaration: [
-      { id: 'ibps_decl_std', label: 'IBPS PO / Clerk — Handwritten Declaration (50–100 KB, 800x400 px)', w: 800, h: 400, min: 50, max: 100 },
-      { id: 'sbi_decl_std', label: 'SBI PO / Clerk — Handwritten Declaration (50–100 KB, 800x400 px)', w: 800, h: 400, min: 50, max: 100 },
-      { id: 'epfo_decl', label: 'EPFO SSA / Stenographer — Declaration (50–100 KB, 800x400 px)', w: 800, h: 400, min: 50, max: 100 },
-      { id: 'custom_decl', label: 'Custom Declaration Dimensions', w: 800, h: 400, min: 50, max: 100 }
+      { id: 'ibps_decl_std', label: 'IBPS PO / Clerk / RRB — Handwritten Declaration (50–100 KB, 800x400 px)', w: 800, h: 400, min: 50, max: 100, comm: 'banking', notes: 'Written in candidate own handwriting in English, black ink only.' },
+      { id: 'sbi_decl_std', label: 'SBI PO / Clerk — Handwritten Declaration (50–100 KB, 800x400 px)', w: 800, h: 400, min: 50, max: 100, comm: 'banking', notes: 'Official SBI format with thumb impression declaration clause.' },
+      { id: 'rrb_scribe_decl', label: 'Railways RRB — Scribe Declaration Undertaking (50–100 KB, 800x400 px)', w: 800, h: 400, min: 50, max: 100, comm: 'rrb', notes: 'Candidate declaration undertaking for PwBD scribes and CEN formats.' },
+      { id: 'epfo_decl', label: 'EPFO SSA / Stenographer — Declaration (50–100 KB, 800x400 px)', w: 800, h: 400, min: 50, max: 100, comm: 'state', notes: 'EPFO standard declaration wording.' },
+      { id: 'custom_decl', label: 'Custom Declaration Dimensions & Weight', w: 800, h: 400, min: 50, max: 100, comm: 'all', notes: 'Custom configurable handwritten declaration dimensions.' }
     ],
     thumb: [
-      { id: 'ibps_thumb_std', label: 'IBPS / SBI PO — Left Thumb Impression (20–50 KB, 240x240 px)', w: 240, h: 240, min: 20, max: 50 },
-      { id: 'ssc_thumb_std', label: 'State Police / Defense — Thumb Impression (20–50 KB, 240x240 px)', w: 240, h: 240, min: 20, max: 50 },
-      { id: 'custom_thumb', label: 'Custom Thumb Dimensions', w: 240, h: 240, min: 20, max: 50 }
+      { id: 'ibps_thumb_std', label: 'IBPS / SBI PO — Left Thumb Impression (20–50 KB, 240x240 px)', w: 240, h: 240, min: 20, max: 50, comm: 'banking', notes: 'Clear epidermal ridges on white paper with blue/black stamp pad.' },
+      { id: 'rrb_thumb', label: 'Railways RRB / Trade Verification — Left Thumb (20–50 KB, 240x240 px)', w: 240, h: 240, min: 20, max: 50, comm: 'rrb', notes: 'Clear thumb impression for document verification and trade tests.' },
+      { id: 'ssc_thumb_std', label: 'State Police / Defense Recruitment — Thumb Impression (20–50 KB, 240x240 px)', w: 240, h: 240, min: 20, max: 50, comm: 'state', notes: 'Police Constable / SI thumb impression.' },
+      { id: 'custom_thumb', label: 'Custom Thumb Dimensions & Weight', w: 240, h: 240, min: 20, max: 50, comm: 'all', notes: 'Custom configurable thumb impression.' }
     ]
   };
 
@@ -432,6 +487,7 @@ get_header(); ?>
   };
 
   let currentMode = 'photo';
+  let selectedCommission = 'all';
   let loadedImage = null;
   let processedBlob = null;
   
@@ -488,9 +544,34 @@ get_header(); ?>
     document.getElementById('dropZoneTitle').innerText = `Click or Drag & Drop ${titleMap[mode]} Here`;
     document.getElementById('currentDocLabel').innerText = `Mode: ${titleMap[mode]}`;
 
+    populatePresets();
+  }
+
+  function setCommissionFilter(comm) {
+    selectedCommission = comm;
+    document.querySelectorAll('.comm-pill').forEach(btn => {
+      if (btn.getAttribute('data-comm') === comm) {
+        btn.className = 'comm-pill active px-3 py-1 rounded-lg text-xs font-bold bg-ashoka-800 dark:bg-night-700 text-white transition shadow-sm';
+      } else {
+        btn.className = 'comm-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 transition';
+      }
+    });
+    populatePresets();
+  }
+
+  function populatePresets() {
     const select = document.getElementById('examPresetSelect');
     select.innerHTML = '';
-    DOC_PRESETS[mode].forEach(p => {
+    
+    let presets = DOC_PRESETS[currentMode] || [];
+    if (selectedCommission !== 'all') {
+      presets = presets.filter(p => p.comm === selectedCommission || p.comm === 'all');
+    }
+    if (presets.length === 0) {
+      presets = DOC_PRESETS[currentMode];
+    }
+
+    presets.forEach(p => {
       const opt = document.createElement('option');
       opt.value = p.id;
       opt.innerText = p.label;
@@ -502,13 +583,28 @@ get_header(); ?>
 
   function applyPresetDropdown() {
     const selectedId = document.getElementById('examPresetSelect').value;
-    const preset = DOC_PRESETS[currentMode].find(p => p.id === selectedId);
+    const preset = (DOC_PRESETS[currentMode] || []).find(p => p.id === selectedId);
+    const hintEl = document.getElementById('presetHint');
+
     if (preset) {
       document.getElementById('targetWidth').value = preset.w;
       document.getElementById('targetHeight').value = preset.h;
       document.getElementById('minKb').value = preset.min;
       document.getElementById('maxKb').value = preset.max;
       recalculateTargetKb();
+
+      if (preset.dopRequired) {
+        document.getElementById('dopCheckbox').checked = true;
+        toggleDopStrip();
+      }
+
+      if (preset.notes) {
+        hintEl.innerText = 'ℹ️ ' + preset.notes;
+        hintEl.classList.remove('hidden');
+      } else {
+        hintEl.classList.add('hidden');
+      }
+
       if (loadedImage) liveUpdateFraming();
     }
   }
