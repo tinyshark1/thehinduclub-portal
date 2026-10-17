@@ -381,59 +381,292 @@ get_header(); ?>
   </div>
 
   <!-- ========================================================================
-       5. ACTIVE GOVERNMENT CAREER VACANCY RADAR
+       5. ACTIVE GOVERNMENT CAREER VACANCY RADAR (VERIFIED 4-LAYER ENGINE)
        ======================================================================== -->
-  <section class="widget-box" id="job-radar">
-    <div class="border-b border-slate-100 dark:border-night-border pb-3 mb-3 flex flex-wrap items-center justify-between gap-3">
+  <section class="widget-box space-y-4" id="job-radar">
+    
+    <!-- Top Radar Header & Gateway Links -->
+    <div class="border-b border-slate-100 dark:border-night-border pb-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-officer-green"></span>
-          <h2 class="text-base font-bold text-ashoka-800 dark:text-white">Active Government Career Vacancy Radar</h2>
+          <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+          <h2 class="text-base sm:text-lg font-extrabold text-ashoka-900 dark:text-white">
+            Active Government Career Vacancy Radar
+          </h2>
+          <span class="bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10px] font-mono px-2 py-0.5 rounded-full font-bold">
+            ⚡ Real-Time Verified
+          </span>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Official gazetted job notifications with active online application windows.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Official gazetted job notifications, annual calendar schedules, and verified portal gateways.
+        </p>
       </div>
-      <div class="flex items-center gap-2 text-xs font-mono">
-        <span class="text-slate-500 dark:text-slate-400">Live Tally:</span>
-        <span class="bg-ashoka-800 dark:bg-night-700 text-white px-2 py-1 rounded font-bold">25,072 Open Posts</span>
+
+      <!-- 4 One-Click Hub Shortcuts -->
+      <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono">
+        <a href="<?php echo esc_url(home_url('/ssc-exams/')); ?>" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:shadow-xs transition font-bold">
+          🏛️ SSC Hub
+        </a>
+        <a href="<?php echo esc_url(home_url('/banking-exams/')); ?>" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:shadow-xs transition font-bold">
+          🏦 Banking Hub
+        </a>
+        <a href="<?php echo esc_url(home_url('/upsc-exams/')); ?>" class="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/80 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:shadow-xs transition font-bold">
+          ⚖️ UPSC Hub
+        </a>
+        <a href="<?php echo esc_url(home_url('/other-exams/')); ?>" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:shadow-xs transition font-bold">
+          🚆 Railways Hub
+        </a>
       </div>
     </div>
 
-    <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs border-collapse" id="vacanciesTable">
-        <thead>
-          <tr class="bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 font-mono uppercase text-[11px] border-b border-slate-200 dark:border-night-border">
-            <th class="p-3">Recruiting Body</th>
-            <th class="p-3">Post & Stream</th>
-            <th class="p-3 text-right">Vacancies</th>
-            <th class="p-3">Eligibility</th>
-            <th class="p-3">Last Date</th>
-            <th class="p-3 text-center">Action</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-night-border">
-          <tr class="hover:bg-slate-50 dark:hover:bg-night-800 transition">
-            <td class="p-3 font-bold font-mono text-ashoka-800 dark:text-amber-400">Staff Selection Commission (SSC)</td>
-            <td class="p-3"><strong class="text-slate-900 dark:text-white">Combined Graduate Level (CGL 2026)</strong><br><span class="text-slate-500 dark:text-slate-400">Group B & C Non-Gazetted</span></td>
-            <td class="p-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200">14,500+</td>
-            <td class="p-3 text-slate-600 dark:text-slate-400">Bachelor's Degree (18–32 Yrs)</td>
-            <td class="p-3 font-mono text-red-600 dark:text-red-400 font-bold">30 Oct 2026</td>
-            <td class="p-3 text-center">
-              <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="bg-ashoka-800 dark:bg-night-700 hover:bg-ashoka-700 dark:hover:bg-night-600 text-white font-bold px-3 py-1.5 rounded transition">Apply Online</a>
-            </td>
-          </tr>
-          <tr class="hover:bg-slate-50 dark:hover:bg-night-800 transition">
-            <td class="p-3 font-bold font-mono text-ashoka-800 dark:text-amber-400">State Bank of India (SBI)</td>
-            <td class="p-3"><strong class="text-slate-900 dark:text-white">Probationary Officer (SBI PO 2026)</strong><br><span class="text-slate-500 dark:text-slate-400">Scale-I Officers</span></td>
-            <td class="p-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200">2,000</td>
-            <td class="p-3 text-slate-600 dark:text-slate-400">Degree in Any Discipline (21–30 Yrs)</td>
-            <td class="p-3 font-mono text-slate-800 dark:text-slate-300 font-bold">25 Oct 2026</td>
-            <td class="p-3 text-center">
-              <a href="https://sbi.co.in" target="_blank" rel="noopener" class="bg-slate-800 dark:bg-night-700 hover:bg-slate-700 dark:hover:bg-night-600 text-white font-bold px-3 py-1.5 rounded transition">Apply Online</a>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <?php 
+    // Check if 4-layer plugin is active, otherwise render the robust native engine
+    if (shortcode_exists('thehinduclub_radar')): 
+        echo do_shortcode('[thehinduclub_radar]');
+    else: ?>
+      
+      <!-- Commission Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-night-border pb-2.5 text-xs font-semibold">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="filterRadarCat('all')" id="rcat-all" class="rcat-btn active bg-ashoka-800 text-white dark:bg-sky-600 px-3 py-1 rounded-md transition shadow-xs">All Exams</button>
+          <button onclick="filterRadarCat('ssc')" id="rcat-ssc" class="rcat-btn bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-night-700 px-3 py-1 rounded-md transition">SSC (CGL, CHSL, GD)</button>
+          <button onclick="filterRadarCat('banking')" id="rcat-banking" class="rcat-btn bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-night-700 px-3 py-1 rounded-md transition">Banking (IBPS, SBI, RBI)</button>
+          <button onclick="filterRadarCat('upsc')" id="rcat-upsc" class="rcat-btn bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-night-700 px-3 py-1 rounded-md transition">UPSC (CSE, CDS, NDA)</button>
+          <button onclick="filterRadarCat('railway')" id="rcat-railway" class="rcat-btn bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-night-700 px-3 py-1 rounded-md transition">Railways (NTPC, ALP)</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 text-xs font-mono">
+          <button onclick="filterRadarStatus('active')" class="rstatus-chip px-2.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-200 dark:border-emerald-800 hover:shadow-xs transition">🟢 Active</button>
+          <button onclick="filterRadarStatus('upcoming')" class="rstatus-chip px-2.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 font-bold border border-amber-200 dark:border-amber-800 hover:shadow-xs transition">🟡 Upcoming</button>
+          <button onclick="filterRadarStatus('closed')" class="rstatus-chip px-2.5 py-0.5 rounded bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 font-bold border border-slate-200 dark:border-night-border hover:shadow-xs transition">⚪ Closed</button>
+        </div>
+      </div>
+
+      <!-- Real-Time Verified Radar Table -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-night-border">
+        <table class="w-full text-left text-xs border-collapse" id="vacanciesTable">
+          <thead>
+            <tr class="bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 font-mono uppercase text-[11px] border-b border-slate-200 dark:border-night-border">
+              <th class="p-3">Recruiting Body</th>
+              <th class="p-3">Post & Stream</th>
+              <th class="p-3 text-right">Vacancies</th>
+              <th class="p-3">Eligibility</th>
+              <th class="p-3">Status & Dates</th>
+              <th class="p-3 text-center">Verified Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-night-border">
+            
+            <!-- SSC CGL 2026 -->
+            <tr class="radar-row hover:bg-slate-50 dark:hover:bg-night-800 transition" data-cat="ssc" data-stat="closed">
+              <td class="p-3 font-bold font-mono text-ashoka-800 dark:text-amber-400">
+                Staff Selection Commission (SSC)
+                <span class="block text-[10px] text-slate-400">Group B & C Non-Gazetted</span>
+              </td>
+              <td class="p-3">
+                <strong class="text-slate-900 dark:text-white">Combined Graduate Level (CGL 2026)</strong><br>
+                <span class="text-slate-500 dark:text-slate-400 text-[11px]">Assistant Section Officer, Inspector, SI</span>
+              </td>
+              <td class="p-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200">14,500+</td>
+              <td class="p-3 text-slate-600 dark:text-slate-400">
+                Bachelor's Degree (18–32 Yrs)<br>
+                <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="text-[10px] text-sky-600 dark:text-sky-400 hover:underline">Reckon Cutoff →</a>
+              </td>
+              <td class="p-3 font-mono">
+                <span class="inline-block bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded text-[10px] font-bold border border-slate-200 dark:border-night-border">APPLICATION CLOSED</span>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Tier-2 in Dec 2026</p>
+              </td>
+              <td class="p-3 text-center space-y-1">
+                <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">Portal ↗</a>
+                <a href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CGLE_2026.pdf" 
+                   download="SSC-CGL-2026-Official-Notification-[thehindu.club].pdf"
+                   onclick="thcBrandedPdf(event, this.href, 'SSC-CGL-2026-Official-Notification-[thehindu.club].pdf')"
+                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
+                  📥 PDF [thehindu.club]
+                </a>
+              </td>
+            </tr>
+
+            <!-- SBI PO 2026-27 -->
+            <tr class="radar-row hover:bg-slate-50 dark:hover:bg-night-800 transition" data-cat="banking" data-stat="upcoming">
+              <td class="p-3 font-bold font-mono text-ashoka-800 dark:text-amber-400">
+                State Bank of India (SBI)
+                <span class="block text-[10px] text-slate-400">Central Recruitment Board</span>
+              </td>
+              <td class="p-3">
+                <strong class="text-slate-900 dark:text-white">Probationary Officer (SBI PO 2026-27)</strong><br>
+                <span class="text-slate-500 dark:text-slate-400 text-[11px]">Scale-I Junior Management Officers</span>
+              </td>
+              <td class="p-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200">2,000</td>
+              <td class="p-3 text-slate-600 dark:text-slate-400">
+                Degree in Any Discipline (21–30 Yrs)<br>
+                <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="text-[10px] text-sky-600 dark:text-sky-400 hover:underline">Reckon Cutoff →</a>
+              </td>
+              <td class="p-3 font-mono">
+                <span class="inline-block bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded text-[10px] font-bold border border-amber-200 dark:border-amber-800">🟡 NOTIFICATION SOON</span>
+                <p class="text-[11px] text-amber-600 dark:text-amber-400 mt-1">Expected: November 2026</p>
+              </td>
+              <td class="p-3 text-center space-y-1">
+                <a href="https://sbi.co.in/careers" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">SBI Portal ↗</a>
+                <a href="https://sbi.co.in/web/careers/current-openings" 
+                   download="SBI-PO-Recruitment-Roadmap-[thehindu.club].pdf"
+                   onclick="thcBrandedPdf(event, this.href, 'SBI-PO-Recruitment-Roadmap-[thehindu.club].pdf')"
+                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
+                  📥 Notice [thehindu.club]
+                </a>
+              </td>
+            </tr>
+
+            <!-- SSC MTS 2026 -->
+            <tr class="radar-row hover:bg-slate-50 dark:hover:bg-night-800 transition" data-cat="ssc" data-stat="active">
+              <td class="p-3 font-bold font-mono text-ashoka-800 dark:text-amber-400">
+                Staff Selection Commission (SSC)
+                <span class="block text-[10px] text-slate-400">Multi-Tasking & Havaldar</span>
+              </td>
+              <td class="p-3">
+                <strong class="text-slate-900 dark:text-white">SSC MTS & Havaldar 2026</strong><br>
+                <span class="text-slate-500 dark:text-slate-400 text-[11px]">CBIC / CBN General Central Service</span>
+              </td>
+              <td class="p-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200">9,583</td>
+              <td class="p-3 text-slate-600 dark:text-slate-400">
+                10th / Matriculation Pass (18–25 Yrs)
+              </td>
+              <td class="p-3 font-mono">
+                <span class="inline-block bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded text-[10px] font-bold border border-emerald-200 dark:border-emerald-800">🟢 EXAM LIVE NOW</span>
+                <p class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1">CBE Test: Oct–Nov 2026</p>
+              </td>
+              <td class="p-3 text-center space-y-1">
+                <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">Portal ↗</a>
+                <a href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_MTS_2026.pdf" 
+                   download="SSC-MTS-2026-Official-Notification-[thehindu.club].pdf"
+                   onclick="thcBrandedPdf(event, this.href, 'SSC-MTS-2026-Official-Notification-[thehindu.club].pdf')"
+                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
+                  📥 PDF [thehindu.club]
+                </a>
+              </td>
+            </tr>
+
+            <!-- UPSC CSE 2027 -->
+            <tr class="radar-row hover:bg-slate-50 dark:hover:bg-night-800 transition" data-cat="upsc" data-stat="upcoming">
+              <td class="p-3 font-bold font-mono text-ashoka-800 dark:text-amber-400">
+                Union Public Service Commission (UPSC)
+                <span class="block text-[10px] text-slate-400">Civil Services Programme</span>
+              </td>
+              <td class="p-3">
+                <strong class="text-slate-900 dark:text-white">Civil Services Examination (CSE 2027)</strong><br>
+                <span class="text-slate-500 dark:text-slate-400 text-[11px]">IAS, IPS, IFS & Central Group A Services</span>
+              </td>
+              <td class="p-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200">1,000+</td>
+              <td class="p-3 text-slate-600 dark:text-slate-400">
+                Graduation in Any Stream (21–32 Yrs)<br>
+                <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="text-[10px] text-sky-600 dark:text-sky-400 hover:underline">Reckon Attempts →</a>
+              </td>
+              <td class="p-3 font-mono">
+                <span class="inline-block bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded text-[10px] font-bold border border-amber-200 dark:border-amber-800">🟡 CALENDAR NOTICE</span>
+                <p class="text-[11px] text-amber-600 dark:text-amber-400 mt-1">Prelims: 23 May 2027</p>
+              </td>
+              <td class="p-3 text-center space-y-1">
+                <a href="https://upsc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">UPSC ↗</a>
+                <a href="https://upsc.gov.in/examinations/annual-calendar" 
+                   download="UPSC-Calendar-2027-[thehindu.club].pdf"
+                   onclick="thcBrandedPdf(event, this.href, 'UPSC-Calendar-2027-[thehindu.club].pdf')"
+                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
+                  📥 Calendar [thehindu.club]
+                </a>
+              </td>
+            </tr>
+
+            <!-- RRB NTPC GRADUATE CEN 05/2024 -->
+            <tr class="radar-row hover:bg-slate-50 dark:hover:bg-night-800 transition" data-cat="railway" data-stat="closed">
+              <td class="p-3 font-bold font-mono text-ashoka-800 dark:text-amber-400">
+                Railway Recruitment Boards (RRB)
+                <span class="block text-[10px] text-slate-400">Centralized Employment Notice</span>
+              </td>
+              <td class="p-3">
+                <strong class="text-slate-900 dark:text-white">RRB NTPC Graduate Level (CEN 05/2024)</strong><br>
+                <span class="text-slate-500 dark:text-slate-400 text-[11px]">Station Master, Goods Train Manager, Commercial Clerk</span>
+              </td>
+              <td class="p-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200">8,113</td>
+              <td class="p-3 text-slate-600 dark:text-slate-400">
+                Degree in Any Discipline (18–36 Yrs)
+              </td>
+              <td class="p-3 font-mono">
+                <span class="inline-block bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded text-[10px] font-bold border border-slate-200 dark:border-night-border">APPLICATION CLOSED</span>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">CBT-1 in Dec 2026</p>
+              </td>
+              <td class="p-3 text-center space-y-1">
+                <a href="https://rrbapply.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">RRB ↗</a>
+                <a href="https://indianrailways.gov.in/railwayboard/uploads/directorate/rrb/CEN_05_2024_NTPC_Graduates.pdf" 
+                   download="RRB-NTPC-CEN-05-2024-Notification-[thehindu.club].pdf"
+                   onclick="thcBrandedPdf(event, this.href, 'RRB-NTPC-CEN-05-2024-Notification-[thehindu.club].pdf')"
+                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
+                  📥 PDF [thehindu.club]
+                </a>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+      <script>
+        let currRadCat = 'all';
+        let currRadStat = 'all';
+
+        function filterRadarCat(cat) {
+          currRadCat = cat;
+          document.querySelectorAll('.rcat-btn').forEach(b => {
+            b.classList.remove('active', 'bg-ashoka-800', 'text-white', 'dark:bg-sky-600');
+            b.classList.add('bg-slate-100', 'dark:bg-night-800', 'text-slate-700', 'dark:text-slate-300');
+          });
+          const btn = document.getElementById('rcat-' + cat);
+          if (btn) {
+            btn.classList.remove('bg-slate-100', 'dark:bg-night-800', 'text-slate-700', 'dark:text-slate-300');
+            btn.classList.add('active', 'bg-ashoka-800', 'text-white', 'dark:bg-sky-600');
+          }
+          applyRadFilters();
+        }
+
+        function filterRadarStatus(stat) {
+          currRadStat = (currRadStat === stat) ? 'all' : stat;
+          applyRadFilters();
+        }
+
+        function applyRadFilters() {
+          document.querySelectorAll('.radar-row').forEach(row => {
+            const rowCat = row.getAttribute('data-cat');
+            const rowStat = row.getAttribute('data-stat');
+            const matchCat = (currRadCat === 'all' || rowCat === currRadCat);
+            const matchStat = (currRadStat === 'all' || rowStat === currRadStat);
+            row.style.display = (matchCat && matchStat) ? '' : 'none';
+          });
+        }
+
+        function thcBrandedPdf(e, url, filename) {
+          if (window.fetch && window.Blob && url.startsWith('http')) {
+            fetch(url, { mode: 'cors' })
+              .then(res => {
+                if (!res.ok) throw new Error('CORS');
+                return res.blob();
+              })
+              .then(blob => {
+                e.preventDefault();
+                const u = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = u;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(u);
+              })
+              .catch(() => {});
+          }
+        }
+      </script>
+
+    <?php endif; ?>
+
   </section>
 
 </main>

@@ -3,7 +3,7 @@
  * The Hindu Club Footer Template
  *
  * @package TheHinduClub
- * @version 1.0.5
+ * @version 1.0.6
  */
 ?>
   <!-- DIGNIFIED SOVEREIGN FOOTER (COMPLETELY LEGALLY INDEPENDENT) -->
@@ -26,7 +26,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
         <div>
           <h4 class="font-bold text-amber-400 uppercase font-mono mb-2">Essential Fast Tools</h4>
           <ul class="space-y-1.5 text-slate-300">
@@ -34,6 +34,15 @@
             <li><a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="hover:text-white transition">Live 15-Min SSC Typing Simulator</a></li>
             <li><a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="hover:text-white transition">Official Age & Cutoff Reckoner</a></li>
             <li><a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hover:text-white transition">All Tools Directory</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-amber-400 uppercase font-mono mb-2">Exam Hubs & Calendars</h4>
+          <ul class="space-y-1.5 text-slate-300">
+            <li><a href="<?php echo esc_url(home_url('/ssc-exams/')); ?>" class="hover:text-white transition">🏛️ SSC Exams Hub & Calendar</a></li>
+            <li><a href="<?php echo esc_url(home_url('/banking-exams/')); ?>" class="hover:text-white transition">🏦 Banking & Insurance Hub</a></li>
+            <li><a href="<?php echo esc_url(home_url('/upsc-exams/')); ?>" class="hover:text-white transition">⚖️ UPSC Civil Services Hub</a></li>
+            <li><a href="<?php echo esc_url(home_url('/other-exams/')); ?>" class="hover:text-white transition">🚆 Railways & Defence Hub</a></li>
           </ul>
         </div>
         <div>

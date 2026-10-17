@@ -3,7 +3,7 @@
  * The Hindu Club Theme Functions
  *
  * @package TheHinduClub
- * @version 1.0.5
+ * @version 1.0.6
  */
 
 if (!defined('ABSPATH')) {
@@ -30,7 +30,7 @@ function thehinduclub_enqueue_assets() {
         'thehinduclub-style',
         get_stylesheet_uri(),
         array(),
-        '1.0.5'
+        '1.0.6'
     );
 }
 add_action('wp_enqueue_scripts', 'thehinduclub_enqueue_assets');
@@ -106,5 +106,32 @@ function thehinduclub_robots_txt($output, $public) {
     $custom .= "Sitemap: " . esc_url(home_url('/wp-sitemap.xml')) . "\n";
     return $custom;
 }
-add_filter('robots_txt', 'thehinduclub_robots_txt', 10, 2);
-
+/**
+ * Official Branded PDF Download Proxy
+ * Ensures every notification PDF downloaded carries the domain name '[thehindu.club]'
+ */
+function thehinduclub_handle_branded_pdf_downloads() {
+    if (isset($_GET['thc_download']) && !empty($_GET['file']) && !empty($_GET['name'])) {
+        $file_url = esc_url_raw($_GET['file']);
+        $raw_name = sanitize_file_name($_GET['name']);
+        
+        if (strpos($raw_name, '[thehindu.club]') === false) {
+            $raw_name = preg_replace('/\.pdf$/i', '', $raw_name) . '-[thehindu.club].pdf';
+        }
+        
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: attachment; filename="' . $raw_name . '"');
+        header('Pragma: public');
+        header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
+        
+        $response = wp_remote_get($file_url, array('timeout' => 15, 'sslverify' => false));
+        if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
+            echo wp_remote_retrieve_body($response);
+            exit;
+        } else {
+            wp_redirect($file_url);
+            exit;
+        }
+    }
+}
+add_action('template_redirect', 'thehinduclub_handle_branded_pdf_downloads');

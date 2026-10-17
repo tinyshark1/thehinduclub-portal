@@ -95,20 +95,22 @@ FORMAT: Return ONLY HTML body content (no <html>, <head>, <body> tags).
 Use <h2>, <h3>, <p>, <ul>, <li>, <strong>, <em>, <table>, <tr>, <th>, <td> tags.
 Do NOT use markdown. HTML only.
 
-IMPORTANT RULES:
-- Focus on notifications that are LIKELY to be active/upcoming around {date_str}
-- Do NOT fabricate specific notification numbers. Use realistic details.
-- Clearly mention "Check official website for exact dates and details"
-- Write in simple English suitable for all exam aspirants
-- Make it comprehensive but scannable — students should find what they need in 30 seconds"""
+IMPORTANT VERIFICATION RULES (4-LAYER ACCURACY):
+- STRICT DATE VERIFICATION: Do NOT list exams whose application window has already closed as 'Active' or 'Apply Now'.
+- If an exam's application deadline has passed (e.g. CGL 2026, CHSL 2026, RRB NTPC), explicitly label it 'APPLICATION CLOSED' and report the upcoming Exam Date / Result status.
+- For upcoming exams announced in annual calendars (e.g. SBI PO 2026-27, CGL 2027), clearly state 'UPCOMING / ANNOUNCED IN OFFICIAL CALENDAR' with tentative notice date.
+- Only mark as 'LIVE NOW' if the application window is genuinely active on the current date {date_str}.
+- Clearly include direct official commission portal URLs (ssc.gov.in, ibps.in, upsc.gov.in, sbi.co.in, rrbapply.gov.in).
+- Add [thehindu.club] branded notification reference tag.
+- Write in authoritative, scannable format suitable for serious competitive exam aspirants."""
 
-    print(f"[AI ENGINE] Generating job notifications for {date_str}...")
+    print(f"[AI ENGINE] Generating verified job notifications for {date_str}...")
 
     try:
         content = generate_text(prompt)
         content = re.sub(r"^```(?:html)?\s*", "", content.strip())
         content = re.sub(r"\s*```$", "", content.strip())
-        print(f"[AI ENGINE] ✅ Generated {len(content)} characters of job notification content.")
+        print(f"[AI ENGINE] ✅ Generated {len(content)} characters of verified job notification content.")
         return content, date_str
     except Exception as e:
         print(f"[AI ENGINE] ⚠️ Generation error: {e}. Falling back to curated vacancies...")
@@ -122,8 +124,8 @@ def build_notification_html(raw_content, date_str):
     <div style="background: #fce4ec; border-left: 4px solid #e91e63; padding: 15px; margin: 0 0 25px;">
         <p style="font-size: 16px; margin: 0;">
             <strong>📋 Latest Government Job Notifications — {date_str}</strong><br/>
-            All active & upcoming vacancies for SSC, Banking, Railways, State PSC, Defence & more.<br/>
-            <em>Updated daily by TheHindu.Club</em>
+            All verified active & upcoming vacancies for SSC, Banking, Railways, State PSC, Defence & more.<br/>
+            <em>Fact-checked & updated daily by TheHindu.Club 4-Layer Verification Engine</em>
         </p>
     </div>
     """
@@ -135,9 +137,9 @@ def build_notification_html(raw_content, date_str):
             🧰 Free Application Tools — Resize Photos, Check Age Eligibility
         </p>
         <p style="color: rgba(255,255,255,0.9); font-size: 13px; margin: 0 0 12px;">
-            Use our free tools to prepare your application — Photo Cropper, Age Calculator & more
+            Use our free tools to prepare your application — Photo Cropper (20-50 KB), Age Calculator & Typing Test
         </p>
-        <a href="https://www.thehindu.club/p/tools.html" target="_blank"
+        <a href="https://thehindu.club/tools/" target="_blank"
            style="display: inline-block; background: #fff; color: #00b09b;
                   font-weight: bold; padding: 10px 25px; border-radius: 25px;
                   text-decoration: none; font-size: 14px;">

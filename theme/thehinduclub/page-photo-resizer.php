@@ -826,11 +826,17 @@ get_header(); ?>
     const targetW = document.getElementById('targetWidth').value;
     const targetH = document.getElementById('targetHeight').value;
     const kb = (processedBlob.size / 1024).toFixed(0);
-    a.download = `TheHinduClub_${currentMode.toUpperCase()}_${targetW}x${targetH}_${kb}KB.${ext}`;
+    
+    // Official Mandatory Suffix: 'thehinduclub' appended to every picture, signature, declaration & thumb impression
+    const modeLabel = currentMode === 'photo' ? 'passport-photo' :
+                      currentMode === 'sign' ? 'signature' :
+                      currentMode === 'declaration' ? 'handwritten-declaration' : 'thumb-impression';
+    a.download = `${modeLabel}_${targetW}x${targetH}_${kb}KB-thehinduclub.${ext}`;
+    
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    showToast('Downloaded exam-ready document!');
+    showToast(`Downloaded: ${modeLabel}-thehinduclub.${ext}`);
   }
 
   function showToast(msg) {

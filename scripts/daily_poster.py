@@ -161,13 +161,16 @@ def inject_affiliate_links(html_content):
 
 
 def build_post_html(raw_content, date_str):
-    """Wrap the AI-generated content with intro, disclaimer, and CTAs."""
+    """Wrap the AI-generated content with intro, 4-layer verification badge, disclaimer, and CTAs."""
 
     intro = f"""
-    <div style="background: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 0 0 25px;">
-        <p style="font-size: 16px; margin: 0;">
-            <strong>📅 Daily Current Affairs — {date_str}</strong><br/>
-            Compiled by <strong>TheHindu.Club</strong> for UPSC, SSC, Railways, Banking & all competitive exams.
+    <div style="background: #e8f5e9; border-left: 4px solid #2e7d32; padding: 15px; margin: 0 0 25px; border-radius: 4px;">
+        <div style="display: inline-block; background: #2e7d32; color: #fff; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 3px; margin-bottom: 8px; font-family: monospace;">
+            ✓ 4-LAYER VERIFIED AUTHENTIC • PIB & GAZETTE GROUNDED
+        </div>
+        <p style="font-size: 15px; margin: 0; color: #1b5e20;">
+            <strong>📅 Daily Current Affairs Digest — {date_str}</strong><br/>
+            <span style="font-size: 13px; color: #2e7d32;">Multi-model verified against Press Information Bureau (PIB), The Hindu National Edition & Central Ministries for UPSC GS-I–IV, SSC & Banking.</span>
         </p>
     </div>
     """

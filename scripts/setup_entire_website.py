@@ -156,6 +156,35 @@ def setup_website():
         template="page-age-calculator.php"
     )
 
+    # 2b. The 4 One-Click Verified Exam Hubs & Calendars
+    create_or_update_page(
+        title="SSC Exams Hub & Calendar 2026-2027",
+        slug="ssc-exams",
+        content="<p>Staff Selection Commission (SSC) Central Hub: Official annual examination calendar, CGL, CHSL, MTS, and GD Constable recruitment radar.</p>",
+        template="page-ssc-exams.php"
+    )
+
+    create_or_update_page(
+        title="Banking & Insurance Exams Hub & Calendar 2026-2027",
+        slug="banking-exams",
+        content="<p>Banking & Insurance Recruitment Radar: IBPS, SBI PO/Clerk, RBI Grade B, ESIC SSO, and General Insurance Corporation gazetted schedules.</p>",
+        template="page-banking-exams.php"
+    )
+
+    create_or_update_page(
+        title="UPSC Civil Services Hub & Calendar 2026-2027",
+        slug="upsc-exams",
+        content="<p>Union Public Service Commission (UPSC) Central Hub: Civil Services Examination (CSE), CDS, NDA, CAPF (AC) annual programmes and model answer frameworks.</p>",
+        template="page-upsc-exams.php"
+    )
+
+    create_or_update_page(
+        title="Railways & Other Govt Exams Hub 2026-2027",
+        slug="other-exams",
+        content="<p>Railways & Central Government Careers Hub: RRB NTPC, RRB ALP, Group D (Level-1), Defence and State PSC annual examination roadmaps.</p>",
+        template="page-other-exams.php"
+    )
+
     # 3. Legal & Informational Pages
     about_html = """
     <h2>About The Hindu Club</h2>

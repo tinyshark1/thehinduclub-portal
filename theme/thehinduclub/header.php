@@ -3,7 +3,7 @@
  * The Hindu Club Header Template
  *
  * @package TheHinduClub
- * @version 1.0.5
+ * @version 1.0.6
  */
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?> class="light">
@@ -305,7 +305,15 @@
         <span class="text-slate-300 dark:text-slate-700">/</span>
         <a href="<?php echo esc_url(home_url('/#daily-quiz')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-white transition">🎯 Question of the Day</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <a href="<?php echo esc_url(home_url('/#job-radar')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-white transition">💼 Active Job Radar <span class="bg-red-500 text-white px-1.5 py-0.2 rounded-full text-[10px] ml-1">14k+</span></a>
+        <a href="<?php echo esc_url(home_url('/#job-radar')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-white transition">💼 Job Radar</a>
+        <span class="text-slate-300 dark:text-slate-700">/</span>
+        <a href="<?php echo esc_url(home_url('/ssc-exams/')); ?>" class="px-2.5 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 text-blue-700 dark:text-blue-400 font-bold transition">🏛️ SSC Hub</a>
+        <span class="text-slate-300 dark:text-slate-700">/</span>
+        <a href="<?php echo esc_url(home_url('/banking-exams/')); ?>" class="px-2.5 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 text-emerald-700 dark:text-emerald-400 font-bold transition">🏦 Banking Hub</a>
+        <span class="text-slate-300 dark:text-slate-700">/</span>
+        <a href="<?php echo esc_url(home_url('/upsc-exams/')); ?>" class="px-2.5 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 text-purple-700 dark:text-purple-400 font-bold transition">⚖️ UPSC Hub</a>
+        <span class="text-slate-300 dark:text-slate-700">/</span>
+        <a href="<?php echo esc_url(home_url('/other-exams/')); ?>" class="px-2.5 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 text-amber-700 dark:text-amber-400 font-bold transition">🚆 Railways Hub</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
         <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-sky-400 text-sky-700 dark:text-sky-400 font-bold transition">📷 Photo Resizer (20-50 KB)</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
