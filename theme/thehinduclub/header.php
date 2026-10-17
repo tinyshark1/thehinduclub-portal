@@ -241,7 +241,7 @@
         </a>
         <div class="hidden sm:block">
           <p class="text-xs text-slate-600 dark:text-slate-300 font-medium">
-            From Daily Headlines to the Merit List • <span class="text-kesar-600 dark:text-amber-400 font-semibold">अख़बार से अफ़सर तक</span>
+            From Daily Headlines to the Merit List
           </p>
         </div>
       </div>
