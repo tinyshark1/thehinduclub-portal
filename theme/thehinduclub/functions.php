@@ -3,7 +3,7 @@
  * The Hindu Club Theme Functions
  *
  * @package TheHinduClub
- * @version 1.0.7
+ * @version 1.0.8
  */
 
 if (!defined('ABSPATH')) {
@@ -30,7 +30,7 @@ function thehinduclub_enqueue_assets() {
         'thehinduclub-style',
         get_stylesheet_uri(),
         array(),
-        '1.0.7'
+        '1.0.8'
     );
 }
 add_action('wp_enqueue_scripts', 'thehinduclub_enqueue_assets');
@@ -68,8 +68,24 @@ function thehinduclub_seo_redirects() {
         wp_redirect(home_url('/descriptive-typing/'), 301);
         exit;
     }
-    if (strpos($uri, '/exam-typing/') !== false || strpos($uri, '/typing/') !== false) {
+    if (strpos($uri, '/exam-typing/') !== false || strpos($uri, '/typing/') !== false || strpos($uri, '/descriptive-evaluator/') !== false || strpos($uri, '/ai-evaluator/') !== false) {
         wp_redirect(home_url('/descriptive-typing/'), 301);
+        exit;
+    }
+    if (strpos($uri, '/tools/rank-calculator.html') !== false || strpos($uri, '/rank-calculator.html') !== false || strpos($uri, '/score-calculator/') !== false || strpos($uri, '/score-calculator.html') !== false) {
+        wp_redirect(home_url('/rank-calculator/'), 301);
+        exit;
+    }
+    if (strpos($uri, '/tools/computer-proficiency.html') !== false || strpos($uri, '/computer-proficiency.html') !== false || strpos($uri, '/cpt-test/') !== false || strpos($uri, '/cpt/') !== false || strpos($uri, '/cpt.html') !== false) {
+        wp_redirect(home_url('/computer-proficiency/'), 301);
+        exit;
+    }
+    if (strpos($uri, '/tools/mock-analyzer.html') !== false || strpos($uri, '/mock-analyzer.html') !== false || strpos($uri, '/mock-test-analyzer/') !== false) {
+        wp_redirect(home_url('/mock-analyzer/'), 301);
+        exit;
+    }
+    if (strpos($uri, '/tools/exam-pc-tester.html') !== false || strpos($uri, '/exam-pc-tester.html') !== false || strpos($uri, '/pc-tester/') !== false) {
+        wp_redirect(home_url('/exam-pc-tester/'), 301);
         exit;
     }
     if (strpos($uri, '/tools/age-calculator.html') !== false || strpos($uri, '/age-calculator.html') !== false) {

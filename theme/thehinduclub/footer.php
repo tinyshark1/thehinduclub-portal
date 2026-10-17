@@ -3,7 +3,7 @@
  * The Hindu Club Footer Template
  *
  * @package TheHinduClub
- * @version 1.0.6
+ * @version 1.0.8
  */
 ?>
   <!-- DIGNIFIED SOVEREIGN FOOTER (COMPLETELY LEGALLY INDEPENDENT) -->
@@ -28,12 +28,16 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
         <div>
-          <h4 class="font-bold text-amber-400 uppercase font-mono mb-2">Essential Fast Tools</h4>
+          <h4 class="font-bold text-amber-400 uppercase font-mono mb-2">Digital Platforms Suite</h4>
           <ul class="space-y-1.5 text-slate-300">
-            <li><a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hover:text-white transition">SSC/UPSC/RRB Photo Resizer (20–70 KB)</a></li>
-            <li><a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="hover:text-white transition">Multi-Exam Typing Simulator (22 Tests)</a></li>
-            <li><a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="hover:text-white transition">Official Age & Cutoff Reckoner</a></li>
-            <li><a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hover:text-white transition">All Tools Directory</a></li>
+            <li><a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hover:text-white transition">📷 Photo & Sign Resizer (20–70 KB)</a></li>
+            <li><a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="hover:text-white transition">⌨️ 22 Typing Tests & AI Evaluator</a></li>
+            <li><a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" class="hover:text-white transition">🔝 Score & Rank Predictor</a></li>
+            <li><a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" class="hover:text-white transition">💻 Computer CPT Exam Simulator</a></li>
+            <li><a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" class="hover:text-white transition">📊 Mock Performance & Leakage Tracker</a></li>
+            <li><a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" class="hover:text-white transition">🛠️ Exam PC Diagnostics & Key Tester</a></li>
+            <li><a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="hover:text-white transition">🎂 Official Age Cutoff Reckoner</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hover:text-white transition">🛠️ All Digital Platforms Hub</a></li>
           </ul>
         </div>
         <div>

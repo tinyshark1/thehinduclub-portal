@@ -163,6 +163,34 @@ def setup_website():
         template="page-age-calculator.php"
     )
 
+    create_or_update_page(
+        title="SSC & Exam Score, Shift Normalizer & Rank Predictor",
+        slug="rank-calculator",
+        content="<p>Official mathematical shift normalization engine, raw marks calculator, All India Rank (AIR), and category rank estimator for SSC CGL, CHSL, MTS, and Railways.</p>",
+        template="page-rank-calculator.php"
+    )
+
+    create_or_update_page(
+        title="SSC Computer Knowledge & CPT Exam Simulator",
+        slug="computer-proficiency",
+        content="<p>Authentic 20-question, 60-mark, 15-minute timed CPT mock test engine with TCS iON question palette and 18-mark UR qualifying cutoff assessment.</p>",
+        template="page-computer-proficiency.php"
+    )
+
+    create_or_update_page(
+        title="Mock Test Performance & Negative Marking Tracker",
+        slug="mock-analyzer",
+        content="<p>Multi-platform performance diagnostics for Testbook, Oliveboard, and Adda247 mocks with negative mark leakage index and browser history.</p>",
+        template="page-mock-analyzer.php"
+    )
+
+    create_or_update_page(
+        title="Aspirant Exam PC Diagnostics & Keyboard Latency Tester",
+        slug="exam-pc-tester",
+        content="<p>Keyboard keystroke latency benchmark, TCS iON display resolution compatibility tester, and Windows system optimization tweaks.</p>",
+        template="page-exam-pc-tester.php"
+    )
+
     # 2b. The 4 One-Click Verified Exam Hubs & Calendars
     create_or_update_page(
         title="SSC Exams Hub & Calendar 2026-2027",
