@@ -3,7 +3,7 @@
  * The Hindu Club Single Post Template
  *
  * @package TheHinduClub
- * @version 1.0.4
+ * @version 1.0.5
  */
 
 get_header(); ?>

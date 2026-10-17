@@ -3,7 +3,7 @@
  * The Hindu Club Footer Template
  *
  * @package TheHinduClub
- * @version 1.0.4
+ * @version 1.0.5
  */
 ?>
   <!-- DIGNIFIED SOVEREIGN FOOTER (COMPLETELY LEGALLY INDEPENDENT) -->
@@ -18,7 +18,7 @@
             </div>
           </div>
           <p class="text-xs text-slate-400 mt-1 font-medium">
-            From Daily Headlines to the Merit List
+            From Newspaper to Officer
           </p>
         </div>
         <div class="text-xs font-mono text-slate-400">
