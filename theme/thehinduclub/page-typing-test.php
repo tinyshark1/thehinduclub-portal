@@ -3,7 +3,7 @@
  * Template Name: SSC Typing Speed Simulator (DEST)
  *
  * @package TheHinduClub
- * @version 1.0.3
+ * @version 1.0.4
  */
 
 get_header(); ?>

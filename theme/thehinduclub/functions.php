@@ -3,7 +3,7 @@
  * The Hindu Club Theme Functions
  *
  * @package TheHinduClub
- * @version 1.0.3
+ * @version 1.0.4
  */
 
 if (!defined('ABSPATH')) {
@@ -30,7 +30,7 @@ function thehinduclub_enqueue_assets() {
         'thehinduclub-style',
         get_stylesheet_uri(),
         array(),
-        '1.0.3'
+        '1.0.4'
     );
 }
 add_action('wp_enqueue_scripts', 'thehinduclub_enqueue_assets');
@@ -59,21 +59,21 @@ add_action('init', 'thehinduclub_register_cpts');
 function thehinduclub_seo_redirects() {
     $uri = $_SERVER['REQUEST_URI'] ?? '';
     
-    // Tools aliases
-    if (strpos($uri, '/tools/photo-resizer.html') !== false) {
+    // Tools aliases & 301 preservation
+    if (strpos($uri, '/tools/photo-resizer.html') !== false || strpos($uri, '/photo-resizer.html') !== false) {
         wp_redirect(home_url('/photo-resizer/'), 301);
         exit;
     }
-    if (strpos($uri, '/tools/typing-test.html') !== false) {
+    if (strpos($uri, '/tools/typing-test.html') !== false || strpos($uri, '/typing-test.html') !== false) {
         wp_redirect(home_url('/typing-test/'), 301);
         exit;
     }
-    if (strpos($uri, '/tools/age-calculator.html') !== false) {
+    if (strpos($uri, '/tools/age-calculator.html') !== false || strpos($uri, '/age-calculator.html') !== false) {
         wp_redirect(home_url('/age-calculator/'), 301);
         exit;
     }
-    if (strpos($uri, '/tools/index.html') !== false || rtrim($uri, '/') === '/tools') {
-        wp_redirect(home_url('/#tools-suite'), 301);
+    if (strpos($uri, '/tools/index.html') !== false || strpos($uri, '/tools.html') !== false) {
+        wp_redirect(home_url('/tools/'), 301);
         exit;
     }
 

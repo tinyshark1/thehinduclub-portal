@@ -3,7 +3,7 @@
  * The Hindu Club Footer Template
  *
  * @package TheHinduClub
- * @version 1.0.3
+ * @version 1.0.4
  */
 ?>
   <!-- DIGNIFIED SOVEREIGN FOOTER (COMPLETELY LEGALLY INDEPENDENT) -->
@@ -34,6 +34,7 @@
             <li><a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hover:text-white transition">SSC/UPSC Photo Resizer (20–50 KB)</a></li>
             <li><a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="hover:text-white transition">Live 15-Min SSC Typing Simulator</a></li>
             <li><a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="hover:text-white transition">Official Age & Cutoff Reckoner</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hover:text-white transition">All Tools Directory</a></li>
           </ul>
         </div>
         <div>
@@ -263,25 +264,18 @@
       }
     }
 
-    if (colorSchemeQuery.addEventListener) {
-      colorSchemeQuery.addEventListener('change', function(e) {
-        if (!localStorage.getItem('thc_theme_manual_locked')) {
-          applyTheme(e.matches ? 'dark' : 'light');
-          showToast(e.matches ? '📱 Switched to Dark Mode (device sync)' : '📱 Switched to Light Mode (device sync)');
-        }
-      });
-    }
-
     function toggleTheme() {
       const isDark = document.documentElement.classList.contains('dark');
       const newTheme = isDark ? 'light' : 'dark';
       applyTheme(newTheme);
       localStorage.setItem('thc_theme', newTheme);
-      localStorage.setItem('thc_theme_manual_locked', 'true');
       showToast(newTheme === 'dark' ? '🌙 Dark Mode Activated' : '☀️ Light Mode Activated');
     }
 
-    document.addEventListener('DOMContentLoaded', updateThemeIcons);
+    document.addEventListener('DOMContentLoaded', function() {
+      const savedTheme = localStorage.getItem('thc_theme');
+      applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+    });
 
     function switchExamMode(mode) {
       document.querySelectorAll('.tab-btn').forEach(b => {

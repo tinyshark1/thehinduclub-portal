@@ -3,7 +3,7 @@
  * The Hindu Club Master Index Template
  *
  * @package TheHinduClub
- * @version 1.0.3
+ * @version 1.0.4
  */
 
 get_header(); ?>
@@ -60,7 +60,7 @@ get_header(); ?>
       </div>
     </div>
 
-    <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hidden sm:inline-flex shrink-0 bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1 rounded text-xs transition">
+    <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hidden sm:inline-flex shrink-0 bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1 rounded text-xs transition">
       Launch Tools →
     </a>
   </div>

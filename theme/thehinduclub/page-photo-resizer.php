@@ -3,7 +3,7 @@
  * Template Name: Document Resizer (Photo, Signature, Declaration)
  *
  * @package TheHinduClub
- * @version 1.0.3
+ * @version 1.0.4
  */
 
 get_header(); ?>
