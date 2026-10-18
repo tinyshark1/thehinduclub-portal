@@ -11,16 +11,26 @@
   <meta charset="<?php bloginfo('charset'); ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <!-- Instant Theme Detection Script (Strict Light Mode Default) -->
+  <!-- Instant Theme Detection Script (Device Preference Auto-Detection with Manual Override) -->
   <script>
     (function() {
       const savedTheme = localStorage.getItem('thc_theme');
       if (savedTheme === 'dark') {
         document.documentElement.classList.add('dark');
         document.documentElement.classList.remove('light');
-      } else {
+      } else if (savedTheme === 'light') {
         document.documentElement.classList.add('light');
         document.documentElement.classList.remove('dark');
+      } else {
+        // Default dynamically to user's device system configuration (Phone / PC OS)
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (prefersDark) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.classList.remove('light');
+        } else {
+          document.documentElement.classList.add('light');
+          document.documentElement.classList.remove('dark');
+        }
       }
     })();
   </script>

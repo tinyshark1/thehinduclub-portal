@@ -354,8 +354,23 @@
 
     document.addEventListener('DOMContentLoaded', function() {
       const savedTheme = localStorage.getItem('thc_theme');
-      applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        applyTheme(savedTheme);
+      } else {
+        // Automatically match visitor's phone or computer system setting
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(prefersDark ? 'dark' : 'light');
+      }
     });
+
+    // Automatically adapt if user switches their phone's dark/light setting while browsing (if not manually overridden)
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+        if (!localStorage.getItem('thc_theme')) {
+          applyTheme(e.matches ? 'dark' : 'light');
+        }
+      });
+    }
 
     function switchExamMode(mode) {
       document.querySelectorAll('.tab-btn').forEach(b => {
