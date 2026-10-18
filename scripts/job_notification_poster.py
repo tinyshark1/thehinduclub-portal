@@ -6,7 +6,7 @@ covering SSC, Railways, Banking, State PSC, and Defence exams.
 
 Run: python job_notification_poster.py
      python job_notification_poster.py --preview
-     python job_notification_poster.py --draft
+     (Posts are always saved as drafts for editor review.)
 """
 
 import re
@@ -81,12 +81,12 @@ REQUIREMENTS:
 
 2. For each notification, include:
    - Organization Name & Post Name (H2 heading)
-   - Total vacancies (if known, use realistic estimates)
+   - Total vacancies (only if you are certain of the officially notified figure; otherwise write "See official notification")
    - Eligibility: Age limit, Educational qualification
-   - Important dates: Application start, last date, exam date (use plausible upcoming dates)
+   - Important dates: Application start, last date, exam date (only dates you are certain were officially notified; never guess or estimate a date — write "See official notification" instead)
    - Application fee (General/OBC and SC/ST/PwBD)
    - How to apply (brief steps)
-   - A direct link text saying "Apply on Official Website" (use "#" as placeholder URL)
+   - The official commission website (e.g. https://ssc.gov.in) as a real link. Never use "#" or a made-up URL.
 
 3. Add a "Quick Summary Table" at the top with all notifications in a compact HTML table
 4. Add a "How to Stay Updated" section at the end encouraging Telegram subscription
@@ -104,17 +104,18 @@ IMPORTANT VERIFICATION RULES (4-LAYER ACCURACY):
 - Add [thehindu.club] branded notification reference tag.
 - Write in authoritative, scannable format suitable for serious competitive exam aspirants."""
 
-    print(f"[AI ENGINE] Generating verified job notifications for {date_str}...")
+    print(f"[AI ENGINE] Generating job notifications for {date_str}...")
 
     try:
         content = generate_text(prompt)
         content = re.sub(r"^```(?:html)?\s*", "", content.strip())
         content = re.sub(r"\s*```$", "", content.strip())
-        print(f"[AI ENGINE] ✅ Generated {len(content)} characters of verified job notification content.")
+        print(f"[AI ENGINE] ✅ Generated {len(content)} characters of job notification content.")
         return content, date_str
     except Exception as e:
-        print(f"[AI ENGINE] ⚠️ Generation error: {e}. Falling back to curated vacancies...")
-        return sample_content, date_str
+        # Never publish canned or stale vacancies in place of real ones
+        print(f"[AI ENGINE] ❌ Generation error: {e}. No job notification post will be created.")
+        sys.exit(1)
 
 
 def build_notification_html(raw_content, date_str):
@@ -124,8 +125,8 @@ def build_notification_html(raw_content, date_str):
     <div style="background: #fce4ec; border-left: 4px solid #e91e63; padding: 15px; margin: 0 0 25px;">
         <p style="font-size: 16px; margin: 0;">
             <strong>📋 Latest Government Job Notifications — {date_str}</strong><br/>
-            All verified active & upcoming vacancies for SSC, Banking, Railways, State PSC, Defence & more.<br/>
-            <em>Fact-checked & updated daily by TheHindu.Club 4-Layer Verification Engine</em>
+            Active & upcoming vacancies for SSC, Banking, Railways, State PSC, Defence & more.<br/>
+            <em>AI-assisted summary reviewed by our editors. Always confirm vacancies, dates and fees on the official commission website before applying.</em>
         </p>
     </div>
     """
@@ -213,14 +214,17 @@ def build_notification_html(raw_content, date_str):
 def run():
     """Main execution: generate → build → publish → share."""
     is_preview = "--preview" in sys.argv
-    is_draft = "--draft" in sys.argv
+    # Job posts carry dates and vacancy counts that aspirants act on, and the AI has no
+    # official source feed yet. They are always saved as drafts for a human to check
+    # against the commission websites before publishing.
+    is_draft = True
 
     print("=" * 60)
     print("  TheHindu.Club — Government Job Notification Poster")
     if is_preview:
         print("  [MODE: LOCAL PREVIEW ONLY - No publishing]")
     elif is_draft:
-        print("  [MODE: DRAFT - Saving to Blogger as draft]")
+        print("  [MODE: DRAFT - Saved as a draft for editor review]")
     print("=" * 60)
 
     # Step 1: Generate content

@@ -180,9 +180,9 @@ function thehinduclub_virtual_page_router($template) {
 add_filter('template_include', 'thehinduclub_virtual_page_router', 99);
 
 /**
- * Official Branded PDF Download & Stream Proxy
- * 1. Streams theme-bundled Monthly Digest & Project Blueprint PDFs directly with zero 404s.
- * 2. Ensures every downloaded commission notification carries domain suffix '[thehindu.club]'.
+ * Theme-bundled PDF downloads (Monthly Digest & Project Masterplan).
+ * Only files shipped inside the theme are served; no request parameter can make the
+ * server fetch a remote URL.
  */
 function thehinduclub_handle_branded_pdf_downloads() {
     $uri = $_SERVER['REQUEST_URI'] ?? '';
@@ -210,30 +210,6 @@ function thehinduclub_handle_branded_pdf_downloads() {
             header('Pragma: public');
             header('Cache-Control: public, max-age=86400');
             readfile($pdf_file);
-            exit;
-        }
-    }
-
-    // Proxy download with [thehindu.club] branded filename
-    if (isset($_GET['thc_download']) && !empty($_GET['file']) && !empty($_GET['name'])) {
-        $file_url = esc_url_raw($_GET['file']);
-        $raw_name = sanitize_file_name($_GET['name']);
-        
-        if (strpos($raw_name, '[thehindu.club]') === false) {
-            $raw_name = preg_replace('/\.pdf$/i', '', $raw_name) . '-[thehindu.club].pdf';
-        }
-        
-        header('Content-Type: application/pdf');
-        header('Content-Disposition: attachment; filename="' . $raw_name . '"');
-        header('Pragma: public');
-        header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
-        
-        $response = wp_remote_get($file_url, array('timeout' => 15, 'sslverify' => false));
-        if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
-            echo wp_remote_retrieve_body($response);
-            exit;
-        } else {
-            wp_redirect($file_url);
             exit;
         }
     }
@@ -326,6 +302,75 @@ function thehinduclub_get_initial_community_posts() {
  * - 1-Click Password Login
  * - Moderated Community & Study Request Board
  */
+/**
+ * Auth & abuse-protection helpers
+ */
+define('THEHINDUCLUB_OTP_MAX_ATTEMPTS', 5);
+define('THEHINDUCLUB_SESSION_TTL', 30 * DAY_IN_SECONDS);
+define('THEHINDUCLUB_MAX_SESSIONS', 10);
+
+function thehinduclub_client_ip() {
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}
+
+/**
+ * Counts one hit against a bucket and reports whether the caller is over the limit.
+ */
+function thehinduclub_rate_limited($bucket, $identifier, $max_hits, $window_seconds) {
+    $key   = 'thc_rl_' . $bucket . '_' . md5(strtolower($identifier));
+    $count = (int) get_transient($key);
+    if ($count >= $max_hits) {
+        return true;
+    }
+    set_transient($key, $count + 1, $window_seconds);
+    return false;
+}
+
+function thehinduclub_rate_limit_response() {
+    return new WP_REST_Response(array(
+        'success' => false,
+        'message' => 'Too many requests. Please wait a few minutes and try again.'
+    ), 429);
+}
+
+/**
+ * Issues a random session token for a subscriber record (passed by reference).
+ * Only the token's hash is stored, so a database leak does not leak live sessions.
+ */
+function thehinduclub_issue_session(array &$record) {
+    $token    = bin2hex(random_bytes(32));
+    $sessions = isset($record['sessions']) && is_array($record['sessions']) ? $record['sessions'] : array();
+    $now      = time();
+
+    $sessions = array_filter($sessions, function ($expires) use ($now) {
+        return $expires > $now;
+    });
+    $sessions[hash('sha256', $token)] = $now + THEHINDUCLUB_SESSION_TTL;
+    if (count($sessions) > THEHINDUCLUB_MAX_SESSIONS) {
+        asort($sessions);
+        $sessions = array_slice($sessions, -THEHINDUCLUB_MAX_SESSIONS, null, true);
+    }
+
+    $record['sessions'] = $sessions;
+    return $token;
+}
+
+function thehinduclub_session_valid(array $record, $token) {
+    if (empty($token) || empty($record['sessions']) || !is_array($record['sessions'])) {
+        return false;
+    }
+    $hash = hash('sha256', $token);
+    return isset($record['sessions'][$hash]) && $record['sessions'][$hash] > time();
+}
+
+/**
+ * Removes private fields from a community post before it is sent to the browser.
+ */
+function thehinduclub_public_community_post($post) {
+    unset($post['author_email']);
+    return $post;
+}
+
 function thehinduclub_register_otp_routes() {
     register_rest_route('thehinduclub/v1', '/send-otp', array(
         'methods'             => 'POST',
@@ -348,6 +393,12 @@ function thehinduclub_register_otp_routes() {
     register_rest_route('thehinduclub/v1', '/login-password', array(
         'methods'             => 'POST',
         'callback'            => 'thehinduclub_api_login_password',
+        'permission_callback' => '__return_true',
+    ));
+
+    register_rest_route('thehinduclub/v1', '/logout', array(
+        'methods'             => 'POST',
+        'callback'            => 'thehinduclub_api_logout',
         'permission_callback' => '__return_true',
     ));
 
@@ -389,10 +440,15 @@ function thehinduclub_api_send_otp($request) {
         ), 400);
     }
 
-    // Generate secure 6-digit numeric OTP
-    $otp = (string) mt_rand(100000, 999999);
+    if (thehinduclub_rate_limited('otp_email', $email, 3, 15 * MINUTE_IN_SECONDS)
+        || thehinduclub_rate_limited('otp_ip', thehinduclub_client_ip(), 10, HOUR_IN_SECONDS)) {
+        return thehinduclub_rate_limit_response();
+    }
+
+    // 6-digit code from a cryptographic RNG; only its hash is stored
+    $otp = (string) random_int(100000, 999999);
     $cache_key = 'thc_otp_' . md5($email);
-    set_transient($cache_key, $otp, 10 * MINUTE_IN_SECONDS);
+    set_transient($cache_key, array('hash' => wp_hash($otp), 'attempts' => 0), 10 * MINUTE_IN_SECONDS);
     set_transient('thc_exam_' . md5($email), $exam, 10 * MINUTE_IN_SECONDS);
 
     // Branded HTML Email Template
@@ -431,11 +487,16 @@ function thehinduclub_api_send_otp($request) {
     // Attempt delivery via wp_mail
     $sent = wp_mail($email, $subject, $message, $headers);
 
+    // The code never goes back in the response. For local testing without SMTP,
+    // enable WP_DEBUG_LOG and read it from wp-content/debug.log.
+    if (defined('WP_DEBUG') && WP_DEBUG && defined('WP_DEBUG_LOG') && WP_DEBUG_LOG) {
+        error_log('[thehinduclub] OTP for ' . $email . ': ' . $otp);
+    }
+
     return new WP_REST_Response(array(
         'success'   => true,
         'message'   => '6-digit verification code sent to ' . $email,
         'mail_sent' => (bool)$sent,
-        'dev_otp'   => $otp // Visible in console/network for instant local validation
     ), 200);
 }
 
@@ -452,13 +513,25 @@ function thehinduclub_api_verify_otp($request) {
     }
 
     $cache_key = 'thc_otp_' . md5($email);
-    $saved_otp = get_transient($cache_key);
+    $saved     = get_transient($cache_key);
+    $invalid   = new WP_REST_Response(array(
+        'success' => false,
+        'message' => 'Invalid or expired OTP code. Please request a new code.'
+    ), 400);
 
-    if (!$saved_otp || $saved_otp !== $otp) {
-        return new WP_REST_Response(array(
-            'success' => false,
-            'message' => 'Invalid or expired OTP code. Please request a new code.'
-        ), 400);
+    if (!is_array($saved) || empty($saved['hash'])) {
+        return $invalid;
+    }
+
+    if (!hash_equals($saved['hash'], wp_hash($otp))) {
+        $saved['attempts'] = (int) ($saved['attempts'] ?? 0) + 1;
+        if ($saved['attempts'] >= THEHINDUCLUB_OTP_MAX_ATTEMPTS) {
+            // Too many wrong guesses: burn the code so brute force is pointless
+            delete_transient($cache_key);
+        } else {
+            set_transient($cache_key, $saved, 10 * MINUTE_IN_SECONDS);
+        }
+        return $invalid;
     }
 
     // Clean up transient
@@ -479,9 +552,8 @@ function thehinduclub_api_verify_otp($request) {
         'target_exam' => $existing['target_exam'] ?? $exam,
         'status'      => 'verified'
     ));
-    update_option('thehinduclub_subscribers', $subscribers);
-
-    $token = hash_hmac('sha256', $email . 'thehinduclub_vault', wp_salt());
+    $token = thehinduclub_issue_session($subscribers[$email]);
+    update_option('thehinduclub_subscribers', $subscribers, false);
 
     return new WP_REST_Response(array(
         'success'     => true,
@@ -513,15 +585,13 @@ function thehinduclub_api_update_profile($request) {
         return new WP_REST_Response(array('success' => false, 'message' => 'Unauthorized request.'), 401);
     }
 
-    $expected_token = hash_hmac('sha256', $email . 'thehinduclub_vault', wp_salt());
-    if (!hash_equals($expected_token, $token)) {
-        return new WP_REST_Response(array('success' => false, 'message' => 'Invalid authentication token.'), 403);
-    }
-
     $subscribers = get_option('thehinduclub_subscribers', array());
     if (!is_array($subscribers)) $subscribers = array();
 
     $existing = $subscribers[$email] ?? array();
+    if (!thehinduclub_session_valid($existing, $token)) {
+        return new WP_REST_Response(array('success' => false, 'message' => 'Your session has expired. Please sign in again.'), 403);
+    }
     
     // Hash password if set
     $pwd_hash = $existing['password_hash'] ?? '';
@@ -529,7 +599,8 @@ function thehinduclub_api_update_profile($request) {
         $pwd_hash = wp_hash_password($password);
     }
 
-    $subscribers[$email] = array(
+    // Merge so existing fields such as active sessions are kept
+    $subscribers[$email] = array_merge($existing, array(
         'email'         => $email,
         'name'          => $name ?: ($existing['name'] ?? 'Candidate'),
         'phone'         => $phone,
@@ -539,8 +610,8 @@ function thehinduclub_api_update_profile($request) {
         'verified_at'   => $existing['verified_at'] ?? current_time('mysql'),
         'updated_at'    => current_time('mysql'),
         'status'        => 'verified'
-    );
-    update_option('thehinduclub_subscribers', $subscribers);
+    ));
+    update_option('thehinduclub_subscribers', $subscribers, false);
 
     return new WP_REST_Response(array(
         'success' => true,
@@ -567,6 +638,11 @@ function thehinduclub_api_login_password($request) {
         ), 400);
     }
 
+    if (thehinduclub_rate_limited('pwd_email', $email, 10, 15 * MINUTE_IN_SECONDS)
+        || thehinduclub_rate_limited('pwd_ip', thehinduclub_client_ip(), 30, HOUR_IN_SECONDS)) {
+        return thehinduclub_rate_limit_response();
+    }
+
     $subscribers = get_option('thehinduclub_subscribers', array());
     if (!is_array($subscribers) || !isset($subscribers[$email])) {
         return new WP_REST_Response(array(
@@ -590,7 +666,8 @@ function thehinduclub_api_login_password($request) {
         ), 403);
     }
 
-    $token = hash_hmac('sha256', $email . 'thehinduclub_vault', wp_salt());
+    $token = thehinduclub_issue_session($subscribers[$email]);
+    update_option('thehinduclub_subscribers', $subscribers, false);
 
     return new WP_REST_Response(array(
         'success'  => true,
@@ -607,14 +684,32 @@ function thehinduclub_api_login_password($request) {
     ), 200);
 }
 
+function thehinduclub_api_logout($request) {
+    $params = $request->get_json_params();
+    $email  = sanitize_email($params['email'] ?? '');
+    $token  = sanitize_text_field($params['token'] ?? '');
+
+    $subscribers = get_option('thehinduclub_subscribers', array());
+    if (is_array($subscribers) && isset($subscribers[$email]) && thehinduclub_session_valid($subscribers[$email], $token)) {
+        unset($subscribers[$email]['sessions'][hash('sha256', $token)]);
+        update_option('thehinduclub_subscribers', $subscribers, false);
+    }
+
+    // Same answer either way, so this endpoint cannot be used to probe accounts
+    return new WP_REST_Response(array('success' => true), 200);
+}
+
 function thehinduclub_api_subscriber_status($request) {
     $email = sanitize_email($request->get_param('email'));
-    if (empty($email)) {
+    $token = sanitize_text_field($request->get_header('X-THC-Token') ?? '');
+    $subscribers = get_option('thehinduclub_subscribers', array());
+    $user = (is_array($subscribers) && !empty($email)) ? ($subscribers[$email] ?? array()) : array();
+
+    // Only the signed-in owner of the account may read its status
+    if (!thehinduclub_session_valid($user, $token)) {
         return new WP_REST_Response(array('verified' => false), 200);
     }
-    $subscribers = get_option('thehinduclub_subscribers', array());
-    $is_verified = isset($subscribers[$email]) && $subscribers[$email]['status'] === 'verified';
-    $user = $subscribers[$email] ?? array();
+    $is_verified = ($user['status'] ?? '') === 'verified';
     return new WP_REST_Response(array(
         'verified' => $is_verified,
         'email'    => $email,
@@ -638,7 +733,7 @@ function thehinduclub_api_get_community_posts($request) {
 
     return new WP_REST_Response(array(
         'success' => true,
-        'posts'   => $posts
+        'posts'   => array_map('thehinduclub_public_community_post', $posts)
     ), 200);
 }
 
@@ -657,6 +752,10 @@ function thehinduclub_api_submit_community_post($request) {
             'success' => false,
             'message' => 'Please provide both title and content for your submission.'
         ), 400);
+    }
+
+    if (thehinduclub_rate_limited('post_ip', thehinduclub_client_ip(), 5, HOUR_IN_SECONDS)) {
+        return thehinduclub_rate_limit_response();
     }
 
     // Profanity / Inappropriate words check
@@ -693,7 +792,7 @@ function thehinduclub_api_submit_community_post($request) {
     return new WP_REST_Response(array(
         'success' => true,
         'message' => 'Your study request / discussion topic has been published successfully!',
-        'post'    => $new_post
+        'post'    => thehinduclub_public_community_post($new_post)
     ), 201);
 }
 
@@ -703,6 +802,12 @@ function thehinduclub_api_upvote_community_post($request) {
 
     if (empty($post_id)) {
         return new WP_REST_Response(array('success' => false, 'message' => 'Post ID required.'), 400);
+    }
+
+    // One upvote per visitor per post (best effort, keyed by IP)
+    $vote_key = 'thc_upv_' . md5(thehinduclub_client_ip() . '|' . $post_id);
+    if (get_transient($vote_key)) {
+        return new WP_REST_Response(array('success' => false, 'message' => 'You have already upvoted this topic.'), 409);
     }
 
     $posts = get_option('thehinduclub_community_posts', null);
@@ -722,6 +827,7 @@ function thehinduclub_api_upvote_community_post($request) {
     }
 
     if ($found) {
+        set_transient($vote_key, 1, 30 * DAY_IN_SECONDS);
         update_option('thehinduclub_community_posts', $posts);
         return new WP_REST_Response(array('success' => true, 'upvotes' => $new_count), 200);
     }

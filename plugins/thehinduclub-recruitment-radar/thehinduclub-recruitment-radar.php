@@ -552,27 +552,26 @@ class TheHinduClub_Recruitment_Radar {
                 }
             }
 
-            if ($found_job && !empty($found_job['pdf_url'])) {
-                $target_name = $found_job['branded_pdf_name'];
-                
-                // Set headers ensuring domain name "[thehindu.club]" in downloaded PDF file
-                header('Content-Type: application/pdf');
-                header('Content-Disposition: attachment; filename="' . $target_name . '"');
-                header('Pragma: public');
-                header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
-                
-                // Stream remote official PDF or redirect safely with branded filename parameter
-                $response = wp_remote_get($found_job['pdf_url'], array('timeout' => 15, 'sslverify' => false));
-                if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
-                    echo wp_remote_retrieve_body($response);
-                    exit;
-                } else {
-                    // Fallback to client-side forced download or redirect with branded name
-                    wp_redirect($found_job['pdf_url']);
-                    exit;
-                }
+            // Send the visitor straight to the official PDF, and only when it is hosted
+            // on an allow-listed government domain. We never fetch or re-serve it ourselves.
+            if ($found_job && !empty($found_job['pdf_url']) && $this->is_allowed_official_url($found_job['pdf_url'])) {
+                wp_redirect(esc_url_raw($found_job['pdf_url']), 302);
+                exit;
             }
         }
+    }
+
+    private function is_allowed_official_url($url) {
+        $host = parse_url($url, PHP_URL_HOST);
+        if (!$host || strtolower((string) parse_url($url, PHP_URL_SCHEME)) !== 'https') {
+            return false;
+        }
+        foreach ($this->allowed_domains as $domain) {
+            if ($host === $domain || substr($host, -strlen('.' . $domain)) === '.' . $domain) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function register_rest_routes() {
@@ -597,8 +596,12 @@ class TheHinduClub_Recruitment_Radar {
 
     public function check_api_permission($request) {
         $token = $request->get_header('X-THC-API-KEY');
-        $stored_key = defined('THC_CRON_SECRET') ? THC_CRON_SECRET : get_option('thc_api_secret', 'thehinduclub_auto_2026');
-        return ($token && hash_equals($stored_key, $token));
+        $stored_key = defined('THC_CRON_SECRET') ? THC_CRON_SECRET : get_option('thc_api_secret', '');
+        // No configured secret means the sync endpoint stays closed
+        if (!is_string($stored_key) || strlen($stored_key) < 16 || !is_string($token) || $token === '') {
+            return false;
+        }
+        return hash_equals($stored_key, $token);
     }
 
     public function rest_sync_jobs($request) {

@@ -273,7 +273,6 @@
             <input type="text" maxlength="1" id="digit-5" class="otp-digit w-10 h-12 text-center text-xl font-mono font-extrabold bg-slate-50 dark:bg-night-800 border-2 border-slate-300 dark:border-night-border rounded-xl focus:border-ashoka-800 focus:outline-none">
             <input type="text" maxlength="1" id="digit-6" class="otp-digit w-10 h-12 text-center text-xl font-mono font-extrabold bg-slate-50 dark:bg-night-800 border-2 border-slate-300 dark:border-night-border rounded-xl focus:border-ashoka-800 focus:outline-none">
           </div>
-          <p id="devOtpBanner" class="text-[11px] text-amber-700 dark:text-amber-400 font-mono hidden"></p>
         </div>
 
         <button 
@@ -1175,13 +1174,6 @@
           document.getElementById('otpStep2Area').classList.remove('hidden');
           document.getElementById('otpTargetEmailLabel').innerText = email;
 
-          // Dev OTP display for local environments without active SMTP
-          const devBanner = document.getElementById('devOtpBanner');
-          if (data.dev_otp && devBanner) {
-            devBanner.innerText = 'Dev/Test Code: ' + data.dev_otp;
-            devBanner.classList.remove('hidden');
-          }
-
           // Clear previous digits & focus first box
           for (let i = 1; i <= 6; i++) {
             const box = document.getElementById('digit-' + i);
@@ -1287,6 +1279,15 @@
     }
 
     function logOutSubscriber() {
+      const sub = JSON.parse(localStorage.getItem('thc_subscriber') || 'null');
+      if (sub && sub.email && sub.token) {
+        // Revoke the session on the server; sign-out continues locally even if offline
+        fetch('<?php echo esc_url(rest_url('thehinduclub/v1/logout')); ?>', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: sub.email, token: sub.token })
+        }).catch(() => {});
+      }
       localStorage.removeItem('thc_subscriber');
       const dropdown = document.getElementById('headerUserDropdown');
       if (dropdown) dropdown.classList.add('hidden');
