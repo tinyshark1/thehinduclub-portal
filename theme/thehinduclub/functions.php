@@ -236,6 +236,234 @@ function thehinduclub_contains_inappropriate_words($text) {
 }
 
 /**
+ * Community Topics CPT, Moderation & wp_options Migration (P0-5a)
+ */
+
+add_action('init', 'thehinduclub_register_community_cpt');
+function thehinduclub_register_community_cpt() {
+    register_post_type('thc_community_post', array(
+        'labels' => array(
+            'name'               => 'Community Topics',
+            'singular_name'      => 'Community Topic',
+            'menu_name'          => 'Community Topics',
+            'all_items'          => 'All Topics',
+            'edit_item'          => 'Edit Topic',
+            'view_item'          => 'View Topic',
+            'search_items'       => 'Search Topics',
+            'not_found'          => 'No topics found',
+            'not_found_in_trash' => 'No topics found in trash',
+        ),
+        'public'              => false,
+        'publicly_queryable'  => false,
+        'show_in_rest'        => false,
+        'exclude_from_search' => true,
+        'show_ui'             => true,
+        'show_in_menu'        => true,
+        'menu_icon'           => 'dashicons-format-chat',
+        'supports'            => array('title', 'editor'),
+        'capability_type'     => 'post',
+        'map_meta_cap'        => true,
+    ));
+}
+
+// Custom columns for Community Topics list table
+add_filter('manage_thc_community_post_posts_columns', 'thehinduclub_community_columns');
+function thehinduclub_community_columns($columns) {
+    return array(
+        'cb'            => $columns['cb'],
+        'title'         => 'Topic Title',
+        'thc_author'    => 'Author',
+        'thc_category'  => 'Category',
+        'thc_exam'      => 'Target Exam',
+        'thc_upvotes'   => 'Upvotes',
+        'thc_has_reply' => 'Official Reply',
+        'date'          => $columns['date'] ?? 'Date',
+    );
+}
+
+add_action('manage_thc_community_post_posts_custom_column', 'thehinduclub_community_column_content', 10, 2);
+function thehinduclub_community_column_content($column, $post_id) {
+    if ($column === 'thc_author') {
+        echo esc_html(get_post_meta($post_id, '_thc_author_name', true) ?: 'Candidate');
+    } elseif ($column === 'thc_category') {
+        echo esc_html(get_post_meta($post_id, '_thc_category', true) ?: '—');
+    } elseif ($column === 'thc_exam') {
+        echo esc_html(get_post_meta($post_id, '_thc_target_exam', true) ?: '—');
+    } elseif ($column === 'thc_upvotes') {
+        echo (int) get_post_meta($post_id, '_thc_upvotes', true);
+    } elseif ($column === 'thc_has_reply') {
+        $reply = get_post_meta($post_id, '_thc_official_reply', true);
+        echo !empty($reply) ? '✓ Replied' : '—';
+    }
+}
+
+// Quick Approve row action for pending topics
+add_filter('post_row_actions', 'thehinduclub_community_row_actions', 10, 2);
+function thehinduclub_community_row_actions($actions, $post) {
+    if ($post->post_type === 'thc_community_post' && $post->post_status === 'pending' && current_user_can('publish_post', $post->ID)) {
+        $approve_url = wp_nonce_url(
+            admin_url('admin-post.php?action=thc_approve_post&post_id=' . $post->ID),
+            'thc_approve_post_' . $post->ID
+        );
+        $actions['thc_approve'] = '<a href="' . esc_url($approve_url) . '" style="color:#059669;font-weight:bold;">Approve</a>';
+    }
+    return $actions;
+}
+
+add_action('admin_post_thc_approve_post', 'thehinduclub_handle_approve_post');
+function thehinduclub_handle_approve_post() {
+    $post_id = isset($_GET['post_id']) ? (int) $_GET['post_id'] : 0;
+    check_admin_referer('thc_approve_post_' . $post_id);
+    if (!current_user_can('publish_post', $post_id)) {
+        wp_die('Unauthorized');
+    }
+    wp_update_post(array(
+        'ID'          => $post_id,
+        'post_status' => 'publish',
+    ));
+    wp_safe_redirect(admin_url('edit.php?post_type=thc_community_post&thc_approved=1'));
+    exit;
+}
+
+// Topic Details & Official Reply Meta Box
+add_action('add_meta_boxes', 'thehinduclub_community_meta_boxes');
+function thehinduclub_community_meta_boxes() {
+    add_meta_box(
+        'thc_community_meta',
+        'Topic Moderation & Official Reply',
+        'thehinduclub_render_community_meta_box',
+        'thc_community_post',
+        'normal',
+        'high'
+    );
+}
+
+function thehinduclub_render_community_meta_box($post) {
+    wp_nonce_field('thc_save_community_meta', 'thc_community_meta_nonce');
+    $author_name   = get_post_meta($post->ID, '_thc_author_name', true) ?: 'Candidate';
+    $author_avatar = get_post_meta($post->ID, '_thc_author_avatar', true) ?: 'avatar_1';
+    $target_exam   = get_post_meta($post->ID, '_thc_target_exam', true) ?: 'General';
+    $category      = get_post_meta($post->ID, '_thc_category', true) ?: 'study_request';
+    $upvotes       = (int) get_post_meta($post->ID, '_thc_upvotes', true);
+    $reply         = get_post_meta($post->ID, '_thc_official_reply', true);
+    ?>
+    <p><strong>Author:</strong> <?php echo esc_html($author_name); ?> (<?php echo esc_html($author_avatar); ?>)</p>
+    <p><strong>Target Exam:</strong> <?php echo esc_html($target_exam); ?></p>
+    <p><strong>Category:</strong> <?php echo esc_html($category); ?></p>
+    <p><strong>Cached Upvotes:</strong> <?php echo esc_html($upvotes); ?></p>
+    <hr style="margin:12px 0;">
+    <label for="thc_official_reply"><strong>Official Editorial Desk Reply:</strong></label><br>
+    <textarea name="thc_official_reply" id="thc_official_reply" rows="4" style="width:100%;margin-top:6px;"><?php echo esc_textarea($reply); ?></textarea>
+    <p class="description">Saving an official reply renders it with an authoritative badge on the discussion feed.</p>
+    <?php
+}
+
+add_action('save_post_thc_community_post', 'thehinduclub_save_community_meta');
+function thehinduclub_save_community_meta($post_id) {
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
+    if (!isset($_POST['thc_community_meta_nonce']) || !wp_verify_nonce($_POST['thc_community_meta_nonce'], 'thc_save_community_meta')) {
+        return;
+    }
+    if (!current_user_can('edit_others_posts')) {
+        return;
+    }
+    if (isset($_POST['thc_official_reply'])) {
+        update_post_meta($post_id, '_thc_official_reply', wp_kses_post($_POST['thc_official_reply']));
+    }
+}
+
+/**
+ * Migration from wp_options to CPT thc_community_post
+ * Runs in batches of 50 only while thc_community_migrated !== '1'
+ */
+add_action('admin_init', 'thehinduclub_maybe_migrate_community_posts');
+function thehinduclub_maybe_migrate_community_posts() {
+    if (get_option('thc_community_migrated') === '1') {
+        return;
+    }
+
+    $legacy_posts = get_option('thehinduclub_community_posts', null);
+    if ($legacy_posts === null) {
+        $legacy_posts = thehinduclub_get_initial_community_posts();
+        update_option('thehinduclub_community_posts', $legacy_posts, false);
+    }
+    if (!is_array($legacy_posts) || empty($legacy_posts)) {
+        update_option('thc_community_migrated', '1', false);
+        return;
+    }
+
+    $batch_size = 50;
+    $processed  = 0;
+    $migrated   = 0;
+
+    foreach ($legacy_posts as $post_data) {
+        if (!is_array($post_data) || empty($post_data['id'])) {
+            continue;
+        }
+        $legacy_id = sanitize_text_field($post_data['id']);
+
+        $existing = get_posts(array(
+            'post_type'      => 'thc_community_post',
+            'post_status'    => 'any',
+            'meta_key'       => '_thc_legacy_id',
+            'meta_value'     => $legacy_id,
+            'posts_per_page' => 1,
+            'fields'         => 'ids',
+        ));
+
+        if (!empty($existing)) {
+            $migrated++;
+            continue;
+        }
+
+        if ($processed >= $batch_size) {
+            continue;
+        }
+
+        $post_status = ($post_data['status'] ?? 'approved') === 'approved' ? 'publish' : 'pending';
+        $post_date   = !empty($post_data['created_at']) ? $post_data['created_at'] : current_time('mysql');
+
+        $inserted_id = wp_insert_post(array(
+            'post_type'    => 'thc_community_post',
+            'post_title'   => sanitize_text_field($post_data['title'] ?? ''),
+            'post_content' => wp_kses_post($post_data['content'] ?? ''),
+            'post_status'  => $post_status,
+            'post_date'    => $post_date,
+            'post_author'  => 0,
+        ));
+
+        if ($inserted_id && !is_wp_error($inserted_id)) {
+            update_post_meta($inserted_id, '_thc_legacy_id', $legacy_id);
+            update_post_meta($inserted_id, '_thc_author_name', sanitize_text_field($post_data['author_name'] ?? 'Candidate'));
+            update_post_meta($inserted_id, '_thc_author_avatar', sanitize_text_field($post_data['author_avatar'] ?? 'avatar_1'));
+            update_post_meta($inserted_id, '_thc_target_exam', sanitize_text_field($post_data['target_exam'] ?? 'General Competitive Exams'));
+            update_post_meta($inserted_id, '_thc_category', sanitize_text_field($post_data['category'] ?? 'study_request'));
+            update_post_meta($inserted_id, '_thc_upvotes', (int) ($post_data['upvotes'] ?? 1));
+            update_post_meta($inserted_id, '_thc_official_reply', wp_kses_post($post_data['official_reply'] ?? ''));
+
+            $migrated++;
+            $processed++;
+        }
+    }
+
+    update_option('thc_community_migrated_count', $migrated, false);
+
+    if ($migrated >= count($legacy_posts)) {
+        update_option('thc_community_migrated', '1', false);
+    }
+}
+
+add_action('admin_notices', 'thehinduclub_migration_admin_notice');
+function thehinduclub_migration_admin_notice() {
+    if (get_option('thc_community_migrated') !== '1') {
+        $count = (int) get_option('thc_community_migrated_count', 0);
+        $legacy_posts = get_option('thehinduclub_community_posts', array());
+        $total = is_array($legacy_posts) ? count($legacy_posts) : 0;
+        echo '<div class="notice notice-info"><p>' . esc_html(sprintf('Migrated %d of %d community posts to Community Topics.', $count, $total)) . '</p></div>';
+    }
+}
+
+/**
  * Initial Seeding for Aspirant Community & Request Board
  */
 function thehinduclub_get_initial_community_posts() {
@@ -364,11 +592,28 @@ function thehinduclub_session_valid(array $record, $token) {
 }
 
 /**
- * Removes private fields from a community post before it is sent to the browser.
+ * Resolves the authenticated subscriber from request headers or query.
+ * Returns subscriber record array on valid session, or null on failure.
  */
-function thehinduclub_public_community_post($post) {
-    unset($post['author_email']);
-    return $post;
+function thehinduclub_current_subscriber(WP_REST_Request $request) {
+    $email = sanitize_email($request->get_header('X-THC-Email') ?: ($request->get_param('email') ?? ''));
+    $token = sanitize_text_field($request->get_header('X-THC-Token') ?? '');
+
+    if (empty($email) || empty($token)) {
+        return null;
+    }
+
+    $subscribers = get_option('thehinduclub_subscribers', array());
+    if (!is_array($subscribers) || !isset($subscribers[$email])) {
+        return null;
+    }
+
+    $user = $subscribers[$email];
+    if (!thehinduclub_session_valid($user, $token)) {
+        return null;
+    }
+
+    return $user;
 }
 
 function thehinduclub_register_otp_routes() {
@@ -700,19 +945,13 @@ function thehinduclub_api_logout($request) {
 }
 
 function thehinduclub_api_subscriber_status($request) {
-    $email = sanitize_email($request->get_param('email'));
-    $token = sanitize_text_field($request->get_header('X-THC-Token') ?? '');
-    $subscribers = get_option('thehinduclub_subscribers', array());
-    $user = (is_array($subscribers) && !empty($email)) ? ($subscribers[$email] ?? array()) : array();
-
-    // Only the signed-in owner of the account may read its status
-    if (!thehinduclub_session_valid($user, $token)) {
+    $user = thehinduclub_current_subscriber($request);
+    if (!$user) {
         return new WP_REST_Response(array('verified' => false), 200);
     }
-    $is_verified = ($user['status'] ?? '') === 'verified';
     return new WP_REST_Response(array(
-        'verified' => $is_verified,
-        'email'    => $email,
+        'verified' => ($user['status'] ?? '') === 'verified',
+        'email'    => $user['email'] ?? '',
         'name'     => $user['name'] ?? '',
         'avatar'   => $user['avatar'] ?? 'avatar_1',
         'exam'     => $user['target_exam'] ?? ''
@@ -720,42 +959,74 @@ function thehinduclub_api_subscriber_status($request) {
 }
 
 function thehinduclub_api_get_community_posts($request) {
-    $posts = get_option('thehinduclub_community_posts', null);
-    if ($posts === null || empty($posts)) {
-        $posts = thehinduclub_get_initial_community_posts();
-        update_option('thehinduclub_community_posts', $posts);
+    // Ensure initial seeding/migration has run
+    if (get_option('thc_community_migrated') !== '1') {
+        thehinduclub_maybe_migrate_community_posts();
     }
-    
-    // Sort posts newest first
-    usort($posts, function($a, $b) {
-        return strtotime($b['created_at']) - strtotime($a['created_at']);
-    });
+
+    $posts = get_posts(array(
+        'post_type'      => 'thc_community_post',
+        'post_status'    => 'publish',
+        'posts_per_page' => 100,
+        'orderby'        => 'date',
+        'order'          => 'DESC',
+    ));
+
+    $response = array();
+    foreach ($posts as $p) {
+        $response[] = array(
+            'id'             => (string) $p->ID,
+            'title'          => $p->post_title,
+            'content'        => $p->post_content,
+            'category'       => (string) (get_post_meta($p->ID, '_thc_category', true) ?: 'study_request'),
+            'target_exam'    => (string) (get_post_meta($p->ID, '_thc_target_exam', true) ?: 'General Competitive Exams'),
+            'author_name'    => (string) (get_post_meta($p->ID, '_thc_author_name', true) ?: 'Candidate'),
+            'author_avatar'  => (string) (get_post_meta($p->ID, '_thc_author_avatar', true) ?: 'avatar_1'),
+            'upvotes'        => (int) get_post_meta($p->ID, '_thc_upvotes', true),
+            'created_at'     => $p->post_date,
+            'official_reply' => (string) (get_post_meta($p->ID, '_thc_official_reply', true) ?: ''),
+        );
+    }
 
     return new WP_REST_Response(array(
         'success' => true,
-        'posts'   => array_map('thehinduclub_public_community_post', $posts)
+        'posts'   => $response
     ), 200);
 }
 
 function thehinduclub_api_submit_community_post($request) {
-    $params = $request->get_json_params();
+    $subscriber = thehinduclub_current_subscriber($request);
+    if (!$subscriber) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Please sign in to submit a study request or topic.'
+        ), 401);
+    }
+
+    // IP rate limit (5 per hour)
+    if (thehinduclub_rate_limited('post_ip', thehinduclub_client_ip(), 5, HOUR_IN_SECONDS)) {
+        return thehinduclub_rate_limit_response();
+    }
+
+    // User rate limit (5 per day)
+    if (thehinduclub_rate_limited('post_user', $subscriber['email'], 5, DAY_IN_SECONDS)) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Submission limit reached (5 posts per day). Please try again tomorrow.'
+        ), 429);
+    }
+
+    $params   = $request->get_json_params();
     $title    = sanitize_text_field($params['title'] ?? '');
     $content  = sanitize_textarea_field($params['content'] ?? '');
     $category = sanitize_text_field($params['category'] ?? 'study_request');
-    $exam     = sanitize_text_field($params['exam'] ?? 'General Competitive Exams');
-    $name     = sanitize_text_field($params['author_name'] ?? 'Aspirant');
-    $avatar   = sanitize_text_field($params['author_avatar'] ?? 'avatar_1');
-    $email    = sanitize_email($params['author_email'] ?? '');
+    $exam     = sanitize_text_field($params['exam'] ?? ($subscriber['target_exam'] ?? 'General Competitive Exams'));
 
     if (empty($title) || empty($content)) {
         return new WP_REST_Response(array(
             'success' => false,
             'message' => 'Please provide both title and content for your submission.'
         ), 400);
-    }
-
-    if (thehinduclub_rate_limited('post_ip', thehinduclub_client_ip(), 5, HOUR_IN_SECONDS)) {
-        return thehinduclub_rate_limit_response();
     }
 
     // Profanity / Inappropriate words check
@@ -766,72 +1037,91 @@ function thehinduclub_api_submit_community_post($request) {
         ), 422);
     }
 
-    $posts = get_option('thehinduclub_community_posts', null);
-    if ($posts === null || empty($posts)) {
-        $posts = thehinduclub_get_initial_community_posts();
+    $author_name   = sanitize_text_field($subscriber['name'] ?: 'Candidate');
+    $author_avatar = sanitize_text_field($subscriber['avatar'] ?: 'avatar_1');
+
+    $post_id = wp_insert_post(array(
+        'post_type'    => 'thc_community_post',
+        'post_title'   => $title,
+        'post_content' => wp_kses_post($content),
+        'post_status'  => 'pending',
+        'post_author'  => 0,
+        'post_date'    => current_time('mysql'),
+    ));
+
+    if (!$post_id || is_wp_error($post_id)) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Could not save topic. Please try again later.'
+        ), 500);
     }
 
-    $new_post = array(
-        'id'            => 'post_' . time() . '_' . mt_rand(100, 999),
-        'author_name'   => $name,
-        'author_avatar' => $avatar,
-        'author_email'  => $email,
-        'target_exam'   => $exam,
-        'category'      => $category,
-        'title'         => $title,
-        'content'       => $content,
-        'created_at'    => current_time('mysql'),
-        'upvotes'       => 1,
-        'status'        => 'approved', // Live immediately after passing profanity verification
-        'official_reply'=> ''
-    );
+    update_post_meta($post_id, '_thc_author_name', $author_name);
+    update_post_meta($post_id, '_thc_author_avatar', $author_avatar);
+    update_post_meta($post_id, '_thc_target_exam', $exam);
+    update_post_meta($post_id, '_thc_category', $category);
+    update_post_meta($post_id, '_thc_upvotes', 1);
+    update_post_meta($post_id, '_thc_official_reply', '');
 
-    array_unshift($posts, $new_post);
-    update_option('thehinduclub_community_posts', $posts);
+    // Record author initial upvote
+    $voter_hash = hash('sha256', 'user:' . strtolower($subscriber['email']));
+    add_post_meta($post_id, '_thc_voter', $voter_hash);
 
     return new WP_REST_Response(array(
         'success' => true,
-        'message' => 'Your study request / discussion topic has been published successfully!',
-        'post'    => thehinduclub_public_community_post($new_post)
+        'message' => 'Thanks, your post is waiting for review.',
+        'pending' => true,
     ), 201);
 }
 
 function thehinduclub_api_upvote_community_post($request) {
+    $subscriber = thehinduclub_current_subscriber($request);
+    if (!$subscriber) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Please sign in to upvote topics.'
+        ), 401);
+    }
+
     $params  = $request->get_json_params();
-    $post_id = sanitize_text_field($params['post_id'] ?? '');
+    $raw_id  = $params['post_id'] ?? '';
+    $post_id = (int) $raw_id;
 
-    if (empty($post_id)) {
-        return new WP_REST_Response(array('success' => false, 'message' => 'Post ID required.'), 400);
-    }
-
-    // One upvote per visitor per post (best effort, keyed by IP)
-    $vote_key = 'thc_upv_' . md5(thehinduclub_client_ip() . '|' . $post_id);
-    if (get_transient($vote_key)) {
-        return new WP_REST_Response(array('success' => false, 'message' => 'You have already upvoted this topic.'), 409);
-    }
-
-    $posts = get_option('thehinduclub_community_posts', null);
-    if ($posts === null || empty($posts)) {
-        $posts = thehinduclub_get_initial_community_posts();
-    }
-
-    $found = false;
-    $new_count = 0;
-    foreach ($posts as &$post) {
-        if ($post['id'] === $post_id) {
-            $post['upvotes'] = ($post['upvotes'] ?? 0) + 1;
-            $new_count = $post['upvotes'];
-            $found = true;
-            break;
+    if (!$post_id) {
+        $found = get_posts(array(
+            'post_type'      => 'thc_community_post',
+            'post_status'    => 'publish',
+            'meta_key'       => '_thc_legacy_id',
+            'meta_value'     => sanitize_text_field($raw_id),
+            'posts_per_page' => 1,
+            'fields'         => 'ids',
+        ));
+        if (!empty($found)) {
+            $post_id = $found[0];
         }
     }
 
-    if ($found) {
-        set_transient($vote_key, 1, 30 * DAY_IN_SECONDS);
-        update_option('thehinduclub_community_posts', $posts);
-        return new WP_REST_Response(array('success' => true, 'upvotes' => $new_count), 200);
+    if (!$post_id || get_post_type($post_id) !== 'thc_community_post' || get_post_status($post_id) !== 'publish') {
+        return new WP_REST_Response(array('success' => false, 'message' => 'Topic not found.'), 404);
     }
 
-    return new WP_REST_Response(array('success' => false, 'message' => 'Post not found.'), 404);
+    $voter_hash = hash('sha256', 'user:' . strtolower($subscriber['email']));
+
+    $existing_voters = get_post_meta($post_id, '_thc_voter', false);
+    if (is_array($existing_voters) && in_array($voter_hash, $existing_voters, true)) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'You have already upvoted this topic.'
+        ), 409);
+    }
+
+    add_post_meta($post_id, '_thc_voter', $voter_hash);
+    $upvotes = (int) get_post_meta($post_id, '_thc_upvotes', true) + 1;
+    update_post_meta($post_id, '_thc_upvotes', $upvotes);
+
+    return new WP_REST_Response(array(
+        'success' => true,
+        'upvotes' => $upvotes
+    ), 200);
 }
 
