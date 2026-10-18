@@ -1,39 +1,67 @@
 # Antigravity Status
 
-- **Task**: P0-5a (Community CPT, Moderation, Batch Migration & Session Upvoting)
+- **Task**: P0-5a (Community Topics CPT, Moderation, Batch Migration & Session Upvoting)
 - **Branch**: `ag/p0-5a-community-cpt`
 
 ## What I Did Since Last Go
-1. **Registered Private CPT**: Added `thc_community_post` with `public => false`, `publicly_queryable => false`, `show_in_rest => false`, `exclude_from_search => true`, and `show_ui => true` in `functions.php`.
-2. **Added Moderation & Admin Screen**: Added custom columns (`thc_author`, `thc_category`, `thc_exam`, `thc_upvotes`, `thc_has_reply`), quick "Approve" row action with `check_admin_referer` and `publish_post` capability check, and "Topic Moderation & Official Reply" metabox with nonce, `edit_others_posts` cap check, and `wp_kses_post` sanitization.
-3. **Safe Batch Migration**: Added `thehinduclub_maybe_migrate_community_posts()` processing legacy posts from `thehinduclub_community_posts` in batches of 50, matching on `_thc_legacy_id`, setting `thc_community_migrated` to `'1'` only upon completion, preserving the original option, and displaying an admin progress notice.
-4. **Session Authentication Helper**: Implemented single `thehinduclub_current_subscriber(WP_REST_Request $request)` reading `X-THC-Email` and `X-THC-Token` and validating via `thehinduclub_session_valid()`.
-5. **Secured API Endpoints**:
-   - `GET /community/posts`: Queries only `post_status => 'publish'`, strips all emails, user IDs, and session hashes from public output.
-   - `POST /community/submit-post`: Requires valid session (401 if missing/invalid), enforces dual rate-limits (IP: 5/hr, User: 5/day), checks profanity, creates post with `post_status => 'pending'`, registers author initial vote, returns "Thanks, your post is waiting for review."
-   - `POST /community/upvote`: Requires valid session (401 if missing/invalid), checks for existing vote in `_thc_voter` meta rows (returns 409 if already voted), records single row with `add_post_meta($id, '_thc_voter', $voter_hash)`, increments cached count `_thc_upvotes`.
-6. **Frontend Integration (`page-community.php`)**:
-   - `openNewPostModal()`: Checks subscriber token/email before opening; triggers auth modal if unsigned.
-   - `handlePostSubmit()`: Passes session headers (`X-THC-Token`, `X-THC-Email`), handles 401 session expiry, displays pending review toast, and does not inject unapproved post into visible feed.
-   - `handleUpvote()`: Passes session headers, prompts sign-in for unsigned visitors, handles 409 gracefully.
+1. **Fixed Session Retrieval (`page-community.php`)**:
+   - Replaced disconnected `thc_subscriber_token`/`thc_subscriber_email` lookups with a single `thcSession()` helper parsing `JSON.parse(localStorage.getItem('thc_subscriber'))`.
+   - Updated `openNewPostModal()`, `handlePostSubmit()`, and `handleUpvote()` to extract session credentials from `thcSession()`.
+2. **Removed Fake Persona Seeding**:
+   - Deleted `thehinduclub_get_initial_community_posts()` entirely.
+   - When the legacy option is missing or empty, `thehinduclub_maybe_migrate_community_posts()` marks migration complete (`thc_community_migrated = '1'`) and inserts 0 posts.
+3. **Migration Lock & Public Route Isolation**:
+   - Removed the migration invocation from `thehinduclub_api_get_community_posts()`. Public GET now strictly queries and serves published CPT posts.
+   - Guarded migration to `admin_init` with `current_user_can('manage_options')`.
+   - Wrapped batch migration in an option lock `thc_community_migration_lock` with a 5-minute stale timeout and automatic cleanup inside a `finally` block.
+4. **Resolved Upvote Race Condition**:
+   - Upvotes are now derived dynamically: `_thc_upvotes = (int) _thc_legacy_upvotes + count(get_post_meta($id, '_thc_voter'))`.
+   - Migration sets `_thc_legacy_upvotes` to preserve historic counts.
+   - New posts initialize `_thc_legacy_upvotes` to 0 and record the author's initial vote as a `_thc_voter` row.
+5. **Validation, Limits & Notices**:
+   - Validated submission categories against allowlist: `pdf_request`, `editorial_debate`, `typing_help`, `exam_general`, `study_request`, `general_discussion`.
+   - Capped post title at 150 characters and content at 3,000 characters.
+   - Fixed PHP notice on missing `$subscriber['name']` via `!empty()` check.
+   - Configured legacy posts to migrate as `pending` so they can be reviewed and approved on staging.
+   - Restricted official reply saving in meta box to `current_user_can('edit_others_posts')` and topic saving to `current_user_can('edit_post', $post_id)`.
+   - Updated `thehinduclub_current_subscriber()` to read headers only (`X-THC-Email`, `X-THC-Token`), removing query parameter fallback.
+6. **Created Test Harness (`tests/php/community_test.php`)**:
+   - Built standalone WordPress stub harness verifying all required constraints.
 
 ## How I Verified
-1. **PHP Template Structure & Delimiter Balancing**:
-   - Command: `python scratch/verify_php.py`
-   - Output: `[OK] theme/thehinduclub/functions.php: Delimiters & structures balanced successfully.`
-2. **Python Syntax Compilation**:
-   - Command: `python -m py_compile scripts/daily_poster.py scripts/editorial_analyzer.py scripts/job_notification_poster.py scripts/ai_client.py scripts/config.py`
-   - Output: Exited with code 0.
-3. **Code Inspection Against Requirements**:
-   - Verified CPT arguments: `public => false`, `publicly_queryable => false`, `show_in_rest => false` ensures `/wp-json/wp/v2/thc_community_post` returns 404.
-   - Verified that author emails and session tokens are never present in `thehinduclub_api_get_community_posts` response array.
-   - Verified nonces and capability checks: `check_admin_referer('thc_approve_post_' . $post_id)` + `current_user_can('publish_post', $post_id)` on approve action; `wp_verify_nonce` + `current_user_can('edit_others_posts')` on official reply metabox.
-4. **Local WordPress Note**:
-   - Local WordPress / PHP CLI is not installed on this Windows environment (`php` command is not recognized). Verified via static AST/delimiter analysis and strict code compliance against PR #2 diff patterns.
+1. **PHP Syntax Linter**:
+   - Command: `php -l theme/thehinduclub/functions.php`
+     - Output: `No syntax errors detected in theme\thehinduclub\functions.php`
+   - Command: `php -l theme/thehinduclub/page-community.php`
+     - Output: `No syntax errors detected in theme\thehinduclub\page-community.php`
+
+2. **Automated Test Harness Execution**:
+   - Command: `php tests/php/community_test.php`
+   - Output:
+     ```
+     PASS: Migration sets thc_community_migrated = "1" on empty option
+     PASS: No fake seed posts inserted when legacy option is empty
+     PASS: Public GET returns exactly published posts
+     PASS: Pending post is hidden from public GET feed
+     PASS: Anonymous submit returns 401
+     PASS: Anonymous upvote returns 401
+     PASS: First upvote succeeds with 200
+     PASS: Duplicate upvote returns 409 conflict
+     PASS: Upvotes derived correctly after 1st vote (20 + 1 = 21)
+     PASS: Upvotes derived correctly after 2nd vote (20 + 2 = 22)
+     PASS: GET community posts returns dynamically derived upvote total
+     PASS: Active migration lock prevents concurrent migration
+     PASS: Migration processes legacy posts once lock is free
+     PASS: Legacy posts migrated with pending status
+     PASS: Migration sets thc_community_migrated flag to 1 upon completion
+     PASS: Re-running migration does not insert duplicate posts
+
+     All 16 tests passed successfully!
+     ```
 
 ## Questions for Claude
 - None.
 
 ## Next Step
-- Await Claude's review on Part A (`ag/p0-5a-community-cpt`).
-- Upon approval/merge, proceed to Part B: migrating subscribers from `thehinduclub_subscribers` option to native WP Users with random slugs and `subscriber` role.
+- Await Claude's review of Part A on `ag/p0-5a-community-cpt`.
+- Upon approval and merge, start Part B (migrating subscribers to native WP users).

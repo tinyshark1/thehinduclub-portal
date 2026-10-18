@@ -364,11 +364,13 @@ function thehinduclub_save_community_meta($post_id) {
     if (!isset($_POST['thc_community_meta_nonce']) || !wp_verify_nonce($_POST['thc_community_meta_nonce'], 'thc_save_community_meta')) {
         return;
     }
-    if (!current_user_can('edit_others_posts')) {
+    if (!current_user_can('edit_post', $post_id)) {
         return;
     }
     if (isset($_POST['thc_official_reply'])) {
-        update_post_meta($post_id, '_thc_official_reply', wp_kses_post($_POST['thc_official_reply']));
+        if (current_user_can('edit_others_posts')) {
+            update_post_meta($post_id, '_thc_official_reply', wp_kses_post($_POST['thc_official_reply']));
+        }
     }
 }
 
@@ -378,78 +380,97 @@ function thehinduclub_save_community_meta($post_id) {
  */
 add_action('admin_init', 'thehinduclub_maybe_migrate_community_posts');
 function thehinduclub_maybe_migrate_community_posts() {
+    if (!is_admin() || !current_user_can('manage_options')) {
+        return;
+    }
+
     if (get_option('thc_community_migrated') === '1') {
         return;
     }
 
-    $legacy_posts = get_option('thehinduclub_community_posts', null);
-    if ($legacy_posts === null) {
-        $legacy_posts = thehinduclub_get_initial_community_posts();
-        update_option('thehinduclub_community_posts', $legacy_posts, false);
-    }
-    if (!is_array($legacy_posts) || empty($legacy_posts)) {
+    $legacy_posts = get_option('thehinduclub_community_posts', array());
+    if (empty($legacy_posts) || !is_array($legacy_posts)) {
         update_option('thc_community_migrated', '1', false);
         return;
     }
 
-    $batch_size = 50;
-    $processed  = 0;
-    $migrated   = 0;
-
-    foreach ($legacy_posts as $post_data) {
-        if (!is_array($post_data) || empty($post_data['id'])) {
-            continue;
+    // Lock check with 5-minute timeout to prevent concurrent runs
+    $lock = get_option('thc_community_migration_lock');
+    if ($lock) {
+        if ((time() - (int) $lock) < 300) {
+            return;
         }
-        $legacy_id = sanitize_text_field($post_data['id']);
-
-        $existing = get_posts(array(
-            'post_type'      => 'thc_community_post',
-            'post_status'    => 'any',
-            'meta_key'       => '_thc_legacy_id',
-            'meta_value'     => $legacy_id,
-            'posts_per_page' => 1,
-            'fields'         => 'ids',
-        ));
-
-        if (!empty($existing)) {
-            $migrated++;
-            continue;
-        }
-
-        if ($processed >= $batch_size) {
-            continue;
-        }
-
-        $post_status = ($post_data['status'] ?? 'approved') === 'approved' ? 'publish' : 'pending';
-        $post_date   = !empty($post_data['created_at']) ? $post_data['created_at'] : current_time('mysql');
-
-        $inserted_id = wp_insert_post(array(
-            'post_type'    => 'thc_community_post',
-            'post_title'   => sanitize_text_field($post_data['title'] ?? ''),
-            'post_content' => wp_kses_post($post_data['content'] ?? ''),
-            'post_status'  => $post_status,
-            'post_date'    => $post_date,
-            'post_author'  => 0,
-        ));
-
-        if ($inserted_id && !is_wp_error($inserted_id)) {
-            update_post_meta($inserted_id, '_thc_legacy_id', $legacy_id);
-            update_post_meta($inserted_id, '_thc_author_name', sanitize_text_field($post_data['author_name'] ?? 'Candidate'));
-            update_post_meta($inserted_id, '_thc_author_avatar', sanitize_text_field($post_data['author_avatar'] ?? 'avatar_1'));
-            update_post_meta($inserted_id, '_thc_target_exam', sanitize_text_field($post_data['target_exam'] ?? 'General Competitive Exams'));
-            update_post_meta($inserted_id, '_thc_category', sanitize_text_field($post_data['category'] ?? 'study_request'));
-            update_post_meta($inserted_id, '_thc_upvotes', (int) ($post_data['upvotes'] ?? 1));
-            update_post_meta($inserted_id, '_thc_official_reply', wp_kses_post($post_data['official_reply'] ?? ''));
-
-            $migrated++;
-            $processed++;
-        }
+        delete_option('thc_community_migration_lock');
+    }
+    if (!add_option('thc_community_migration_lock', time(), '', false)) {
+        return;
     }
 
-    update_option('thc_community_migrated_count', $migrated, false);
+    try {
+        $batch_size = 50;
+        $processed  = 0;
+        $migrated   = 0;
 
-    if ($migrated >= count($legacy_posts)) {
-        update_option('thc_community_migrated', '1', false);
+        foreach ($legacy_posts as $post_data) {
+            if (!is_array($post_data) || empty($post_data['id'])) {
+                continue;
+            }
+            $legacy_id = sanitize_text_field($post_data['id']);
+
+            $existing = get_posts(array(
+                'post_type'      => 'thc_community_post',
+                'post_status'    => 'any',
+                'meta_key'       => '_thc_legacy_id',
+                'meta_value'     => $legacy_id,
+                'posts_per_page' => 1,
+                'fields'         => 'ids',
+            ));
+
+            if (!empty($existing)) {
+                $migrated++;
+                continue;
+            }
+
+            if ($processed >= $batch_size) {
+                continue;
+            }
+
+            // Migrate unmoderated legacy posts as pending so an admin can review
+            $post_status = 'pending';
+            $post_date   = !empty($post_data['created_at']) ? $post_data['created_at'] : current_time('mysql');
+
+            $inserted_id = wp_insert_post(array(
+                'post_type'    => 'thc_community_post',
+                'post_title'   => sanitize_text_field($post_data['title'] ?? ''),
+                'post_content' => wp_kses_post($post_data['content'] ?? ''),
+                'post_status'  => $post_status,
+                'post_date'    => $post_date,
+                'post_author'  => 0,
+            ));
+
+            if ($inserted_id && !is_wp_error($inserted_id)) {
+                $raw_upvotes = (int) ($post_data['upvotes'] ?? 0);
+                update_post_meta($inserted_id, '_thc_legacy_id', $legacy_id);
+                update_post_meta($inserted_id, '_thc_author_name', sanitize_text_field($post_data['author_name'] ?? 'Candidate'));
+                update_post_meta($inserted_id, '_thc_author_avatar', sanitize_text_field($post_data['author_avatar'] ?? 'avatar_1'));
+                update_post_meta($inserted_id, '_thc_target_exam', sanitize_text_field($post_data['target_exam'] ?? 'General Competitive Exams'));
+                update_post_meta($inserted_id, '_thc_category', sanitize_text_field($post_data['category'] ?? 'study_request'));
+                update_post_meta($inserted_id, '_thc_legacy_upvotes', $raw_upvotes);
+                update_post_meta($inserted_id, '_thc_upvotes', $raw_upvotes);
+                update_post_meta($inserted_id, '_thc_official_reply', wp_kses_post($post_data['official_reply'] ?? ''));
+
+                $migrated++;
+                $processed++;
+            }
+        }
+
+        update_option('thc_community_migrated_count', $migrated, false);
+
+        if ($migrated >= count($legacy_posts)) {
+            update_option('thc_community_migrated', '1', false);
+        }
+    } finally {
+        delete_option('thc_community_migration_lock');
     }
 }
 
@@ -461,66 +482,6 @@ function thehinduclub_migration_admin_notice() {
         $total = is_array($legacy_posts) ? count($legacy_posts) : 0;
         echo '<div class="notice notice-info"><p>' . esc_html(sprintf('Migrated %d of %d community posts to Community Topics.', $count, $total)) . '</p></div>';
     }
-}
-
-/**
- * Initial Seeding for Aspirant Community & Request Board
- */
-function thehinduclub_get_initial_community_posts() {
-    return array(
-        array(
-            'id'            => 'post_1',
-            'author_name'   => 'Aditya Sharma',
-            'author_avatar' => 'avatar_1',
-            'target_exam'   => 'UPSC Civil Services 2026',
-            'category'      => 'pdf_request',
-            'title'         => 'Request: 2026 Union Budget & Economic Survey Gist with GS-III Prelims Infographics',
-            'content'       => 'Could the team prepare an authoritative chapter-by-chapter gist of the Economic Survey with specific focus on Capital Expenditure, Fiscal Deficit trends, and Green Hydrogen Mission? Having direct quotes from The Hindu editorial commentaries would make it an ideal quick-revision desk reference.',
-            'created_at'    => '2026-10-17 14:30:00',
-            'upvotes'       => 142,
-            'status'        => 'approved',
-            'official_reply'=> 'Added to high-priority editorial queue! Digest will be compiled and released in the PDF Vault by end of month.'
-        ),
-        array(
-            'id'            => 'post_2',
-            'author_name'   => 'Pooja Verma',
-            'author_avatar' => 'avatar_2',
-            'target_exam'   => 'UPSC CSE & State PCS',
-            'category'      => 'editorial_debate',
-            'title'         => 'GS-II Analysis: Delimitation Commission & Fiscal Federalism concerns',
-            'content'       => 'In today’s Hindu lead editorial regarding Delimitation after the upcoming census, the author notes the asymmetry in Southern vs Northern legislative representation. How can we frame this balanced answer in GS-II without taking a partisan political stance? Looking for constitutional precedents (Articles 81 & 82).',
-            'created_at'    => '2026-10-18 08:15:00',
-            'upvotes'       => 89,
-            'status'        => 'approved',
-            'official_reply'=> 'Focus your Mains answer on the 84th Constitutional Amendment Act (freeze till 2026) and 15th Finance Commission horizontal devolution criteria (balancing population control incentives with demographic equity).'
-        ),
-        array(
-            'id'            => 'post_3',
-            'author_name'   => 'Vikramjeet Singh',
-            'author_avatar' => 'avatar_8',
-            'target_exam'   => 'SSC CGL Tier-II DEST',
-            'category'      => 'typing_help',
-            'title'         => 'SSC CGL Tier-II DEST: Is 5% error margin safe on the 2000 keystroke simulator?',
-            'content'       => 'I just attempted Test #3 (TCS iON Pattern) on The Hindu Club typing simulator. Scored 36 WPM with 3.2% error rate. Are backspace and arrow keys strictly permitted in the actual exam hall? The UI here matches TCS iON exactly!',
-            'created_at'    => '2026-10-18 09:20:00',
-            'upvotes'       => 76,
-            'status'        => 'approved',
-            'official_reply'=> 'Yes! In official SSC CGL DEST, full editing with Backspace and arrow keys is 100% permitted within the active 15-minute window. Keep your error rate below 5% for UR and you will comfortably qualify.'
-        ),
-        array(
-            'id'            => 'post_4',
-            'author_name'   => 'Dr. Ananya Roy',
-            'author_avatar' => 'avatar_3',
-            'target_exam'   => 'UPSC CSE 2026',
-            'category'      => 'pdf_request',
-            'title'         => 'Request: Environmental Conventions, Ramsar Sites & National Parks Map Book',
-            'content'       => 'Please release a high-resolution PDF map booklet correlating all newly declared Ramsar Wetlands and Tiger Reserves with rivers and protected species for Prelims 2026.',
-            'created_at'    => '2026-10-18 09:45:00',
-            'upvotes'       => 115,
-            'status'        => 'approved',
-            'official_reply'=> 'Team is drafting the high-res cartography sheet. It will be available for download in the Member Vault next week.'
-        )
-    );
 }
 
 /**
@@ -596,7 +557,7 @@ function thehinduclub_session_valid(array $record, $token) {
  * Returns subscriber record array on valid session, or null on failure.
  */
 function thehinduclub_current_subscriber(WP_REST_Request $request) {
-    $email = sanitize_email($request->get_header('X-THC-Email') ?: ($request->get_param('email') ?? ''));
+    $email = sanitize_email($request->get_header('X-THC-Email') ?? '');
     $token = sanitize_text_field($request->get_header('X-THC-Token') ?? '');
 
     if (empty($email) || empty($token)) {
@@ -959,11 +920,6 @@ function thehinduclub_api_subscriber_status($request) {
 }
 
 function thehinduclub_api_get_community_posts($request) {
-    // Ensure initial seeding/migration has run
-    if (get_option('thc_community_migrated') !== '1') {
-        thehinduclub_maybe_migrate_community_posts();
-    }
-
     $posts = get_posts(array(
         'post_type'      => 'thc_community_post',
         'post_status'    => 'publish',
@@ -974,6 +930,10 @@ function thehinduclub_api_get_community_posts($request) {
 
     $response = array();
     foreach ($posts as $p) {
+        $legacy_upvotes  = (int) get_post_meta($p->ID, '_thc_legacy_upvotes', true);
+        $voters          = get_post_meta($p->ID, '_thc_voter', false);
+        $derived_upvotes = $legacy_upvotes + (is_array($voters) ? count($voters) : 0);
+
         $response[] = array(
             'id'             => (string) $p->ID,
             'title'          => $p->post_title,
@@ -982,7 +942,7 @@ function thehinduclub_api_get_community_posts($request) {
             'target_exam'    => (string) (get_post_meta($p->ID, '_thc_target_exam', true) ?: 'General Competitive Exams'),
             'author_name'    => (string) (get_post_meta($p->ID, '_thc_author_name', true) ?: 'Candidate'),
             'author_avatar'  => (string) (get_post_meta($p->ID, '_thc_author_avatar', true) ?: 'avatar_1'),
-            'upvotes'        => (int) get_post_meta($p->ID, '_thc_upvotes', true),
+            'upvotes'        => $derived_upvotes,
             'created_at'     => $p->post_date,
             'official_reply' => (string) (get_post_meta($p->ID, '_thc_official_reply', true) ?: ''),
         );
@@ -1029,6 +989,28 @@ function thehinduclub_api_submit_community_post($request) {
         ), 400);
     }
 
+    $allowed_categories = array('pdf_request', 'editorial_debate', 'typing_help', 'exam_general', 'study_request', 'general_discussion');
+    if (!in_array($category, $allowed_categories, true)) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Invalid category selected.'
+        ), 400);
+    }
+
+    if (mb_strlen($title) > 150) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Title cannot exceed 150 characters.'
+        ), 400);
+    }
+
+    if (mb_strlen($content) > 3000) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Content cannot exceed 3000 characters.'
+        ), 400);
+    }
+
     // Profanity / Inappropriate words check
     if (thehinduclub_contains_inappropriate_words($title) || thehinduclub_contains_inappropriate_words($content)) {
         return new WP_REST_Response(array(
@@ -1037,8 +1019,8 @@ function thehinduclub_api_submit_community_post($request) {
         ), 422);
     }
 
-    $author_name   = sanitize_text_field($subscriber['name'] ?: 'Candidate');
-    $author_avatar = sanitize_text_field($subscriber['avatar'] ?: 'avatar_1');
+    $author_name   = !empty($subscriber['name']) ? sanitize_text_field($subscriber['name']) : 'Candidate';
+    $author_avatar = !empty($subscriber['avatar']) ? sanitize_text_field($subscriber['avatar']) : 'avatar_1';
 
     $post_id = wp_insert_post(array(
         'post_type'    => 'thc_community_post',
@@ -1060,6 +1042,7 @@ function thehinduclub_api_submit_community_post($request) {
     update_post_meta($post_id, '_thc_author_avatar', $author_avatar);
     update_post_meta($post_id, '_thc_target_exam', $exam);
     update_post_meta($post_id, '_thc_category', $category);
+    update_post_meta($post_id, '_thc_legacy_upvotes', 0);
     update_post_meta($post_id, '_thc_upvotes', 1);
     update_post_meta($post_id, '_thc_official_reply', '');
 
@@ -1116,12 +1099,14 @@ function thehinduclub_api_upvote_community_post($request) {
     }
 
     add_post_meta($post_id, '_thc_voter', $voter_hash);
-    $upvotes = (int) get_post_meta($post_id, '_thc_upvotes', true) + 1;
-    update_post_meta($post_id, '_thc_upvotes', $upvotes);
+    $legacy_upvotes = (int) get_post_meta($post_id, '_thc_legacy_upvotes', true);
+    $voters         = get_post_meta($post_id, '_thc_voter', false);
+    $upvote_count   = $legacy_upvotes + (is_array($voters) ? count($voters) : 0);
+    update_post_meta($post_id, '_thc_upvotes', $upvote_count);
 
     return new WP_REST_Response(array(
         'success' => true,
-        'upvotes' => $upvotes
+        'upvotes' => $upvote_count
     ), 200);
 }
 

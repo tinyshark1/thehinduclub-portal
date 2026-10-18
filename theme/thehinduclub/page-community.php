@@ -335,10 +335,23 @@ get_header(); ?>
     renderCommunityFeed();
   }
 
+  function thcSession() {
+    try {
+      const raw = localStorage.getItem('thc_subscriber');
+      if (!raw) return null;
+      const sub = JSON.parse(raw);
+      if (sub && typeof sub === 'object' && sub.email && sub.token) {
+        return sub;
+      }
+    } catch (e) {
+      console.warn('Failed to parse thc_subscriber', e);
+    }
+    return null;
+  }
+
   function openNewPostModal() {
-    const token = localStorage.getItem('thc_subscriber_token') || '';
-    const email = localStorage.getItem('thc_subscriber_email') || '';
-    if (!token || !email) {
+    const session = thcSession();
+    if (!session) {
       if (typeof handleHeaderUserClick === 'function') {
         handleHeaderUserClick();
       } else if (typeof openAuthModal === 'function') {
@@ -365,9 +378,8 @@ get_header(); ?>
   async function handlePostSubmit(e) {
     e.preventDefault();
 
-    const token = localStorage.getItem('thc_subscriber_token') || '';
-    const email = localStorage.getItem('thc_subscriber_email') || '';
-    if (!token || !email) {
+    const session = thcSession();
+    if (!session) {
       if (typeof handleHeaderUserClick === 'function') {
         handleHeaderUserClick();
       }
@@ -375,9 +387,8 @@ get_header(); ?>
       return;
     }
 
-    const sub = JSON.parse(localStorage.getItem('thc_subscriber') || 'null');
-    const authorName = (sub && sub.name) ? sub.name : 'Candidate';
-    const authorAvatar = (sub && sub.avatar) ? sub.avatar : 'avatar_1';
+    const authorName = session.name || 'Candidate';
+    const authorAvatar = session.avatar || 'avatar_1';
 
     const category = document.getElementById('postCategorySelect').value;
     const exam = document.getElementById('postExamInput').value.trim();
@@ -407,8 +418,8 @@ get_header(); ?>
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-THC-Token': token,
-          'X-THC-Email': email
+          'X-THC-Token': session.token,
+          'X-THC-Email': session.email
         },
         body: JSON.stringify({
           title: title,
@@ -449,9 +460,8 @@ get_header(); ?>
   }
 
   async function handleUpvote(postId, btn) {
-    const token = localStorage.getItem('thc_subscriber_token') || '';
-    const email = localStorage.getItem('thc_subscriber_email') || '';
-    if (!token || !email) {
+    const session = thcSession();
+    if (!session) {
       if (typeof showToast === 'function') {
         showToast('Please sign in to upvote topics.');
       } else {
@@ -475,8 +485,8 @@ get_header(); ?>
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-THC-Token': token,
-          'X-THC-Email': email
+          'X-THC-Token': session.token,
+          'X-THC-Email': session.email
         },
         body: JSON.stringify({ post_id: postId })
       });
