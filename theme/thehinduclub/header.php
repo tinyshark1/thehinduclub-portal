@@ -291,15 +291,56 @@
           <span>🚀 8 Digital Platforms</span>
         </a>
 
-        <!-- SIGN IN / JOIN CLUB BUTTON -->
-        <button 
-          onclick="openAuthModal()" 
-          id="headerUserBtn"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-ashoka-800 dark:border-amber-400/40 bg-ashoka-800 dark:bg-night-800 hover:bg-ashoka-700 dark:hover:bg-night-700 text-white dark:text-amber-400 text-xs font-bold shadow-sm transition"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-          <span id="headerUserLabel">Sign In</span>
-        </button>
+        <!-- ASPIRANT ACCOUNT & PROFILE CHIP -->
+        <div class="relative" id="headerUserWrapper">
+          <button 
+            onclick="handleHeaderUserClick()" 
+            id="headerUserBtn"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-ashoka-800 dark:border-amber-400/40 bg-ashoka-800 dark:bg-night-800 hover:bg-ashoka-700 dark:hover:bg-night-700 text-white dark:text-amber-400 text-xs font-bold shadow-sm transition"
+          >
+            <span id="headerAvatarCircle" class="w-5 h-5 rounded-full bg-amber-400/20 text-amber-300 flex items-center justify-center text-xs">👤</span>
+            <span id="headerUserLabel">Sign In</span>
+            <svg id="headerUserChevron" class="w-3 h-3 text-slate-300 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+
+          <!-- Aspirant Dropdown Menu (Logged In State) -->
+          <div id="headerUserDropdown" class="hidden absolute right-0 mt-2 w-64 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl shadow-xl p-2 z-50 text-xs space-y-1 animate-in fade-in zoom-in-95 duration-100">
+            <div class="p-2.5 bg-slate-50 dark:bg-night-800 rounded-lg space-y-0.5 border border-slate-100 dark:border-night-borderSubtle">
+              <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <span id="dropdownAvatarIcon">🏛️</span>
+                <span id="dropdownUserName">Candidate</span>
+              </div>
+              <p class="text-[10px] text-officer-green dark:text-emerald-400 font-mono" id="dropdownUserExam">UPSC Civil Services</p>
+              <p class="text-[10px] text-slate-500 truncate" id="dropdownUserEmail">candidate@example.com</p>
+            </div>
+
+            <div class="pt-1 space-y-0.5">
+              <button onclick="openProfileModal(true)" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center gap-2 transition">
+                <span>✏️</span> <span>Edit Profile & Avatar</span>
+              </button>
+              <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" target="_blank" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center justify-between transition">
+                <span class="flex items-center gap-2"><span>📄</span> Monthly Digest</span>
+                <span class="text-[10px] text-officer-green font-mono font-bold">PDF ↓</span>
+              </a>
+              <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Project_Masterplan.pdf'); ?>" download="TheHinduClub_Project_Masterplan-[thehindu.club].pdf" target="_blank" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center justify-between transition">
+                <span class="flex items-center gap-2"><span>🗺️</span> Blueprint & Calendar</span>
+                <span class="text-[10px] text-officer-green font-mono font-bold">PDF ↓</span>
+              </a>
+              <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center gap-2 transition">
+                <span>⌨️</span> <span>22 Exam Typing Tests</span>
+              </a>
+              <a href="<?php echo esc_url(home_url('/community/')); ?>" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center gap-2 transition">
+                <span>💬</span> <span>Community & Requests</span>
+              </a>
+            </div>
+
+            <div class="pt-1 border-t border-slate-100 dark:border-night-border">
+              <button onclick="logOutSubscriber()" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-bold flex items-center gap-2 transition">
+                <span>🚪</span> <span>Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
 
       </div>
     </div>
@@ -308,6 +349,8 @@
     <nav class="bg-slate-50 dark:bg-night-950 border-t border-slate-200 dark:border-night-border px-4 py-1.5 overflow-x-auto whitespace-nowrap custom-scroll transition-colors">
       <div class="max-w-7xl mx-auto flex items-center gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
         <a href="<?php echo esc_url(home_url('/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-white transition">🏠 Home</a>
+        <span class="text-slate-300 dark:text-slate-700">/</span>
+        <a href="<?php echo esc_url(home_url('/community/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 text-officer-green dark:text-emerald-400 font-bold transition">💬 Community & Requests</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
         <a href="<?php echo esc_url(home_url('/#editorial-analysis')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-white transition">📰 Daily Editorial Breakdown</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>

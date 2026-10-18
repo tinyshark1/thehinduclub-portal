@@ -3,7 +3,7 @@
  * The Hindu Club Theme Functions
  *
  * @package TheHinduClub
- * @version 1.0.8
+ * @version 1.0.9
  */
 
 if (!defined('ABSPATH')) {
@@ -30,7 +30,7 @@ function thehinduclub_enqueue_assets() {
         'thehinduclub-style',
         get_stylesheet_uri(),
         array(),
-        '1.0.8'
+        '1.0.9'
     );
 }
 add_action('wp_enqueue_scripts', 'thehinduclub_enqueue_assets');
@@ -129,10 +129,92 @@ function thehinduclub_robots_txt($output, $public) {
 add_filter('robots_txt', 'thehinduclub_robots_txt', 10, 2);
 
 /**
- * Official Branded PDF Download Proxy
- * Ensures every notification PDF downloaded carries the domain name '[thehindu.club]'
+ * Zero-404 Virtual Page Router
+ * Automatically maps standard portal tool, exam and community URLs to theme template files.
+ * Eliminates the need to manually create pages in WordPress admin on fresh installations.
+ */
+function thehinduclub_virtual_page_router($template) {
+    global $wp_query;
+
+    $path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    
+    // Normalize path if WordPress is installed in a subdirectory
+    $site_path = trim(parse_url(home_url(), PHP_URL_PATH) ?? '', '/');
+    if ($site_path && strpos($path, $site_path) === 0) {
+        $path = trim(substr($path, strlen($site_path)), '/');
+    }
+
+    $routes = array(
+        'descriptive-typing'    => 'page-typing-tests.php',
+        'typing-test'           => 'page-typing-tests.php',
+        'typing-tests'          => 'page-typing-tests.php',
+        'photo-resizer'         => 'page-photo-resizer.php',
+        'rank-calculator'       => 'page-rank-calculator.php',
+        'computer-proficiency'  => 'page-computer-proficiency.php',
+        'mock-analyzer'         => 'page-mock-analyzer.php',
+        'exam-pc-tester'        => 'page-exam-pc-tester.php',
+        'age-calculator'        => 'page-age-calculator.php',
+        'tools'                 => 'page-tools.php',
+        'upsc-exams'            => 'page-upsc-exams.php',
+        'ssc-exams'             => 'page-ssc-exams.php',
+        'banking-exams'         => 'page-banking-exams.php',
+        'other-exams'           => 'page-other-exams.php',
+        'community'             => 'page-community.php',
+    );
+
+    if (isset($routes[$path])) {
+        $theme_file = get_template_directory() . '/' . $routes[$path];
+        if (file_exists($theme_file)) {
+            status_header(200);
+            if ($wp_query) {
+                $wp_query->is_404 = false;
+                $wp_query->is_page = true;
+                $wp_query->is_singular = true;
+            }
+            return $theme_file;
+        }
+    }
+
+    return $template;
+}
+add_filter('template_include', 'thehinduclub_virtual_page_router', 99);
+
+/**
+ * Official Branded PDF Download & Stream Proxy
+ * 1. Streams theme-bundled Monthly Digest & Project Blueprint PDFs directly with zero 404s.
+ * 2. Ensures every downloaded commission notification carries domain suffix '[thehindu.club]'.
  */
 function thehinduclub_handle_branded_pdf_downloads() {
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+
+    // Direct bundled theme PDFs interception (Monthly Digest & Project Masterplan)
+    if (strpos($uri, 'TheHinduClub_Monthly_Digest_September_2026.pdf') !== false) {
+        $pdf_file = get_template_directory() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf';
+        if (file_exists($pdf_file)) {
+            header('Content-Type: application/pdf');
+            header('Content-Disposition: inline; filename="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf"');
+            header('Content-Length: ' . filesize($pdf_file));
+            header('Pragma: public');
+            header('Cache-Control: public, max-age=86400');
+            readfile($pdf_file);
+            exit;
+        }
+    }
+
+    if (strpos($uri, 'TheHinduClub_Project_Masterplan.pdf') !== false) {
+        $pdf_file = get_template_directory() . '/assets/pdf/TheHinduClub_Project_Masterplan.pdf';
+        if (file_exists($pdf_file)) {
+            header('Content-Type: application/pdf');
+            header('Content-Disposition: inline; filename="TheHinduClub_Project_Masterplan-[thehindu.club].pdf"');
+            header('Content-Length: ' . filesize($pdf_file));
+            header('Pragma: public');
+            header('Cache-Control: public, max-age=86400');
+            readfile($pdf_file);
+            exit;
+        }
+    }
+
+    // Proxy download with [thehindu.club] branded filename
     if (isset($_GET['thc_download']) && !empty($_GET['file']) && !empty($_GET['name'])) {
         $file_url = esc_url_raw($_GET['file']);
         $raw_name = sanitize_file_name($_GET['name']);
@@ -159,8 +241,90 @@ function thehinduclub_handle_branded_pdf_downloads() {
 add_action('template_redirect', 'thehinduclub_handle_branded_pdf_downloads');
 
 /**
- * REST API Endpoints: Email Signup with 6-Digit OTP Verification
- * Unlocks exclusive PDFs, model answers, and 22 exam typing series.
+ * Profanity & Inappropriate Language Filter
+ * Ensures discussions and study requests maintain strict civil service decorum.
+ */
+function thehinduclub_contains_inappropriate_words($text) {
+    $profanities = array(
+        'abuse', 'bastard', 'bitch', 'crap', 'damn', 'dick', 'fuck', 'idiot', 'moron',
+        'piss', 'porn', 'scam', 'shit', 'slut', 'spam', 'stupid', 'whore',
+        'chutiya', 'bhenchod', 'madarchod', 'gandu', 'harami', 'saala', 'kamina', 'randi'
+    );
+    $text_lower = strtolower($text);
+    foreach ($profanities as $word) {
+        if (preg_match('/\b' . preg_quote($word, '/') . '\b/i', $text_lower)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Initial Seeding for Aspirant Community & Request Board
+ */
+function thehinduclub_get_initial_community_posts() {
+    return array(
+        array(
+            'id'            => 'post_1',
+            'author_name'   => 'Aditya Sharma',
+            'author_avatar' => 'avatar_1',
+            'target_exam'   => 'UPSC Civil Services 2026',
+            'category'      => 'pdf_request',
+            'title'         => 'Request: 2026 Union Budget & Economic Survey Gist with GS-III Prelims Infographics',
+            'content'       => 'Could the team prepare an authoritative chapter-by-chapter gist of the Economic Survey with specific focus on Capital Expenditure, Fiscal Deficit trends, and Green Hydrogen Mission? Having direct quotes from The Hindu editorial commentaries would make it an ideal quick-revision desk reference.',
+            'created_at'    => '2026-10-17 14:30:00',
+            'upvotes'       => 142,
+            'status'        => 'approved',
+            'official_reply'=> 'Added to high-priority editorial queue! Digest will be compiled and released in the PDF Vault by end of month.'
+        ),
+        array(
+            'id'            => 'post_2',
+            'author_name'   => 'Pooja Verma',
+            'author_avatar' => 'avatar_2',
+            'target_exam'   => 'UPSC CSE & State PCS',
+            'category'      => 'editorial_debate',
+            'title'         => 'GS-II Analysis: Delimitation Commission & Fiscal Federalism concerns',
+            'content'       => 'In today’s Hindu lead editorial regarding Delimitation after the upcoming census, the author notes the asymmetry in Southern vs Northern legislative representation. How can we frame this balanced answer in GS-II without taking a partisan political stance? Looking for constitutional precedents (Articles 81 & 82).',
+            'created_at'    => '2026-10-18 08:15:00',
+            'upvotes'       => 89,
+            'status'        => 'approved',
+            'official_reply'=> 'Focus your Mains answer on the 84th Constitutional Amendment Act (freeze till 2026) and 15th Finance Commission horizontal devolution criteria (balancing population control incentives with demographic equity).'
+        ),
+        array(
+            'id'            => 'post_3',
+            'author_name'   => 'Vikramjeet Singh',
+            'author_avatar' => 'avatar_8',
+            'target_exam'   => 'SSC CGL Tier-II DEST',
+            'category'      => 'typing_help',
+            'title'         => 'SSC CGL Tier-II DEST: Is 5% error margin safe on the 2000 keystroke simulator?',
+            'content'       => 'I just attempted Test #3 (TCS iON Pattern) on The Hindu Club typing simulator. Scored 36 WPM with 3.2% error rate. Are backspace and arrow keys strictly permitted in the actual exam hall? The UI here matches TCS iON exactly!',
+            'created_at'    => '2026-10-18 09:20:00',
+            'upvotes'       => 76,
+            'status'        => 'approved',
+            'official_reply'=> 'Yes! In official SSC CGL DEST, full editing with Backspace and arrow keys is 100% permitted within the active 15-minute window. Keep your error rate below 5% for UR and you will comfortably qualify.'
+        ),
+        array(
+            'id'            => 'post_4',
+            'author_name'   => 'Dr. Ananya Roy',
+            'author_avatar' => 'avatar_3',
+            'target_exam'   => 'UPSC CSE 2026',
+            'category'      => 'pdf_request',
+            'title'         => 'Request: Environmental Conventions, Ramsar Sites & National Parks Map Book',
+            'content'       => 'Please release a high-resolution PDF map booklet correlating all newly declared Ramsar Wetlands and Tiger Reserves with rivers and protected species for Prelims 2026.',
+            'created_at'    => '2026-10-18 09:45:00',
+            'upvotes'       => 115,
+            'status'        => 'approved',
+            'official_reply'=> 'Team is drafting the high-res cartography sheet. It will be available for download in the Member Vault next week.'
+        )
+    );
+}
+
+/**
+ * REST API Endpoints:
+ * - Email Signup with 6-Digit OTP Verification
+ * - Aspirant Profile Onboarding (10 Avatars, Password, Phone, Exam)
+ * - 1-Click Password Login
+ * - Moderated Community & Study Request Board
  */
 function thehinduclub_register_otp_routes() {
     register_rest_route('thehinduclub/v1', '/send-otp', array(
@@ -175,9 +339,39 @@ function thehinduclub_register_otp_routes() {
         'permission_callback' => '__return_true',
     ));
 
+    register_rest_route('thehinduclub/v1', '/update-profile', array(
+        'methods'             => 'POST',
+        'callback'            => 'thehinduclub_api_update_profile',
+        'permission_callback' => '__return_true',
+    ));
+
+    register_rest_route('thehinduclub/v1', '/login-password', array(
+        'methods'             => 'POST',
+        'callback'            => 'thehinduclub_api_login_password',
+        'permission_callback' => '__return_true',
+    ));
+
     register_rest_route('thehinduclub/v1', '/subscriber-status', array(
         'methods'             => 'GET',
         'callback'            => 'thehinduclub_api_subscriber_status',
+        'permission_callback' => '__return_true',
+    ));
+
+    register_rest_route('thehinduclub/v1', '/community/posts', array(
+        'methods'             => 'GET',
+        'callback'            => 'thehinduclub_api_get_community_posts',
+        'permission_callback' => '__return_true',
+    ));
+
+    register_rest_route('thehinduclub/v1', '/community/submit-post', array(
+        'methods'             => 'POST',
+        'callback'            => 'thehinduclub_api_submit_community_post',
+        'permission_callback' => '__return_true',
+    ));
+
+    register_rest_route('thehinduclub/v1', '/community/upvote', array(
+        'methods'             => 'POST',
+        'callback'            => 'thehinduclub_api_upvote_community_post',
         'permission_callback' => '__return_true',
     ));
 }
@@ -238,10 +432,10 @@ function thehinduclub_api_send_otp($request) {
     $sent = wp_mail($email, $subject, $message, $headers);
 
     return new WP_REST_Response(array(
-        'success' => true,
-        'message' => '6-digit verification code sent to ' . $email,
+        'success'   => true,
+        'message'   => '6-digit verification code sent to ' . $email,
         'mail_sent' => (bool)$sent,
-        'dev_otp' => $otp // Available for local development / testing without live SMTP
+        'dev_otp'   => $otp // Visible in console/network for instant local validation
     ), 200);
 }
 
@@ -267,7 +461,7 @@ function thehinduclub_api_verify_otp($request) {
         ), 400);
     }
 
-    // OTP matched! Clean up transient
+    // Clean up transient
     delete_transient($cache_key);
     $exam = get_transient('thc_exam_' . md5($email)) ?: 'UPSC & Competitive Exams';
     delete_transient('thc_exam_' . md5($email));
@@ -275,23 +469,141 @@ function thehinduclub_api_verify_otp($request) {
     // Record verified subscriber in WP database
     $subscribers = get_option('thehinduclub_subscribers', array());
     if (!is_array($subscribers)) $subscribers = array();
-    $subscribers[$email] = array(
+    
+    $existing = $subscribers[$email] ?? array();
+    $has_profile = !empty($existing['name']);
+
+    $subscribers[$email] = array_merge($existing, array(
         'email'       => $email,
-        'verified_at' => current_time('mysql'),
-        'target_exam' => $exam,
+        'verified_at' => $existing['verified_at'] ?? current_time('mysql'),
+        'target_exam' => $existing['target_exam'] ?? $exam,
         'status'      => 'verified'
+    ));
+    update_option('thehinduclub_subscribers', $subscribers);
+
+    $token = hash_hmac('sha256', $email . 'thehinduclub_vault', wp_salt());
+
+    return new WP_REST_Response(array(
+        'success'     => true,
+        'verified'    => true,
+        'email'       => $email,
+        'token'       => $token,
+        'has_profile' => $has_profile,
+        'profile'     => array(
+            'name'   => $existing['name'] ?? '',
+            'phone'  => $existing['phone'] ?? '',
+            'avatar' => $existing['avatar'] ?? 'avatar_1',
+            'exam'   => $existing['target_exam'] ?? $exam,
+        ),
+        'message'     => 'Verification successful! Welcome to The Hindu Club.'
+    ), 200);
+}
+
+function thehinduclub_api_update_profile($request) {
+    $params = $request->get_json_params();
+    $email  = sanitize_email($params['email'] ?? '');
+    $token  = sanitize_text_field($params['token'] ?? '');
+    $name   = sanitize_text_field($params['name'] ?? '');
+    $phone  = sanitize_text_field($params['phone'] ?? '');
+    $avatar = sanitize_text_field($params['avatar'] ?? 'avatar_1');
+    $exam   = sanitize_text_field($params['exam'] ?? 'UPSC Civil Services');
+    $password = $params['password'] ?? '';
+
+    if (empty($email) || empty($token)) {
+        return new WP_REST_Response(array('success' => false, 'message' => 'Unauthorized request.'), 401);
+    }
+
+    $expected_token = hash_hmac('sha256', $email . 'thehinduclub_vault', wp_salt());
+    if (!hash_equals($expected_token, $token)) {
+        return new WP_REST_Response(array('success' => false, 'message' => 'Invalid authentication token.'), 403);
+    }
+
+    $subscribers = get_option('thehinduclub_subscribers', array());
+    if (!is_array($subscribers)) $subscribers = array();
+
+    $existing = $subscribers[$email] ?? array();
+    
+    // Hash password if set
+    $pwd_hash = $existing['password_hash'] ?? '';
+    if (!empty($password) && strlen($password) >= 6) {
+        $pwd_hash = wp_hash_password($password);
+    }
+
+    $subscribers[$email] = array(
+        'email'         => $email,
+        'name'          => $name ?: ($existing['name'] ?? 'Candidate'),
+        'phone'         => $phone,
+        'avatar'        => $avatar,
+        'target_exam'   => $exam,
+        'password_hash' => $pwd_hash,
+        'verified_at'   => $existing['verified_at'] ?? current_time('mysql'),
+        'updated_at'    => current_time('mysql'),
+        'status'        => 'verified'
     );
     update_option('thehinduclub_subscribers', $subscribers);
 
-    // Generate secure subscriber token
+    return new WP_REST_Response(array(
+        'success' => true,
+        'message' => 'Aspirant profile updated successfully.',
+        'profile' => array(
+            'email'  => $email,
+            'name'   => $subscribers[$email]['name'],
+            'phone'  => $subscribers[$email]['phone'],
+            'avatar' => $subscribers[$email]['avatar'],
+            'exam'   => $subscribers[$email]['target_exam'],
+        )
+    ), 200);
+}
+
+function thehinduclub_api_login_password($request) {
+    $params   = $request->get_json_params();
+    $email    = sanitize_email($params['email'] ?? '');
+    $password = (string)($params['password'] ?? '');
+
+    if (empty($email) || empty($password)) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Please provide both email and password.'
+        ), 400);
+    }
+
+    $subscribers = get_option('thehinduclub_subscribers', array());
+    if (!is_array($subscribers) || !isset($subscribers[$email])) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Account not found. Please sign in via 6-digit OTP code first.'
+        ), 404);
+    }
+
+    $user = $subscribers[$email];
+    if (empty($user['password_hash'])) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'No password is set for this account yet. Please sign in with 6-digit OTP and set your password in Profile.'
+        ), 400);
+    }
+
+    if (!wp_check_password($password, $user['password_hash'])) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Incorrect password. You can also sign in via 6-digit OTP.'
+        ), 403);
+    }
+
     $token = hash_hmac('sha256', $email . 'thehinduclub_vault', wp_salt());
 
     return new WP_REST_Response(array(
         'success'  => true,
         'verified' => true,
-        'email'    => $email,
         'token'    => $token,
-        'message'  => 'Verification successful! Welcome to The Hindu Club Member Vault.'
+        'profile'  => array(
+            'email'  => $email,
+            'name'   => $user['name'] ?? 'Candidate',
+            'phone'  => $user['phone'] ?? '',
+            'avatar' => $user['avatar'] ?? 'avatar_1',
+            'exam'   => $user['target_exam'] ?? 'UPSC & Competitive Exams'
+        ),
+        'message'  => 'Password verified! Welcome back, ' . ($user['name'] ?? 'Candidate')
     ), 200);
 }
 
@@ -302,9 +614,118 @@ function thehinduclub_api_subscriber_status($request) {
     }
     $subscribers = get_option('thehinduclub_subscribers', array());
     $is_verified = isset($subscribers[$email]) && $subscribers[$email]['status'] === 'verified';
+    $user = $subscribers[$email] ?? array();
     return new WP_REST_Response(array(
         'verified' => $is_verified,
-        'email'    => $email
+        'email'    => $email,
+        'name'     => $user['name'] ?? '',
+        'avatar'   => $user['avatar'] ?? 'avatar_1',
+        'exam'     => $user['target_exam'] ?? ''
     ), 200);
+}
+
+function thehinduclub_api_get_community_posts($request) {
+    $posts = get_option('thehinduclub_community_posts', null);
+    if ($posts === null || empty($posts)) {
+        $posts = thehinduclub_get_initial_community_posts();
+        update_option('thehinduclub_community_posts', $posts);
+    }
+    
+    // Sort posts newest first
+    usort($posts, function($a, $b) {
+        return strtotime($b['created_at']) - strtotime($a['created_at']);
+    });
+
+    return new WP_REST_Response(array(
+        'success' => true,
+        'posts'   => $posts
+    ), 200);
+}
+
+function thehinduclub_api_submit_community_post($request) {
+    $params = $request->get_json_params();
+    $title    = sanitize_text_field($params['title'] ?? '');
+    $content  = sanitize_textarea_field($params['content'] ?? '');
+    $category = sanitize_text_field($params['category'] ?? 'study_request');
+    $exam     = sanitize_text_field($params['exam'] ?? 'General Competitive Exams');
+    $name     = sanitize_text_field($params['author_name'] ?? 'Aspirant');
+    $avatar   = sanitize_text_field($params['author_avatar'] ?? 'avatar_1');
+    $email    = sanitize_email($params['author_email'] ?? '');
+
+    if (empty($title) || empty($content)) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Please provide both title and content for your submission.'
+        ), 400);
+    }
+
+    // Profanity / Inappropriate words check
+    if (thehinduclub_contains_inappropriate_words($title) || thehinduclub_contains_inappropriate_words($content)) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Your message contains language that violates our civil service decorum policy. Please use respectful and professional phrasing.'
+        ), 422);
+    }
+
+    $posts = get_option('thehinduclub_community_posts', null);
+    if ($posts === null || empty($posts)) {
+        $posts = thehinduclub_get_initial_community_posts();
+    }
+
+    $new_post = array(
+        'id'            => 'post_' . time() . '_' . mt_rand(100, 999),
+        'author_name'   => $name,
+        'author_avatar' => $avatar,
+        'author_email'  => $email,
+        'target_exam'   => $exam,
+        'category'      => $category,
+        'title'         => $title,
+        'content'       => $content,
+        'created_at'    => current_time('mysql'),
+        'upvotes'       => 1,
+        'status'        => 'approved', // Live immediately after passing profanity verification
+        'official_reply'=> ''
+    );
+
+    array_unshift($posts, $new_post);
+    update_option('thehinduclub_community_posts', $posts);
+
+    return new WP_REST_Response(array(
+        'success' => true,
+        'message' => 'Your study request / discussion topic has been published successfully!',
+        'post'    => $new_post
+    ), 201);
+}
+
+function thehinduclub_api_upvote_community_post($request) {
+    $params  = $request->get_json_params();
+    $post_id = sanitize_text_field($params['post_id'] ?? '');
+
+    if (empty($post_id)) {
+        return new WP_REST_Response(array('success' => false, 'message' => 'Post ID required.'), 400);
+    }
+
+    $posts = get_option('thehinduclub_community_posts', null);
+    if ($posts === null || empty($posts)) {
+        $posts = thehinduclub_get_initial_community_posts();
+    }
+
+    $found = false;
+    $new_count = 0;
+    foreach ($posts as &$post) {
+        if ($post['id'] === $post_id) {
+            $post['upvotes'] = ($post['upvotes'] ?? 0) + 1;
+            $new_count = $post['upvotes'];
+            $found = true;
+            break;
+        }
+    }
+
+    if ($found) {
+        update_option('thehinduclub_community_posts', $posts);
+        return new WP_REST_Response(array('success' => true, 'upvotes' => $new_count), 200);
+    }
+
+    return new WP_REST_Response(array('success' => false, 'message' => 'Post not found.'), 404);
 }
 

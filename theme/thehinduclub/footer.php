@@ -167,39 +167,49 @@
   </div>
 
   <!-- ASPIRANT MEMBERSHIP & OTP VERIFICATION VAULT MODAL -->
-  <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity">
-    <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl max-w-md w-full p-6 shadow-2xl relative space-y-5 animate-in fade-in zoom-in-95 duration-150">
+  <!-- ASPIRANT MEMBERSHIP & OTP VERIFICATION VAULT MODAL -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity" onclick="handleBackdropClick(event)">
+    <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto custom-scroll" onclick="event.stopPropagation()">
       
-      <!-- Close Button -->
-      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 dark:hover:text-white transition p-1">
+      <!-- Close Button (Always accessible to guarantee user never gets trapped) -->
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 dark:hover:text-white transition p-1 z-10" aria-label="Close modal">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
 
       <!-- Modal Brand Header -->
       <div class="text-center space-y-1">
-        <div class="w-12 h-12 mx-auto rounded-xl bg-ashoka-800 dark:bg-night-800 text-amber-400 flex items-center justify-center border border-ashoka-700 dark:border-night-border mb-2 shadow-sm">
-          <span class="font-cinzel font-bold text-base">THC</span>
+        <div class="w-12 h-12 mx-auto rounded-xl bg-ashoka-800 dark:bg-night-800 text-amber-400 flex items-center justify-center border border-ashoka-700 dark:border-night-border mb-2 shadow-sm text-lg font-bold font-cinzel">
+          THC
         </div>
-        <h3 class="text-lg font-bold text-ashoka-900 dark:text-white font-cinzel">The Hindu Club Aspirant Vault</h3>
+        <h3 class="text-lg font-bold text-ashoka-900 dark:text-white font-cinzel" id="authModalTitle">The Hindu Club Aspirant Vault</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400" id="otpModalSubtext">Instant email verification for unrestricted access to all current affairs PDFs & tools.</p>
       </div>
 
-      <!-- VIEW 1: ENTER EMAIL (STEP 1) -->
+      <!-- VIEW 1: ENTER EMAIL (STEP 1: OTP OR PASSWORD) -->
       <div id="otpStep1Area" class="space-y-4">
-        <div class="space-y-1.5 text-xs">
-          <label class="block font-bold text-slate-700 dark:text-slate-300">Aspirant Email Address</label>
-          <div class="relative">
-            <input 
-              type="email" 
-              id="otpEmailInput" 
-              placeholder="candidate@example.com" 
-              class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-ashoka-800"
-            >
-          </div>
-          <p class="text-[11px] text-slate-400">We will email a 6-digit access code. No password required.</p>
+        
+        <!-- Mode Switch Tabs -->
+        <div class="flex items-center p-1 bg-slate-100 dark:bg-night-800 rounded-xl text-xs font-bold">
+          <button type="button" id="tabOtpMode" onclick="switchLoginMode('otp')" class="flex-1 py-1.5 rounded-lg bg-white dark:bg-night-700 text-slate-900 dark:text-white shadow-sm transition">
+            ⚡ 6-Digit OTP Code
+          </button>
+          <button type="button" id="tabPasswordMode" onclick="switchLoginMode('password')" class="flex-1 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+            🔑 Password Sign In
+          </button>
         </div>
 
-        <div class="space-y-1 text-xs">
+        <div class="space-y-1.5 text-xs">
+          <label class="block font-bold text-slate-700 dark:text-slate-300">Aspirant Email Address</label>
+          <input 
+            type="email" 
+            id="otpEmailInput" 
+            placeholder="candidate@example.com" 
+            class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-ashoka-800"
+          >
+          <p class="text-[11px] text-slate-400" id="emailHelpText">We will email a 6-digit access code. Zero spam guarantee.</p>
+        </div>
+
+        <div class="space-y-1 text-xs" id="examSelectContainer">
           <label class="block font-bold text-slate-700 dark:text-slate-300">Target Examination</label>
           <select id="otpExamSelect" class="w-full px-3 py-2 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-ashoka-800">
             <option value="UPSC Civil Services (CSE 2026/2027)">🏛️ UPSC Civil Services (CSE 2026/2027)</option>
@@ -210,6 +220,20 @@
           </select>
         </div>
 
+        <!-- Password input (Visible only in Password Mode) -->
+        <div id="passwordInputContainer" class="hidden space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <label class="block font-bold text-slate-700 dark:text-slate-300">Account Password</label>
+            <button type="button" onclick="switchLoginMode('otp')" class="text-[11px] text-sky-600 dark:text-sky-400 hover:underline">Forgot password? Use OTP</button>
+          </div>
+          <input 
+            type="password" 
+            id="passwordLoginInput" 
+            placeholder="Enter your account password" 
+            class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-ashoka-800"
+          >
+        </div>
+
         <button 
           type="button" 
           id="btnSendOtp" 
@@ -217,6 +241,15 @@
           class="w-full py-3 bg-officer-green hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md transition flex items-center justify-center gap-2"
         >
           <span>Send 6-Digit Access Code 🚀</span>
+        </button>
+
+        <button 
+          type="button" 
+          id="btnPasswordLogin" 
+          onclick="submitPasswordLogin()" 
+          class="hidden w-full py-3 bg-ashoka-800 hover:bg-ashoka-700 text-white rounded-xl font-bold text-xs shadow-md transition flex items-center justify-center gap-2"
+        >
+          <span>Sign In With Password 🔑</span>
         </button>
       </div>
 
@@ -249,7 +282,7 @@
           onclick="submitOtpVerification()" 
           class="w-full py-3 bg-officer-green hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md transition flex items-center justify-center gap-2"
         >
-          <span>Verify & Unlock Exclusive Vault 🔓</span>
+          <span>Verify & Unlock Portal 🔓</span>
         </button>
 
         <div class="text-center text-[11px] text-slate-500">
@@ -258,41 +291,167 @@
         </div>
       </div>
 
-      <!-- VIEW 3: VERIFIED MEMBER VAULT DASHBOARD -->
-      <div id="otpVerifiedVaultArea" class="hidden space-y-4 text-xs">
-        <div class="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-xl space-y-1">
+      <!-- VIEW 3: ASPIRANT PROFILE SETUP (10 AVATARS + DETAILS) -->
+      <div id="profileSetupArea" class="hidden space-y-4 text-xs">
+        <div class="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-xl space-y-0.5">
           <div class="flex items-center gap-2 text-officer-green dark:text-emerald-400 font-bold">
-            <span class="text-base">✓</span>
-            <span class="font-mono uppercase">Verified Aspirant Member</span>
+            <span>✓</span>
+            <span class="font-mono uppercase">Verified Aspirant Email</span>
           </div>
-          <p class="text-slate-600 dark:text-slate-300" id="vaultUserEmailText">user@example.com</p>
+          <p class="text-slate-700 dark:text-slate-300 font-semibold truncate" id="profileEmailBadge">user@example.com</p>
+        </div>
+
+        <!-- 10 Avatars Selection Grid -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block font-bold text-slate-800 dark:text-slate-200">Choose Aspirant Avatar (Select 1 of 10):</label>
+            <label for="customAvatarFile" class="text-[11px] text-sky-600 dark:text-sky-400 font-bold hover:underline cursor-pointer flex items-center gap-1">
+              <span>📷</span> <span>Upload Photo</span>
+            </label>
+            <input type="file" id="customAvatarFile" accept="image/*" class="hidden" onchange="handleCustomPhotoUpload(event)">
+          </div>
+
+          <div class="grid grid-cols-5 gap-2" id="avatarPickerGrid">
+            <!-- Rendered dynamically by JS with 10 avatars -->
+          </div>
+
+          <!-- Preview of Custom Photo if uploaded -->
+          <div id="customPhotoPreviewArea" class="hidden items-center gap-3 p-2 bg-slate-50 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border">
+            <img id="customPhotoImg" src="" alt="Custom Avatar" class="w-10 h-10 rounded-full object-cover border-2 border-officer-green">
+            <div class="flex-1 truncate">
+              <span class="font-bold text-slate-800 dark:text-white">Custom Profile Photo</span>
+              <p class="text-[10px] text-slate-400">Saved in browser memory</p>
+            </div>
+            <button type="button" onclick="clearCustomPhoto()" class="text-rose-600 dark:text-rose-400 font-bold text-[11px]">Remove</button>
+          </div>
+        </div>
+
+        <!-- Candidate Name Input -->
+        <div class="space-y-1">
+          <label class="block font-bold text-slate-700 dark:text-slate-300">Candidate Full Name <span class="text-rose-500">*</span></label>
+          <input 
+            type="text" 
+            id="profileNameInput" 
+            placeholder="e.g. Aditya Sharma" 
+            class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-ashoka-800"
+            required
+          >
+        </div>
+
+        <!-- Optional Contact Number -->
+        <div class="space-y-1">
+          <label class="block font-bold text-slate-700 dark:text-slate-300">Contact Number <span class="text-slate-400 font-normal">(Optional for WhatsApp/SMS alerts)</span></label>
+          <input 
+            type="tel" 
+            id="profilePhoneInput" 
+            placeholder="+91 98765 43210" 
+            class="w-full px-3.5 py-2 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-ashoka-800"
+          >
+        </div>
+
+        <!-- Optional Set Password for 1-click dual login -->
+        <div class="space-y-1">
+          <label class="block font-bold text-slate-700 dark:text-slate-300">Set Account Password <span class="text-slate-400 font-normal">(For instant 1-click login)</span></label>
+          <input 
+            type="password" 
+            id="profilePasswordInput" 
+            placeholder="Min 6 characters (Optional)" 
+            class="w-full px-3.5 py-2 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-ashoka-800"
+          >
+          <p class="text-[10px] text-slate-400">Allows you to sign in instantly next time without waiting for an email OTP.</p>
+        </div>
+
+        <!-- Target Exam -->
+        <div class="space-y-1">
+          <label class="block font-bold text-slate-700 dark:text-slate-300">Target Examination</label>
+          <select id="profileExamInput" class="w-full px-3 py-2 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-ashoka-800">
+            <option value="UPSC Civil Services (CSE 2026/2027)">🏛️ UPSC Civil Services (CSE 2026/2027)</option>
+            <option value="SSC CGL / CHSL Tier-II DEST">🏛️ SSC CGL / CHSL Tier-II DEST</option>
+            <option value="Banking (SBI PO / IBPS PO Mains)">🏦 Banking (SBI PO / IBPS PO / RBI Grade B)</option>
+            <option value="Railways (RRB NTPC / ALP / Tech)">🚆 Railways (RRB NTPC / ALP / Tech)</option>
+            <option value="State PSC & High Court Recruitment">⚖️ State PSC & High Court Recruitment</option>
+          </select>
+        </div>
+
+        <button 
+          type="button" 
+          id="btnSaveProfile" 
+          onclick="saveUserProfile()" 
+          class="w-full py-3 bg-officer-green hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md transition flex items-center justify-center gap-2"
+        >
+          <span>Save Profile & Enter Portal 🚀</span>
+        </button>
+      </div>
+
+      <!-- VIEW 4: VERIFIED MEMBER VAULT DASHBOARD -->
+      <div id="otpVerifiedVaultArea" class="hidden space-y-4 text-xs">
+        <div class="p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-xl space-y-2">
+          <div class="flex items-center gap-3">
+            <div id="vaultAvatarDisplay" class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 flex items-center justify-center text-xl font-bold shrink-0">
+              🏛️
+            </div>
+            <div class="truncate">
+              <div class="flex items-center gap-1.5 text-officer-green dark:text-emerald-400 font-bold">
+                <span id="vaultUserNameText">Aditya Sharma</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.2 bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200 rounded font-bold">Member</span>
+              </div>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300" id="vaultUserEmailText">user@example.com</p>
+              <p class="text-[10px] text-slate-500 font-mono" id="vaultUserExamText">UPSC Civil Services</p>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between text-[11px]">
+            <button onclick="openProfileModal(true)" class="text-officer-green dark:text-emerald-400 font-bold hover:underline flex items-center gap-1">
+              <span>✏️</span> <span>Edit Profile & Avatar</span>
+            </button>
+            <span class="text-slate-400 font-mono">100% Free Access</span>
+          </div>
         </div>
 
         <div class="space-y-2">
-          <span class="block font-bold text-slate-700 dark:text-slate-300 font-mono uppercase text-[11px]">Instant Vault Downloads:</span>
-          <a href="<?php echo esc_url(home_url('/TheHinduClub_Monthly_Digest_September_2026.pdf')); ?>" target="_blank" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
+          <span class="block font-bold text-slate-700 dark:text-slate-300 font-mono uppercase text-[11px]">Direct Vault Downloads (Theme Bundled):</span>
+          
+          <!-- Bundled Theme Monthly Digest PDF with zero 404 guarantee -->
+          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" target="_blank" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
             <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <span>📄</span> 2026 Monthly Current Affairs Digest
             </span>
             <span class="text-[11px] text-officer-green dark:text-emerald-400 font-mono font-bold">PDF ↓</span>
           </a>
-          <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
-            <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span>⌨️</span> 22 Real Exam Typing & Descriptive Simulator
-            </span>
-            <span class="text-[11px] text-blue-600 dark:text-blue-400 font-mono font-bold">Launch →</span>
-          </a>
-          <a href="<?php echo esc_url(home_url('/TheHinduClub_Project_Masterplan.pdf')); ?>" target="_blank" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
+
+          <!-- Bundled Theme Project Masterplan & Calendars PDF -->
+          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Project_Masterplan.pdf'); ?>" download="TheHinduClub_Examination_Blueprint_2026_2027-[thehindu.club].pdf" target="_blank" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
             <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <span>🗺️</span> 2026-2027 Examination Blueprint & Calendars
             </span>
             <span class="text-[11px] text-officer-green dark:text-emerald-400 font-mono font-bold">PDF ↓</span>
           </a>
+
+          <!-- 22 Real Exam Typing Simulator (Virtual Page Router Active) -->
+          <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" onclick="closeAuthModal()" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
+            <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>⌨️</span> 22 Real Exam Typing & Descriptive Simulator
+            </span>
+            <span class="text-[11px] text-blue-600 dark:text-blue-400 font-mono font-bold">Launch →</span>
+          </a>
+
+          <!-- Aspirant Community Board -->
+          <a href="<?php echo esc_url(home_url('/community/')); ?>" onclick="closeAuthModal()" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
+            <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <span>💬</span> Aspirant Community & Request Board
+            </span>
+            <span class="text-[11px] text-purple-600 dark:text-purple-400 font-mono font-bold">Visit →</span>
+          </a>
         </div>
 
-        <button onclick="logOutSubscriber()" class="w-full py-2 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-rose-600 dark:text-rose-400 rounded-xl font-bold transition">
-          Sign Out / Switch Account
-        </button>
+        <div class="pt-2 flex items-center gap-2">
+          <button onclick="closeAuthModal()" class="flex-1 py-2 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 rounded-xl font-bold transition">
+            Close & Continue Browsing
+          </button>
+          <button onclick="logOutSubscriber()" class="py-2 px-4 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-600 dark:text-rose-400 rounded-xl font-bold transition">
+            Sign Out
+          </button>
+        </div>
       </div>
 
       <!-- Member Perks Checklist -->
@@ -301,9 +460,12 @@
           <span>🔒</span> 100% Free Aspirant Privacy Promise:
         </div>
         <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-normal">
-          Zero passwords stored • Direct PDF downloads carry <code>[thehindu.club]</code> • Ad-free study deck.
+          Direct PDF downloads carry <code>[thehindu.club]</code> • Instant unblocking • Ad-free study deck.
         </p>
       </div>
+
+    </div>
+  </div>
 
     </div>
   </div>
@@ -540,27 +702,152 @@
       }
     });
 
+    // 10 OFFICIAL CIVIL SERVICE & ASPIRANT AVATARS
+    const THC_AVATARS = [
+      { id: 'avatar_1', name: 'District Magistrate', role: 'Civil Servant', icon: '🏛️', bg: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300' },
+      { id: 'avatar_2', name: 'Superintendent of Police', role: 'IPS Officer', icon: '👮', bg: 'bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-300' },
+      { id: 'avatar_3', name: 'Judicial Magistrate', role: 'Justice & Law', icon: '⚖️', bg: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-300' },
+      { id: 'avatar_4', name: 'Ashok Stambh', role: 'National Crest', icon: '🦁', bg: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300' },
+      { id: 'avatar_5', name: 'Bengal Tiger', role: 'Courage & Focus', icon: '🐅', bg: 'bg-orange-100 text-orange-800 dark:bg-orange-900/60 dark:text-orange-300' },
+      { id: 'avatar_6', name: 'Soaring Falcon', role: 'Prelims Vision', icon: '🦅', bg: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/60 dark:text-cyan-300' },
+      { id: 'avatar_7', name: 'Principal Secretary', role: 'Secretariat', icon: '📜', bg: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200' },
+      { id: 'avatar_8', name: 'Cyber Officer', role: 'Tech & CPT', icon: '💻', bg: 'bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-300' },
+      { id: 'avatar_9', name: 'Mains Scribe', role: 'Answer Writing', icon: '🖋️', bg: 'bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-300' },
+      { id: 'avatar_10', name: 'The Navigator', role: 'Rank Strategist', icon: '🧭', bg: 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300' }
+    ];
+
+    let currentSelectedAvatarId = 'avatar_1';
+    let currentCustomAvatarUrl = '';
     let currentPendingEmail = '';
+    let currentPendingToken = '';
     let otpResendTimer = null;
+    let currentLoginMode = 'otp'; // 'otp' or 'password'
 
     document.addEventListener('DOMContentLoaded', function() {
       initSubscriberState();
       setupOtpInputHandlers();
+      renderAvatarPickerGrid();
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', function(e) {
+        const wrapper = document.getElementById('headerUserWrapper');
+        const dropdown = document.getElementById('headerUserDropdown');
+        if (dropdown && !dropdown.classList.contains('hidden') && wrapper && !wrapper.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
     });
+
+    function switchLoginMode(mode) {
+      currentLoginMode = mode;
+      const tabOtp = document.getElementById('tabOtpMode');
+      const tabPwd = document.getElementById('tabPasswordMode');
+      const pwdContainer = document.getElementById('passwordInputContainer');
+      const btnOtp = document.getElementById('btnSendOtp');
+      const btnPwd = document.getElementById('btnPasswordLogin');
+      const helpText = document.getElementById('emailHelpText');
+
+      if (mode === 'password') {
+        if (tabOtp) {
+          tabOtp.classList.remove('bg-white', 'dark:bg-night-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+          tabOtp.classList.add('text-slate-500', 'dark:text-slate-400');
+        }
+        if (tabPwd) {
+          tabPwd.classList.add('bg-white', 'dark:bg-night-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+          tabPwd.classList.remove('text-slate-500', 'dark:text-slate-400');
+        }
+        if (pwdContainer) pwdContainer.classList.remove('hidden');
+        if (btnOtp) btnOtp.classList.add('hidden');
+        if (btnPwd) btnPwd.classList.remove('hidden');
+        if (helpText) helpText.innerText = 'Sign in instantly with your verified email and password.';
+        const pwdInput = document.getElementById('passwordLoginInput');
+        if (pwdInput) pwdInput.focus();
+      } else {
+        if (tabPwd) {
+          tabPwd.classList.remove('bg-white', 'dark:bg-night-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+          tabPwd.classList.add('text-slate-500', 'dark:text-slate-400');
+        }
+        if (tabOtp) {
+          tabOtp.classList.add('bg-white', 'dark:bg-night-700', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+          tabOtp.classList.remove('text-slate-500', 'dark:text-slate-400');
+        }
+        if (pwdContainer) pwdContainer.classList.add('hidden');
+        if (btnPwd) btnPwd.classList.add('hidden');
+        if (btnOtp) btnOtp.classList.remove('hidden');
+        if (helpText) helpText.innerText = 'We will email a 6-digit access code. Zero spam guarantee.';
+      }
+    }
 
     function initSubscriberState() {
       try {
         const sub = JSON.parse(localStorage.getItem('thc_subscriber') || 'null');
         const userBtnLabel = document.getElementById('headerUserLabel');
+        const avatarCircle = document.getElementById('headerAvatarCircle');
+        const chevron = document.getElementById('headerUserChevron');
+
         if (sub && sub.verified) {
-          if (userBtnLabel) userBtnLabel.innerText = '🟢 Member Vault';
-          const emailDisplay = document.getElementById('vaultUserEmailText');
-          if (emailDisplay) emailDisplay.innerText = sub.email;
+          const displayName = sub.name ? sub.name.split(' ')[0] : 'Member';
+          if (userBtnLabel) userBtnLabel.innerText = displayName;
+          if (chevron) chevron.classList.remove('hidden');
+
+          // Avatar Icon / Image
+          const avObj = THC_AVATARS.find(a => a.id === sub.avatar) || THC_AVATARS[0];
+          if (avatarCircle) {
+            if (sub.customAvatar) {
+              avatarCircle.innerHTML = `<img src="${sub.customAvatar}" class="w-full h-full rounded-full object-cover">`;
+            } else {
+              avatarCircle.innerText = avObj.icon;
+            }
+          }
+
+          // Header Dropdown info
+          const dropName = document.getElementById('dropdownUserName');
+          const dropExam = document.getElementById('dropdownUserExam');
+          const dropEmail = document.getElementById('dropdownUserEmail');
+          const dropIcon = document.getElementById('dropdownAvatarIcon');
+          if (dropName) dropName.innerText = sub.name || 'Candidate';
+          if (dropExam) dropExam.innerText = sub.exam || 'UPSC Civil Services';
+          if (dropEmail) dropEmail.innerText = sub.email || '';
+          if (dropIcon) {
+            if (sub.customAvatar) {
+              dropIcon.innerHTML = `<img src="${sub.customAvatar}" class="w-4 h-4 rounded-full object-cover">`;
+            } else {
+              dropIcon.innerText = avObj.icon;
+            }
+          }
+
+          // Vault screen info
+          const vaultName = document.getElementById('vaultUserNameText');
+          const vaultEmail = document.getElementById('vaultUserEmailText');
+          const vaultExam = document.getElementById('vaultUserExamText');
+          const vaultAvatar = document.getElementById('vaultAvatarDisplay');
+          if (vaultName) vaultName.innerText = sub.name || 'Verified Aspirant';
+          if (vaultEmail) vaultEmail.innerText = sub.email || '';
+          if (vaultExam) vaultExam.innerText = sub.exam || 'UPSC Civil Services';
+          if (vaultAvatar) {
+            if (sub.customAvatar) {
+              vaultAvatar.innerHTML = `<img src="${sub.customAvatar}" class="w-full h-full rounded-full object-cover">`;
+            } else {
+              vaultAvatar.innerText = avObj.icon;
+            }
+          }
         } else {
           if (userBtnLabel) userBtnLabel.innerText = 'Sign In';
+          if (avatarCircle) avatarCircle.innerText = '👤';
+          if (chevron) chevron.classList.add('hidden');
         }
       } catch (err) {
-        console.warn('Sub state init:', err);
+        console.warn('Sub state init error:', err);
+      }
+    }
+
+    function handleHeaderUserClick() {
+      const sub = JSON.parse(localStorage.getItem('thc_subscriber') || 'null');
+      if (sub && sub.verified) {
+        const dropdown = document.getElementById('headerUserDropdown');
+        if (dropdown) dropdown.classList.toggle('hidden');
+      } else {
+        openAuthModal();
       }
     }
 
@@ -573,14 +860,17 @@
       if (sub && sub.verified) {
         document.getElementById('otpStep1Area').classList.add('hidden');
         document.getElementById('otpStep2Area').classList.add('hidden');
+        document.getElementById('profileSetupArea').classList.add('hidden');
         document.getElementById('otpVerifiedVaultArea').classList.remove('hidden');
-        document.getElementById('vaultUserEmailText').innerText = sub.email;
-        document.getElementById('otpModalSubtext').innerText = 'Welcome back! You have full access to all exclusive PDFs & tools.';
+        document.getElementById('authModalTitle').innerText = 'Aspirant Member Vault';
+        document.getElementById('otpModalSubtext').innerText = 'Welcome back! You have 100% free access to all PDFs, tools and community.';
       } else {
         document.getElementById('otpStep1Area').classList.remove('hidden');
         document.getElementById('otpStep2Area').classList.add('hidden');
+        document.getElementById('profileSetupArea').classList.add('hidden');
         document.getElementById('otpVerifiedVaultArea').classList.add('hidden');
-        document.getElementById('otpModalSubtext').innerText = 'Instant email verification for unrestricted access to all current affairs PDFs & tools.';
+        document.getElementById('authModalTitle').innerText = 'The Hindu Club Aspirant Vault';
+        document.getElementById('otpModalSubtext').innerText = 'Instant verification for unrestricted access to all current affairs PDFs & tools.';
         setTimeout(() => {
           const inp = document.getElementById('otpEmailInput');
           if (inp) inp.focus();
@@ -588,15 +878,269 @@
       }
     }
 
+    function openProfileModal(isEditMode) {
+      const modal = document.getElementById('authModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+
+      const dropdown = document.getElementById('headerUserDropdown');
+      if (dropdown) dropdown.classList.add('hidden');
+
+      document.getElementById('otpStep1Area').classList.add('hidden');
+      document.getElementById('otpStep2Area').classList.add('hidden');
+      document.getElementById('otpVerifiedVaultArea').classList.add('hidden');
+      document.getElementById('profileSetupArea').classList.remove('hidden');
+
+      document.getElementById('authModalTitle').innerText = isEditMode ? 'Edit Aspirant Profile' : 'Complete Your Aspirant Profile';
+      document.getElementById('otpModalSubtext').innerText = 'Choose your official civil service badge, enter your name, and set a password.';
+
+      const sub = JSON.parse(localStorage.getItem('thc_subscriber') || 'null');
+      if (sub) {
+        currentPendingEmail = sub.email || currentPendingEmail;
+        currentPendingToken = sub.token || currentPendingToken;
+        document.getElementById('profileEmailBadge').innerText = currentPendingEmail;
+        if (sub.name) document.getElementById('profileNameInput').value = sub.name;
+        if (sub.phone) document.getElementById('profilePhoneInput').value = sub.phone;
+        if (sub.exam) document.getElementById('profileExamInput').value = sub.exam;
+        if (sub.avatar) currentSelectedAvatarId = sub.avatar;
+        if (sub.customAvatar) {
+          currentCustomAvatarUrl = sub.customAvatar;
+          const previewImg = document.getElementById('customPhotoImg');
+          const previewArea = document.getElementById('customPhotoPreviewArea');
+          if (previewImg && previewArea) {
+            previewImg.src = currentCustomAvatarUrl;
+            previewArea.classList.remove('hidden');
+            previewArea.classList.add('flex');
+          }
+        }
+      } else {
+        document.getElementById('profileEmailBadge').innerText = currentPendingEmail;
+      }
+
+      renderAvatarPickerGrid();
+    }
+
     function closeAuthModal() {
       const modal = document.getElementById('authModal');
       if (modal) modal.classList.add('hidden');
     }
 
+    function handleBackdropClick(event) {
+      if (event.target === document.getElementById('authModal')) {
+        closeAuthModal();
+      }
+    }
+
     function backToStep1() {
       document.getElementById('otpStep1Area').classList.remove('hidden');
       document.getElementById('otpStep2Area').classList.add('hidden');
+      document.getElementById('profileSetupArea').classList.add('hidden');
       document.getElementById('otpVerifiedVaultArea').classList.add('hidden');
+    }
+
+    function renderAvatarPickerGrid() {
+      const grid = document.getElementById('avatarPickerGrid');
+      if (!grid) return;
+
+      grid.innerHTML = THC_AVATARS.map(av => {
+        const isSelected = av.id === currentSelectedAvatarId && !currentCustomAvatarUrl;
+        return `
+          <button 
+            type="button" 
+            onclick="selectAvatar('${av.id}')"
+            class="p-2 rounded-xl flex flex-col items-center justify-center gap-1 border-2 transition ${isSelected ? 'border-officer-green bg-emerald-50 dark:bg-emerald-950/60 shadow-sm scale-105' : 'border-slate-200 dark:border-night-border bg-slate-50 dark:bg-night-800 hover:border-slate-300'}"
+            title="${av.name} (${av.role})"
+          >
+            <span class="text-xl">${av.icon}</span>
+            <span class="text-[9px] font-bold text-slate-700 dark:text-slate-300 truncate w-full text-center">${av.name.split(' ')[0]}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectAvatar(avatarId) {
+      currentSelectedAvatarId = avatarId;
+      clearCustomPhoto();
+      renderAvatarPickerGrid();
+    }
+
+    function handleCustomPhotoUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('⚠️ Image too large. Please select a photo under 2MB.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        currentCustomAvatarUrl = evt.target.result;
+        const previewImg = document.getElementById('customPhotoImg');
+        const previewArea = document.getElementById('customPhotoPreviewArea');
+        if (previewImg && previewArea) {
+          previewImg.src = currentCustomAvatarUrl;
+          previewArea.classList.remove('hidden');
+          previewArea.classList.add('flex');
+        }
+        renderAvatarPickerGrid();
+        showToast('✓ Custom photo uploaded and previewed.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCustomPhoto() {
+      currentCustomAvatarUrl = '';
+      const previewArea = document.getElementById('customPhotoPreviewArea');
+      if (previewArea) {
+        previewArea.classList.add('hidden');
+        previewArea.classList.remove('flex');
+      }
+      const fileInput = document.getElementById('customAvatarFile');
+      if (fileInput) fileInput.value = '';
+    }
+
+    async function saveUserProfile() {
+      const nameInput = document.getElementById('profileNameInput');
+      const name = nameInput ? nameInput.value.trim() : '';
+      const phone = document.getElementById('profilePhoneInput').value.trim();
+      const exam = document.getElementById('profileExamInput').value;
+      const password = document.getElementById('profilePasswordInput').value;
+
+      if (!name) {
+        showToast('⚠️ Please enter your candidate name.');
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      const saveBtn = document.getElementById('btnSaveProfile');
+      const origText = saveBtn.innerHTML;
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span>Saving Profile... ⏳</span>';
+
+      try {
+        const resp = await fetch('<?php echo esc_url(rest_url('thehinduclub/v1/update-profile')); ?>', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: currentPendingEmail,
+            token: currentPendingToken,
+            name: name,
+            phone: phone,
+            avatar: currentSelectedAvatarId,
+            exam: exam,
+            password: password
+          })
+        });
+        const data = await resp.json();
+
+        if (data.success) {
+          // Persist in localStorage
+          const subData = {
+            email: currentPendingEmail,
+            token: currentPendingToken,
+            name: name,
+            phone: phone,
+            avatar: currentSelectedAvatarId,
+            customAvatar: currentCustomAvatarUrl,
+            exam: exam,
+            verified: true,
+            updatedAt: Date.now()
+          };
+          localStorage.setItem('thc_subscriber', JSON.stringify(subData));
+
+          // CLOSE MODAL IMMEDIATELY! UNLOCK WEBSITE
+          closeAuthModal();
+
+          // Update header
+          initSubscriberState();
+
+          showToast(`🎉 Welcome inside The Hindu Club, ${name.split(' ')[0]}! Portal fully unlocked.`);
+        } else {
+          showToast('⚠️ ' + (data.message || 'Failed to update profile.'));
+        }
+      } catch (err) {
+        console.error('Save profile error:', err);
+        // Fallback: save locally even if offline
+        const subData = {
+          email: currentPendingEmail,
+          token: currentPendingToken,
+          name: name,
+          phone: phone,
+          avatar: currentSelectedAvatarId,
+          customAvatar: currentCustomAvatarUrl,
+          exam: exam,
+          verified: true,
+          updatedAt: Date.now()
+        };
+        localStorage.setItem('thc_subscriber', JSON.stringify(subData));
+        closeAuthModal();
+        initSubscriberState();
+        showToast(`🎉 Welcome inside The Hindu Club, ${name.split(' ')[0]}!`);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = origText;
+      }
+    }
+
+    async function submitPasswordLogin() {
+      const emailInput = document.getElementById('otpEmailInput');
+      const email = emailInput ? emailInput.value.trim() : '';
+      const pwdInput = document.getElementById('passwordLoginInput');
+      const password = pwdInput ? pwdInput.value : '';
+
+      if (!email || !email.includes('@')) {
+        showToast('⚠️ Please enter your email address.');
+        if (emailInput) emailInput.focus();
+        return;
+      }
+      if (!password) {
+        showToast('⚠️ Please enter your password.');
+        if (pwdInput) pwdInput.focus();
+        return;
+      }
+
+      const btn = document.getElementById('btnPasswordLogin');
+      const origText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Signing In... ⏳</span>';
+
+      try {
+        const resp = await fetch('<?php echo esc_url(rest_url('thehinduclub/v1/login-password')); ?>', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, password: password })
+        });
+        const data = await resp.json();
+
+        if (data.success && data.verified) {
+          const subData = {
+            email: email,
+            token: data.token,
+            name: data.profile.name || 'Member',
+            phone: data.profile.phone || '',
+            avatar: data.profile.avatar || 'avatar_1',
+            exam: data.profile.exam || 'UPSC & Competitive Exams',
+            verified: true,
+            verifiedAt: Date.now()
+          };
+          localStorage.setItem('thc_subscriber', JSON.stringify(subData));
+
+          // CLOSE MODAL IMMEDIATELY! UNLOCK SITE
+          closeAuthModal();
+          initSubscriberState();
+
+          showToast(`✓ Welcome back, ${subData.name.split(' ')[0]}! Portal unlocked.`);
+        } else {
+          showToast('⚠️ ' + (data.message || 'Login failed. Please check your credentials.'));
+        }
+      } catch (err) {
+        console.error('Password login error:', err);
+        showToast('⚠️ Network error during sign in.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origText;
+      }
     }
 
     async function requestOtpCode() {
@@ -705,25 +1249,31 @@
         const data = await resp.json();
 
         if (data.success && data.verified) {
-          showToast('✓ Welcome to The Hindu Club Member Vault!');
-          
-          // Save verified state to browser storage
-          const subData = {
-            email: currentPendingEmail,
-            verified: true,
-            token: data.token,
-            verifiedAt: Date.now()
-          };
-          localStorage.setItem('thc_subscriber', JSON.stringify(subData));
+          currentPendingToken = data.token;
 
-          // Update header
-          const userBtnLabel = document.getElementById('headerUserLabel');
-          if (userBtnLabel) userBtnLabel.innerText = '🟢 Member Vault';
+          if (data.has_profile && data.profile && data.profile.name) {
+            // Already has profile! Save and unlock immediately
+            const subData = {
+              email: currentPendingEmail,
+              token: data.token,
+              name: data.profile.name,
+              phone: data.profile.phone || '',
+              avatar: data.profile.avatar || 'avatar_1',
+              exam: data.profile.exam || 'UPSC & Competitive Exams',
+              verified: true,
+              verifiedAt: Date.now()
+            };
+            localStorage.setItem('thc_subscriber', JSON.stringify(subData));
 
-          // Show Vault Dashboard
-          document.getElementById('otpStep2Area').classList.add('hidden');
-          document.getElementById('otpVerifiedVaultArea').classList.remove('hidden');
-          document.getElementById('vaultUserEmailText').innerText = currentPendingEmail;
+            // Close modal immediately and unfreeze screen!
+            closeAuthModal();
+            initSubscriberState();
+            showToast(`✓ Welcome back, ${subData.name.split(' ')[0]}! Full portal unlocked.`);
+          } else {
+            // New user or incomplete profile: Take them to 10 Avatars Setup!
+            openProfileModal(false);
+            showToast('✓ Email verified! Please set up your candidate profile.');
+          }
         } else {
           showToast('⚠️ ' + (data.message || 'Invalid OTP code. Please check and re-enter.'));
         }
@@ -738,8 +1288,9 @@
 
     function logOutSubscriber() {
       localStorage.removeItem('thc_subscriber');
-      const userBtnLabel = document.getElementById('headerUserLabel');
-      if (userBtnLabel) userBtnLabel.innerText = 'Sign In';
+      const dropdown = document.getElementById('headerUserDropdown');
+      if (dropdown) dropdown.classList.add('hidden');
+      initSubscriberState();
       closeAuthModal();
       showToast('Signed out of Member Vault.');
     }
@@ -792,7 +1343,7 @@
       if (toast && msgEl) {
         msgEl.innerText = msg;
         toast.classList.remove('hidden');
-        setTimeout(() => toast.classList.add('hidden'), 4000);
+        setTimeout(() => toast.classList.add('hidden'), 4500);
       }
     }
   </script>
