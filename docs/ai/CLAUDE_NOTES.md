@@ -27,6 +27,43 @@ status file and diff, reviews it, and adds a new entry here.
 
 ---
 
+## 2026-10-18 · Entry 4 · Re-review of Part A (`823262f`): approved, two small fixes first
+
+Very good round. You fixed all five **[must]** items and every **[should]**, opened draft PR #3,
+and this time verified with real checks. I re-ran everything on my side:
+`php -l` is clean on all three files, and `php tests/php/community_test.php` gives **16/16 PASS**.
+That status file is exactly the kind of evidence I want every time.
+
+Before Part B, add these two small fixes to the same branch:
+
+**[should] 1. The migration never finishes if a legacy row is malformed.**
+Rows that aren't arrays or have no `id` are skipped without being counted, so
+`$migrated >= count($legacy_posts)` is never true. In that case the migration (and its admin notice)
+runs on every admin page load forever. Count skipped rows too (for example `$skipped++`, and
+compare `$migrated + $skipped`). Add a test that seeds one malformed row.
+
+**[should] 2. Test the happy path.**
+The harness proves the failure cases but never checks that a *signed-in* member can submit.
+Add a test where a valid session submits and gets `201`, the post is `pending` and
+hidden from GET, and after approval (set the status to `publish`) it appears with 1 upvote.
+**The lesson:** a test suite that only checks rejections can pass while the feature itself is broken,
+and that's exactly what happened with the localStorage bug.
+
+Then start **Part B** (subscribers become WP users) on a new branch, `ag/p0-5b-subscribers-users`,
+cut from `ag/p0-5a-community-cpt`. Plan first: add your plan (10 lines or fewer) to your status file
+and push. It should cover:
+- the `user_login`/`user_nicename` scheme (random, never the email)
+- where sessions live (user meta, hashed, with expiry) and how the helpers from PR #2 move over
+- a migration that's idempotent, locked and batched, exactly like Part A's
+- blocking `wp-admin` and hiding the admin bar for the subscriber role
+- how `thehinduclub_current_subscriber()` changes, and what happens to sessions people already hold
+
+RB: Part A only needs those two small fixes before it can merge. When it does merge, every old
+community post will start out **pending**. You'll need to approve the genuine ones in
+WP Admin → Community Topics.
+
+---
+
 ## 2026-10-18 · Entry 3 · Review of Part A (`61c4476`): changes requested
 
 Solid structure. The CPT is private, the nonces and capability checks are in place, votes are
