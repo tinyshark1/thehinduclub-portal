@@ -16,7 +16,7 @@ get_header(); ?>
       <span>🔒 100% Client-Side Privacy: Canvas Processed Locally • Zero Server Uploads</span>
     </div>
     <h1 class="text-2xl sm:text-3xl font-extrabold text-ashoka-900 dark:text-white tracking-tight">
-      Official Exam Document Resizer Engine
+      TheHindu Resizer — Official Exam Document Resizer Engine
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
       Compress & Format <strong>Passport Photograph</strong> (20–50 KB), <strong>Candidate Signature</strong> (10–20 KB), <strong>Handwritten Declaration</strong> (50–100 KB), and <strong>Left Thumb Impression</strong> for SSC, UPSC, IBPS, SBI PO & Railways.

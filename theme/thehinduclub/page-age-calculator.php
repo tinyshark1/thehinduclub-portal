@@ -119,7 +119,7 @@ get_header(); ?>
 
     <div class="text-center mb-6">
         <h1 class="text-2xl sm:text-3xl font-extrabold text-ashoka-900 dark:text-white tracking-tight">
-            🧮 Government Exam Age Calculator & Reckoner
+            🧮 TheHindu Age Reckoner — Exam Eligibility & Age Calculator
         </h1>
         <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
             Check your exact eligibility with category-wise age relaxation for SSC, UPSC, Banking & Railways.

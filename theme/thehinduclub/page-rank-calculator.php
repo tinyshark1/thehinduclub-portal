@@ -2,14 +2,14 @@
 /**
  * Template Name: SSC & Exam Score, Shift Normalizer & Rank Predictor
  *
- * Corresponds to ExamRanks / Score & Rank Calculator
+ * TheHindu Ranks: Score, Shift Normalizer & Rank Predictor
  * Implements the official SSC Gazette Normalization Formula:
  * M_ij_hat = ((M_t_g_bar - M_q_g) / (M_ti_bar - M_iq)) * (M_ij - M_iq) + M_q_g
  * Provides Section-wise marks calculation, shift difficulty adjustment, All India Rank (AIR),
  * Category rank estimation (UR/OBC/EWS/SC/ST), cutoff confidence meter, and printable scorecard.
  *
  * @package TheHinduClub
- * @version 1.0.8
+ * @version 1.0.9
  */
 
 get_header(); ?>
@@ -22,7 +22,7 @@ get_header(); ?>
       <span>🔝 Free Digital Platform: 100% Client-Side Score, Shift Normalizer & Rank Predictor</span>
     </div>
     <h1 class="text-3xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-      SSC & Competitive Exam Score, Shift Normalizer & Rank Calculator
+      TheHindu Ranks — Score, Shift Normalizer & Rank Predictor
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
       Accurately calculate your <strong>raw score, negative penalty, shift-normalized marks</strong> using the official SSC mathematical percentile formula, and estimate your <strong>All India Rank (AIR)</strong> and <strong>Category Rank</strong> (UR, EWS, OBC, SC, ST) with cutoff qualification probability. 100% free, zero ads, no login required.

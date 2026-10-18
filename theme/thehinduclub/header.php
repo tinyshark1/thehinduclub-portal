@@ -288,7 +288,7 @@
         </button>
 
         <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hidden sm:inline-flex items-center gap-1.5 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-transparent dark:border-night-border px-3 py-2 rounded-lg text-xs font-bold transition">
-          <span>🚀 8 Digital Platforms</span>
+          <span>🚀 TheHindu Suite (9 Platforms)</span>
         </a>
 
         <!-- ASPIRANT ACCOUNT & PROFILE CHIP -->
@@ -368,21 +368,21 @@
         <span class="text-slate-300 dark:text-slate-700">/</span>
         <a href="<?php echo esc_url(home_url('/other-exams/')); ?>" class="px-2.5 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 text-amber-700 dark:text-amber-400 font-bold transition">🚆 Railways Hub</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-sky-400 text-sky-700 dark:text-sky-400 font-bold transition">📷 Photo Resizer</a>
+        <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-sky-400 text-sky-700 dark:text-sky-400 font-bold transition">📷 TheHindu Resizer</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-emerald-400 text-emerald-700 dark:text-emerald-400 font-bold transition">⌨️ 22 Typing Tests & AI Evaluator</a>
+        <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-emerald-400 text-emerald-700 dark:text-emerald-400 font-bold transition">⌨️ TheHindu Typing (22 Tests)</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-officer-green text-officer-green dark:text-emerald-400 font-bold transition">🔝 Score & Rank Predictor</a>
+        <a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-officer-green text-officer-green dark:text-emerald-400 font-bold transition">🔝 TheHindu Ranks</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-sky-400 text-sky-700 dark:text-sky-400 font-bold transition">💻 CPT & Computer Test</a>
+        <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-sky-400 text-sky-700 dark:text-sky-400 font-bold transition">💻 TheHindu CPT</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-amber-400 text-amber-700 dark:text-amber-400 font-bold transition">📊 Mock Analyzer</a>
+        <a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-amber-400 text-amber-700 dark:text-amber-400 font-bold transition">📊 TheHindu Mocks</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-slate-300 text-slate-700 dark:text-slate-300 font-bold transition">🛠️ Exam PC Tester</a>
+        <a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-slate-300 text-slate-700 dark:text-slate-300 font-bold transition">🛠️ TheHindu Diagnostics</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-amber-400 text-amber-700 dark:text-amber-400 font-bold transition">🎂 Age Reckoner</a>
+        <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-amber-400 text-amber-700 dark:text-amber-400 font-bold transition">🎂 TheHindu Age Reckoner</a>
         <span class="text-slate-300 dark:text-slate-700">/</span>
-        <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-indigo-400 text-indigo-700 dark:text-indigo-400 font-bold transition">🛠️ All Platforms Hub</a>
+        <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="px-3 py-1.5 rounded-md hover:bg-white dark:hover:bg-night-850 hover:text-ashoka-800 dark:hover:text-indigo-400 text-indigo-700 dark:text-indigo-400 font-bold transition">🛠️ TheHindu Suite Hub</a>
       </div>
     </nav>
   </header>

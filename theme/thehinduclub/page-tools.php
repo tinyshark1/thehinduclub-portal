@@ -21,27 +21,27 @@ get_header(); ?>
       <span>🚀 Complete Aspirant Digital Suite • 100% Free Forever • Zero Server Uploads</span>
     </div>
     <h1 class="text-3xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-      Official Aspirant Digital Platforms & Utility Directory
+      Official TheHindu Digital Platforms & Utility Directory
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
       High-precision, ad-free, sovereign tools designed specifically for Indian competitive examination candidates (SSC CGL/CHSL, UPSC Civil Services, IBPS/SBI PO, and Railways). No subscriptions, no paywalls, zero data tracking.
     </p>
   </section>
 
-  <!-- 8 PRIMARY DIGITAL PLATFORMS GRID -->
+  <!-- 9 PRIMARY THEHINDU DIGITAL PLATFORMS GRID -->
   <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-    <!-- PLATFORM 1: SCORE & RANK CALCULATOR (ExamRanks) -->
+    <!-- PLATFORM 1: THEHINDU RANKS -->
     <div class="bg-white dark:bg-night-900 rounded-2xl border border-slate-200 dark:border-night-border p-6 shadow-sm flex flex-col justify-between hover:border-officer-green/50 hover:shadow-md transition">
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <span class="text-3xl">🔝</span>
           <span class="text-[10px] font-mono font-bold uppercase bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded">
-            ExamRanks Equivalent
+            TheHindu Ranks
           </span>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">Score, Normalizer & Rank Predictor</h2>
+          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">TheHindu Score, Normalizer & Rank Predictor</h2>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
             Mathematical shift normalization engine using official SSC Gazette formulas. Calculates positive score, negative marks, shift difficulty bonus, All India Rank (AIR), and category rank (UR/OBC/EWS/SC/ST).
           </p>
@@ -56,22 +56,22 @@ get_header(); ?>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
         <a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" class="block w-full text-center bg-officer-green hover:bg-officer-emerald text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
-          Calculate Score & Rank →
+          Calculate on TheHindu Ranks →
         </a>
       </div>
     </div>
 
-    <!-- PLATFORM 2: COMPUTER PROFICIENCY & CPT (Ez Computer) -->
+    <!-- PLATFORM 2: THEHINDU CPT -->
     <div class="bg-white dark:bg-night-900 rounded-2xl border border-slate-200 dark:border-night-border p-6 shadow-sm flex flex-col justify-between hover:border-sky-500/50 hover:shadow-md transition">
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <span class="text-3xl">💻</span>
           <span class="text-[10px] font-mono font-bold uppercase bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800 px-2 py-0.5 rounded">
-            Ez Computer Equivalent
+            TheHindu CPT
           </span>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">Computer Knowledge & CPT Simulator</h2>
+          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">TheHindu Computer Knowledge & CPT Simulator</h2>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
             SSC CGL/CHSL Tier-II Section-III Module-I mandatory qualifying simulator. 20 Questions, 60 Marks, 15 Minutes timed countdown with official TCS iON question palette and 18/60 cutoff assessment.
           </p>
@@ -86,24 +86,24 @@ get_header(); ?>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
         <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" class="block w-full text-center bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
-          Launch 15-Min CPT Exam →
+          Launch 15-Min TheHindu CPT →
         </a>
       </div>
     </div>
 
-    <!-- PLATFORM 3: 22-TEST TYPING SIMULATOR (EzTyping) -->
+    <!-- PLATFORM 3: THEHINDU TYPING -->
     <div class="bg-white dark:bg-night-900 rounded-2xl border border-slate-200 dark:border-night-border p-6 shadow-sm flex flex-col justify-between hover:border-emerald-500/50 hover:shadow-md transition">
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <span class="text-3xl">⌨️</span>
           <span class="text-[10px] font-mono font-bold uppercase bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded">
-            EzTyping Equivalent
+            TheHindu Typing
           </span>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">Multi-Exam Typing Simulator (22 Tests)</h2>
+          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">TheHindu Multi-Exam Typing Simulator (22 Tests)</h2>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-            Benchmarked against rkcnawada & TCS iON: 22 real exam tests for SSC CGL Tier-II (2000 Strokes), IBPS/SBI PO Mains Descriptive, Railways RRB CBSTT (10x penalty rule), and High Courts.
+            Engineered to official TCS iON exam standards: 22 real commission tests for SSC CGL Tier-II (2000 Strokes), IBPS/SBI PO Mains Descriptive, Railways RRB CBSTT (10x penalty rule), and High Courts.
           </p>
         </div>
         <ul class="text-xs text-slate-500 dark:text-slate-400 space-y-1.5 font-mono">
@@ -116,22 +116,22 @@ get_header(); ?>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
         <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="block w-full text-center bg-ashoka-800 hover:bg-ashoka-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
-          Start Typing Test →
+          Start TheHindu Typing →
         </a>
       </div>
     </div>
 
-    <!-- PLATFORM 4: AI DESCRIPTIVE EXAM EVALUATOR (EzMocks) -->
+    <!-- PLATFORM 4: THEHINDU EVALUATOR -->
     <div class="bg-white dark:bg-night-900 rounded-2xl border border-slate-200 dark:border-night-border p-6 shadow-sm flex flex-col justify-between hover:border-purple-500/50 hover:shadow-md transition">
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <span class="text-3xl">📝</span>
           <span class="text-[10px] font-mono font-bold uppercase bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-400 border border-purple-200 dark:border-purple-800 px-2 py-0.5 rounded">
-            EzMocks Equivalent
+            TheHindu Evaluator
           </span>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">AI Descriptive Exam Evaluator</h2>
+          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">TheHindu AI Descriptive Exam Evaluator</h2>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
             Automated heuristic AI evaluation for banking and civil services essays and formal letters. Evaluates structure, vocabulary density, formal transitions, word count compliance, and provides 25-mark scoring.
           </p>
@@ -146,24 +146,24 @@ get_header(); ?>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
         <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="block w-full text-center bg-purple-700 hover:bg-purple-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
-          Open AI Evaluator Console →
+          Open TheHindu Evaluator Console →
         </a>
       </div>
     </div>
 
-    <!-- PLATFORM 5: MOCK TEST PERFORMANCE ANALYZER (MockWise) -->
+    <!-- PLATFORM 5: THEHINDU MOCKS -->
     <div class="bg-white dark:bg-night-900 rounded-2xl border border-slate-200 dark:border-night-border p-6 shadow-sm flex flex-col justify-between hover:border-amber-500/50 hover:shadow-md transition">
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <span class="text-3xl">📊</span>
           <span class="text-[10px] font-mono font-bold uppercase bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
-            MockWise Equivalent
+            TheHindu Mocks
           </span>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">Mock Test Performance & Accuracy Tracker</h2>
+          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">TheHindu Mock Test Performance & Accuracy Tracker</h2>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-            Multi-platform analytics for Testbook, Oliveboard, and Adda247 mocks. Uncovers your negative mark leakage, speed vs accuracy balance, weakest subject, and logs history in device memory.
+            Comprehensive analytics for full-length test series and competitive mocks. Uncovers your negative mark leakage, speed vs accuracy balance, weakest subject, and logs history in device memory.
           </p>
         </div>
         <ul class="text-xs text-slate-500 dark:text-slate-400 space-y-1.5 font-mono">
@@ -176,22 +176,22 @@ get_header(); ?>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
         <a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" class="block w-full text-center bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
-          Track Mock Performance →
+          Track on TheHindu Mocks →
         </a>
       </div>
     </div>
 
-    <!-- PLATFORM 6: EXAM PC & KEYBOARD LATENCY TESTER (DiskMitra) -->
+    <!-- PLATFORM 6: THEHINDU DIAGNOSTICS -->
     <div class="bg-white dark:bg-night-900 rounded-2xl border border-slate-200 dark:border-night-border p-6 shadow-sm flex flex-col justify-between hover:border-slate-500/50 hover:shadow-md transition">
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <span class="text-3xl">🛠️</span>
           <span class="text-[10px] font-mono font-bold uppercase bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-night-border px-2 py-0.5 rounded">
-            DiskMitra Equivalent
+            TheHindu Diagnostics
           </span>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">Aspirant PC Diagnostics & Keyboard Tester</h2>
+          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">TheHindu Aspirant PC Diagnostics & Keyboard Tester</h2>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
             Test keyboard switch latency in milliseconds, detect key repeat lag, check TCS iON screen resolution compliance, and follow official Windows guides to disable sticky keys before real tests.
           </p>
@@ -206,22 +206,22 @@ get_header(); ?>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
         <a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" class="block w-full text-center bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
-          Test Exam PC & Keyboard →
+          Test on TheHindu Diagnostics →
         </a>
       </div>
     </div>
 
-    <!-- PLATFORM 7: PHOTO, SIGNATURE & DECLARATION RESIZER -->
+    <!-- PLATFORM 7: THEHINDU RESIZER -->
     <div class="bg-white dark:bg-night-900 rounded-2xl border border-slate-200 dark:border-night-border p-6 shadow-sm flex flex-col justify-between hover:border-sky-500/50 hover:shadow-md transition">
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <span class="text-3xl">📷</span>
           <span class="text-[10px] font-mono font-bold uppercase bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-800 px-2 py-0.5 rounded">
-            HTML5 Canvas 4-in-1
+            TheHindu Resizer
           </span>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">Exam Document Resizer Studio</h2>
+          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">TheHindu Exam Document Resizer Studio</h2>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
             Compress passport photos to 20–50 KB, signatures to 10–20 KB, and handwritten declarations to 50–100 KB. Features live Date-of-Photo (DOP) stamp overlay and white background converter for UPSC, RRB, SSC & Banking.
           </p>
@@ -236,22 +236,22 @@ get_header(); ?>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
         <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="block w-full text-center bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
-          Open Photo Resizer Studio →
+          Resize on TheHindu Resizer →
         </a>
       </div>
     </div>
 
-    <!-- PLATFORM 8: EXAM AGE & CUTOFF RECKONER -->
+    <!-- PLATFORM 8: THEHINDU AGE RECKONER -->
     <div class="bg-white dark:bg-night-900 rounded-2xl border border-slate-200 dark:border-night-border p-6 shadow-sm flex flex-col justify-between hover:border-amber-500/50 hover:shadow-md transition">
       <div class="space-y-4">
         <div class="flex items-center justify-between">
           <span class="text-3xl">🎂</span>
           <span class="text-[10px] font-mono font-bold uppercase bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded">
-            Cutoff Reckoner
+            TheHindu Age Reckoner
           </span>
         </div>
         <div>
-          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">Exam Age Eligibility Reckoner</h2>
+          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">TheHindu Exam Age Eligibility Reckoner</h2>
           <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
             Reckon your exact age down to the day as of statutory commission cut-off dates (01-08-2026 for UPSC, 01-01-2026 for SSC). Computes OBC (+3y), SC/ST (+5y), PwBD, and ESM reservation relaxations.
           </p>
@@ -266,7 +266,37 @@ get_header(); ?>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
         <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="block w-full text-center bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
-          Calculate Age Eligibility →
+          Reckon on TheHindu Age Reckoner →
+        </a>
+      </div>
+    </div>
+
+    <!-- PLATFORM 9: THEHINDU COMMUNITY -->
+    <div class="bg-white dark:bg-night-900 rounded-2xl border border-slate-200 dark:border-night-border p-6 shadow-sm flex flex-col justify-between hover:border-emerald-500/50 hover:shadow-md transition">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-3xl">💬</span>
+          <span class="text-[10px] font-mono font-bold uppercase bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded">
+            TheHindu Community
+          </span>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-ashoka-900 dark:text-white">TheHindu Aspirant Forum & Request Board</h2>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+            Sovereign community where civil service aspirants request custom study PDFs, discuss daily editorial breakdowns, share typing benchmarks, and collaborate with verified candidates across India.
+          </p>
+        </div>
+        <ul class="text-xs text-slate-500 dark:text-slate-400 space-y-1.5 font-mono">
+          <li>✓ Study Notes & PDF Request Desk</li>
+          <li>✓ Daily Hindu Editorial Mains Debates</li>
+          <li>✓ Upvoting & Official Desk Responses</li>
+          <li>✓ Strict Decorum & Profanity Filter</li>
+        </ul>
+      </div>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
+        <a href="<?php echo esc_url(home_url('/community/')); ?>" class="block w-full text-center bg-officer-green hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
+          Enter TheHindu Community →
         </a>
       </div>
     </div>

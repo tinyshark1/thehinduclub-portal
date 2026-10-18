@@ -2,11 +2,11 @@
 /**
  * Template Name: Multi-Exam Descriptive & Typing Test Portal (20+ Tests)
  *
- * Benchmark: rkcnawada.online + TCS iON government exam pattern
+ * TheHindu Typing: Official TCS iON pattern government exam typing & descriptive simulator
  * Covers: SSC CGL/CHSL DEST, IBPS/SBI PO Mains Descriptive, Railways RRB CBSTT, High Court & State Exams.
  *
  * @package TheHinduClub
- * @version 1.0.7
+ * @version 1.0.9
  */
 
 get_header(); ?>
@@ -19,7 +19,7 @@ get_header(); ?>
       <span>⌨️ Official Government Exam Typing & Descriptive Engine • 22 Verified Tests</span>
     </div>
     <h1 class="text-2xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-      Multi-Exam Typing & Descriptive Writing Simulator
+      TheHindu Typing — Multi-Exam Typing & Descriptive Writing Simulator
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
       Practice authentic <strong>SSC CGL & CHSL DEST</strong> (2000 Keystrokes), <strong>Banking & Insurance Mains</strong> (IBPS/SBI PO Essay & Letter), <strong>Railways RRB CBSTT</strong> (10-min 30 WPM with 10x penalty rule), and <strong>High Court</strong> typing tests with official evaluation formulas.

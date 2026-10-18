@@ -2,14 +2,15 @@
 /**
  * Template Name: SSC Computer Knowledge & CPT Simulator (CKT Qualifying Test)
  *
- * Corresponds to Ez Computer / Computer Proficiency Tests (CPT)
+ * TheHindu CPT: Computer Proficiency & Knowledge Exam Simulator
+ *
  * Implements official SSC CGL & CHSL Tier-II Section-III Module-I standards:
  * 20 Questions, 60 Marks, 15 Minutes, +3 / -1 negative marking.
  * Includes official TCS iON exam layout, authentic question bank, instant qualifying status (UR 18/60 cutoff),
  * and chapter-wise rapid revision notes.
  *
  * @package TheHinduClub
- * @version 1.0.8
+ * @version 1.0.9
  */
 
 get_header(); ?>
@@ -22,7 +23,7 @@ get_header(); ?>
       <span>💻 Free Digital Platform: 100% Client-Side SSC Computer Knowledge Test (CKT) & CPT Simulator</span>
     </div>
     <h1 class="text-2xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-      SSC CGL & CHSL Computer Proficiency & CKT Exam Simulator
+      TheHindu CPT — SSC Computer Proficiency & CKT Exam Simulator
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
       In SSC CGL Tier-II, <strong>Computer Knowledge is MANDATORY QUALIFYING</strong> (20 Questions • 60 Marks • 15 Minutes • -1 Negative Marking). Candidates scoring 320+ marks get disqualified if they fail the 18-mark UR computer cutoff! Practice authentic TCS iON mock sets and revise high-yield computer shortcuts for free.

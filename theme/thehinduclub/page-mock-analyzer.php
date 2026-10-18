@@ -2,12 +2,13 @@
 /**
  * Template Name: Mock Test Performance & Negative Marking Leakage Tracker
  *
- * Corresponds to MockWise / Multi-Platform Mock Analytics
+ * TheHindu Mocks: Performance & Negative Marking Leakage Tracker
+ *
  * Calculates negative mark leakage, speed-accuracy efficiency matrix,
  * subject-wise ROI, exam readiness index, and stores unlimited mock history in browser LocalStorage.
  *
  * @package TheHinduClub
- * @version 1.0.8
+ * @version 1.0.9
  */
 
 get_header(); ?>
@@ -20,10 +21,10 @@ get_header(); ?>
       <span>📊 Free Digital Platform: 100% Client-Side Multi-Platform Mock Analytics & Accuracy Tracker</span>
     </div>
     <h1 class="text-3xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-      Mock Test Performance & Negative Marking Leakage Analyzer
+      TheHindu Mocks — Performance & Negative Marking Leakage Analyzer
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
-      Analyze mock tests taken on <strong>Testbook, Oliveboard, Adda247, or Coaching Mocks</strong>. Uncover your exact <strong>Negative Mark Leakage</strong>, diagnose your <strong>Speed vs Accuracy Balance</strong>, track historical progress, and predict exam readiness. 100% private, client-side persistence, zero fees.
+      Analyze mock tests taken across <strong>All Full-Length Mocks & Test Series</strong>. Uncover your exact <strong>Negative Mark Leakage</strong>, diagnose your <strong>Speed vs Accuracy Balance</strong>, track historical progress, and predict exam readiness. 100% private, client-side persistence, zero fees.
     </p>
   </section>
 
@@ -59,7 +60,7 @@ get_header(); ?>
 
         <div>
           <label class="block font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">Mock Platform:</label>
-          <input type="text" id="mockPlatform" value="Testbook Mock 04" placeholder="e.g. Oliveboard Live #3" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-night-border bg-slate-50 dark:bg-night-850 font-bold outline-none">
+          <input type="text" id="mockPlatform" value="TheHindu Full Mock 04" placeholder="e.g. Full-Length Mock #3" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-night-border bg-slate-50 dark:bg-night-850 font-bold outline-none">
         </div>
 
         <div>

@@ -20,7 +20,7 @@ get_header(); ?>
       <span>💬 Sovereign Aspirant Forum • Moderated Community • 100% Free</span>
     </div>
     <h1 class="text-3xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-      Aspirant Community & Study Request Board
+      TheHindu Community — Aspirant Discussion & Request Board
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
       Request custom study PDFs, discuss daily <em>The Hindu</em> editorial frameworks, share typing test benchmarks, and collaborate with verified civil service aspirants across India. Zero spam, strictly moderated.

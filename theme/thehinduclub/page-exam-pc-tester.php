@@ -2,12 +2,13 @@
 /**
  * Template Name: Aspirant Exam PC Diagnostics & Keyboard Latency Benchmark
  *
- * Corresponds to DiskMitra / Exam PC Maintenance Tools
+ * TheHindu Diagnostics: Aspirant Exam PC Maintenance & Latency Benchmark
+ *
  * Provides Keyboard latency & chatter test, TCS iON screen resolution verifier,
  * and essential Windows performance commands for competitive exam aspirants.
  *
  * @package TheHinduClub
- * @version 1.0.8
+ * @version 1.0.9
  */
 
 get_header(); ?>
@@ -20,7 +21,7 @@ get_header(); ?>
       <span>🛠️ Free Digital Platform: 100% Client-Side Aspirant Exam PC Diagnostics & Typing Latency Benchmark</span>
     </div>
     <h1 class="text-3xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-      Aspirant Exam PC Diagnostics & Keyboard Latency Tester
+      TheHindu Diagnostics — Aspirant Exam PC & Keyboard Latency Tester
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
       Ensure your computer is 100% ready for <strong>TCS iON Examination Consoles & SSC Typing Tests</strong>. Benchmark your keyboard input latency in milliseconds, verify screen resolution compliance, and follow official Windows optimization tweaks to disable sticky keys and avoid exam hall penalties.
