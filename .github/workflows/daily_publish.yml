@@ -115,14 +115,28 @@ jobs:
         run: |
           # Check if this is a scheduled run or manual
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            HOUR=$(date -u +%H)
-            if [ "$HOUR" = "01" ]; then
-              echo "post_type=current_affairs" >> $GITHUB_OUTPUT
-            elif [ "$HOUR" = "02" ]; then
-              echo "post_type=editorial" >> $GITHUB_OUTPUT
-            else
-              echo "post_type=jobs" >> $GITHUB_OUTPUT
-            fi
+            case "${{ github.event.schedule }}" in
+              "30 1 * * *")
+                echo "post_type=current_affairs" >> $GITHUB_OUTPUT
+                ;;
+              "30 2 * * *")
+                echo "post_type=editorial" >> $GITHUB_OUTPUT
+                ;;
+              "30 5 * * *")
+                echo "post_type=jobs" >> $GITHUB_OUTPUT
+                ;;
+              *)
+                # Fallback to hour window if schedule string is unmatched
+                HOUR=$(date -u +%H)
+                if [ "$HOUR" = "01" ]; then
+                  echo "post_type=current_affairs" >> $GITHUB_OUTPUT
+                elif [ "$HOUR" = "02" ] || [ "$HOUR" = "03" ] || [ "$HOUR" = "04" ]; then
+                  echo "post_type=editorial" >> $GITHUB_OUTPUT
+                else
+                  echo "post_type=jobs" >> $GITHUB_OUTPUT
+                fi
+                ;;
+            esac
           elif [ -n "${{ github.event.inputs.post_type }}" ]; then
             echo "post_type=${{ github.event.inputs.post_type }}" >> $GITHUB_OUTPUT
           else

@@ -27,9 +27,37 @@ get_header(); ?>
     </div>
   </section>
 
+  <!-- Interactive Stream Feedback & Quick Commission Gateway -->
+  <div id="streamFeedbackBanner" class="hidden p-3.5 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+    <div class="flex items-center gap-2.5">
+      <span class="text-xl" id="streamFeedbackIcon">🏛️</span>
+      <div>
+        <strong class="text-slate-900 dark:text-white block" id="streamFeedbackTitle">Stream Filter Applied</strong>
+        <span class="text-slate-600 dark:text-slate-400 text-[11px]" id="streamFeedbackDesc">Syllabus, editorial analysis & model answers prioritized.</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="<?php echo esc_url(home_url('/upsc-exams/')); ?>" id="streamHubLink" class="bg-ashoka-800 hover:bg-ashoka-700 text-white px-3 py-1.5 rounded-lg font-bold font-mono text-xs transition">
+        Open Commission Hub &rarr;
+      </a>
+      <button onclick="switchExamMode('all')" class="text-slate-500 hover:text-slate-800 dark:hover:text-white font-mono text-[11px] underline">
+        Reset
+      </button>
+    </div>
+  </div>
+
   <!-- ========================================================================
        2. POLISHED LIVE BREAKING TICKER (SMOOTH CONTINUOUS MARQUEE)
        ======================================================================== -->
+  <?php 
+  $thc_telemetry = function_exists('thehinduclub_get_live_telemetry') ? thehinduclub_get_live_telemetry() : array(
+      'upsc_year'        => 2027,
+      'upsc_days'        => 215,
+      'ssc_title'        => 'SSC CGL Tier-2',
+      'ssc_days'         => 59,
+      'vacancies_format' => '122,001'
+  );
+  ?>
   <div class="ticker-container" id="breakingTicker">
     <div class="ticker-pulse-badge">
       <span class="ticker-pulse-dot"></span>
@@ -39,23 +67,23 @@ get_header(); ?>
     <div class="ticker-marquee-wrapper">
       <div class="ticker-track">
         <span class="ticker-item">
-          <span>🚨 SSC CGL Tier-1 2026:</span> 14,500+ Vacancies Announced • Photo upload requires exact 20–50 KB (Use Resizer below)
+          <span>🚨 <?php echo esc_html($thc_telemetry['ssc_title']); ?>:</span> In <?php echo esc_html($thc_telemetry['ssc_days']); ?> Days • Photo upload requires exact 20–50 KB (Use Resizer below)
         </span>
         <span class="ticker-item">
-          <span>⏱️ UPSC CSE 2026:</span> 228 Days to Prelims • GS Paper I-IV Daily Editorial Breakdown Active
+          <span>⏱️ UPSC CSE <?php echo esc_html($thc_telemetry['upsc_year']); ?>:</span> <?php echo esc_html($thc_telemetry['upsc_days']); ?> Days to Prelims • GS Paper I-IV Daily Editorial Breakdown Active
         </span>
         <span class="ticker-item">
-          <span>🟢 16th Finance Commission:</span> Article 270 devolution formula analysis published with model answer
+          <span>🟢 Active Central Vacancies:</span> <?php echo esc_html($thc_telemetry['vacancies_format']); ?> Verified Posts Open across UPSC, SSC &amp; Banking
         </span>
         <span class="ticker-item">
           <span>💼 SBI PO 2026:</span> 2,000 Scale-I Officer registrations open till 25 Oct
         </span>
         <!-- Duplicate loop for seamless infinite marquee -->
         <span class="ticker-item">
-          <span>🚨 SSC CGL Tier-1 2026:</span> 14,500+ Vacancies Announced • Photo upload requires exact 20–50 KB (Use Resizer below)
+          <span>🚨 <?php echo esc_html($thc_telemetry['ssc_title']); ?>:</span> In <?php echo esc_html($thc_telemetry['ssc_days']); ?> Days • Photo upload requires exact 20–50 KB (Use Resizer below)
         </span>
         <span class="ticker-item">
-          <span>⏱️ UPSC CSE 2026:</span> 228 Days to Prelims • GS Paper I-IV Daily Editorial Breakdown Active
+          <span>⏱️ UPSC CSE <?php echo esc_html($thc_telemetry['upsc_year']); ?>:</span> <?php echo esc_html($thc_telemetry['upsc_days']); ?> Days to Prelims • GS Paper I-IV Daily Editorial Breakdown Active
         </span>
       </div>
     </div>
@@ -179,15 +207,17 @@ get_header(); ?>
       endif; ?>
 
       <!-- ====================================================================
-           4. THE 3 FREE ESSENTIAL TOOLS DOCK (INTERACTIVE EMBEDS)
+           4. THEHINDU SUITE: 8 FREE DIGITAL PLATFORMS DOCK
            ==================================================================== -->
       <section class="tools-dock-section" id="tools-suite">
         <div class="dock-header">
           <div>
-            <span class="text-[11px] font-mono uppercase tracking-wider text-officer-green dark:text-emerald-400 font-bold">100% Client-Side • Zero Server Uploads</span>
-            <h2 class="text-lg font-bold text-ashoka-800 dark:text-white">Essential Aspirant Utilities Dock</h2>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-officer-green dark:text-emerald-400 font-bold">100% Client-Side • 8 Professional Exam Platforms • Zero Server Uploads</span>
+            <h2 class="text-lg font-bold text-ashoka-800 dark:text-white">TheHindu Suite — 8 Aspirant Digital Utilities</h2>
           </div>
-          <span class="text-xs font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">⚡ Instant Processing in Your Browser</span>
+          <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="text-xs font-bold text-officer-green dark:text-emerald-400 hover:underline">
+            All 8 Platforms Directory →
+          </a>
         </div>
 
         <div class="grid-tools-3col">
@@ -283,6 +313,63 @@ get_header(); ?>
           </div>
 
         </div>
+
+        <!-- Remaining 5 Specialized Platforms in TheHindu Suite -->
+        <div class="mt-5 pt-4 border-t border-slate-200 dark:border-night-border">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-300 font-mono uppercase tracking-wider flex items-center gap-1.5">
+              <span>🚀</span> <span>Specialized Platforms in TheHindu Suite</span>
+            </span>
+            <span class="text-[11px] font-mono text-slate-400">Total: 8 Digital Platforms</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs font-mono">
+            <a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" class="p-3 rounded-xl bg-slate-50 dark:bg-night-850 border border-slate-200 dark:border-night-border hover:border-emerald-500 transition flex flex-col justify-between group shadow-xs">
+              <div>
+                <span class="text-xl">🔝</span>
+                <div class="font-bold text-slate-900 dark:text-white mt-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400">TheHindu Ranks</div>
+                <div class="text-[10px] text-slate-500 font-sans mt-0.5">Shift Normalizer & AIR</div>
+              </div>
+              <span class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-2">Calculate →</span>
+            </a>
+
+            <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" class="p-3 rounded-xl bg-slate-50 dark:bg-night-850 border border-slate-200 dark:border-night-border hover:border-sky-500 transition flex flex-col justify-between group shadow-xs">
+              <div>
+                <span class="text-xl">💻</span>
+                <div class="font-bold text-slate-900 dark:text-white mt-1 group-hover:text-sky-600 dark:group-hover:text-sky-400">TheHindu CPT</div>
+                <div class="text-[10px] text-slate-500 font-sans mt-0.5">15-Min Module-I Test</div>
+              </div>
+              <span class="text-[11px] text-sky-600 dark:text-sky-400 font-bold mt-2">Launch CPT →</span>
+            </a>
+
+            <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="p-3 rounded-xl bg-slate-50 dark:bg-night-850 border border-slate-200 dark:border-night-border hover:border-purple-500 transition flex flex-col justify-between group shadow-xs">
+              <div>
+                <span class="text-xl">📝</span>
+                <div class="font-bold text-slate-900 dark:text-white mt-1 group-hover:text-purple-600 dark:group-hover:text-purple-400">TheHindu Evaluator</div>
+                <div class="text-[10px] text-slate-500 font-sans mt-0.5">AI Essay & Letter Rubric</div>
+              </div>
+              <span class="text-[11px] text-purple-600 dark:text-purple-400 font-bold mt-2">Evaluate →</span>
+            </a>
+
+            <a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" class="p-3 rounded-xl bg-slate-50 dark:bg-night-850 border border-slate-200 dark:border-night-border hover:border-amber-500 transition flex flex-col justify-between group shadow-xs">
+              <div>
+                <span class="text-xl">📊</span>
+                <div class="font-bold text-slate-900 dark:text-white mt-1 group-hover:text-amber-600 dark:group-hover:text-amber-400">TheHindu Mocks</div>
+                <div class="text-[10px] text-slate-500 font-sans mt-0.5">Negative Mark Audit</div>
+              </div>
+              <span class="text-[11px] text-amber-600 dark:text-amber-400 font-bold mt-2">Analyze →</span>
+            </a>
+
+            <a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" class="p-3 rounded-xl bg-slate-50 dark:bg-night-850 border border-slate-200 dark:border-night-border hover:border-slate-500 transition flex flex-col justify-between group shadow-xs">
+              <div>
+                <span class="text-xl">🛠️</span>
+                <div class="font-bold text-slate-900 dark:text-white mt-1 group-hover:text-slate-700 dark:group-hover:text-slate-200">TheHindu Diagnostics</div>
+                <div class="text-[10px] text-slate-500 font-sans mt-0.5">Keyboard Latency Test</div>
+              </div>
+              <span class="text-[11px] text-slate-600 dark:text-slate-300 font-bold mt-2">Benchmark →</span>
+            </a>
+          </div>
+        </div>
       </section>
 
     </section>
@@ -372,6 +459,28 @@ get_header(); ?>
           <p class="text-xs text-emerald-100">Compiled editorial breakdowns, PIB facts & 15 solved Prelims MCQs.</p>
           <a href="<?php echo esc_url(home_url('/telegram/')); ?>" class="block w-full bg-white text-officer-green hover:bg-slate-50 text-center py-2 rounded-lg text-xs font-bold transition shadow">
             Download Free PDF via Telegram →
+          </a>
+        </div>
+      </div>
+
+      <!-- TESTBOOK PASS PRO OFFICIAL PARTNER AD WIDGET -->
+      <div class="space-y-3" id="testbook-partner-widget">
+        <div class="bg-gradient-to-br from-[#1E1B4B] via-[#312E81] to-[#4338CA] text-white rounded-xl p-4 shadow-sm space-y-3 border border-indigo-400/30 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="inline-flex items-center bg-white px-2 py-0.5 rounded shadow-sm">
+              <img src="<?php echo function_exists('thehinduclub_testbook_logo_data_uri') ? esc_attr(thehinduclub_testbook_logo_data_uri()) : ''; ?>" alt="Testbook Pass" class="h-4 sm:h-5 w-auto object-contain block" loading="lazy" />
+            </div>
+            <span class="bg-amber-400 text-slate-950 font-extrabold px-1.5 py-0.5 rounded text-[10px] font-mono">EXTRA 10% OFF</span>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-xs sm:text-sm font-bold text-white leading-snug">50,000+ TCS iON Mock Tests &amp; PYQs</h3>
+            <p class="text-[11px] text-indigo-100 leading-snug">Official pattern test series for SSC CGL, RRB NTPC, Banking &amp; UPSC Prelims.</p>
+          </div>
+          <div class="p-1.5 bg-white/10 rounded-lg text-center font-mono text-[11px]">
+            <span class="text-indigo-200">Coupon: </span><strong class="text-amber-300 font-extrabold">P39A74</strong>
+          </div>
+          <a href="https://testbook.com/invite/P39A74" target="_blank" rel="nofollow sponsored" class="block w-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 text-slate-950 text-center py-2 rounded-lg text-xs font-bold transition shadow">
+            Get Testbook Pass Pro Offer →
           </a>
         </div>
       </div>
@@ -478,12 +587,7 @@ get_header(); ?>
               </td>
               <td class="p-3 text-center space-y-1">
                 <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">Portal ↗</a>
-                <a href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CGLE_2026.pdf" 
-                   download="SSC-CGL-2026-Official-Notification-[thehindu.club].pdf"
-                   onclick="thcBrandedPdf(event, this.href, 'SSC-CGL-2026-Official-Notification-[thehindu.club].pdf')"
-                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
-                  📥 PDF [thehindu.club]
-                </a>
+                <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_CGL_2026_Notification_Digest.pdf'); ?>
               </td>
             </tr>
 
@@ -508,12 +612,7 @@ get_header(); ?>
               </td>
               <td class="p-3 text-center space-y-1">
                 <a href="https://sbi.co.in/careers" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">SBI Portal ↗</a>
-                <a href="https://sbi.co.in/web/careers/current-openings" 
-                   download="SBI-PO-Recruitment-Roadmap-[thehindu.club].pdf"
-                   onclick="thcBrandedPdf(event, this.href, 'SBI-PO-Recruitment-Roadmap-[thehindu.club].pdf')"
-                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
-                  📥 Notice [thehindu.club]
-                </a>
+                <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SBI_PO_2026_Notification_Digest.pdf'); ?>
               </td>
             </tr>
 
@@ -537,12 +636,7 @@ get_header(); ?>
               </td>
               <td class="p-3 text-center space-y-1">
                 <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">Portal ↗</a>
-                <a href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_MTS_2026.pdf" 
-                   download="SSC-MTS-2026-Official-Notification-[thehindu.club].pdf"
-                   onclick="thcBrandedPdf(event, this.href, 'SSC-MTS-2026-Official-Notification-[thehindu.club].pdf')"
-                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
-                  📥 PDF [thehindu.club]
-                </a>
+                <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_MTS_2026_Notification_Digest.pdf'); ?>
               </td>
             </tr>
 
@@ -567,12 +661,7 @@ get_header(); ?>
               </td>
               <td class="p-3 text-center space-y-1">
                 <a href="https://upsc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">UPSC ↗</a>
-                <a href="https://upsc.gov.in/examinations/annual-calendar" 
-                   download="UPSC-Calendar-2027-[thehindu.club].pdf"
-                   onclick="thcBrandedPdf(event, this.href, 'UPSC-Calendar-2027-[thehindu.club].pdf')"
-                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
-                  📥 Calendar [thehindu.club]
-                </a>
+                <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_UPSC_Annual_Calendar_2026_2027.pdf', '📥 Calendar [thehindu.club]'); ?>
               </td>
             </tr>
 
@@ -596,12 +685,7 @@ get_header(); ?>
               </td>
               <td class="p-3 text-center space-y-1">
                 <a href="https://rrbapply.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">RRB ↗</a>
-                <a href="https://indianrailways.gov.in/railwayboard/uploads/directorate/rrb/CEN_05_2024_NTPC_Graduates.pdf" 
-                   download="RRB-NTPC-CEN-05-2024-Notification-[thehindu.club].pdf"
-                   onclick="thcBrandedPdf(event, this.href, 'RRB-NTPC-CEN-05-2024-Notification-[thehindu.club].pdf')"
-                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
-                  📥 PDF [thehindu.club]
-                </a>
+                <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_RRB_NTPC_CEN_05_2024_Notification_Digest.pdf'); ?>
               </td>
             </tr>
 
@@ -640,28 +724,6 @@ get_header(); ?>
             const matchStat = (currRadStat === 'all' || rowStat === currRadStat);
             row.style.display = (matchCat && matchStat) ? '' : 'none';
           });
-        }
-
-        function thcBrandedPdf(e, url, filename) {
-          if (window.fetch && window.Blob && url.startsWith('http')) {
-            fetch(url, { mode: 'cors' })
-              .then(res => {
-                if (!res.ok) throw new Error('CORS');
-                return res.blob();
-              })
-              .then(blob => {
-                e.preventDefault();
-                const u = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = u;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(u);
-              })
-              .catch(() => {});
-          }
         }
       </script>
 
@@ -771,11 +833,11 @@ get_header(); ?>
   }
 
   // 6. Audio Waveform Toggle Simulation
-  let isAudioPlaying = false;
+  window.isAudioPlaying = window.isAudioPlaying || false;
   function toggleAudioBriefing() {
-    isAudioPlaying = !isAudioPlaying;
+    window.isAudioPlaying = !window.isAudioPlaying;
     const wave = document.getElementById('audioWave');
-    if (isAudioPlaying) {
+    if (window.isAudioPlaying) {
       wave.style.opacity = '1';
     } else {
       wave.style.opacity = '0.4';

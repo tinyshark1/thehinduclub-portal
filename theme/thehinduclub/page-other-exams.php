@@ -30,12 +30,7 @@ get_header(); ?>
         <a href="https://rrbapply.gov.in" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 bg-white text-ashoka-900 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-bold transition shadow">
           <span>Official rrbapply.gov.in Portal ↗</span>
         </a>
-        <a href="https://indianrailways.gov.in/railwayboard/uploads/directorate/rrb/Annual_Calendar_RRB_2026.pdf" 
-           download="RRB-Annual-Recruitment-Calendar-2026-2027-[thehindu.club].pdf"
-           onclick="thcBrandedPdf(event, this.href, 'RRB-Annual-Recruitment-Calendar-2026-2027-[thehindu.club].pdf')"
-           class="inline-flex items-center justify-center gap-1.5 bg-amber-600 hover:bg-amber-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold font-mono transition shadow">
-          <span>📥 Download RRB Calendar PDF [thehindu.club]</span>
-        </a>
+        <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_RRB_Annual_Recruitment_Calendar_2026_2027.pdf', '📥 Download RRB Calendar PDF [thehindu.club]', 'inline-flex items-center justify-center gap-1.5 bg-amber-600 hover:bg-amber-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold font-mono transition shadow'); ?>
       </div>
     </div>
   </div>
@@ -118,12 +113,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://rrbapply.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">RRB Portal ↗</a>
-              <a href="https://indianrailways.gov.in/railwayboard/uploads/directorate/rrb/CEN_05_2024_NTPC_Graduates.pdf" 
-                 download="RRB-NTPC-Graduate-CEN-05-2024-Notification-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'RRB-NTPC-Graduate-CEN-05-2024-Notification-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 PDF [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_RRB_NTPC_CEN_05_2024_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -147,12 +137,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://rrbapply.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">RRB Portal ↗</a>
-              <a href="https://indianrailways.gov.in/railwayboard/uploads/directorate/rrb/CEN_01_2024_ALP.pdf" 
-                 download="RRB-ALP-CEN-01-2024-Notification-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'RRB-ALP-CEN-01-2024-Notification-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 PDF [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_RRB_ALP_CEN_01_2024_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -176,12 +161,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://indianrailways.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">Railways ↗</a>
-              <a href="https://indianrailways.gov.in/railwayboard/uploads/directorate/rrb/Annual_Calendar_RRB_2026.pdf" 
-                 download="RRB-Annual-Calendar-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'RRB-Annual-Calendar-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 Calendar [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_RRB_Annual_Recruitment_Calendar_2026_2027.pdf', '📥 Calendar [thehindu.club]'); ?>
             </td>
           </tr>
 
@@ -259,28 +239,6 @@ get_header(); ?>
         row.style.display = 'none';
       }
     });
-  }
-
-  function thcBrandedPdf(e, url, filename) {
-    if (window.fetch && window.Blob && url.startsWith('http')) {
-      fetch(url, { mode: 'cors' })
-        .then(res => {
-          if (!res.ok) throw new Error('CORS');
-          return res.blob();
-        })
-        .then(blob => {
-          e.preventDefault();
-          const u = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = u;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(u);
-        })
-        .catch(() => {});
-    }
   }
 </script>
 

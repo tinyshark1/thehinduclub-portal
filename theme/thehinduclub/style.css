@@ -1,15 +1,154 @@
 /*
-Theme Name: The Hindu Club V-1.0.9
+Theme Name: The Hindu Club V-1.1.7
 Theme URI: https://thehindu.club
 Author: The Hindu Club Engineering Team
 Author URI: https://thehindu.club
 Description: High-authority, zero-confusion educational and civil services study deck theme. Engineered for Indian competitive exam aspirants (UPSC CSE, SSC CGL, Banking, State PSC). Features native Dark/Light mode, pure pre-compiled CSS, interactive tool embeds, and Mains model answer frameworks.
-Version: 1.0.9
+Version: 1.1.7
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: thehinduclub
 Tags: education, blog, broadsheet, dark-mode, responsive-layout, grid-layout
 */
+
+/* ==========================================================================
+   0. UNIVERSAL BRAND IDENTITY: LOGO & CENTERED SLOGAN
+   ========================================================================== */
+#headerBrandBlock, .header-brand-block {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+#headerBrandBlock a, .header-brand-block a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 auto !important;
+  text-align: center !important;
+  text-decoration: none !important;
+}
+
+#headerBrandBlock img, .header-brand-block img, #authModalBrandBlock img {
+  height: 34px !important;
+  width: auto !important;
+  max-height: 38px !important;
+  object-fit: contain !important;
+  margin: 0 auto !important;
+}
+
+html.dark #headerBrandBlock img.light-logo,
+html.dark .header-brand-block img.light-logo {
+  display: none !important;
+}
+html.dark #headerBrandBlock img.dark-logo,
+html.dark .header-brand-block img.dark-logo {
+  display: block !important;
+}
+html:not(.dark) #headerBrandBlock img.light-logo,
+html:not(.dark) .header-brand-block img.light-logo {
+  display: block !important;
+}
+html:not(.dark) #headerBrandBlock img.dark-logo,
+html:not(.dark) .header-brand-block img.dark-logo {
+  display: none !important;
+}
+
+#headerBrandBlock .brand-slogan,
+.header-brand-block .brand-slogan {
+  display: block !important;
+  margin: 3px 0 0 0 !important;
+  text-align: center !important;
+  width: 100% !important;
+  font-family: var(--font-sans), 'Plus Jakarta Sans', sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.15px !important;
+  line-height: 1.2 !important;
+  color: #64748b !important;
+}
+
+html.dark #headerBrandBlock .brand-slogan,
+html.dark .header-brand-block .brand-slogan {
+  color: #94a3b8 !important;
+}
+
+/* ==========================================================================
+   DIRECT HIGH-CONTRAST DUAL-THEME SWITCHER RULES
+   ========================================================================== */
+html.dark {
+  color-scheme: dark;
+}
+html.dark, html.dark body {
+  background-color: #070D18 !important;
+  color: #F1F5F9 !important;
+}
+html.dark header {
+  background-color: #0B1424 !important;
+  border-color: #1F3154 !important;
+}
+html.dark nav {
+  background-color: #0B1424 !important;
+  border-color: #1F3154 !important;
+}
+html.dark nav a {
+  color: #CBD5E1 !important;
+}
+html.dark nav a:hover {
+  background-color: #13213B !important;
+  color: #FFFFFF !important;
+}
+html.dark #themeToggleBtn {
+  background-color: #13213B !important;
+  border-color: #1F3154 !important;
+  color: #F59E0B !important;
+}
+html.dark .bg-white {
+  background-color: #0E1A2F !important;
+  color: #F1F5F9 !important;
+}
+html.dark .bg-slate-50, html.dark .bg-slate-100 {
+  background-color: #0E1A2F !important;
+  border-color: #1F3154 !important;
+}
+html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-slate-700 {
+  color: #F1F5F9 !important;
+}
+html.dark .text-slate-600, html.dark .text-slate-500 {
+  color: #94A3B8 !important;
+}
+html.dark .border-slate-200, html.dark .border-slate-100 {
+  border-color: #1F3154 !important;
+}
+
+/* ==========================================================================
+   GUARANTEED RESPONSIVE AUTH MODAL RULES
+   ========================================================================== */
+#authModal {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 99999 !important;
+  background-color: rgba(3, 8, 18, 0.75) !important;
+  backdrop-filter: blur(6px) !important;
+}
+#authModal.hidden,
+#authModal[style*="display: none"] {
+  display: none !important;
+}
+#authModal:not(.hidden) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
 
 /* ==========================================================================
    1. CORE DESIGN TOKENS & NATIVE DUAL-THEME VARIABLES
@@ -584,13 +723,22 @@ html.dark .btn-blue:hover {
   color: var(--text-primary);
 }
 .tab-btn-pill.active {
-  background: var(--ashoka-900);
-  color: #FFFFFF;
+  background: var(--ashoka-900) !important;
+  color: #FFFFFF !important;
+  border-color: var(--ashoka-700) !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+html.dark .tab-btn-pill {
+  color: #cbd5e1;
+}
+html.dark .tab-btn-pill:hover {
+  color: #ffffff;
 }
 html.dark .tab-btn-pill.active {
-  background: var(--ashoka-600);
-  color: #FFFFFF;
-  border-color: rgba(56, 189, 248, 0.4);
+  background: #0f172a !important;
+  color: #fbbf24 !important;
+  border-color: #f59e0b !important;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.3) !important;
 }
 
 /* ==========================================================================
@@ -654,17 +802,82 @@ html.dark .tab-btn-pill.active {
   margin-bottom: 0.5rem;
 }
 
+/* Editorial Callout & Notice Boxes Dark Mode Contrast */
+html.dark .entry-content div[style*="#e8f5e9"],
+.dark .entry-content div[style*="#e8f5e9"],
+html.dark .entry-content div[style*="rgb(232, 245, 233)"],
+.dark .entry-content div[style*="rgb(232, 245, 233)"] {
+  background: rgba(6, 78, 59, 0.45) !important; /* deep emerald dark */
+  border-left-color: #10b981 !important; /* emerald-500 */
+  border-radius: 8px !important;
+  color: #ecfdf5 !important;
+  border: 1px solid rgba(16, 185, 129, 0.3) !important;
+  border-left: 4px solid #10b981 !important;
+}
+
+html.dark .entry-content div[style*="#e8f5e9"] *,
+.dark .entry-content div[style*="#e8f5e9"] * {
+  color: #ecfdf5 !important;
+}
+
+html.dark .entry-content div[style*="#e8f5e9"] strong,
+.dark .entry-content div[style*="#e8f5e9"] strong,
+html.dark .entry-content div[style*="#e8f5e9"] b,
+.dark .entry-content div[style*="#e8f5e9"] b {
+  color: #34d399 !important; /* emerald-400 */
+}
+
 /* ==========================================================================
-   10. PRINT & CORE WEB VITALS OPTIMIZATIONS
+   10. PRINT & CORE WEB VITALS OPTIMIZATIONS (WATERMARKED PDF GENERATOR)
    ========================================================================== */
 @media print {
-  .ticker-container, .stream-filter-bar, header, footer, .tools-dock-section {
+  /* Hide UI chrome, navigation, interactive controls */
+  .ticker-container, .stream-filter-bar, header, footer, .tools-dock-section,
+  #quizIdentityModal, #authModal, #aspirantTelemetryRibbon, nav,
+  .no-print, button, .btn-primary-action, .pdf-hide-on-print {
     display: none !important;
   }
-  body, .card-hero-editorial {
-    background: white !important;
-    color: black !important;
+  
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 11pt !important;
+    line-height: 1.6 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Non-intrusive, elegant brand watermark for PDF export */
+  body::before {
+    content: "The Hindu Club • thehindu.club";
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-35deg);
+    font-size: 46pt;
+    font-weight: 800;
+    font-family: 'Cinzel', Georgia, serif;
+    color: rgba(15, 23, 42, 0.04) !important;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    pointer-events: none;
+    z-index: 999999;
+    white-space: nowrap;
+  }
+
+  article, .card-hero-editorial, .container-deck {
+    background: #ffffff !important;
+    color: #0f172a !important;
     border: none !important;
     box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 0 20pt 0 !important;
+    page-break-inside: avoid;
+  }
+
+  a {
+    color: #0f172a !important;
+    text-decoration: none !important;
   }
 }
+

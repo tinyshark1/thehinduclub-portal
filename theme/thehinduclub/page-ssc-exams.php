@@ -30,12 +30,7 @@ get_header(); ?>
         <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 bg-white text-ashoka-900 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-bold transition shadow">
           <span>Official ssc.gov.in Portal ↗</span>
         </a>
-        <a href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Tentative_Calendar_2026_27.pdf" 
-           download="SSC-Annual-Calendar-2026-2027-[thehindu.club].pdf"
-           onclick="thcBrandedPdf(event, this.href, 'SSC-Annual-Calendar-2026-2027-[thehindu.club].pdf')"
-           class="inline-flex items-center justify-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold font-mono transition shadow">
-          <span>📥 Download SSC Calendar PDF [thehindu.club]</span>
-        </a>
+        <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_Annual_Calendar_2026_2027.pdf', '📥 Download SSC Calendar PDF [thehindu.club]', 'inline-flex items-center justify-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold font-mono transition shadow'); ?>
       </div>
     </div>
   </div>
@@ -118,12 +113,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">Portal ↗</a>
-              <a href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CGLE_2026.pdf" 
-                 download="SSC-CGL-2026-Official-Notification-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'SSC-CGL-2026-Official-Notification-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 PDF [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_CGL_2026_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -147,12 +137,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">Portal ↗</a>
-              <a href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_GD_2026.pdf" 
-                 download="SSC-GD-Constable-2026-Official-Notification-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'SSC-GD-Constable-2026-Official-Notification-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 PDF [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_GD_2026_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -176,12 +161,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">Portal ↗</a>
-              <a href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_MTS_2026.pdf" 
-                 download="SSC-MTS-2026-Official-Notification-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'SSC-MTS-2026-Official-Notification-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 PDF [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_MTS_2026_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -205,12 +185,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="block bg-emerald-700 hover:bg-emerald-600 text-white px-2 py-1 rounded text-[10px] font-bold font-mono transition">Practice DEST →</a>
-              <a href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CHSL_2026.pdf" 
-                 download="SSC-CHSL-2026-Official-Notification-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'SSC-CHSL-2026-Official-Notification-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 PDF [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_CHSL_2026_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -234,12 +209,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">Portal ↗</a>
-              <a href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Tentative_Calendar_2026_27.pdf" 
-                 download="SSC-Annual-Calendar-2026-2027-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'SSC-Annual-Calendar-2026-2027-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 Calendar [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_Annual_Calendar_2026_2027.pdf', '📥 Calendar [thehindu.club]'); ?>
             </td>
           </tr>
 
@@ -249,7 +219,214 @@ get_header(); ?>
 
   </section>
 
-  <!-- 4. SSC ASPIRANT ESSENTIAL TOOLS RADAR -->
+  <!-- 4. DEDICATED SSC JOB PROFILES & COMPREHENSIVE EXAM BREAKDOWNS -->
+  <section class="space-y-6">
+    <div class="border-b border-slate-200 dark:border-night-border pb-3">
+      <h2 class="text-xl font-bold text-ashoka-900 dark:text-white flex items-center gap-2">
+        <span>📋</span>
+        <span>Dedicated Examination Breakdowns & Crucial Eligibility</span>
+      </h2>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        In-depth blueprint for each Staff Selection Commission recruitment stream. Regularly updated with official gazetted notifications.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- Exam 1: SSC CGL -->
+      <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-block bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded uppercase">GRADUATE LEVEL</span>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-1">SSC CGL (Combined Graduate Level)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Assistant Section Officer (CSS/MEA), Inspector (CGST/Excise), Sub-Inspector (CBI/NIA)</p>
+          </div>
+          <span class="text-2xl">🏛️</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs font-mono bg-slate-50 dark:bg-night-800 p-3 rounded-xl border border-slate-100 dark:border-night-border">
+          <div>
+            <span class="text-slate-400 block text-[10px]">VACANCIES</span>
+            <strong class="text-slate-800 dark:text-slate-200">14,500+ Posts</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">PAY SCALE</span>
+            <strong class="text-slate-800 dark:text-slate-200">Level 4 to Level 8</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">ELIGIBILITY</span>
+            <span class="text-slate-700 dark:text-slate-300">Any Bachelor's Degree</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">AGE LIMIT</span>
+            <span class="text-slate-700 dark:text-slate-300">18–32 Yrs (+Rel.)</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+          <div class="font-bold text-slate-800 dark:text-slate-200 text-[11px] font-mono">SELECTION SCHEME:</div>
+          <p class="leading-relaxed text-[11px]">
+            • <strong>Tier-1:</strong> 100 MCQs (200 Marks) Qualifying CBE (General Intelligence, GA, Quant, English).<br>
+            • <strong>Tier-2:</strong> Paper-I (Section 1: Math & Reasoning | Section 2: English & GA | Section 3: Computer Knowledge + DEST 2000 Keys in 15 Min).
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-night-border">
+          <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_CGL_2026_Notification_Digest.pdf', '📥 CGL Digest PDF [thehindu.club]', 'inline-flex items-center gap-1.5 bg-ashoka-800 hover:bg-ashoka-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition'); ?>
+          <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition">
+            <span>⌨️ CGL DEST Test</span>
+          </a>
+          <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono transition">
+            <span>🎂 Age Reckoner</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Exam 2: SSC CHSL -->
+      <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-block bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded uppercase">HIGHER SECONDARY (10+2)</span>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-1">SSC CHSL (10+2 Level)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Lower Division Clerk (LDC), Junior Secretariat Assistant (JSA), Data Entry Operator (DEO)</p>
+          </div>
+          <span class="text-2xl">📝</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs font-mono bg-slate-50 dark:bg-night-800 p-3 rounded-xl border border-slate-100 dark:border-night-border">
+          <div>
+            <span class="text-slate-400 block text-[10px]">VACANCIES</span>
+            <strong class="text-slate-800 dark:text-slate-200">3,712 Posts</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">PAY SCALE</span>
+            <strong class="text-slate-800 dark:text-slate-200">Level 2 & Level 4</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">ELIGIBILITY</span>
+            <span class="text-slate-700 dark:text-slate-300">12th Standard Pass</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">AGE LIMIT</span>
+            <span class="text-slate-700 dark:text-slate-300">18–27 Yrs (+Rel.)</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+          <div class="font-bold text-slate-800 dark:text-slate-200 text-[11px] font-mono">SELECTION SCHEME:</div>
+          <p class="leading-relaxed text-[11px]">
+            • <strong>Tier-1:</strong> 100 MCQs (200 Marks) CBE.<br>
+            • <strong>Tier-2:</strong> Session I (Objective Mathematical Abilities, Reasoning, English & GA) + Session II (Typing Test 35 WPM English / 30 WPM Hindi & DEO DEST 8000 key depressions/hr).
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-night-border">
+          <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_CHSL_2026_Notification_Digest.pdf', '📥 CHSL Digest PDF [thehindu.club]', 'inline-flex items-center gap-1.5 bg-ashoka-800 hover:bg-ashoka-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition'); ?>
+          <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition">
+            <span>⌨️ CHSL Typing Test</span>
+          </a>
+          <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono transition">
+            <span>🎂 Age Reckoner</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Exam 3: SSC MTS & Havaldar -->
+      <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-block bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded uppercase">MATRICULATION PASS</span>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-1">SSC MTS & Havaldar (CBIC / CBN)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">General Central Service Group C Non-Gazetted, Non-Ministerial</p>
+          </div>
+          <span class="text-2xl">🛡️</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs font-mono bg-slate-50 dark:bg-night-800 p-3 rounded-xl border border-slate-100 dark:border-night-border">
+          <div>
+            <span class="text-slate-400 block text-[10px]">VACANCIES</span>
+            <strong class="text-slate-800 dark:text-slate-200">9,583 Posts</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">PAY SCALE</span>
+            <strong class="text-slate-800 dark:text-slate-200">Pay Level 1 (7th CPC)</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">ELIGIBILITY</span>
+            <span class="text-slate-700 dark:text-slate-300">10th / Matriculation</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">AGE LIMIT</span>
+            <span class="text-slate-700 dark:text-slate-300">18–25 / 18–27 Yrs</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+          <div class="font-bold text-slate-800 dark:text-slate-200 text-[11px] font-mono">SELECTION SCHEME:</div>
+          <p class="leading-relaxed text-[11px]">
+            • <strong>Session-I:</strong> Numerical and Mathematical Ability & Reasoning (No negative marking).<br>
+            • <strong>Session-II:</strong> General Awareness & English Language (1 mark negative for wrong answer; merit decided solely on Session-II) + PET/PST for Havaldar posts.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-night-border">
+          <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_MTS_2026_Notification_Digest.pdf', '📥 MTS Digest PDF [thehindu.club]', 'inline-flex items-center gap-1.5 bg-ashoka-800 hover:bg-ashoka-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition'); ?>
+          <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono transition">
+            <span>🎂 Age Reckoner</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Exam 4: SSC GD Constable -->
+      <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="inline-block bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded uppercase">ARMED FORCES</span>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white mt-1">SSC GD Constable (CAPFs & SSF)</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">BSF, CISF, CRPF, SSB, ITBP, Assam Rifles, Secretariat Security Force</p>
+          </div>
+          <span class="text-2xl">🎖️</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs font-mono bg-slate-50 dark:bg-night-800 p-3 rounded-xl border border-slate-100 dark:border-night-border">
+          <div>
+            <span class="text-slate-400 block text-[10px]">VACANCIES</span>
+            <strong class="text-slate-800 dark:text-slate-200">39,481 Posts</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">PAY SCALE</span>
+            <strong class="text-slate-800 dark:text-slate-200">Pay Level 3 (₹21,700–69,100)</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">ELIGIBILITY</span>
+            <span class="text-slate-700 dark:text-slate-300">10th Class Matriculation</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block text-[10px]">AGE LIMIT</span>
+            <span class="text-slate-700 dark:text-slate-300">18–23 Yrs (+Rel.)</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+          <div class="font-bold text-slate-800 dark:text-slate-200 text-[11px] font-mono">SELECTION SCHEME:</div>
+          <p class="leading-relaxed text-[11px]">
+            • <strong>CBE Exam:</strong> 80 Questions / 160 Marks in 60 Minutes (Intelligence, GA, Math, English/Hindi).<br>
+            • <strong>PET & PST:</strong> Male: 5 km in 24 mins; Female: 1.6 km in 8½ mins + Detailed Medical Examination (DME).
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-night-border">
+          <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_GD_2026_Notification_Digest.pdf', '📥 GD Digest PDF [thehindu.club]', 'inline-flex items-center gap-1.5 bg-ashoka-800 hover:bg-ashoka-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition'); ?>
+          <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono transition">
+            <span>🎂 Age Reckoner</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 5. SSC ASPIRANT ESSENTIAL TOOLS RADAR -->
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-sans">
     <div class="p-4 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 space-y-2">
       <span class="text-2xl">📷</span>
@@ -291,28 +468,6 @@ get_header(); ?>
         row.style.display = 'none';
       }
     });
-  }
-
-  function thcBrandedPdf(e, url, filename) {
-    if (window.fetch && window.Blob && url.startsWith('http')) {
-      fetch(url, { mode: 'cors' })
-        .then(res => {
-          if (!res.ok) throw new Error('CORS');
-          return res.blob();
-        })
-        .then(blob => {
-          e.preventDefault();
-          const u = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = u;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(u);
-        })
-        .catch(() => {});
-    }
   }
 </script>
 
