@@ -11,6 +11,10 @@
   <meta charset="<?php bloginfo('charset'); ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <!-- Native Favicon & App Icons -->
+  <link rel="icon" type="image/x-icon" href="<?php echo esc_url(get_template_directory_uri() . '/favicon.ico'); ?>">
+  <link rel="apple-touch-icon" href="<?php echo esc_url(get_template_directory_uri() . '/assets/images/site-icon-512.png'); ?>">
+
   <!-- Google Search Console & Verification Tags -->
   <meta content="UmEvSlliMExtVGtUVTBaaUt5SjZQL1BCTVZ4TGljeGl0SzZNSXZpUFNxZz01" name="dmca-site-verification" />
 
