@@ -257,22 +257,22 @@ def main():
     # Publish to configured platform
     labels = ["What to Read in The Hindu", "The Hindu Editorial Analysis", "UPSC Preparation", "Civil Services"]
     print(f"\n[PUBLISHING] Publishing What to Read post: '{title}'...")
-    post_url = publish_post(title=title, content=full_html, labels=labels, is_draft=False)
+    result = publish_post(title=title, content=full_html, labels=labels, is_draft=False)
+
+    post_url = result.get("url", "") if isinstance(result, dict) else str(result or "")
 
     if post_url:
         print(f"[PUBLISHING] ✅ Successfully published: {post_url}")
         
         # Share to Telegram
-        tg_message = (
-            f"📰 <b>What to Read in The Hindu Today ({date_str})</b>\n\n"
-            f"🎯 <i>Daily 06:30 AM Aspirant Roadmap:</i>\n"
-            f"• GS Papers I-IV Article-by-Article Syllabus Mapping\n"
-            f"• Key Terminologies & Model Answer Pointers\n"
-            f"• 🚫 What to Skip to save study time\n\n"
-            f"🔗 Read full guide: {post_url}\n\n"
-            f"🏛️ <i>The Hindu Club • Read Smart. Rank Higher.</i>"
-        )
-        send_to_telegram(tg_message)
+        try:
+            send_to_telegram(
+                title=f"What to Read in The Hindu Today ({date_str})",
+                url=post_url,
+                snippet="Daily 06:30 AM Aspirant Roadmap: GS Papers I-IV Article-by-Article Syllabus Mapping, Model Answer Pointers, and What to Skip Today."
+            )
+        except Exception as tg_err:
+            print(f"[TELEGRAM] ⚠️ Telegram share notice: {tg_err}")
     else:
         print("[PUBLISHING] ❌ Failed to publish post.")
         sys.exit(1)
