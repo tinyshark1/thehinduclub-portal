@@ -928,6 +928,72 @@ get_header(); ?>
         { id: 'english', name: 'English', qCount: 50, marks: 50 },
         { id: 'ga', name: 'General Knowledge', qCount: 50, marks: 50 }
       ]
+    },
+    {
+      id: 'ssc_cgl_tier2_gs_vault',
+      commission: 'ssc',
+      type: 'full',
+      title: 'SSC CGL Tier-2 All India GS Master Mock (Architecture & Polity Vault)',
+      badge: 'SSC CGL TIER-2',
+      badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+      qCount: 25,
+      marks: 75,
+      durationMin: 30,
+      posMarks: 3.00,
+      negMarks: 1.00,
+      sections: [
+        { id: 'ga_arch', name: 'Indian Architecture & Culture', qCount: 10, marks: 30 },
+        { id: 'ga_polity', name: 'Polity & Local Governance (Art 243)', qCount: 10, marks: 30 },
+        { id: 'ga_static', name: 'Static GK & Classical Dances', qCount: 5, marks: 15 }
+      ]
+    },
+    {
+      id: 'ssc_grammar_100_rules_drill',
+      commission: 'ssc',
+      type: 'sectional',
+      title: '100 Golden Rules English Grammar Speed Mastery Drill',
+      badge: 'ENGLISH SPEED DRILL',
+      badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
+      qCount: 25,
+      marks: 50,
+      durationMin: 20,
+      posMarks: 2.00,
+      negMarks: 0.50,
+      sections: [
+        { id: 'english', name: 'Golden Grammar Rules & Spotting Errors', qCount: 25, marks: 50 }
+      ]
+    },
+    {
+      id: 'rrb_ntpc_polity_pyq_mock',
+      commission: 'railways',
+      type: 'pyq',
+      title: 'RRB NTPC Indian Polity & Constitution Official PYQ Test',
+      badge: 'OFFICIAL PYQ',
+      badgeColor: 'bg-amber-100 text-amber-800 border-amber-300',
+      qCount: 25,
+      marks: 25,
+      durationMin: 20,
+      posMarks: 1.00,
+      negMarks: 0.33,
+      sections: [
+        { id: 'ga_polity', name: 'Constitution & Local Governance', qCount: 25, marks: 25 }
+      ]
+    },
+    {
+      id: 'banking_financial_mains_mock',
+      commission: 'banking',
+      type: 'sectional',
+      title: 'Banking & Financial Awareness Phase-I Mock Test (RBI & PSL)',
+      badge: 'BANKING AWARENESS',
+      badgeColor: 'bg-indigo-100 text-indigo-800 border-indigo-300',
+      qCount: 25,
+      marks: 50,
+      durationMin: 20,
+      posMarks: 2.00,
+      negMarks: 0.50,
+      sections: [
+        { id: 'ga_eco', name: 'Banking & Financial Awareness', qCount: 25, marks: 50 }
+      ]
     }
   ];
 
@@ -967,7 +1033,7 @@ get_header(); ?>
       }
     ],
 
-    // SECTION 2: GENERAL AWARENESS
+    // SECTION 2: GENERAL AWARENESS (CORE)
     ga: [
       {
         q: "Under which Article of the Constitution of India is the Finance Commission constituted by the President every fifth year?",
@@ -998,6 +1064,124 @@ get_header(); ?>
         options: ["103rd Constitutional Amendment Act, 2019", "101st Constitutional Amendment Act, 2016", "104th Constitutional Amendment Act, 2020", "99th Constitutional Amendment Act, 2014"],
         correct: 0,
         explanation: "The 103rd Amendment inserted Articles 15(6) and 16(6) to provide up to 10% reservation for EWS outside SC/ST/OBC quotas."
+      }
+    ],
+
+    // SECTION 2B: INDIAN ARCHITECTURE & ART (PARMAR SSC SYNTHESIS)
+    ga_arch: [
+      {
+        q: "The Didarganj Yakshini sculpture, discovered near Patna, is celebrated as a masterpiece of Mauryan court art. Which distinctive surface finish characterizes this sculpture?",
+        options: ["Mirror-like lustrous Mauryan polish", "Glazed terracotta enamel", "Rough unpolished granite", "Lime stucco plaster overlay"],
+        correct: 0,
+        explanation: "The Didarganj Yakshi (3rd century BCE) was sculpted from fine-grained Chunar sandstone and burnished with the famous mirror-like glossy 'Mauryan Polish'."
+      },
+      {
+        q: "Which medieval Indian dynasty perfected the Vesara temple style characterized by soft soapstone carvings and star-shaped (stellate) ground plans?",
+        options: ["Hoysala Dynasty (Belur & Halebidu)", "Chola Dynasty (Thanjavur)", "Solanki Dynasty (Modhera)", "Eastern Ganga Dynasty (Konark)"],
+        correct: 0,
+        explanation: "The Hoysalas of Karnataka employed soft chloritic schist soapstone to construct star-shaped (stellate) multiple shrines on a common platform, inscribed as UNESCO World Heritage in 2023."
+      },
+      {
+        q: "In the Odisha/Kalinga school of Nagara temple architecture, what is the assembly/prayer hall (Mandapa) adjoining the sanctum known as?",
+        options: ["Jagamohana", "Rekha Deula", "Natamandira", "Bhogamandira"],
+        correct: 0,
+        explanation: "In Kalinga temple architecture, the tall curvilinear sanctum tower is called Rekha Deula, while the square pillared assembly hall with a stepped pyramidal roof is known as the Jagamohana."
+      },
+      {
+        q: "On the abacus of the Sarnath Lion Capital of Ashoka, which four animals are carved in high relief?",
+        options: ["Lion, Elephant, Bull, and Horse", "Tiger, Rhino, Elephant, and Deer", "Lion, Leopard, Bull, and Camel", "Bull, Peacock, Horse, and Elephant"],
+        correct: 0,
+        explanation: "The circular abacus of the Sarnath Capital depicts a galloping Horse (West), a Bull (South), an Elephant (East), and a Lion (North), separated by 24-spoked Dharmachakras."
+      },
+      {
+        q: "In classical Buddhist Stupa architecture, which element represents the sacred square railed balcony crowning the hemispherical dome (Anda)?",
+        options: ["Harmika", "Medhi", "Torana", "Vedika"],
+        correct: 0,
+        explanation: "The Harmika is the square railed balcony atop the Anda representing the abode of the gods, supporting the central mast (Yashti) and triple umbrella (Chhatra)."
+      }
+    ],
+
+    // SECTION 2C: POLITY & LOCAL GOVERNANCE (RRB NTPC & SSC PYQS)
+    ga_polity: [
+      {
+        q: "Under the 74th Constitutional Amendment Act, which Article specifically empowers Municipalities to levy, collect, and appropriate local taxes, duties, tolls, and fees?",
+        options: ["Article 243X", "Article 243Q", "Article 243W", "Article 243ZA"],
+        correct: 0,
+        explanation: "Article 243X provides constitutional financial authority for Municipalities to levy, collect, and appropriate local taxes, duties, tolls, and fees as authorized by the State Legislature."
+      },
+      {
+        q: "Which constitutional article provides for the constitution of a State Finance Commission by the Governor every five years to review the financial position of Panchayats?",
+        options: ["Article 243I", "Article 243K", "Article 280", "Article 243D"],
+        correct: 0,
+        explanation: "Article 243I mandates the Governor of a State to constitute a State Finance Commission every five years. Under Article 243Y, this commission also reviews the finances of Municipalities."
+      },
+      {
+        q: "The superintendence, direction, and conduct of all elections to Panchayats are vested in an independent State Election Commission under which Article?",
+        options: ["Article 243K", "Article 324", "Article 243A", "Article 243E"],
+        correct: 0,
+        explanation: "Article 243K establishes the State Election Commission for Panchayats (and Article 243ZA for Municipalities), whose Commissioner is appointed by the Governor."
+      },
+      {
+        q: "Under which Article of the Constitution can Parliament establish Administrative Tribunals (such as the Central Administrative Tribunal - CAT) for public service disputes?",
+        options: ["Article 323A", "Article 323B", "Article 136", "Article 226"],
+        correct: 0,
+        explanation: "Article 323A empowers Parliament to establish Administrative Tribunals for disputes concerning the recruitment and conditions of service of civil servants (implemented via Administrative Tribunals Act 1985)."
+      },
+      {
+        q: "The 73rd Constitutional Amendment Act, 1992 added the Eleventh Schedule to the Constitution. How many functional items are placed within the purview of Panchayats in this schedule?",
+        options: ["29 functional items", "18 functional items", "22 functional items", "12 functional items"],
+        correct: 0,
+        explanation: "The 11th Schedule contains 29 functional items for Panchayats. The 12th Schedule (Municipalities) contains 18 functional items."
+      }
+    ],
+
+    // SECTION 2D: STATIC GK & DANCES
+    ga_static: [
+      {
+        q: "The Sattriya classical dance of India was introduced in the 15th century CE by which revered Vaishnavite saint and social reformer?",
+        options: ["Srimanta Sankardev", "Chaitanya Mahaprabhu", "Purandara Dasa", "Tyagaraja"],
+        correct: 0,
+        explanation: "Sattriya was originated by Mahapurush Srimanta Sankardev in Assam as an accompaniment to the Ankia Naat (one-act plays) in Vaishnavite Sattras (monasteries)."
+      },
+      {
+        q: "The characteristic 'Tribhanga' posture (three bends in body at neck, torso, and knee) is a signature hallmark of which classical dance?",
+        options: ["Odissi", "Bharatanatyam", "Kathak", "Kathakali"],
+        correct: 0,
+        explanation: "The Tribhanga (three body bends) and Chowk (square stance) are fundamental stances of Odissi classical dance, echoing temple sculptures of Konark."
+      },
+      {
+        q: "Cheraw is an ancient traditional folk dance involving rhythmic bamboo staves striking the ground. Which North-Eastern state is famous for Cheraw?",
+        options: ["Mizoram", "Tripura", "Nagaland", "Meghalaya"],
+        correct: 0,
+        explanation: "Cheraw (Bamboo Dance) is the signature folk dance of Mizoram, performed during festivals such as Chapchar Kut."
+      }
+    ],
+
+    // SECTION 2E: BANKING & FINANCIAL ECONOMY
+    ga_eco: [
+      {
+        q: "What is the mandatory overall Priority Sector Lending (PSL) target for domestic scheduled commercial banks (excluding RRBs and Small Finance Banks)?",
+        options: ["40% of Adjusted Net Bank Credit (ANBC)", "75% of ANBC", "18% of ANBC", "50% of ANBC"],
+        correct: 0,
+        explanation: "Domestic Scheduled Commercial Banks must allocate 40% of ANBC or Credit Equivalent of Off-Balance Sheet Exposure (CEOBE) to Priority Sector Lending."
+      },
+      {
+        q: "Under revised RBI guidelines, what is the specific PSL sub-target earmarked for Small and Marginal Farmers (SMFs)?",
+        options: ["10% of ANBC", "18% of ANBC", "7.5% of ANBC", "12% of ANBC"],
+        correct: 0,
+        explanation: "Out of the 18% total agriculture PSL target, 10% is specifically earmarked for Small and Marginal Farmers (SMFs)."
+      },
+      {
+        q: "Which monetary policy instrument functions as the lower bound of the Liquidity Adjustment Facility (LAF) corridor and absorbs liquidity without requiring collateral?",
+        options: ["Standing Deposit Facility (SDF)", "Reverse Repo Rate", "Marginal Standing Facility (MSF)", "Bank Rate"],
+        correct: 0,
+        explanation: "The Standing Deposit Facility (SDF), set at Repo - 25 bps, enables RBI to absorb surplus liquidity from commercial banks without providing government securities as collateral."
+      },
+      {
+        q: "Under RBI asset classification norms, an account where principal or interest is overdue for 61 to 90 days is classified as which Special Mention Account?",
+        options: ["SMA-2", "SMA-1", "SMA-0", "Sub-standard Asset"],
+        correct: 0,
+        explanation: "SMA-0: 1 to 30 days overdue; SMA-1: 31 to 60 days overdue; SMA-2: 61 to 90 days overdue. Beyond 90 days, it is classified as an NPA."
       }
     ],
 
@@ -1035,37 +1219,43 @@ get_header(); ?>
       }
     ],
 
-    // SECTION 4: ENGLISH COMPREHENSION
+    // SECTION 4: ENGLISH COMPREHENSION & 100 GOLDEN RULES (AMAN SIR SYNTHESIS)
     english: [
       {
-        q: "Select the most appropriate meaning of the given idiom: 'Burn the midnight oil'",
-        options: ["Work or study late into the night", "Waste precious resources", "Create accidental fires", "Remain indecisive"],
+        q: "Identify the grammatically correct sentence involving possessive forms:",
+        options: ["I have decided that I will not work at your company anymore.", "I have decided that I will not work at yours company anymore.", "Their is the best proposal submitted to the ministry.", "The max speed of this car is greater than your."],
         correct: 0,
-        explanation: "'Burn the midnight oil' is an authentic idiom meaning to study or work very late into the night."
+        explanation: "Possessive adjectives (your, my, their) qualify a noun ('your company'). Possessive pronouns (yours, theirs) stand alone without nouns."
       },
       {
-        q: "Identify the segment in the sentence which contains a grammatical error: 'Neither of the two candidates who applied (A) / for the executive post (B) / were found eligible (C) / by the selection committee (D).'",
-        options: ["were found eligible", "Neither of the two candidates who applied", "for the executive post", "by the selection committee"],
+        q: "Spot the error: 'He introduced (A) / to the Chairman (B) / as the General Secretary of the party (C) / No error (D)'",
+        options: ["He introduced", "to the Chairman", "as the General Secretary of the party", "No error"],
         correct: 0,
-        explanation: "'Neither' is singular and must take a singular verb 'was found eligible', not 'were found eligible'."
+        explanation: "Verbs like 'introduce, avail, adapt, exert' when used transitively without a direct object must take a reflexive pronoun: 'He introduced himself'."
       },
       {
-        q: "Select the most appropriate SYNONYM of the given word: 'PRAGMATIC'",
-        options: ["Realistic", "Theoretical", "Arrogant", "Impulsive"],
+        q: "Spot the error: 'The climate of Shimla (A) / is substantially cooler (B) / than Delhi (C) / during peak winter (D)'",
+        options: ["than Delhi", "The climate of Shimla", "is substantially cooler", "during peak winter"],
         correct: 0,
-        explanation: "'Pragmatic' means dealing with things sensibly and realistically based on practical rather than theoretical considerations."
+        explanation: "Out-of-class comparison: The climate of Shimla must be compared to the climate of Delhi. Replace 'than Delhi' with 'than that of Delhi'."
       },
       {
-        q: "Select the option that can be used as a ONE-WORD substitute for the given group of words: 'A person who is indifferent to both pleasure and pain'",
-        options: ["Stoic", "Ascetic", "Epicurean", "Cynic"],
+        q: "Which relative pronoun must be used: 'This is the only candidate _____ has cleared both the CBT and the descriptive test.'",
+        options: ["that", "who", "whom", "which"],
         correct: 0,
-        explanation: "A 'Stoic' is a person who can endure pain or hardship without showing their feelings or complaining."
+        explanation: "After limiting words like 'the only, the same, all, none, nothing', the relative pronoun 'that' is mandatory in standard examination grammar."
       },
       {
-        q: "Select the correctly spelt word:",
-        options: ["Accommodate", "Acommodate", "Accomodate", "Acomodate"],
+        q: "Correct inversion structure: 'Hardly _____ the inquiry when fresh audit discrepancies were detected.'",
+        options: ["had the officer initiated", "the officer had initiated", "did the officer initiated", "has the officer initiate"],
         correct: 0,
-        explanation: "The correct spelling is 'Accommodate' with double 'c' and double 'm'."
+        explanation: "When restrictive negative adverbs like 'Hardly, Scarcely' begin a sentence, partial inversion (Auxiliary + Subject + Main Verb) is mandatory: 'Hardly had the officer initiated...'"
+      },
+      {
+        q: "Conditional sentence: 'If I _____ the Governor of the Reserve Bank, I would implement stricter cyber fraud firewalls.'",
+        options: ["were", "was", "am", "had been"],
+        correct: 0,
+        explanation: "In hypothetical/imaginary conditionals (Type-2), the subjunctive 'were' is used for all subjects (including I, He, She)."
       }
     ]
   };
@@ -1329,10 +1519,16 @@ get_header(); ?>
     activeSections.forEach((sec, sIdx) => {
       // Pick matching question bank pool or fallback
       let bankKey = sec.id.toLowerCase();
-      if (bankKey.includes('reason')) bankKey = 'reasoning';
-      else if (bankKey.includes('ga') || bankKey.includes('polity') || bankKey.includes('general')) bankKey = 'ga';
+      if (QUESTION_BANK[bankKey]) {
+        // Direct match found
+      } else if (bankKey.includes('arch')) bankKey = 'ga_arch';
+      else if (bankKey.includes('polity')) bankKey = 'ga_polity';
+      else if (bankKey.includes('static')) bankKey = 'ga_static';
+      else if (bankKey.includes('eco') || bankKey.includes('bank')) bankKey = 'ga_eco';
+      else if (bankKey.includes('reason')) bankKey = 'reasoning';
       else if (bankKey.includes('quant') || bankKey.includes('math') || bankKey.includes('numer')) bankKey = 'quants';
       else if (bankKey.includes('eng')) bankKey = 'english';
+      else if (bankKey.includes('ga') || bankKey.includes('general')) bankKey = 'ga';
       else bankKey = 'ga';
 
       const pool = QUESTION_BANK[bankKey] || QUESTION_BANK.ga;

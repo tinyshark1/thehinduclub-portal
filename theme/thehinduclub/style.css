@@ -1,10 +1,10 @@
 /*
-Theme Name: The Hindu Club V-1.2.1
+Theme Name: The Hindu Club V-1.2.2
 Theme URI: https://thehindu.club
 Author: The Hindu Club Engineering Team
 Author URI: https://thehindu.club
-Description: High-authority, zero-confusion educational and civil services study deck theme. Engineered for Indian competitive exam aspirants (UPSC CSE, SSC CGL, Banking, State PSC). Features All India Test Series Portal (TCS iON & Adda247 pattern CBT simulator), Executive PDF Cover Page with 8 tools and 1-click links, and automated daily editorial dispatches.
-Version: 1.2.1
+Description: High-authority, zero-confusion educational and civil services study deck theme. Engineered for Indian competitive exam aspirants (UPSC CSE, SSC CGL, Banking, State PSC). Features Instant Multi-Stream Study Desk Switcher, All India Test Series Portal (TCS iON & Adda247 pattern CBT simulator), Sovereign PDF Compendiums & Notes, Executive PDF Cover Page with 8 tools and 1-click links, and automated daily editorial dispatches.
+Version: 1.2.2
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: thehinduclub
@@ -912,3 +912,24 @@ html.dark .entry-content div[style*="#e8f5e9"] b,
   }
 }
 
+/* ==========================================================================
+   10. MULTI-STREAM STUDY DESK SWITCHER & TRANSITIONS
+   ========================================================================== */
+@keyframes streamFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-streamFadeIn {
+  animation: streamFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.stream-panel, .stream-quiz-panel, .stream-radar-panel {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}

@@ -555,7 +555,7 @@
           streamName = 'SSC & Railways Central Hub';
           if (icon) icon.innerText = '⚡';
           if (title) title.innerText = 'Personalized Study Desk: SSC & Railways Central Hub';
-          if (desc) desc.innerText = 'Official SSC exam calendar, CGL/CHSL DEST typing simulators & photo resizer prioritized.';
+          if (desc) desc.innerText = 'SSC CGL Tier-2 Architecture & Polity Vault, DEST typing simulators & photo resizer prioritized.';
           if (hubLink) {
             hubLink.href = '<?php echo esc_url(home_url('/ssc-exams/')); ?>';
             hubLink.innerText = 'Open SSC Central Hub →';
@@ -565,7 +565,7 @@
           streamName = 'Banking & Insurance Hub';
           if (icon) icon.innerText = '🏦';
           if (title) title.innerText = 'Personalized Study Desk: Banking & Insurance Hub';
-          if (desc) desc.innerText = 'SBI PO, IBPS PO/Clerk, quantitative aptitude & banking economy capsules prioritized.';
+          if (desc) desc.innerText = 'RBI Monetary Policy, PSL targets, Descriptive letter & essay simulators prioritized.';
           if (hubLink) {
             hubLink.href = '<?php echo esc_url(home_url('/banking-exams/')); ?>';
             hubLink.innerText = 'Open Banking Central Hub →';
@@ -574,7 +574,83 @@
         }
       }
 
-      // 3. Filter Vacancy Radar table (.radar-row in index.php)
+      // 3. Switch Core Study Decks, Quiz Panels, and Current Affairs Radar Panels
+      const streamPanels = {
+        upsc: document.getElementById('deck-stream-upsc'),
+        ssc: document.getElementById('deck-stream-ssc'),
+        banking: document.getElementById('deck-stream-banking')
+      };
+      const quizPanels = {
+        upsc: document.getElementById('quiz-panel-upsc'),
+        ssc: document.getElementById('quiz-panel-ssc'),
+        banking: document.getElementById('quiz-panel-banking')
+      };
+      const radarPanels = {
+        upsc: document.getElementById('radar-panel-upsc'),
+        ssc: document.getElementById('radar-panel-ssc'),
+        banking: document.getElementById('radar-panel-banking')
+      };
+
+      const targetStream = (mode === 'all') ? 'upsc' : mode;
+
+      Object.keys(streamPanels).forEach(key => {
+        const el = streamPanels[key];
+        if (el) {
+          if (key === targetStream) {
+            el.classList.remove('hidden');
+            el.classList.remove('animate-streamFadeIn');
+            void el.offsetWidth;
+            el.classList.add('animate-streamFadeIn');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      Object.keys(quizPanels).forEach(key => {
+        const el = quizPanels[key];
+        if (el) {
+          if (key === targetStream) {
+            el.classList.remove('hidden');
+            el.classList.remove('animate-streamFadeIn');
+            void el.offsetWidth;
+            el.classList.add('animate-streamFadeIn');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      Object.keys(radarPanels).forEach(key => {
+        const el = radarPanels[key];
+        if (el) {
+          if (key === targetStream) {
+            el.classList.remove('hidden');
+            el.classList.remove('animate-streamFadeIn');
+            void el.offsetWidth;
+            el.classList.add('animate-streamFadeIn');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      const qBadge = document.getElementById('quizStreamBadge');
+      if (qBadge) {
+        if (mode === 'ssc') qBadge.innerText = '🎯 QUESTION OF THE DAY • SSC & RAILWAYS';
+        else if (mode === 'banking') qBadge.innerText = '🎯 QUESTION OF THE DAY • BANKING';
+        else qBadge.innerText = '🎯 QUESTION OF THE DAY • UPSC & STATE PSC';
+      }
+
+      const rTag = document.getElementById('radarStreamTag');
+      if (rTag) {
+        if (mode === 'ssc') rTag.innerText = 'SSC & RAILWAYS RADAR';
+        else if (mode === 'banking') rTag.innerText = 'BANKING RADAR';
+        else if (mode === 'upsc') rTag.innerText = 'UPSC RADAR';
+        else rTag.innerText = 'ALL STREAMS';
+      }
+
+      // 4. Filter Vacancy Radar table (.radar-row in index.php)
       const radarRows = document.querySelectorAll('.radar-row');
       if (radarRows.length) {
         radarRows.forEach(row => {
@@ -605,7 +681,7 @@
         }
       }
 
-      // 4. Also filter .job-row for page-job-radar.php if present
+      // 5. Also filter .job-row for page-job-radar.php if present
       const jobRows = document.querySelectorAll('.job-row');
       if (jobRows.length) {
         jobRows.forEach(r => {
@@ -618,7 +694,7 @@
         });
       }
 
-      // 5. Highlight Relevant Tools in Tools Dock
+      // 6. Highlight Relevant Tools in Tools Dock
       const toolCards = document.querySelectorAll('.card-tool-interactive');
       toolCards.forEach(c => {
         c.classList.remove('ring-2', 'ring-amber-500', 'ring-emerald-500', 'ring-sky-500');
@@ -635,13 +711,13 @@
         }
       }
 
-      // 6. Interactive Toast Notification
+      // 7. Interactive Toast Notification
       if (showFeedback && typeof showToast === 'function') {
         const iconMap = { all: '🌟', upsc: '🏛️', ssc: '⚡', banking: '🏦' };
         showToast(`${iconMap[mode] || '✓'} Switched to ${streamName}!`);
       }
 
-      // 7. Persist preference to localStorage
+      // 8. Persist preference to localStorage
       try {
         localStorage.setItem('thc_preferred_stream', mode);
       } catch(e) {}
@@ -666,36 +742,57 @@
       }
     }
 
-    function checkQuiz(btn, isCorrect) {
-      const parent = document.getElementById('quizOptions');
-      if (!parent) return;
-      const buttons = parent.querySelectorAll('button');
-      buttons.forEach(b => {
-        b.disabled = true;
-        b.classList.remove('hover:bg-slate-50', 'dark:hover:bg-night-700');
-      });
+    function checkQuiz(btn, isCorrect, customExplanation = '', correctAnswerText = '') {
+      const container = btn.closest('.stream-quiz-panel') || document.getElementById('daily-quiz') || btn.parentElement;
+      if (!container) return;
 
-      const feedback = document.getElementById('quizFeedback');
+      const buttons = container.querySelectorAll('.quiz-option-btn, button');
+      buttons.forEach(b => {
+        if (b.classList.contains('quiz-option-btn') || b.parentElement === btn.parentElement) {
+          b.disabled = true;
+          b.classList.remove('hover:bg-slate-50', 'dark:hover:bg-night-700');
+          b.style.opacity = '0.75';
+        }
+      });
+      btn.style.opacity = '1';
+
+      const feedback = container.querySelector('.quiz-feedback-box') || document.getElementById('quizFeedback');
+      const mark = btn.querySelector('.indicator');
+
       if (isCorrect) {
         btn.classList.add('bg-emerald-50', 'dark:bg-emerald-950/60', 'border-emerald-500', 'text-officer-green', 'dark:text-emerald-300', 'font-bold');
-        btn.querySelector('.indicator').innerText = '✓ Correct';
+        if (mark) {
+          mark.innerText = '✓ Correct';
+          mark.className = 'indicator font-bold text-xs text-emerald-600 dark:text-emerald-400';
+        }
         if (feedback) {
-          feedback.className = 'text-xs p-3 rounded-lg leading-relaxed bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700';
-          feedback.innerHTML = '<strong>Explanation:</strong> Under Article 280, the President constitutes the Finance Commission every five years to recommend the distribution of net tax proceeds between the Union and States.';
+          feedback.className = 'quiz-feedback-box text-xs p-3 rounded-lg leading-relaxed bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 mt-2';
+          feedback.innerHTML = `<strong>✅ Correct Answer!</strong> ${customExplanation || 'Excellent! You selected the verified correct option.'}`;
           feedback.classList.remove('hidden');
         }
       } else {
         btn.classList.add('bg-rose-50', 'dark:bg-rose-950/60', 'border-rose-500', 'text-rose-700', 'dark:text-rose-300');
-        btn.querySelector('.indicator').innerText = '✗ Incorrect';
+        if (mark) {
+          mark.innerText = '✗ Incorrect';
+          mark.className = 'indicator font-bold text-xs text-rose-600 dark:text-rose-400';
+        }
+        
+        // Highlight the correct button
         buttons.forEach(b => {
-          if (b.innerText.includes('Article 280')) {
+          const bText = b.innerText.trim();
+          if (correctAnswerText && bText.includes(correctAnswerText.split(')')[0].trim())) {
             b.classList.add('bg-emerald-50', 'dark:bg-emerald-950/60', 'border-emerald-500', 'text-officer-green', 'dark:text-emerald-300', 'font-bold');
-            b.querySelector('.indicator').innerText = '✓ Correct Answer';
+            const cmark = b.querySelector('.indicator');
+            if (cmark) {
+              cmark.innerText = '✓ Correct';
+              cmark.className = 'indicator font-bold text-xs text-emerald-600 dark:text-emerald-400';
+            }
           }
         });
+
         if (feedback) {
-          feedback.className = 'text-xs p-3 rounded-lg leading-relaxed bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border border-rose-300 dark:border-rose-700';
-          feedback.innerHTML = '<strong>Explanation:</strong> Incorrect. The correct answer is <strong>Article 280</strong>. Article 270 governs the divisible pool, while Article 275 covers statutory grants-in-aid.';
+          feedback.className = 'quiz-feedback-box text-xs p-3 rounded-lg leading-relaxed bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border border-rose-300 dark:border-rose-700 mt-2';
+          feedback.innerHTML = `<strong>❌ Incorrect.</strong> ${correctAnswerText ? 'The correct answer is <strong>' + correctAnswerText + '</strong>. ' : ''}${customExplanation || ''}`;
           feedback.classList.remove('hidden');
         }
       }

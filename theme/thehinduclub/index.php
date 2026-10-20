@@ -98,9 +98,11 @@ get_header(); ?>
        ======================================================================== -->
   <div class="deck-grid-main">
 
-    <!-- LEFT COLUMN: TODAY'S MASTER EDITORIAL DECODED (8 COLS) -->
+    <!-- LEFT COLUMN: TODAY'S MASTER EDITORIAL & MULTI-STREAM STUDY DECKS (8 COLS) -->
     <section class="space-y-6" id="editorial-analysis">
       
+      <!-- STREAM 1: UPSC & STATE PSC (DEFAULT STUDY DECK) -->
+      <div id="deck-stream-upsc" class="stream-panel animate-streamFadeIn space-y-6">
       <?php
       $editorial_query = new WP_Query(array(
           'posts_per_page' => 1,
@@ -258,6 +260,282 @@ get_header(); ?>
           <?php endwhile;
           wp_reset_postdata();
       endif; ?>
+      </div>
+
+      <!-- ====================================================================
+           STREAM 2: SSC CGL TIER-2 & RRB NTPC MASTER STUDY DECK
+           ==================================================================== -->
+      <div id="deck-stream-ssc" class="stream-panel hidden animate-streamFadeIn space-y-6">
+        <article class="card-hero-editorial border-2 border-emerald-500/30 dark:border-emerald-600/40">
+          
+          <!-- Meta Header -->
+          <div class="hero-meta-bar">
+            <div class="flex items-center gap-2">
+              <span class="pill-syllabus bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
+                ⚡ SSC CGL TIER-2 &amp; RRB NTPC GA VAULT
+              </span>
+              <span class="text-xs font-mono text-slate-500 dark:text-slate-400">🗓️ <?php 
+                $tz_kolkata = new DateTimeZone('Asia/Kolkata');
+                $ist_now = new DateTime('now', $tz_kolkata);
+                echo esc_html($ist_now->format('d M Y')); 
+              ?></span>
+              <span class="hidden sm:inline text-xs font-mono text-slate-400">•</span>
+              <span class="hidden sm:inline text-xs font-mono text-slate-500 dark:text-slate-400">⏱️ High-Yield Synthesis</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_SSC_General_Studies_Master_Vault_2026.pdf'); ?>" download class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-xs font-bold font-mono transition shadow-xs">
+                <span>📥 Free Master PDF</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Main Headline -->
+          <h1 class="hero-title">
+            <a href="<?php echo esc_url(home_url('/ssc-exams/')); ?>">
+              Indian Architecture, Temple Orders (Nagara, Dravida, Vesara) &amp; Local Self-Governance (Part IX/IXA) Master Dossier
+            </a>
+          </h1>
+
+          <!-- Syllabus Mapping Tags -->
+          <div class="hero-syllabus-pills">
+            <span class="pill-syllabus bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300">🏛️ Mauryan Art &amp; Sarnath Pillar</span>
+            <span class="pill-syllabus bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300">🛕 Kalinga Rekha Deula &amp; Hoysala Stellate</span>
+            <span class="pill-syllabus bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">⚖️ Art. 243X Municipal Tax Powers</span>
+            <span class="pill-syllabus bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">🎯 50 Solved PYQs Available</span>
+          </div>
+
+          <!-- Summary Matrix -->
+          <div class="hero-summary-box text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed font-sans space-y-3">
+            <p>
+              <strong>1. Mauryan Sculptures &amp; Sarnath Capital:</strong> Crafted from buff-colored Chunar sandstone. The Didarganj Yakshini exemplifies secular court craftsmanship featuring the famous mirror-like <em>Mauryan Polish</em>. Sarnath's abacus features the Lion, Elephant, Bull, and Horse separated by 24-spoked wheels, bearing the National Motto <em>Satyameva Jayate</em> (Mundaka Upanishad).
+            </p>
+            <p>
+              <strong>2. Classical Temple Typologies Matrix:</strong>
+              <br/>• <strong>Nagara Style (North):</strong> Curvilinear beehive <em>Shikhara</em> crowned by ribbed <em>Amalaka</em> and <em>Kalasha</em>. Notable sub-schools include Odisha (Lingaraja &amp; Konark Sun Temple with <em>Rekha Deula</em> sanctum and <em>Jagamohana</em> assembly hall), Khajuraho (<em>Panchayatana</em> layout on high <em>Jagati</em> plinth), and Solanki (Modhera Sun Temple with <em>Surya Kund</em> stepwell).
+              <br/>• <strong>Dravida Style (South):</strong> Stepped pyramidal <em>Vimana</em> over the sanctum, colossal entrance gateways (<em>Gopurams</em>) towering higher than the sanctum, and mandatory temple tanks (<em>Kalyani</em>). Masterpiece: Brihadisvara Temple at Thanjavur (Chola King Rajaraja I).
+              <br/>• <strong>Vesara Order (Deccan Hybrid):</strong> Fusion of Nagara curvilinear spires and Dravidian tiers, perfected by the Hoysalas (Belur &amp; Halebidu) using chloritic schist soapstone on star-shaped (<em>stellate</em>) ground plans (UNESCO World Heritage Site 2023).
+            </p>
+            <p>
+              <strong>3. Local Self-Government Constitutional Code:</strong>
+              <br/>• <strong>Article 243X:</strong> Empowers Municipalities to levy, collect, and appropriate local taxes, duties, tolls, and fees authorized by the State Legislature.
+              <br/>• <strong>Article 243I / 243Y:</strong> State Finance Commission appointed every 5 years by the Governor.
+              <br/>• <strong>Article 243K / 243ZA:</strong> Independent State Election Commission for Panchayats and ULBs.
+            </p>
+          </div>
+
+          <!-- Gazetted Officer's Verdict Ribbon -->
+          <div class="hero-verdict-ribbon">
+            <div class="flex items-center gap-2 mb-1 font-mono text-xs uppercase font-bold text-officer-green dark:text-emerald-400">
+              <span>⚡ SSC CGL Tier-2 &amp; RRB NTPC Strategy Note</span>
+            </div>
+            <p class="text-xs sm:text-sm italic text-slate-800 dark:text-slate-200 leading-relaxed">
+              “In SSC CGL Tier-2 General Awareness, 4 to 6 questions directly target temple architectural anatomy (e.g. Amalaka, Rekha Deula, Stellate plan) and specific local governance articles (243A–243ZG). Always cross-reference statutory articles rather than memorizing generic bullet points.”
+            </p>
+          </div>
+
+          <!-- Quick Revision Quiz -->
+          <div class="my-4 p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-night-borderSubtle pb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-base">🧠</span>
+                <h4 class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white font-mono uppercase tracking-wide">
+                  Quick Revision Drill: SSC Architecture PYQ
+                </h4>
+              </div>
+              <span class="bg-emerald-100 dark:bg-emerald-950/80 text-officer-green dark:text-emerald-300 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">
+                SSC TIER-2 HIGH YIELD
+              </span>
+            </div>
+
+            <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+              Q. Which medieval Indian dynasty perfected the Vesara architectural style characterized by soft soapstone carvings and star-shaped (stellate) ground plans?
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono" id="sscQuickQuiz">
+              <button onclick="handleQuickDrill(this, true, 'The Hoysala dynasty (Belur, Halebidu, Somanathapura) utilized soft chloritic schist soapstone to execute star-shaped (stellate) ground plans with multiple tiered shrines.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>A) Hoysala Dynasty (Belur &amp; Halebidu)</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, false, 'The Hoysala dynasty (Belur, Halebidu, Somanathapura) utilized soft chloritic schist soapstone to execute star-shaped (stellate) ground plans with multiple tiered shrines.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>B) Chola Dynasty (Thanjavur)</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, false, 'The Hoysala dynasty (Belur, Halebidu, Somanathapura) utilized soft chloritic schist soapstone to execute star-shaped (stellate) ground plans with multiple tiered shrines.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>C) Solanki Dynasty (Modhera)</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, false, 'The Hoysala dynasty (Belur, Halebidu, Somanathapura) utilized soft chloritic schist soapstone to execute star-shaped (stellate) ground plans with multiple tiered shrines.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>D) Eastern Ganga Dynasty (Konark)</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+            </div>
+
+            <div class="hidden text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border"></div>
+
+            <div class="pt-1 flex items-center justify-between text-[11px] font-mono text-slate-500">
+              <span>Score +3.00 Tier-2 Marks (Neg: -1.00)</span>
+              <a href="<?php echo esc_url(home_url('/quiz/?test=ssc_cgl_day_based_2026')); ?>" class="text-officer-green dark:text-emerald-400 font-bold hover:underline">
+                Take Full SSC CGL Mock Exam →
+              </a>
+            </div>
+          </div>
+
+          <!-- Action CTAs -->
+          <div class="hero-actions-bar">
+            <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_SSC_General_Studies_Master_Vault_2026.pdf'); ?>" download class="btn-primary-action btn-blue inline-flex items-center justify-center gap-2 max-w-xs">
+              <span>📥 Download Sovereign SSC GS Vault (PDF)</span>
+            </a>
+            <div class="flex items-center gap-3 text-xs">
+              <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_100_Golden_Rules_English_Grammar_Mastery_2026.pdf'); ?>" download class="text-amber-600 dark:text-amber-400 font-bold hover:underline">
+                📖 100 Golden Grammar Rules PDF
+              </a>
+              <span class="text-slate-400">•</span>
+              <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="text-emerald-600 dark:text-emerald-400 font-bold hover:underline">
+                ⌨️ Practice SSC DEST Typing (2000 Strokes)
+              </a>
+            </div>
+          </div>
+
+        </article>
+      </div>
+
+      <!-- ====================================================================
+           STREAM 3: BANKING & INSURANCE MASTER STUDY DECK (SBI PO / IBPS PO)
+           ==================================================================== -->
+      <div id="deck-stream-banking" class="stream-panel hidden animate-streamFadeIn space-y-6">
+        <article class="card-hero-editorial border-2 border-indigo-500/30 dark:border-indigo-600/40">
+          
+          <!-- Meta Header -->
+          <div class="hero-meta-bar">
+            <div class="flex items-center gap-2">
+              <span class="pill-syllabus bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700">
+                🏦 BANKING &amp; FINANCIAL AWARENESS DOSSIER
+              </span>
+              <span class="text-xs font-mono text-slate-500 dark:text-slate-400">🗓️ <?php echo esc_html($ist_now->format('d M Y')); ?></span>
+              <span class="hidden sm:inline text-xs font-mono text-slate-400">•</span>
+              <span class="hidden sm:inline text-xs font-mono text-slate-500 dark:text-slate-400">⏱️ SBI PO &amp; IBPS PO Mains</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Banking_Financial_Awareness_Mains_Descriptive_Dossier_2026.pdf'); ?>" download class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded text-xs font-bold font-mono transition shadow-xs">
+                <span>📥 Free Banking PDF</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Main Headline -->
+          <h1 class="hero-title">
+            <a href="<?php echo esc_url(home_url('/banking-exams/')); ?>">
+              RBI Monetary Policy Framework, Priority Sector Lending (PSL) &amp; Mains Descriptive Writing Masterclass
+            </a>
+          </h1>
+
+          <!-- Syllabus Mapping Tags -->
+          <div class="hero-syllabus-pills">
+            <span class="pill-syllabus bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300">📈 Policy Repo, SDF &amp; MSF</span>
+            <span class="pill-syllabus bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">💼 PSL 40% (SMF 10% Sub-Target)</span>
+            <span class="pill-syllabus bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300">🛡️ PCA Framework &amp; Net NPA > 6%</span>
+            <span class="pill-syllabus bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">📝 Formal Letters &amp; 250W Essay Rubric</span>
+          </div>
+
+          <!-- Summary Matrix -->
+          <div class="hero-summary-box text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed font-sans space-y-3">
+            <p>
+              <strong>1. Monetary Policy Operating Framework:</strong> Under the amended RBI Act, 1934, the 6-member Monetary Policy Committee (MPC) targets headline CPI-Combined inflation at 4% (+/- 2%). The LAF corridor operates with the <strong>Policy Repo Rate</strong> as the benchmark, bounded below by the <strong>Standing Deposit Facility (SDF)</strong> (Repo - 25 bps, uncollateralized liquidity absorption) and bounded above by the <strong>Marginal Standing Facility (MSF)</strong> (Repo + 25 bps, overnight emergency borrowing via SLR dip). CRR stands at 4.50% and SLR at 18.00%.
+            </p>
+            <p>
+              <strong>2. Priority Sector Lending (PSL) Mandates:</strong>
+              <br/>• <strong>Total PSL Target:</strong> <strong>40% of ANBC</strong> for Domestic Scheduled Commercial Banks and Foreign Banks with 20+ branches (75% for RRBs and Small Finance Banks).
+              <br/>• <strong>Agriculture:</strong> 18% of ANBC, with a mandatory sub-target of <strong>10% earmarked for Small and Marginal Farmers (SMFs)</strong>.
+              <br/>• <strong>Micro Enterprises:</strong> 7.5% of ANBC.
+              <br/>• <strong>Weaker Sections:</strong> 12% of ANBC.
+            </p>
+            <p>
+              <strong>3. Asset Quality &amp; Prompt Corrective Action (PCA):</strong>
+              <br/>• <strong>SMA Classification:</strong> SMA-0 (1–30 days overdue), SMA-1 (31–60 days), SMA-2 (61–90 days). An asset becomes an NPA once overdue exceeds 90 days.
+              <br/>• <strong>PCA Trigger Thresholds:</strong> Evaluated on Capital (CRAR &amp; CET-1), Asset Quality (Net NPA ratio &ge; 6.0%), and Leverage. Triggers mandatory restrictions on dividend payouts, profit distribution, and branch network expansion.
+            </p>
+            <p>
+              <strong>4. Descriptive Writing Masterclass:</strong> Includes full model scripts for Formal Complaint to Branch Manager regarding unauthorized UPI debit under RBI Zero-Liability framework, and 250-word model essay on "Digital Public Infrastructure (DPI) &amp; Cross-Border Remittances".
+            </p>
+          </div>
+
+          <!-- Gazetted Officer's Verdict Ribbon -->
+          <div class="hero-verdict-ribbon">
+            <div class="flex items-center gap-2 mb-1 font-mono text-xs uppercase font-bold text-officer-green dark:text-emerald-400">
+              <span>🏦 Banking PO Examination Strategy Note</span>
+            </div>
+            <p class="text-xs sm:text-sm italic text-slate-800 dark:text-slate-200 leading-relaxed">
+              “In SBI PO and IBPS PO Mains, examiners penalize generic descriptions. Candidates who cite exact regulatory norms (e.g. 10% SMF sub-target in PSL, SDF uncollateralized mechanism, or RBI turnaround time of 10 working days for disputed UPI chargebacks) consistently clear the top quartile.”
+            </p>
+          </div>
+
+          <!-- Quick Revision Quiz -->
+          <div class="my-4 p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-night-borderSubtle pb-2">
+              <div class="flex items-center gap-2">
+                <span class="text-base">🧠</span>
+                <h4 class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white font-mono uppercase tracking-wide">
+                  Quick Revision Drill: Banking Awareness MCQ
+                </h4>
+              </div>
+              <span class="bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">
+                BANKING MAINS HIGH YIELD
+              </span>
+            </div>
+
+            <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+              Q. Under current Reserve Bank of India PSL guidelines, what is the mandatory sub-target earmarked specifically for Small and Marginal Farmers (SMFs) for domestic scheduled commercial banks?
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono" id="bankingQuickQuiz">
+              <button onclick="handleQuickDrill(this, true, 'While the overall agriculture target is 18% of ANBC, the specific sub-target earmarked for Small and Marginal Farmers is 10% of ANBC.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>A) 10% of ANBC</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, false, 'While the overall agriculture target is 18% of ANBC, the specific sub-target earmarked for Small and Marginal Farmers is 10% of ANBC.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>B) 7.5% of ANBC</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, false, 'While the overall agriculture target is 18% of ANBC, the specific sub-target earmarked for Small and Marginal Farmers is 10% of ANBC.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>C) 18% of ANBC</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, false, 'While the overall agriculture target is 18% of ANBC, the specific sub-target earmarked for Small and Marginal Farmers is 10% of ANBC.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>D) 12% of ANBC</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+            </div>
+
+            <div class="hidden text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border"></div>
+
+            <div class="pt-1 flex items-center justify-between text-[11px] font-mono text-slate-500">
+              <span>Score Instant Banking Marks</span>
+              <a href="<?php echo esc_url(home_url('/quiz/?test=sbi_po_prelims_mock')); ?>" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">
+                Take Full SBI PO Mock Exam →
+              </a>
+            </div>
+          </div>
+
+          <!-- Action CTAs -->
+          <div class="hero-actions-bar">
+            <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Banking_Financial_Awareness_Mains_Descriptive_Dossier_2026.pdf'); ?>" download class="btn-primary-action btn-blue inline-flex items-center justify-center gap-2 max-w-xs">
+              <span>📥 Download Banking Mains Dossier (PDF)</span>
+            </a>
+            <div class="flex items-center gap-3 text-xs">
+              <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline">
+                📝 Descriptive Typing &amp; AI Evaluator
+              </a>
+              <span class="text-slate-400">•</span>
+              <a href="<?php echo esc_url(home_url('/banking-exams/')); ?>" class="text-sky-600 dark:text-sky-400 font-bold hover:underline">
+                💼 View 2,000 SBI PO Open Vacancies
+              </a>
+            </div>
+          </div>
+
+        </article>
+      </div>
 
       <!-- ====================================================================
            4. THEHINDU SUITE: 8 FREE DIGITAL PLATFORMS DOCK
@@ -433,8 +711,8 @@ get_header(); ?>
       <!-- QUESTION OF THE DAY WIDGET -->
       <div class="widget-box" id="daily-quiz">
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-2 mb-3">
-          <span class="badge-kesar text-[11px] font-mono font-bold px-2 py-0.5 rounded uppercase">
-            🎯 QUESTION OF THE DAY
+          <span class="badge-kesar text-[11px] font-mono font-bold px-2 py-0.5 rounded uppercase" id="quizStreamBadge">
+            🎯 QUESTION OF THE DAY • UPSC
           </span>
           <span class="text-[11px] font-mono text-slate-400 dark:text-slate-500" data-auto-date="today"><?php 
             $tz_kolkata = new DateTimeZone('Asia/Kolkata');
@@ -443,26 +721,87 @@ get_header(); ?>
           ?></span>
         </div>
         
-        <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug mb-3">
-          Q. Which Article of the Indian Constitution mandates the constitution of a Finance Commission every five years by the President?
-        </p>
+        <!-- UPSC QUESTION OF THE DAY -->
+        <div id="quiz-panel-upsc" class="stream-quiz-panel animate-streamFadeIn space-y-3">
+          <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+            Q. Which Article of the Indian Constitution mandates the constitution of a Finance Commission every five years by the President?
+          </p>
 
-        <div class="space-y-1.5 text-xs font-medium" id="quizOptions">
-          <button onclick="checkQuiz(this, false)" class="quiz-option-btn">
-            <span>A) Article 270 (Taxes Devolution)</span>
-          </button>
-          <button onclick="checkQuiz(this, true)" class="quiz-option-btn">
-            <span>B) Article 280 (Finance Commission)</span>
-          </button>
-          <button onclick="checkQuiz(this, false)" class="quiz-option-btn">
-            <span>C) Article 275 (Grants-in-Aid)</span>
-          </button>
-          <button onclick="checkQuiz(this, false)" class="quiz-option-btn">
-            <span>D) Article 300A (Right to Property)</span>
-          </button>
+          <div class="space-y-1.5 text-xs font-medium quiz-options-group" id="quizOptions-upsc">
+            <button onclick="checkQuiz(this, false, 'Article 280 requires the President to constitute a Finance Commission every 5 years to recommend horizontal and vertical tax devolutions.', 'B) Article 280 (Finance Commission)')" class="quiz-option-btn">
+              <span>A) Article 270 (Taxes Devolution)</span>
+              <span class="indicator font-bold text-xs"></span>
+            </button>
+            <button onclick="checkQuiz(this, true, 'Article 280 requires the President to constitute a Finance Commission every 5 years to recommend horizontal and vertical tax devolutions.', 'B) Article 280 (Finance Commission)')" class="quiz-option-btn">
+              <span>B) Article 280 (Finance Commission)</span>
+              <span class="indicator font-bold text-xs"></span>
+            </button>
+            <button onclick="checkQuiz(this, false, 'Article 280 requires the President to constitute a Finance Commission every 5 years to recommend horizontal and vertical tax devolutions.', 'B) Article 280 (Finance Commission)')" class="quiz-option-btn">
+              <span>C) Article 275 (Grants-in-Aid)</span>
+              <span class="indicator font-bold text-xs"></span>
+            </button>
+            <button onclick="checkQuiz(this, false, 'Article 280 requires the President to constitute a Finance Commission every 5 years to recommend horizontal and vertical tax devolutions.', 'B) Article 280 (Finance Commission)')" class="quiz-option-btn">
+              <span>D) Article 300A (Right to Property)</span>
+              <span class="indicator font-bold text-xs"></span>
+            </button>
+          </div>
+          <div class="quiz-feedback-box hidden text-xs p-3 rounded-lg leading-relaxed mt-2"></div>
         </div>
 
-        <div id="quizFeedback" class="hidden text-xs p-3 rounded-lg leading-relaxed mt-2"></div>
+        <!-- SSC & RAILWAYS QUESTION OF THE DAY -->
+        <div id="quiz-panel-ssc" class="stream-quiz-panel hidden animate-streamFadeIn space-y-3">
+          <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+            Q. Which constitutional article specifically empowers Municipalities to levy, collect, and appropriate local taxes, duties, tolls, and fees?
+          </p>
+
+          <div class="space-y-1.5 text-xs font-medium quiz-options-group" id="quizOptions-ssc">
+            <button onclick="checkQuiz(this, false, 'Article 243X provides the specific financial powers for Municipalities to levy, collect, and appropriate local taxes, duties, tolls, and fees.', 'C) Article 243X (Municipal Tax Powers)')" class="quiz-option-btn">
+              <span>A) Article 243Q (Constitution of ULBs)</span>
+              <span class="indicator font-bold text-xs"></span>
+            </button>
+            <button onclick="checkQuiz(this, false, 'Article 243X provides the specific financial powers for Municipalities to levy, collect, and appropriate local taxes, duties, tolls, and fees.', 'C) Article 243X (Municipal Tax Powers)')" class="quiz-option-btn">
+              <span>B) Article 243W (Powers &amp; Responsibilities)</span>
+              <span class="indicator font-bold text-xs"></span>
+            </button>
+            <button onclick="checkQuiz(this, true, 'Article 243X provides the specific financial powers for Municipalities to levy, collect, and appropriate local taxes, duties, tolls, and fees.', 'C) Article 243X (Municipal Tax Powers)')" class="quiz-option-btn">
+              <span>C) Article 243X (Municipal Tax Powers)</span>
+              <span class="indicator font-bold text-xs"></span>
+            </button>
+            <button onclick="checkQuiz(this, false, 'Article 243X provides the specific financial powers for Municipalities to levy, collect, and appropriate local taxes, duties, tolls, and fees.', 'C) Article 243X (Municipal Tax Powers)')" class="quiz-option-btn">
+              <span>D) Article 243ZA (Elections to Municipalities)</span>
+              <span class="indicator font-bold text-xs"></span>
+            </button>
+          </div>
+          <div class="quiz-feedback-box hidden text-xs p-3 rounded-lg leading-relaxed mt-2"></div>
+        </div>
+
+        <!-- BANKING QUESTION OF THE DAY -->
+        <div id="quiz-panel-banking" class="stream-quiz-panel hidden animate-streamFadeIn space-y-3">
+          <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+            Q. Under current Reserve Bank of India PSL guidelines, what is the mandatory sub-target earmarked specifically for Small and Marginal Farmers (SMFs) for domestic scheduled commercial banks?
+          </p>
+
+          <div class="space-y-1.5 text-xs font-medium quiz-options-group" id="quizOptions-banking">
+            <button onclick="checkQuiz(this, true, 'Under revised RBI PSL guidelines, while overall agriculture is 18%, the sub-target earmarked for Small and Marginal Farmers is 10% of ANBC.', 'A) 10% of ANBC (or CEOBE)')" class="quiz-option-btn">
+              <span>A) 10% of ANBC (or CEOBE)</span>
+              <span class="indicator font-bold text-xs"></span>
+            </button>
+            <button onclick="checkQuiz(this, false, 'Under revised RBI PSL guidelines, while overall agriculture is 18%, the sub-target earmarked for Small and Marginal Farmers is 10% of ANBC.', 'A) 10% of ANBC (or CEOBE)')" class="quiz-option-btn">
+              <span>B) 7.5% of ANBC (Micro Enterprises)</span>
+              <span class="indicator font-bold text-xs"></span>
+            </button>
+            <button onclick="checkQuiz(this, false, 'Under revised RBI PSL guidelines, while overall agriculture is 18%, the sub-target earmarked for Small and Marginal Farmers is 10% of ANBC.', 'A) 10% of ANBC (or CEOBE)')" class="quiz-option-btn">
+              <span>C) 18% of ANBC (Total Agriculture)</span>
+              <span class="indicator font-bold text-xs"></span>
+            </button>
+            <button onclick="checkQuiz(this, false, 'Under revised RBI PSL guidelines, while overall agriculture is 18%, the sub-target earmarked for Small and Marginal Farmers is 10% of ANBC.', 'A) 10% of ANBC (or CEOBE)')" class="quiz-option-btn">
+              <span>D) 12% of ANBC (Weaker Sections)</span>
+              <span class="indicator font-bold text-xs"></span>
+            </button>
+          </div>
+          <div class="quiz-feedback-box hidden text-xs p-3 rounded-lg leading-relaxed mt-2"></div>
+        </div>
+
       </div>
 
       <!-- 5-MINUTE DAILY CURRENT AFFAIRS RADAR -->
@@ -482,12 +821,11 @@ get_header(); ?>
           <h3 class="text-sm font-bold text-ashoka-800 dark:text-white flex items-center gap-1.5">
             <span>⚡ 5-Min Current Affairs Radar</span>
           </h3>
-          <span class="text-xs font-mono text-slate-500 dark:text-slate-400" data-auto-date="month-day"><?php 
-            echo esc_html($ist_now->format('d M')); 
-          ?></span>
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400" id="radarStreamTag">ALL STREAMS</span>
         </div>
 
-        <div class="space-y-3 divide-y divide-slate-100 dark:divide-night-border">
+        <!-- UPSC RADAR PANEL -->
+        <div id="radar-panel-upsc" class="stream-radar-panel animate-streamFadeIn space-y-3 divide-y divide-slate-100 dark:divide-night-border">
           <div class="pt-2 first:pt-0 space-y-1">
             <span class="text-[10px] font-mono bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded font-bold">GS-III • TECH</span>
             <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-sky-700 dark:hover:text-sky-400 transition">
@@ -507,9 +845,63 @@ get_header(); ?>
           <div class="pt-2 space-y-1">
             <span class="text-[10px] font-mono bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded font-bold">GS-III • ECONOMY</span>
             <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-sky-700 dark:hover:text-sky-400 transition">
-              <a href="<?php echo esc_url($latest_ca_url); ?>">NPCI Expands Real-Time UPI Remittances to Thailand & Malaysia</a>
+              <a href="<?php echo esc_url($latest_ca_url); ?>">16th Finance Commission Terms of Reference: State Divisible Pool Review</a>
+            </h4>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Cess and surcharge inclusion debated under Article 270 devolution formula.</p>
+          </div>
+        </div>
+
+        <!-- SSC & RAILWAYS RADAR PANEL -->
+        <div id="radar-panel-ssc" class="stream-radar-panel hidden animate-streamFadeIn space-y-3 divide-y divide-slate-100 dark:divide-night-border">
+          <div class="pt-2 first:pt-0 space-y-1">
+            <span class="text-[10px] font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded font-bold">SSC CGL • GA</span>
+            <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 transition">
+              <a href="<?php echo esc_url(home_url('/ssc-exams/')); ?>">Hoysala Sacred Ensembles (Belur, Halebidu, Somanathapura) UNESCO Fact Sheet</a>
+            </h4>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Karnataka's 12th-century star-shaped chloritic schist shrines featured in Tier-2 syllabus.</p>
+          </div>
+
+          <div class="pt-2 space-y-1">
+            <span class="text-[10px] font-mono bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded font-bold">RAILWAYS NTPC</span>
+            <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-amber-700 dark:hover:text-amber-400 transition">
+              <a href="<?php echo esc_url(home_url('/other-exams/')); ?>">Indian Railways Kavach 4.0 Collision Avoidance Deployment Across 10,000 KM</a>
+            </h4>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Indigenous SIL-4 certified automatic train protection system rolled out on Golden Quadrilateral.</p>
+          </div>
+
+          <div class="pt-2 space-y-1">
+            <span class="text-[10px] font-mono bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded font-bold">STATIC GK • CULTURE</span>
+            <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-purple-700 dark:hover:text-purple-400 transition">
+              <a href="<?php echo esc_url(home_url('/ssc-exams/')); ?>">Sangeet Natak Akademi Amrit Awards Conferred for Classical &amp; Folk Dance Masters</a>
+            </h4>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Key awards for Sattriya, Kuchipudi, and Cheraw bamboo dance practitioners.</p>
+          </div>
+        </div>
+
+        <!-- BANKING RADAR PANEL -->
+        <div id="radar-panel-banking" class="stream-radar-panel hidden animate-streamFadeIn space-y-3 divide-y divide-slate-100 dark:divide-night-border">
+          <div class="pt-2 first:pt-0 space-y-1">
+            <span class="text-[10px] font-mono bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-1.5 py-0.5 rounded font-bold">RBI • MONETARY POLICY</span>
+            <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-indigo-700 dark:hover:text-indigo-400 transition">
+              <a href="<?php echo esc_url(home_url('/banking-exams/')); ?>">RBI MPC Unanimously Retains Repo Rate with SDF Corridor Stability</a>
+            </h4>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Liquidity absorption via uncollateralized Standing Deposit Facility pegged at Repo - 25 bps.</p>
+          </div>
+
+          <div class="pt-2 space-y-1">
+            <span class="text-[10px] font-mono bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded font-bold">DIGITAL BANKING</span>
+            <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-blue-700 dark:hover:text-blue-400 transition">
+              <a href="<?php echo esc_url(home_url('/banking-exams/')); ?>">NPCI Expands Real-Time UPI Remittances to Thailand &amp; Malaysia</a>
             </h4>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Bilateral linkage framework bypasses legacy SWIFT correspondent banking charges.</p>
+          </div>
+
+          <div class="pt-2 space-y-1">
+            <span class="text-[10px] font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded font-bold">PSL NORMS</span>
+            <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 transition">
+              <a href="<?php echo esc_url(home_url('/banking-exams/')); ?>">Priority Sector Lending: Credit Target for Small &amp; Marginal Farmers Enforced at 10%</a>
+            </h4>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Commercial banks mandate verification of land holding records under PM-KISAN database.</p>
           </div>
         </div>
 
@@ -866,29 +1258,7 @@ get_header(); ?>
     }
   }
 
-  // 4. Question of the Day Interactivity
-  function checkQuiz(btn, isCorrect) {
-    const feedback = document.getElementById('quizFeedback');
-    const allButtons = document.querySelectorAll('.quiz-option-btn');
-    allButtons.forEach(b => {
-      b.disabled = true;
-      b.style.opacity = '0.7';
-    });
-    btn.style.opacity = '1';
-
-    if (isCorrect) {
-      btn.style.borderColor = '#059669';
-      btn.style.backgroundColor = 'rgba(5, 150, 105, 0.15)';
-      feedback.className = 'text-xs p-3 rounded-lg leading-relaxed mt-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800';
-      feedback.innerHTML = '<strong>✅ Correct!</strong> Article 280 requires the President to constitute a Finance Commission to recommend horizontal and vertical tax devolutions.';
-    } else {
-      btn.style.borderColor = '#DC2626';
-      btn.style.backgroundColor = 'rgba(220, 38, 38, 0.15)';
-      feedback.className = 'text-xs p-3 rounded-lg leading-relaxed mt-2 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200 border border-red-300 dark:border-red-800';
-      feedback.innerHTML = '<strong>❌ Incorrect.</strong> The correct answer is <strong>B) Article 280</strong>. Article 270 governs tax distribution, while Article 280 mandates the Commission itself.';
-    }
-    feedback.classList.remove('hidden');
-  }
+  // 4. Question of the Day: Defer to unified checkQuiz in footer.php
 
   // 5. Font Resizer
   let currentFontSizePercent = 100;
