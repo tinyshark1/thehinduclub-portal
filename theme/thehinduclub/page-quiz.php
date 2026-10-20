@@ -1,18 +1,18 @@
 <?php
 /**
- * Template Name: Interactive Quiz & Mock Arena (TCS iON Pattern)
- * Description: Step-by-step competitive exam mock customizer (Body -> Exam -> Stage -> Mode -> Duration) with authentic TCS iON CBT console, live timers, and PYQ-based question banks.
+ * Template Name: The Hindu Club Test Series & Authentic CBT Mock Arena
+ * Description: All India Test Series portal inspired by TCS iON, Adda247 & Testbook with pre-exam instructions, sectional schemes, 4-section CBT console, test summary modal, and detailed result analytics.
  *
  * @package TheHinduClub
- * @version 1.1.7
+ * @version 1.2.0
  */
 
 get_header(); ?>
 
-<main class="container-deck flex-1 py-6 space-y-6">
+<main class="container-deck flex-1 py-6 space-y-6" id="testSeriesApp">
 
   <!-- ========================================================================
-       STAGE 1: CANDIDATE IDENTITY ONBOARDING MODAL
+       STAGE 0: CANDIDATE IDENTITY ONBOARDING MODAL
        ======================================================================== -->
   <div id="quizIdentityModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm transition-all hidden">
     <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
@@ -20,8 +20,8 @@ get_header(); ?>
         <div class="w-12 h-12 mx-auto rounded-xl bg-ashoka-800 text-amber-300 flex items-center justify-center text-xl font-bold font-mono">
           🎯
         </div>
-        <h3 class="text-xl font-bold text-slate-900 dark:text-white font-cinzel">Aspirant Examination Gate</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Configure your candidate identity for official TCS iON mock hall tickets & scorecards.</p>
+        <h3 class="text-xl font-bold text-slate-900 dark:text-white font-cinzel">Aspirant Hall Ticket Gate</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Configure your candidate identity for authentic TCS iON CBT test series hall tickets & All-India scorecards.</p>
       </div>
 
       <div class="space-y-4 text-xs">
@@ -32,16 +32,16 @@ get_header(); ?>
 
         <div>
           <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Target Examination Commission</label>
-          <select id="candidateTargetCommission" onchange="onCommissionModalChange()" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-night-800 border border-slate-300 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none">
-            <option value="ssc">⚡ Staff Selection Commission (SSC)</option>
-            <option value="upsc">🏛️ Union Public Service Commission (UPSC)</option>
-            <option value="banking">🏦 Banking (SBI / IBPS / RBI)</option>
-            <option value="railways">🚆 Railways Recruitment Boards (RRB)</option>
+          <select id="candidateTargetCommission" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-night-800 border border-slate-300 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none">
+            <option value="ssc">⚡ Staff Selection Commission (SSC CGL / CHSL)</option>
+            <option value="banking">🏦 Banking (SBI PO / IBPS PO / Clerk / RBI)</option>
+            <option value="railways">🚆 Indian Railways (RRB NTPC / Group D / ALP)</option>
+            <option value="upsc">🏛️ Union Public Service Commission (UPSC CSE / CDS / NDA)</option>
           </select>
         </div>
 
         <button onclick="saveCandidateIdentity()" class="w-full py-3 bg-officer-green hover:bg-emerald-600 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center justify-center gap-2">
-          <span>Proceed to Guided Test Customizer</span>
+          <span>Enter Test Series Arena</span>
           <span>→</span>
         </button>
       </div>
@@ -49,355 +49,515 @@ get_header(); ?>
   </div>
 
   <!-- ========================================================================
-       STAGE 2: GUIDED STEP-BY-STEP TEST CUSTOMIZER
+       STAGE 1: TEST SERIES CATALOG & EXAM PACKAGES HUB (Adda247 / Testbook Style)
        ======================================================================== -->
-  <section id="quizLandingPane" class="space-y-6">
+  <section id="tsCatalogPane" class="space-y-6">
     
-    <!-- Hero Banner with Candidate Greeting -->
-    <div class="bg-gradient-to-r from-ashoka-950 via-ashoka-900 to-purple-950 text-white rounded-2xl p-6 sm:p-8 border border-ashoka-700 shadow-xl relative overflow-hidden">
+    <!-- Hero Banner with Candidate Greeting & Live Stats -->
+    <div class="bg-gradient-to-r from-ashoka-950 via-ashoka-900 to-indigo-950 text-white rounded-2xl p-6 sm:p-8 border border-ashoka-700 shadow-xl relative overflow-hidden">
       <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div class="space-y-2">
           <div class="inline-flex items-center gap-2 bg-amber-500/20 border border-amber-400/30 text-amber-300 text-[11px] font-mono px-3 py-1 rounded-full font-bold uppercase">
-            <span>🎯 OFFICIAL TCS iON PATTERN CBT SIMULATOR</span>
+            <span>🎯 OFFICIAL ALL INDIA TEST SERIES • TCS iON CBT SIMULATOR</span>
           </div>
           <h1 class="font-cinzel text-2xl sm:text-3xl font-bold tracking-tight text-white">
             Welcome, <span id="displayCandidateName" class="text-amber-400">Candidate</span>!
           </h1>
           <p class="text-slate-300 text-xs sm:text-sm max-w-2xl leading-relaxed">
-            Follow the guided 5-step customizer below to select your recruitment commission, targeted exam, stage, test mode, and official time limits.
+            Attempt official exam-day based papers, full mock tests, and authentic previous year solved papers (PYQs). Adheres 100% to official commission marking schemes, negative penalties, and sectional timers.
           </p>
         </div>
 
-        <button onclick="promptCandidateIdentityChange()" class="shrink-0 bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-mono px-3.5 py-2 rounded-xl transition">
-          ✏️ Edit Name (<span id="btnCandidateName">Candidate</span>)
+        <div class="flex flex-col sm:flex-row items-center gap-3 shrink-0">
+          <button onclick="promptCandidateIdentityChange()" class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-mono px-3.5 py-2.5 rounded-xl transition flex items-center gap-2">
+            <span>👤</span>
+            <span>Edit Profile (<strong id="btnCandidateName" class="text-amber-300">Candidate</strong>)</span>
+          </button>
+          <a href="#customMockAnchor" onclick="toggleCustomWizard()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold font-mono px-4 py-2.5 rounded-xl transition shadow-md flex items-center gap-1.5">
+            <span>⚙️</span>
+            <span>Custom Mock Wizard</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exam Category Navigation Tabs -->
+    <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl p-2 shadow-xs">
+      <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap custom-scroll pb-1 text-xs font-semibold text-slate-600 dark:text-slate-300" id="examCategoryTabs">
+        <button onclick="filterCatalogByCommission('all')" class="cat-tab px-4 py-2 rounded-lg bg-ashoka-800 text-white font-bold transition shrink-0" data-cat="all">
+          🌟 All Examinations (50+ Tests)
+        </button>
+        <button onclick="filterCatalogByCommission('ssc')" class="cat-tab px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 transition shrink-0" data-cat="ssc">
+          ⚡ SSC (CGL, CHSL, CPO, MTS, GD)
+        </button>
+        <button onclick="filterCatalogByCommission('banking')" class="cat-tab px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 transition shrink-0" data-cat="banking">
+          🏦 Banking (SBI, IBPS, RBI)
+        </button>
+        <button onclick="filterCatalogByCommission('railways')" class="cat-tab px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 transition shrink-0" data-cat="railways">
+          🚆 Railways (RRB NTPC, Group D, ALP)
+        </button>
+        <button onclick="filterCatalogByCommission('upsc')" class="cat-tab px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 transition shrink-0" data-cat="upsc">
+          🏛️ UPSC Civil Services & Defence
         </button>
       </div>
     </div>
 
-    <!-- Stepper Navigation Bar -->
-    <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl p-3 shadow-xs">
-      <div class="flex items-center justify-between overflow-x-auto gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 custom-scroll pb-1">
-        <div class="flex items-center gap-2 shrink-0 text-ashoka-800 dark:text-amber-400 font-bold">
-          <span class="w-6 h-6 rounded-full bg-ashoka-800 dark:bg-amber-400 text-white dark:text-slate-950 flex items-center justify-center text-xs">1</span>
-          <span>1. Commission</span>
-        </div>
-        <span>&rarr;</span>
-        <div class="flex items-center gap-2 shrink-0 font-bold" id="stepIndicator2">
-          <span class="w-6 h-6 rounded-full bg-slate-200 dark:bg-night-700 text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs">2</span>
-          <span>2. Specific Exam</span>
-        </div>
-        <span>&rarr;</span>
-        <div class="flex items-center gap-2 shrink-0 font-bold" id="stepIndicator3">
-          <span class="w-6 h-6 rounded-full bg-slate-200 dark:bg-night-700 text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs">3</span>
-          <span>3. Stage</span>
-        </div>
-        <span>&rarr;</span>
-        <div class="flex items-center gap-2 shrink-0 font-bold" id="stepIndicator4">
-          <span class="w-6 h-6 rounded-full bg-slate-200 dark:bg-night-700 text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs">4</span>
-          <span>4. Mode</span>
-        </div>
-        <span>&rarr;</span>
-        <div class="flex items-center gap-2 shrink-0 font-bold" id="stepIndicator5">
-          <span class="w-6 h-6 rounded-full bg-slate-200 dark:bg-night-700 text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs">5</span>
-          <span>5. Official Pattern</span>
-        </div>
+    <!-- Sub-Filter Pills (Mocks / PYQ / Sectional / Speed Drills) -->
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2" id="testTypePills">
+        <span class="text-slate-500 dark:text-slate-400 font-mono text-[11px] font-bold">Filter By Type:</span>
+        <button onclick="filterCatalogByType('all')" class="type-pill px-3 py-1 rounded-full bg-slate-200 dark:bg-night-800 text-slate-900 dark:text-white font-bold border border-slate-300 dark:border-night-border" data-type="all">All</button>
+        <button onclick="filterCatalogByType('exam_day')" class="type-pill px-3 py-1 rounded-full bg-white dark:bg-night-900 text-slate-600 dark:text-slate-400 hover:border-ashoka-800 border border-slate-200 dark:border-night-border" data-type="exam_day">Exam Day Based</button>
+        <button onclick="filterCatalogByType('full')" class="type-pill px-3 py-1 rounded-full bg-white dark:bg-night-900 text-slate-600 dark:text-slate-400 hover:border-ashoka-800 border border-slate-200 dark:border-night-border" data-type="full">Full Mocks</button>
+        <button onclick="filterCatalogByType('pyq')" class="type-pill px-3 py-1 rounded-full bg-white dark:bg-night-900 text-slate-600 dark:text-slate-400 hover:border-ashoka-800 border border-slate-200 dark:border-night-border" data-type="pyq">Official PYQs</button>
+        <button onclick="filterCatalogByType('sectional')" class="type-pill px-3 py-1 rounded-full bg-white dark:bg-night-900 text-slate-600 dark:text-slate-400 hover:border-ashoka-800 border border-slate-200 dark:border-night-border" data-type="sectional">Sectional Drills</button>
+      </div>
+
+      <div class="text-[11px] font-mono text-slate-500">
+        Showing <span id="catalogCountDisplay" class="font-bold text-officer-green">8</span> Active Test Packages
       </div>
     </div>
 
-    <!-- The 5-Step Guided Customizer Deck -->
-    <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-6 sm:p-8 shadow-sm space-y-8">
-      
-      <!-- STEP 1: Select Commission / Body -->
-      <div class="space-y-3" id="wizardStep1">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-2">
-          <span class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200 uppercase flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-ashoka-800 dark:bg-amber-400 text-white dark:text-slate-950 flex items-center justify-center text-[10px]">1</span>
-            <span>Select Target Commission / Examination Body:</span>
-          </span>
-          <span class="text-[11px] text-slate-400 font-mono">Step 1 of 5</span>
-        </div>
+    <!-- Official Test Packages Grid (Matches Adda247 Card Layout) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="testCardsGrid">
+      <!-- Test Cards Populated Dynamically via JavaScript -->
+    </div>
 
+    <!-- PARTNER BANNER: Testbook Pass Pro -->
+    <div class="p-5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 dark:from-night-900 dark:to-night-800 border-2 border-amber-300 dark:border-amber-700/60 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold text-2xl shrink-0">
+          🎯
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-900 dark:text-white text-sm">Need 50,000+ TCS iON Mocks & Previous Year Papers?</h4>
+          <p class="text-xs text-slate-600 dark:text-slate-300">Unlock Testbook Pass Pro with maximum candidate fee reduction using official referral voucher.</p>
+        </div>
+      </div>
+      <a href="https://testbook.com/invite/P39A74" target="_blank" rel="noopener" class="shrink-0 px-5 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold rounded-xl text-xs transition shadow font-mono">
+        Apply Code P39A74 & Unlock →
+      </a>
+    </div>
+
+    <!-- OPTIONAL 5-STEP GUIDED CUSTOM MOCK WIZARD (Accordion) -->
+    <div id="customMockAnchor" class="hidden bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white font-cinzel">⚙️ Guided Custom Test Generator</h3>
+          <p class="text-xs text-slate-500">Pick any custom examination, question scale, or specific duration format.</p>
+        </div>
+        <button onclick="toggleCustomWizard()" class="text-xs font-mono text-slate-400 hover:text-slate-600">✕ Close Wizard</button>
+      </div>
+
+      <!-- Commission Selection -->
+      <div class="space-y-2">
+        <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 uppercase">1. Select Target Commission:</span>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs" id="commissionGrid">
-          
-          <div onclick="setCommission('ssc')" class="commission-card active p-4 rounded-xl border-2 border-ashoka-800 dark:border-amber-400 bg-slate-50 dark:bg-night-800 cursor-pointer transition" data-commission="ssc">
-            <span class="text-2xl">⚡</span>
-            <div class="font-bold text-slate-900 dark:text-white mt-1.5 text-sm">Staff Selection Commission</div>
-            <div class="text-[11px] text-slate-500 font-mono mt-0.5">SSC CGL, CHSL, CPO, GD, MTS</div>
+          <div onclick="setCommission('ssc')" class="commission-card active p-3 rounded-xl border-2 border-ashoka-800 dark:border-amber-400 bg-slate-50 dark:bg-night-800 cursor-pointer transition" data-commission="ssc">
+            <span class="text-xl">⚡</span>
+            <div class="font-bold text-slate-900 dark:text-white mt-1">Staff Selection (SSC)</div>
+            <div class="text-[10px] text-slate-500 font-mono">CGL, CHSL, CPO, MTS</div>
           </div>
-
-          <div onclick="setCommission('upsc')" class="commission-card p-4 rounded-xl border border-slate-200 dark:border-night-border hover:border-ashoka-800 dark:hover:border-amber-400 cursor-pointer transition" data-commission="upsc">
-            <span class="text-2xl">🏛️</span>
-            <div class="font-bold text-slate-900 dark:text-white mt-1.5 text-sm">Union Public Service (UPSC)</div>
-            <div class="text-[11px] text-slate-500 font-mono mt-0.5">Civil Services, CDS, NDA, CAPF</div>
+          <div onclick="setCommission('banking')" class="commission-card p-3 rounded-xl border border-slate-200 dark:border-night-border hover:border-ashoka-800 cursor-pointer transition" data-commission="banking">
+            <span class="text-xl">🏦</span>
+            <div class="font-bold text-slate-900 dark:text-white mt-1">Banking & Insurance</div>
+            <div class="text-[10px] text-slate-500 font-mono">SBI, IBPS, RBI</div>
           </div>
-
-          <div onclick="setCommission('banking')" class="commission-card p-4 rounded-xl border border-slate-200 dark:border-night-border hover:border-ashoka-800 dark:hover:border-amber-400 cursor-pointer transition" data-commission="banking">
-            <span class="text-2xl">🏦</span>
-            <div class="font-bold text-slate-900 dark:text-white mt-1.5 text-sm">Banking & Regulatory</div>
-            <div class="text-[11px] text-slate-500 font-mono mt-0.5">SBI, IBPS PO/Clerk, RRB, RBI</div>
+          <div onclick="setCommission('railways')" class="commission-card p-3 rounded-xl border border-slate-200 dark:border-night-border hover:border-ashoka-800 cursor-pointer transition" data-commission="railways">
+            <span class="text-xl">🚆</span>
+            <div class="font-bold text-slate-900 dark:text-white mt-1">Railways (RRB)</div>
+            <div class="text-[10px] text-slate-500 font-mono">NTPC, Group D, ALP</div>
           </div>
-
-          <div onclick="setCommission('railways')" class="commission-card p-4 rounded-xl border border-slate-200 dark:border-night-border hover:border-ashoka-800 dark:hover:border-amber-400 cursor-pointer transition" data-commission="railways">
-            <span class="text-2xl">🚆</span>
-            <div class="font-bold text-slate-900 dark:text-white mt-1.5 text-sm">Indian Railways (RRB)</div>
-            <div class="text-[11px] text-slate-500 font-mono mt-0.5">RRB NTPC, Group D, ALP, JE</div>
+          <div onclick="setCommission('upsc')" class="commission-card p-3 rounded-xl border border-slate-200 dark:border-night-border hover:border-ashoka-800 cursor-pointer transition" data-commission="upsc">
+            <span class="text-xl">🏛️</span>
+            <div class="font-bold text-slate-900 dark:text-white mt-1">UPSC & Defence</div>
+            <div class="text-[10px] text-slate-500 font-mono">Civil Services, CDS</div>
           </div>
-
         </div>
       </div>
 
-      <!-- STEP 2: Select Specific Exam (Dynamically populated based on Step 1) -->
-      <div class="space-y-3" id="wizardStep2">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-2">
-          <span class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200 uppercase flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-ashoka-800 dark:bg-amber-400 text-white dark:text-slate-950 flex items-center justify-center text-[10px]">2</span>
-            <span>Select Specific Examination under <span id="lblSelectedCommission" class="text-officer-green dark:text-emerald-400">SSC</span>:</span>
-          </span>
-          <span class="text-[11px] text-officer-green font-mono font-bold">Official Syllabus Grounded</span>
-        </div>
+      <!-- Specific Exam Grid -->
+      <div class="space-y-2">
+        <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 uppercase">2. Select Specific Examination:</span>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs" id="examSubGrid"></div>
+      </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-xs" id="examSubGrid">
-          <!-- Dynamically populated via renderExamSubGrid() -->
+      <!-- Duration Scale Selection -->
+      <div class="space-y-2">
+        <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 uppercase">3. Choose Duration Scale:</span>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs" id="durationGrid">
+          <div onclick="setDurationFormat('official')" class="duration-card active p-3 rounded-xl border-2 border-ashoka-800 dark:border-amber-400 bg-slate-50 dark:bg-night-800 cursor-pointer transition" data-scale="official">
+            <div class="font-bold text-slate-900 dark:text-white flex items-center justify-between">
+              <span>Official Full Pattern</span>
+              <span class="text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-mono" id="officialCardBadge">60 MIN</span>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1">Full official duration and marking scheme</p>
+          </div>
+          <div onclick="setDurationFormat('sectional')" class="duration-card p-3 rounded-xl border border-slate-200 dark:border-night-border hover:border-ashoka-800 cursor-pointer transition" data-scale="sectional">
+            <div class="font-bold text-slate-900 dark:text-white flex items-center justify-between">
+              <span>Sectional Drill</span>
+              <span class="text-[10px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded font-mono">20 MIN</span>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1">20 Minutes speed mock</p>
+          </div>
+          <div onclick="setDurationFormat('express')" class="duration-card p-3 rounded-xl border border-slate-200 dark:border-night-border hover:border-ashoka-800 cursor-pointer transition" data-scale="express">
+            <div class="font-bold text-slate-900 dark:text-white flex items-center justify-between">
+              <span>Express Revision</span>
+              <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-mono">10 MIN</span>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1">10 Quick practice questions</p>
+          </div>
         </div>
       </div>
 
-      <!-- STEP 3: Choose Examination Stage -->
-      <div class="space-y-3" id="wizardStep3">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-2">
-          <span class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200 uppercase flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-ashoka-800 dark:bg-amber-400 text-white dark:text-slate-950 flex items-center justify-center text-[10px]">3</span>
-            <span>Choose Examination Stage / Phase:</span>
-          </span>
-          <span class="text-[11px] text-slate-400 font-mono">Step 3 of 5</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs" id="stageGrid">
-          
-          <div onclick="setStage('prelims')" class="stage-card active p-4 rounded-xl border-2 border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 cursor-pointer transition" data-stage="prelims">
-            <div class="flex items-center justify-between font-bold">
-              <span class="text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                <span>🎯</span>
-                <span>Stage 1: Prelims / Screening / Tier-1 / CBT-1</span>
-              </span>
-              <span class="bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 text-[10px] px-2 py-0.5 rounded font-mono">SCREENING</span>
-            </div>
-            <p class="text-slate-600 dark:text-slate-400 mt-1">
-              Objective Multiple Choice Questions (MCQ) testing foundational syllabus, high speed, and cutoff qualification.
-            </p>
-          </div>
-
-          <div onclick="setStage('mains')" class="stage-card p-4 rounded-xl border border-slate-200 dark:border-night-border hover:border-emerald-500 cursor-pointer transition" data-stage="mains">
-            <div class="flex items-center justify-between font-bold">
-              <span class="text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                <span>📝</span>
-                <span>Stage 2: Mains / Advanced / Tier-2 / CBT-2</span>
-              </span>
-              <span class="bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 text-[10px] px-2 py-0.5 rounded font-mono">RANK MERIT</span>
-            </div>
-            <p class="text-slate-600 dark:text-slate-400 mt-1">
-              High-complexity analytical questions, multi-statement evaluations, and negative penalty risk management.
-            </p>
-          </div>
-
-        </div>
+      <div class="pt-4 border-t border-slate-100 dark:border-night-border flex justify-end">
+        <button onclick="launchConfiguredCustomTest()" class="px-8 py-3 bg-officer-green hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow transition font-mono">
+          Launch Custom Mock Test →
+        </button>
       </div>
-
-      <!-- STEP 4: Choose Mode -->
-      <div class="space-y-3" id="wizardStep4">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-2">
-          <span class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200 uppercase flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-ashoka-800 dark:bg-amber-400 text-white dark:text-slate-950 flex items-center justify-center text-[10px]">4</span>
-            <span>Choose Mock Test Mode / Scope:</span>
-          </span>
-          <span class="text-[11px] text-slate-400 font-mono">Step 4 of 5</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs" id="modeGrid">
-          
-          <div onclick="setMode('full')" class="mode-card active p-4 rounded-xl border-2 border-ashoka-800 dark:border-amber-400 bg-slate-50 dark:bg-night-800 cursor-pointer transition" data-mode="full">
-            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-2 text-sm">
-              <span>🏆</span>
-              <span>Full Mock Test</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-1">
-              Complete exam syllabus coverage adhering strictly to official commission blueprint.
-            </p>
-          </div>
-
-          <div onclick="setMode('sectional')" class="mode-card p-4 rounded-xl border border-slate-200 dark:border-night-border hover:border-ashoka-800 dark:hover:border-amber-400 cursor-pointer transition" data-mode="sectional">
-            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-2 text-sm">
-              <span>📊</span>
-              <span>Sectional Mock</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-1">
-              Subject-wise targeted mastery (Polity, Economy, General Awareness, Environment).
-            </p>
-          </div>
-
-          <div onclick="setMode('pyq')" class="mode-card p-4 rounded-xl border border-slate-200 dark:border-night-border hover:border-ashoka-800 dark:hover:border-amber-400 cursor-pointer transition" data-mode="pyq">
-            <div class="font-bold text-slate-900 dark:text-white flex items-center gap-2 text-sm">
-              <span>📜</span>
-              <span>PYQ Vault Drill</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-1">
-              100% authentic questions curated directly from previous 5-year official examination shifts.
-            </p>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- STEP 5: Official Duration & Question Scale -->
-      <div class="space-y-3" id="wizardStep5">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-2">
-          <span class="text-xs font-mono font-bold text-slate-800 dark:text-slate-200 uppercase flex items-center gap-2">
-            <span class="w-5 h-5 rounded-full bg-ashoka-800 dark:bg-amber-400 text-white dark:text-slate-950 flex items-center justify-center text-[10px]">5</span>
-            <span>Choose Duration & Question Scale:</span>
-          </span>
-          <span class="text-[11px] text-officer-green font-mono font-bold" id="lblOfficialPatternBadge">Official TCS iON Timing</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs" id="durationGrid">
-          
-          <div onclick="setDurationFormat('official')" class="duration-card active p-4 rounded-xl border-2 border-ashoka-800 dark:border-amber-400 bg-slate-50 dark:bg-night-800 cursor-pointer transition" data-scale="official">
-            <div class="flex items-center justify-between font-bold">
-              <span class="text-sm text-slate-900 dark:text-white" id="officialCardTitle">Official Full Pattern</span>
-              <span class="bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 px-2 py-0.5 rounded text-[10px] font-mono" id="officialCardBadge">60 MIN</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-1" id="officialCardDesc">
-              100 Questions • Full official time limit • Authentic negative marking penalty
-            </p>
-          </div>
-
-          <div onclick="setDurationFormat('sectional')" class="duration-card p-4 rounded-xl border border-slate-200 dark:border-night-border hover:border-ashoka-800 dark:hover:border-amber-400 cursor-pointer transition" data-scale="sectional">
-            <div class="flex items-center justify-between font-bold">
-              <span class="text-sm text-slate-900 dark:text-white">Sectional Speed Mock</span>
-              <span class="bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 px-2 py-0.5 rounded text-[10px] font-mono">20 MIN</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-1">
-              25 High-Yield Questions • 20 Minutes • Speed & accuracy benchmark
-            </p>
-          </div>
-
-          <div onclick="setDurationFormat('express')" class="duration-card p-4 rounded-xl border border-slate-200 dark:border-night-border hover:border-ashoka-800 dark:hover:border-amber-400 cursor-pointer transition" data-scale="express">
-            <div class="flex items-center justify-between font-bold">
-              <span class="text-sm text-slate-900 dark:text-white">Express Rapid Drill</span>
-              <span class="bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded text-[10px] font-mono">10 MIN</span>
-            </div>
-            <p class="text-[11px] text-slate-500 mt-1">
-              10 Quick Revision Questions • 10 Minutes • Daily streak maintainer
-            </p>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- LIVE EXAM CONFIGURATION SUMMARY & LAUNCH CTA -->
-      <div class="pt-4 border-t-2 border-slate-200 dark:border-night-border space-y-4">
-        
-        <!-- Live Summary Box -->
-        <div class="p-4 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border flex flex-wrap items-center justify-between gap-4 text-xs font-mono">
-          <div class="space-y-1">
-            <div class="text-[11px] text-slate-500 uppercase font-bold">Configured Test Parameters:</div>
-            <div class="text-slate-800 dark:text-slate-200 font-semibold" id="configSummaryText">
-              SSC &bull; SSC CGL &bull; Tier-1 &bull; Full Mock &bull; 100 Qs / 60 Mins (+2.00 / -0.50)
-            </div>
-          </div>
-          <div class="text-right">
-            <div class="text-[11px] text-slate-500 uppercase font-bold">Marking Scheme:</div>
-            <div class="text-officer-green dark:text-emerald-400 font-bold" id="configMarkingText">
-              +2.00 Marks Correct &bull; -0.50 Penalty
-            </div>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-          <div class="text-xs text-slate-500 font-mono">
-            Candidate: <strong class="text-slate-900 dark:text-white" id="summaryCandidateName">Candidate</strong> &bull; Zero Server Upload &bull; Instant Analysis
-          </div>
-          <button onclick="startTcsExam()" class="w-full sm:w-auto px-10 py-3.5 bg-gradient-to-r from-emerald-600 to-officer-green hover:from-emerald-500 hover:to-emerald-600 text-white font-extrabold text-sm rounded-xl shadow-lg transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
-            <span>🚀 Launch Official Examination (TCS iON Console)</span>
-          </button>
-        </div>
-
-      </div>
-
     </div>
 
   </section>
 
   <!-- ========================================================================
-       STAGE 3: AUTHENTIC TCS iON EXAMINATION CONSOLE
+       STAGE 2: PRE-EXAM GENERAL INSTRUCTIONS SCREEN (Matching Screenshots 1, 2, 3, 4)
        ======================================================================== -->
-  <section id="tcsExamConsole" class="hidden space-y-4">
+  <section id="tsInstructionsPane" class="hidden bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl shadow-lg overflow-hidden flex flex-col min-h-[82vh]">
     
-    <!-- TCS Top Header Bar -->
+    <!-- Top Header Ribbon (Matching Adda247 Screenshot) -->
+    <div class="bg-white dark:bg-night-900 border-b border-slate-200 dark:border-night-border px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="font-bold text-slate-900 dark:text-white text-base sm:text-lg" id="instExamTitle">
+          SSC CGL Exam Day Based Paper (30 Sep 2026)
+        </h2>
+        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 font-mono mt-0.5">
+          General Instructions
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <div class="text-right text-xs font-mono text-slate-600 dark:text-slate-300 hidden sm:block">
+          <div>Candidate: <strong id="instCandidateName" class="text-ashoka-800 dark:text-amber-400">Candidate</strong></div>
+          <div class="text-[11px] text-slate-400">System No: C-024 • Server Online</div>
+        </div>
+        <div class="w-12 h-12 rounded-full bg-slate-200 dark:bg-night-800 border-2 border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-500 text-2xl font-bold overflow-hidden shrink-0">
+          👤
+        </div>
+      </div>
+    </div>
+
+    <!-- Metadata Ribbon: Questions | Marks | Duration | Text Size | Language -->
+    <div class="bg-sky-50 dark:bg-night-800 border-b border-sky-100 dark:border-night-border px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+      <div class="flex flex-wrap items-center gap-4 text-slate-700 dark:text-slate-300">
+        <span>Total Questions: <strong class="text-slate-900 dark:text-white" id="instMetaQCount">100</strong></span>
+        <span>|</span>
+        <span>Maximum Marks: <strong class="text-slate-900 dark:text-white" id="instMetaMaxMarks">200</strong></span>
+        <span>|</span>
+        <span>Duration: <strong class="text-slate-900 dark:text-white" id="instMetaDuration">60 mins</strong></span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+          <span>Text Size:</span>
+          <span class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border px-2 py-0.5 rounded text-[11px]">Normal</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+          <span>Language:</span>
+          <span class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border px-2 py-0.5 rounded text-[11px] font-bold text-officer-green">ENGLISH</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instructions Scrollable Body (Matching Adda247 Screenshots 1-4) -->
+    <div class="p-6 sm:p-8 space-y-6 text-xs text-slate-700 dark:text-slate-300 leading-relaxed overflow-y-auto max-h-[62vh] custom-scroll">
+      
+      <div class="font-bold text-sm text-slate-900 dark:text-white border-b border-slate-200 dark:border-night-border pb-2">
+        Please read the instructions carefully
+      </div>
+
+      <div class="space-y-4">
+        <h4 class="font-bold text-xs uppercase tracking-wider text-slate-800 dark:text-slate-200">General Instructions:</h4>
+        <ol class="list-decimal pl-5 space-y-2">
+          <li>Total duration of examination is <strong id="instBodyDurationText">60 minutes</strong>.</li>
+          <li>The clock will be set at the server. The countdown timer in the top right corner of screen will display the remaining time available for you to complete the examination. When the timer reaches zero, the examination will end by itself. You will not be required to end or submit your examination.</li>
+          <li>The Question Palette displayed on the right side of screen will show the status of each question using one of the following symbols:</li>
+        </ol>
+
+        <!-- Official TCS iON / Adda247 Symbols Table -->
+        <div class="overflow-x-auto border border-amber-200 dark:border-night-border rounded-xl">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-amber-100/70 dark:bg-night-800 text-slate-800 dark:text-slate-200 font-bold border-b border-amber-200 dark:border-night-border">
+                <th class="py-2.5 px-4 w-32 text-center">Symbols</th>
+                <th class="py-2.5 px-4">Description</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-night-border">
+              <tr>
+                <td class="py-3 px-4 text-center">
+                  <span class="w-4 h-4 rounded-full border-2 border-slate-400 inline-block align-middle"></span>
+                </td>
+                <td class="py-3 px-4">Option Not chosen</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 text-center">
+                  <span class="w-4 h-4 rounded-full border-2 border-sky-600 bg-sky-600 inline-flex items-center justify-center align-middle text-white text-[10px]">●</span>
+                </td>
+                <td class="py-3 px-4">Option chosen as correct (By clicking on it again you can delete your option and choose another option if desired.)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 text-center">
+                  <span class="w-7 h-7 rounded bg-sky-600 text-white font-mono font-bold inline-flex items-center justify-center text-xs shadow-xs">37</span>
+                </td>
+                <td class="py-3 px-4">Question number shown in blue color indicates that you have not yet attempted the question.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 text-center">
+                  <span class="w-7 h-7 rounded bg-emerald-600 text-white font-mono font-bold inline-flex items-center justify-center text-xs shadow-xs">20</span>
+                </td>
+                <td class="py-3 px-4">Question number shown in green color indicates that you have answered the question.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 text-center">
+                  <span class="w-7 h-7 rounded bg-amber-500 text-white font-mono font-bold inline-flex items-center justify-center text-xs shadow-xs">35</span>
+                </td>
+                <td class="py-3 px-4">You have not yet answered the question, but marked it for coming back for review later, if time permits.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 text-center">
+                  <span class="w-7 h-7 rounded bg-purple-600 text-white font-mono font-bold inline-flex items-center justify-center text-xs shadow-xs relative">
+                    37
+                    <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 text-white text-[9px] flex items-center justify-center">✓</span>
+                  </span>
+                </td>
+                <td class="py-3 px-4">You have answered the question, but marked it for review later, if time permits.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 text-center">
+                  <span class="px-2.5 py-1 rounded bg-sky-600 text-white text-[10px] font-bold font-mono">Save and Next</span>
+                </td>
+                <td class="py-3 px-4">Clicking on this will save your current response and take you to the next question.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 text-center">
+                  <span class="px-2.5 py-1 rounded bg-slate-200 text-slate-800 text-[10px] font-bold font-mono">Previous</span>
+                </td>
+                <td class="py-3 px-4">Clicking on this will take you to the previous question.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 text-center">
+                  <span class="px-2.5 py-1 rounded bg-purple-100 text-purple-800 border border-purple-300 text-[10px] font-bold font-mono">Mark for Review</span>
+                </td>
+                <td class="py-3 px-4">By clicking on this button, you can mark the question for review later. Please note that if you answer the question and mark for review, the question will be treated as answered and evaluated even if you do not review it.</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 text-center">
+                  <span class="px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold font-mono">Clear Response</span>
+                </td>
+                <td class="py-3 px-4">By clicking on this button, you can unmark the chosen option for the active question.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Highlighted Statutory Rule in Red (Direct from Adda247 Screenshot) -->
+        <div class="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 font-semibold text-[11px] leading-relaxed">
+          The Marked for Review status for a question simply indicates that you would like to look at that question again. <strong class="underline">If a question is answered and Marked for Review, your answer for that question will be considered in the evaluation.</strong>
+        </div>
+
+        <h4 class="font-bold text-xs uppercase tracking-wider text-slate-800 dark:text-slate-200 pt-2">Navigating to a Question:</h4>
+        <ol class="list-decimal pl-5 space-y-2" start="4">
+          <li>You can click on the "<strong class="font-mono">></strong>" arrow which appears to the left of question palette to collapse the question palette thereby maximizing the question window. To view the question palette again, you can click on "<strong class="font-mono"><</strong>" which appears on the right side of question window.</li>
+          <li>You can click on your "Profile" image on top right corner of your screen to change the language during the exam for entire question paper.</li>
+          <li>To navigate to the bottom or top of the question area without scrolling, you may use page navigation shortcuts.</li>
+          <li>To answer a question, do the following:
+            <ul class="list-disc pl-5 mt-1 space-y-1">
+              <li>Click on the question number in the Question Palette at the right of your screen to go to that numbered question directly. By selecting answer to this question and thereafter going to the next question directly from question palette does NOT save your answer to the current question.</li>
+              <li>Click on <strong>Save & Next</strong> to save your answer for the current question and then go to the next question.</li>
+              <li>Click on <strong>Mark for Review & Next</strong> to save your answer for the current question, mark it for review, and then go to the next question.</li>
+            </ul>
+          </li>
+        </ol>
+
+        <h4 class="font-bold text-xs uppercase tracking-wider text-slate-800 dark:text-slate-200 pt-2">Navigating through Sections:</h4>
+        <ol class="list-decimal pl-5 space-y-2" start="8">
+          <li>Sections in this question paper are displayed on the top bar of the screen. Questions in a section can be viewed by clicking on the section name. The section you are currently viewing is highlighted.</li>
+          <li>After clicking the Save & Next button on the last question for a section, you will automatically be taken to the first question of the next section.</li>
+          <li>You can shuffle between sections and questions anytime during the examination as per your convenience.</li>
+        </ol>
+
+      </div>
+
+    </div>
+
+    <!-- Bottom Action Bar (Next > Button) -->
+    <div class="mt-auto border-t border-slate-200 dark:border-night-border px-6 py-4 bg-slate-50 dark:bg-night-800 flex items-center justify-between">
+      <button onclick="returnToCatalog()" class="px-5 py-2 rounded-xl border border-slate-300 dark:border-night-border text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-night-700 font-mono text-xs font-bold transition">
+        ← Exit Instructions
+      </button>
+
+      <button onclick="proceedToDeclaration()" class="px-8 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-extrabold rounded-xl text-xs shadow-md transition font-mono flex items-center gap-1.5">
+        <span>Next</span>
+        <span>&gt;</span>
+      </button>
+    </div>
+
+  </section>
+
+  <!-- ========================================================================
+       STAGE 3: SECTIONAL SCHEME & CANDIDATE DECLARATION (Screenshot 5 middle-right)
+       ======================================================================== -->
+  <section id="tsDeclarationPane" class="hidden bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl shadow-lg p-6 sm:p-8 space-y-6">
+    
+    <!-- Title & Exam Header -->
+    <div class="border-b border-slate-200 dark:border-night-border pb-4">
+      <h2 class="font-bold text-slate-900 dark:text-white text-lg sm:text-xl font-cinzel" id="declExamTitle">
+        SSC CGL Exam Day Based Paper (30 Sep 2026)
+      </h2>
+      <p class="text-xs text-slate-500 font-mono mt-1">Sectional Examination Breakdown & Candidate Statutory Undertaking</p>
+    </div>
+
+    <!-- Sectional Schema Table (Matching Adda247 Screenshot) -->
+    <div class="overflow-x-auto border border-slate-200 dark:border-night-border rounded-xl">
+      <table class="w-full text-xs text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100 dark:bg-night-800 text-slate-900 dark:text-white font-bold border-b border-slate-200 dark:border-night-border">
+            <th class="py-3 px-4">Section Name</th>
+            <th class="py-3 px-4 text-center">No. of Questions</th>
+            <th class="py-3 px-4 text-center">Max Marks</th>
+            <th class="py-3 px-4 text-center">Negative Marking</th>
+            <th class="py-3 px-4 text-center">Duration</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-night-border font-mono" id="declSectionalTableBody">
+          <!-- Populated dynamically based on exam -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Default Language Selector -->
+    <div class="p-4 bg-slate-50 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border flex flex-wrap items-center justify-between gap-4 text-xs">
+      <div>
+        <label class="block font-bold text-slate-900 dark:text-white mb-1">Choose your default language:</label>
+        <p class="text-slate-500 text-[11px]">Please note that you can also toggle question language during the test.</p>
+      </div>
+      <select id="declLanguageSelect" class="px-4 py-2 bg-white dark:bg-night-900 border border-slate-300 dark:border-night-border rounded-lg text-slate-900 dark:text-white font-bold text-xs focus:outline-none">
+        <option value="en">English (Default)</option>
+        <option value="hi">Hindi (हिंदी)</option>
+      </select>
+    </div>
+
+    <!-- Declaration Checkbox (Exact Text from TCS iON / Adda247) -->
+    <div class="p-4 bg-amber-50/70 dark:bg-night-800 border-2 border-amber-300 dark:border-amber-700/60 rounded-xl space-y-3">
+      <label class="flex items-start gap-3 cursor-pointer text-xs text-slate-800 dark:text-slate-200 leading-relaxed">
+        <input type="checkbox" id="declUnderTakingCheckbox" onchange="toggleBeginButton()" class="mt-0.5 w-4 h-4 rounded text-officer-green accent-officer-green focus:ring-officer-green shrink-0">
+        <span>
+          <strong>Declaration:</strong> I have read and understood all the instructions above. All computer hardware allotted to me are in proper working condition. I declare that I am not in possession of any unauthorized paper, cellular phone, bluetooth devices, or prohibited electronics in the examination hall. I agree that in the event of violation, my candidature is liable to be cancelled immediately.
+        </span>
+      </label>
+    </div>
+
+    <!-- Action Bar (I Am Ready to Begin Button) -->
+    <div class="pt-4 border-t border-slate-200 dark:border-night-border flex flex-wrap items-center justify-between gap-4">
+      <button onclick="returnToInstructions()" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-night-border text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-night-800 font-mono text-xs font-bold transition">
+        &lt; Back to Instructions
+      </button>
+
+      <button id="btnReadyToBegin" onclick="launchLiveExam()" disabled class="px-10 py-3.5 bg-sky-600 disabled:bg-slate-300 dark:disabled:bg-night-800 disabled:text-slate-400 text-white font-extrabold rounded-xl text-xs sm:text-sm shadow-lg transition font-mono cursor-not-allowed">
+        I AM READY TO BEGIN 🚀
+      </button>
+    </div>
+
+  </section>
+
+  <!-- ========================================================================
+       STAGE 4: AUTHENTIC TCS iON EXAMINATION CONSOLE (Screenshots top-left & bottom-left)
+       ======================================================================== -->
+  <section id="tsConsolePane" class="hidden space-y-3">
+    
+    <!-- Top Section Tabs Ribbon (Reasoning, GA, Quants, English) -->
+    <div class="bg-slate-100 dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl p-1.5 shadow-xs flex items-center gap-2 overflow-x-auto custom-scroll" id="cbtSectionTabsBar">
+      <!-- Section Tabs populated dynamically -->
+    </div>
+
+    <!-- Exam Header Bar: Candidate Info + Timer Display -->
     <div class="bg-[#1E3A5F] text-white p-3 rounded-xl border-b-4 border-amber-500 flex flex-wrap items-center justify-between gap-3 text-xs font-mono shadow-md">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 bg-slate-200 text-slate-900 rounded-lg flex items-center justify-center font-bold text-xl shrink-0">
           👤
         </div>
         <div>
-          <div class="font-bold text-amber-300 text-sm" id="tcsCandidateNameHeader">Candidate Name</div>
-          <div class="text-[11px] text-slate-300">Roll: <span id="tcsCandidateRoll">THC-2026-9481</span> • System: C-024</div>
+          <div class="font-bold text-amber-300 text-sm" id="cbtCandidateNameHeader">Candidate Name</div>
+          <div class="text-[11px] text-slate-300">Roll: <span id="cbtCandidateRoll">THC-2026-9481</span> • System: C-024</div>
         </div>
       </div>
 
       <div class="flex items-center gap-4">
-        <div class="text-right">
+        <div class="text-right hidden sm:block">
           <div class="text-[10px] uppercase text-slate-300">Exam Mode</div>
-          <div class="font-bold text-emerald-400 text-xs" id="tcsExamBadge">SSC CGL TIER-1 CBT</div>
+          <div class="font-bold text-emerald-400 text-xs" id="cbtExamBadge">SSC CGL TIER-1 CBT</div>
         </div>
-        <div class="p-2.5 bg-black/40 rounded-lg border border-white/20 text-center min-w-[110px]">
+        <div class="p-2.5 bg-black/50 rounded-lg border border-white/20 text-center min-w-[120px]">
           <div class="text-[9px] uppercase tracking-wider text-slate-400">Time Left</div>
-          <div class="text-lg font-bold text-amber-400" id="tcsTimerDisplay">60:00</div>
+          <div class="text-xl font-bold text-amber-400 tracking-wider" id="cbtTimerDisplay">59:59</div>
         </div>
       </div>
     </div>
 
-    <!-- Exam Two-Column Screen -->
+    <!-- Main Two-Column Exam Screen -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       
       <!-- Left Question Viewpane (8 cols) -->
-      <div class="lg:col-span-8 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl p-6 shadow-sm flex flex-col justify-between min-h-[460px]">
+      <div class="lg:col-span-8 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl p-6 shadow-sm flex flex-col justify-between min-h-[480px]">
         
         <div>
           <!-- Question Meta Bar -->
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-3 mb-4 text-xs font-mono">
-            <span class="font-bold text-slate-900 dark:text-white" id="qNumHeader">Question No. 1</span>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-900 dark:text-white" id="cbtQNumHeader">Question No. 1</span>
+              <span class="bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded text-[10px]" id="cbtSectionBadge">Section: Reasoning</span>
+            </div>
             <div class="flex items-center gap-3">
-              <span class="text-emerald-600 font-bold" id="tcsPosMarks">+2.00</span>
-              <span class="text-rose-500 font-bold" id="tcsNegMarks">-0.50</span>
+              <span class="text-emerald-600 font-bold" id="cbtPosMarks">+2.00</span>
+              <span class="text-rose-500 font-bold" id="cbtNegMarks">-0.50</span>
             </div>
           </div>
 
           <!-- Question Body -->
           <div class="space-y-4">
-            <p class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 leading-relaxed" id="tcsQuestionText">
-              Loading authentic examination question...
+            <p class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 leading-relaxed" id="cbtQuestionText">
+              Loading examination question...
             </p>
 
             <!-- 4 Radio Options -->
-            <div class="space-y-2.5 pt-2" id="tcsOptionsContainer">
+            <div class="space-y-2.5 pt-2" id="cbtOptionsContainer">
               <!-- Dynamically Populated -->
             </div>
           </div>
         </div>
 
-        <!-- Question Bottom Action Toolbar -->
+        <!-- Question Bottom Action Toolbar (Matching Adda247 / TCS iON) -->
         <div class="pt-6 border-t border-slate-100 dark:border-night-border flex flex-wrap items-center justify-between gap-2 text-xs font-bold font-mono">
           <div class="flex items-center gap-2">
-            <button onclick="clearTcsResponse()" class="px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border transition">
+            <button onclick="markCbtForReview()" class="px-3.5 py-2.5 rounded-lg bg-purple-100 dark:bg-purple-950/80 hover:bg-purple-200 text-purple-800 dark:text-purple-300 border border-purple-300 dark:border-purple-800 transition">
+              Mark for Review & Next
+            </button>
+            <button onclick="clearCbtResponse()" class="px-3.5 py-2.5 rounded-lg bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border transition">
               Clear Response
             </button>
-            <button onclick="markTcsForReview()" class="px-3.5 py-2 rounded-lg bg-purple-100 dark:bg-purple-950/80 hover:bg-purple-200 text-purple-800 dark:text-purple-300 border border-purple-300 dark:border-purple-800 transition">
-              Mark for Review & Next
+            <button onclick="prevCbtQuestion()" class="px-3.5 py-2.5 rounded-lg border border-slate-300 dark:border-night-border hover:bg-slate-100 text-slate-600 dark:text-slate-400 transition">
+              &lt; Previous
             </button>
           </div>
 
-          <button onclick="saveAndNextTcs()" class="px-6 py-2.5 rounded-lg bg-officer-green hover:bg-emerald-600 text-white transition shadow-sm">
-            Save & Next →
-          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="saveAndNextCbt()" class="px-6 py-2.5 rounded-lg bg-officer-green hover:bg-emerald-600 text-white transition shadow-sm">
+              Save & Next →
+            </button>
+            <button onclick="openTestSummaryModal()" class="px-4 py-2.5 rounded-lg bg-ashoka-900 hover:bg-ashoka-800 text-white transition font-mono">
+              Submit Test
+            </button>
+          </div>
         </div>
 
       </div>
@@ -405,37 +565,57 @@ get_header(); ?>
       <!-- Right Palette Viewpane (4 cols) -->
       <div class="lg:col-span-4 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl p-4 shadow-sm space-y-4">
         
-        <!-- Official TCS Status Legend -->
-        <div class="grid grid-cols-2 gap-2 text-[10px] font-mono border-b border-slate-100 dark:border-night-border pb-3">
-          <div class="flex items-center gap-1.5">
-            <span class="w-4 h-4 rounded bg-emerald-500 text-white flex items-center justify-center font-bold">✓</span>
-            <span class="text-slate-600 dark:text-slate-400">Answered</span>
+        <!-- Candidate Identity Badge -->
+        <div class="flex items-center gap-3 border-b border-slate-100 dark:border-night-border pb-3">
+          <div class="w-10 h-10 rounded-full bg-slate-200 dark:bg-night-800 flex items-center justify-center text-slate-600 text-xl font-bold shrink-0">
+            👤
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-4 h-4 rounded bg-rose-500 text-white flex items-center justify-center font-bold">✗</span>
-            <span class="text-slate-600 dark:text-slate-400">Not Answered</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-4 h-4 rounded bg-slate-200 dark:bg-night-700 text-slate-600 dark:text-slate-300 flex items-center justify-center font-bold">○</span>
-            <span class="text-slate-600 dark:text-slate-400">Not Visited</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-4 h-4 rounded bg-purple-600 text-white flex items-center justify-center font-bold">★</span>
-            <span class="text-slate-600 dark:text-slate-400">Marked for Review</span>
+          <div class="text-xs font-mono">
+            <div class="font-bold text-slate-900 dark:text-white" id="cbtSideCandidateName">Candidate</div>
+            <div class="text-[10px] text-slate-400">Roll: <span id="cbtSideRoll">THC-2026-9481</span></div>
           </div>
         </div>
 
-        <!-- Question Buttons Matrix -->
+        <!-- Official TCS 5-State Legend -->
+        <div class="grid grid-cols-2 gap-2 text-[10px] font-mono border-b border-slate-100 dark:border-night-border pb-3">
+          <div class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded bg-emerald-600 text-white flex items-center justify-center font-bold text-[10px]" id="legCountAnswered">0</span>
+            <span class="text-slate-600 dark:text-slate-400">Answered</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded bg-rose-500 text-white flex items-center justify-center font-bold text-[10px]" id="legCountNotAnswered">0</span>
+            <span class="text-slate-600 dark:text-slate-400">Not Answered</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded bg-slate-200 dark:bg-night-700 text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold text-[10px]" id="legCountNotVisited">25</span>
+            <span class="text-slate-600 dark:text-slate-400">Not Visited</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded bg-amber-500 text-white flex items-center justify-center font-bold text-[10px]" id="legCountReview">0</span>
+            <span class="text-slate-600 dark:text-slate-400">Marked for Review</span>
+          </div>
+          <div class="col-span-2 flex items-center gap-1.5 pt-1">
+            <span class="w-4 h-4 rounded bg-purple-600 text-white flex items-center justify-center font-bold text-[9px] relative shrink-0">
+              ●<span class="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+            </span>
+            <span class="text-slate-600 dark:text-slate-400 leading-tight">Ans & Marked for Review (Evaluated)</span>
+          </div>
+        </div>
+
+        <!-- Question Buttons Matrix for Active Section -->
         <div class="space-y-1.5">
-          <div class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 uppercase">Question Palette:</div>
-          <div class="grid grid-cols-5 gap-2 max-h-56 overflow-y-auto p-1 custom-scroll" id="tcsPaletteGrid">
+          <div class="flex items-center justify-between text-xs font-mono font-bold text-slate-700 dark:text-slate-300 uppercase">
+            <span>Question Palette:</span>
+            <span class="text-officer-green text-[11px]" id="cbtPaletteSectionLabel">Section 1</span>
+          </div>
+          <div class="grid grid-cols-5 gap-2 max-h-56 overflow-y-auto p-1 custom-scroll" id="cbtPaletteGrid">
             <!-- Buttons dynamically generated -->
           </div>
         </div>
 
         <!-- Submit Button -->
         <div class="pt-2">
-          <button onclick="confirmSubmitTcs()" class="w-full py-3 bg-ashoka-900 dark:bg-amber-500 hover:bg-ashoka-800 dark:hover:bg-amber-600 text-white dark:text-slate-950 font-extrabold text-xs rounded-xl shadow-md transition font-mono">
+          <button onclick="openTestSummaryModal()" class="w-full py-3 bg-ashoka-900 dark:bg-amber-500 hover:bg-ashoka-800 dark:hover:bg-amber-600 text-white dark:text-slate-950 font-extrabold text-xs rounded-xl shadow-md transition font-mono">
             SUBMIT EXAMINATION 🏁
           </button>
         </div>
@@ -447,30 +627,92 @@ get_header(); ?>
   </section>
 
   <!-- ========================================================================
-       STAGE 4: SCORECARD & PERFORMANCE MATRIX
+       STAGE 5: TEST SUMMARY CONFIRMATION MODAL (Matching Screenshot 5 top-right)
        ======================================================================== -->
-  <section id="tcsScorecardPane" class="hidden space-y-6">
+  <div id="tsSummaryModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm transition-all hidden">
+    <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5">
+      
+      <div class="border-b border-slate-100 dark:border-night-border pb-3">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white font-cinzel">Test Summary</h3>
+        <p class="text-xs text-slate-500 font-mono">Your response summary across all examination sections:</p>
+      </div>
+
+      <!-- Sectional Summary Table (Exact replica of Adda247 Modal) -->
+      <div class="overflow-x-auto border border-slate-200 dark:border-night-border rounded-xl">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 dark:bg-night-800 text-slate-900 dark:text-white font-bold border-b border-slate-200 dark:border-night-border font-mono text-[11px]">
+              <th class="py-2.5 px-3">Section Name</th>
+              <th class="py-2.5 px-2 text-center">No. of Qs</th>
+              <th class="py-2.5 px-2 text-center text-emerald-600">Answered</th>
+              <th class="py-2.5 px-2 text-center text-rose-500">Not Answered</th>
+              <th class="py-2.5 px-2 text-center text-amber-500">Marked Review</th>
+              <th class="py-2.5 px-2 text-center text-purple-600">Ans & Review</th>
+              <th class="py-2.5 px-2 text-center text-slate-400">Not Visited</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-night-border font-mono" id="summaryModalTableBody">
+            <!-- Populated dynamically via renderTestSummaryModal() -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Warning Note in Amber/Red -->
+      <div class="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 rounded-xl text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+        <span class="text-base">⚠️</span>
+        <div class="leading-relaxed">
+          <strong>Are you sure you want to submit the examination?</strong> Once submitted, you cannot change any answers or revisit questions. Your final scorecard will be generated immediately.
+        </div>
+      </div>
+
+      <!-- Modal Action Buttons -->
+      <div class="flex items-center justify-between pt-2">
+        <button onclick="closeTestSummaryModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-night-border text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-night-800 font-mono text-xs font-bold transition">
+          Cancel (Return to Test)
+        </button>
+
+        <button onclick="finalSubmitExam()" class="px-7 py-2.5 bg-officer-green hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow transition font-mono">
+          Yes, Submit Final Exam →
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       STAGE 6: RESULT & PERFORMANCE ANALYTICS DASHBOARD (Screenshot 5 middle-left)
+       ======================================================================== -->
+  <section id="tsScorecardPane" class="hidden space-y-6">
     
+    <!-- Hero Scorecard Banner -->
     <div class="bg-gradient-to-r from-ashoka-950 via-ashoka-900 to-emerald-950 text-white rounded-2xl p-6 sm:p-8 border border-ashoka-700 shadow-xl space-y-4">
       <div class="inline-flex items-center gap-2 bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-3 py-1 rounded-full text-xs font-mono font-bold">
-        <span>🏆 OFFICIAL PERFORMANCE SCORECARD</span>
+        <span>🏆 ALL INDIA PERFORMANCE SCORECARD</span>
       </div>
       <h2 class="text-2xl sm:text-3xl font-extrabold font-cinzel">
         Examination Completed: <span id="scoreCandidateName">Candidate</span>
       </h2>
-      <p class="text-slate-300 text-xs sm:text-sm">
+      <p class="text-slate-300 text-xs sm:text-sm" id="scoreExamSubhead">
         Review your speed, accuracy, and net qualifying merit score against statutory cutoffs.
       </p>
 
-      <!-- Stat Badges Grid -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs pt-2">
+      <!-- 6 Metrics Badges Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono text-xs pt-2">
         <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
           <span class="text-slate-300 text-[10px] block">FINAL NET SCORE</span>
           <strong class="text-xl text-amber-400 font-extrabold" id="scoreFinalMarks">0.00</strong>
         </div>
         <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
+          <span class="text-slate-300 text-[10px] block">PREDICTED RANK</span>
+          <strong class="text-xl text-sky-300 font-extrabold" id="scoreRank">Rank 142</strong>
+        </div>
+        <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
+          <span class="text-slate-300 text-[10px] block">PERCENTILE</span>
+          <strong class="text-xl text-emerald-400 font-extrabold" id="scorePercentile">98.4%</strong>
+        </div>
+        <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
           <span class="text-slate-300 text-[10px] block">ACCURACY RATE</span>
-          <strong class="text-xl text-emerald-400 font-extrabold" id="scoreAccuracy">0%</strong>
+          <strong class="text-xl text-emerald-300 font-extrabold" id="scoreAccuracy">0%</strong>
         </div>
         <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
           <span class="text-slate-300 text-[10px] block">CORRECT / WRONG</span>
@@ -478,26 +720,52 @@ get_header(); ?>
         </div>
         <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
           <span class="text-slate-300 text-[10px] block">TIME CONSUMED</span>
-          <strong class="text-xl text-sky-300 font-extrabold" id="scoreTimeTaken">0m</strong>
+          <strong class="text-xl text-purple-300 font-extrabold" id="scoreTimeTaken">0m</strong>
         </div>
       </div>
     </div>
 
-    <!-- Retake or Custom Test CTA -->
-    <div class="flex items-center justify-between p-4 bg-white dark:bg-night-900 rounded-xl border border-slate-200 dark:border-night-border text-xs font-bold">
-      <span class="text-slate-700 dark:text-slate-300">Ready to attempt another mock test?</span>
-      <button onclick="returnToQuizLanding()" class="px-5 py-2 bg-ashoka-800 hover:bg-ashoka-700 text-white rounded-lg transition font-mono">
-        ← Configure New Mock Test
-      </button>
+    <!-- Sectional Breakdown Matrix Cards -->
+    <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-6 shadow-sm space-y-4">
+      <h3 class="text-base font-bold text-slate-900 dark:text-white font-cinzel">
+        📊 Section-Wise Performance & Accuracy Breakdown:
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="scorecardSectionCards">
+        <!-- Rendered dynamically -->
+      </div>
     </div>
 
-    <!-- Verified Detailed Solutions Breakdown -->
+    <!-- Retake or Browse More Tests Action Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-4 p-4 bg-white dark:bg-night-900 rounded-xl border border-slate-200 dark:border-night-border text-xs font-bold font-mono">
+      <span class="text-slate-700 dark:text-slate-300">Ready to attempt another mock test or explore PYQs?</span>
+      <div class="flex items-center gap-2">
+        <button onclick="window.print()" class="px-4 py-2 border border-slate-300 dark:border-night-border hover:bg-slate-100 rounded-lg transition">
+          🖨️ Print Scorecard
+        </button>
+        <button onclick="returnToCatalog()" class="px-5 py-2 bg-ashoka-800 hover:bg-ashoka-700 text-white rounded-lg transition">
+          ← Back to Test Series Catalog
+        </button>
+      </div>
+    </div>
+
+    <!-- Verified Detailed Solutions Breakdown with Filter Tabs -->
     <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-6 shadow-sm space-y-4">
-      <h3 class="text-base font-bold text-slate-900 dark:text-white font-mono flex items-center gap-2">
-        <span>📖</span>
-        <span>Question-by-Question Verified Solutions & Citations:</span>
-      </h3>
-      <div id="tcsSolutionsList" class="space-y-4 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-night-border pb-3">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white font-mono flex items-center gap-2">
+          <span>📖</span>
+          <span>Question-by-Question Verified Solutions & Citations:</span>
+        </h3>
+
+        <!-- Filter Pills: All | Correct | Incorrect | Unattempted -->
+        <div class="flex items-center gap-1.5 text-xs font-mono" id="solFilterPills">
+          <button onclick="filterSolutions('all')" class="sol-pill px-3 py-1 rounded-lg bg-ashoka-800 text-white font-bold" data-sol="all">All</button>
+          <button onclick="filterSolutions('correct')" class="sol-pill px-3 py-1 rounded-lg bg-slate-100 dark:bg-night-800 text-emerald-600 hover:bg-slate-200" data-sol="correct">Correct (✓)</button>
+          <button onclick="filterSolutions('wrong')" class="sol-pill px-3 py-1 rounded-lg bg-slate-100 dark:bg-night-800 text-rose-600 hover:bg-slate-200" data-sol="wrong">Incorrect (✗)</button>
+          <button onclick="filterSolutions('unattempted')" class="sol-pill px-3 py-1 rounded-lg bg-slate-100 dark:bg-night-800 text-slate-500 hover:bg-slate-200" data-sol="unattempted">Unattempted (○)</button>
+        </div>
+      </div>
+
+      <div id="cbtSolutionsList" class="space-y-4 text-xs">
         <!-- Rendered dynamically -->
       </div>
     </div>
@@ -510,188 +778,326 @@ get_header(); ?>
 </main>
 
 <!-- ========================================================================
-     AUTHENTIC PYQ QUESTION BANK & GUIDED WIZARD JAVASCRIPT ENGINE
+     AUTHENTIC TEST SERIES ENGINE, MULTI-SECTION QUESTION BANK & JAVASCRIPT LOGIC
      ======================================================================== -->
 <script>
-  // 1. Commission Sub-Exam Matrix
-  const EXAM_SUB_DIRECTORIES = {
-    ssc: [
-      { id: 'cgl', name: 'SSC CGL', desc: 'Combined Graduate Level (Tier-1/2)', icon: '⚡' },
-      { id: 'chsl', name: 'SSC CHSL', desc: 'Combined Higher Secondary (10+2)', icon: '📜' },
-      { id: 'cpo', name: 'SSC CPO', desc: 'Sub-Inspector in Delhi Police & CAPFs', icon: '👮' },
-      { id: 'gd', name: 'SSC GD', desc: 'General Duty Constable', icon: '🛡️' },
-      { id: 'steno', name: 'SSC Stenographer', desc: 'Grade C & D Steno Examination', icon: '⌨️' },
-      { id: 'mts', name: 'SSC MTS & Havaldar', desc: 'Multi-Tasking Staff Exam', icon: '📋' },
-      { id: 'jht', name: 'SSC JHT', desc: 'Junior Hindi Translator Exam', icon: '📖' }
-    ],
-    upsc: [
-      { id: 'cse', name: 'UPSC CSE (Civil Services)', desc: 'IAS, IPS, IFS Prelims GS-1', icon: '🏛️' },
-      { id: 'cds', name: 'UPSC CDS', desc: 'Combined Defence Services (IMA/OTA)', icon: '⚔️' },
-      { id: 'nda', name: 'UPSC NDA & NA', desc: 'National Defence Academy (10+2)', icon: '🎖️' },
-      { id: 'capf', name: 'UPSC CAPF (AC)', desc: 'Assistant Commandant (BSF/CRPF/CISF)', icon: '🛡️' },
-      { id: 'epfo', name: 'UPSC EPFO', desc: 'Enforcement Officer & APFC', icon: '⚖️' }
-    ],
-    banking: [
-      { id: 'sbipo', name: 'SBI PO & Clerk', desc: 'State Bank of India (Prelims & Mains)', icon: '🏦' },
-      { id: 'ibpspo', name: 'IBPS PO & Clerk', desc: 'Nationalized Commercial Banks', icon: '🏛️' },
-      { id: 'ibpsrrb', name: 'IBPS RRB', desc: 'Gramin Bank Officer & Office Asst.', icon: '🌾' },
-      { id: 'rbi', name: 'RBI Grade B & Asst.', desc: 'Reserve Bank of India Regulatory Officer', icon: '🪙' }
-    ],
-    railways: [
-      { id: 'ntpc', name: 'RRB NTPC', desc: 'Non-Technical Popular Categories', icon: '🚆' },
-      { id: 'groupd', name: 'RRB Group D', desc: 'Level-1 Track Maintainer / Pointsman', icon: '🛤️' },
-      { id: 'alp', name: 'RRB ALP & Tech', desc: 'Assistant Loco Pilot & Technician', icon: '🚂' },
-      { id: 'je', name: 'RRB JE', desc: 'Junior Engineer CBT-1 & 2', icon: '⚙️' }
-    ]
-  };
+  // 1. MASTER TEST CATALOG PACKAGES (Adda247 / Testbook Style)
+  const TEST_PACKAGES = [
+    {
+      id: 'ssc_cgl_day_based_2026',
+      commission: 'ssc',
+      type: 'exam_day',
+      title: 'SSC CGL Exam Day Based Paper (30 Sep 2026)',
+      badge: 'SSC CGL TIER-1',
+      badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+      qCount: 100,
+      marks: 200,
+      durationMin: 60,
+      posMarks: 2.00,
+      negMarks: 0.50,
+      sections: [
+        { id: 'reasoning', name: 'General Intelligence & Reasoning', qCount: 25, marks: 50 },
+        { id: 'ga', name: 'General Awareness', qCount: 25, marks: 50 },
+        { id: 'quants', name: 'Quantitative Aptitude', qCount: 25, marks: 50 },
+        { id: 'english', name: 'English Comprehension', qCount: 25, marks: 50 }
+      ]
+    },
+    {
+      id: 'ssc_chsl_mock_1',
+      commission: 'ssc',
+      type: 'full',
+      title: 'SSC CHSL T-I Full Mock Test 1 (Exam Level)',
+      badge: 'SSC CHSL (10+2)',
+      badgeColor: 'bg-sky-100 text-sky-800 border-sky-300',
+      qCount: 100,
+      marks: 200,
+      durationMin: 60,
+      posMarks: 2.00,
+      negMarks: 0.50,
+      sections: [
+        { id: 'reasoning', name: 'General Intelligence', qCount: 25, marks: 50 },
+        { id: 'ga', name: 'General Awareness', qCount: 25, marks: 50 },
+        { id: 'quants', name: 'Quantitative Aptitude', qCount: 25, marks: 50 },
+        { id: 'english', name: 'English Language', qCount: 25, marks: 50 }
+      ]
+    },
+    {
+      id: 'ssc_cgl_pyq_2025',
+      commission: 'ssc',
+      type: 'pyq',
+      title: 'SSC CGL Tier-1 Official Shift Solved PYQ Paper',
+      badge: 'OFFICIAL PYQ',
+      badgeColor: 'bg-purple-100 text-purple-800 border-purple-300',
+      qCount: 100,
+      marks: 200,
+      durationMin: 60,
+      posMarks: 2.00,
+      negMarks: 0.50,
+      sections: [
+        { id: 'reasoning', name: 'Reasoning Ability', qCount: 25, marks: 50 },
+        { id: 'ga', name: 'General Studies', qCount: 25, marks: 50 },
+        { id: 'quants', name: 'Numerical Aptitude', qCount: 25, marks: 50 },
+        { id: 'english', name: 'English Comprehension', qCount: 25, marks: 50 }
+      ]
+    },
+    {
+      id: 'sbi_po_prelims_mock',
+      commission: 'banking',
+      type: 'full',
+      title: 'SBI PO Prelims All-India Live Mock Test 1',
+      badge: 'BANKING SBI PO',
+      badgeColor: 'bg-indigo-100 text-indigo-800 border-indigo-300',
+      qCount: 100,
+      marks: 100,
+      durationMin: 60,
+      posMarks: 1.00,
+      negMarks: 0.25,
+      sections: [
+        { id: 'english', name: 'English Language', qCount: 30, marks: 30 },
+        { id: 'quants', name: 'Quantitative Aptitude', qCount: 35, marks: 35 },
+        { id: 'reasoning', name: 'Reasoning Ability', qCount: 35, marks: 35 }
+      ]
+    },
+    {
+      id: 'ibps_clerk_speed_drill',
+      commission: 'banking',
+      type: 'sectional',
+      title: 'IBPS PO / Clerk High-Speed Sectional Mock',
+      badge: 'IBPS DRILL',
+      badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
+      qCount: 50,
+      marks: 50,
+      durationMin: 30,
+      posMarks: 1.00,
+      negMarks: 0.25,
+      sections: [
+        { id: 'quants', name: 'Quantitative Aptitude', qCount: 25, marks: 25 },
+        { id: 'reasoning', name: 'Reasoning Ability', qCount: 25, marks: 25 }
+      ]
+    },
+    {
+      id: 'rrb_ntpc_cbt1_mock',
+      commission: 'railways',
+      type: 'full',
+      title: 'RRB NTPC CBT-1 All India Benchmark Mock Test',
+      badge: 'RAILWAYS RRB',
+      badgeColor: 'bg-amber-100 text-amber-800 border-amber-300',
+      qCount: 100,
+      marks: 100,
+      durationMin: 90,
+      posMarks: 1.00,
+      negMarks: 0.33,
+      sections: [
+        { id: 'ga', name: 'General Awareness', qCount: 40, marks: 40 },
+        { id: 'quants', name: 'Mathematics', qCount: 30, marks: 30 },
+        { id: 'reasoning', name: 'General Intelligence & Reasoning', qCount: 30, marks: 30 }
+      ]
+    },
+    {
+      id: 'upsc_cse_gs1_mock',
+      commission: 'upsc',
+      type: 'full',
+      title: 'UPSC CSE Prelims 2026 GS Paper-1 All India Mock',
+      badge: 'UPSC CSE GS-1',
+      badgeColor: 'bg-kesar-100 text-kesar-800 border-kesar-300',
+      qCount: 100,
+      marks: 200,
+      durationMin: 120,
+      posMarks: 2.00,
+      negMarks: 0.66,
+      sections: [
+        { id: 'ga', name: 'Polity & Constitution', qCount: 25, marks: 50 },
+        { id: 'ga_eco', name: 'Economy & Development', qCount: 25, marks: 50 },
+        { id: 'ga_env', name: 'Environment & Geography', qCount: 25, marks: 50 },
+        { id: 'ga_ca', name: 'Science & Current Affairs', qCount: 25, marks: 50 }
+      ]
+    },
+    {
+      id: 'upsc_cds_nda_gat',
+      commission: 'upsc',
+      type: 'pyq',
+      title: 'UPSC CDS / NDA General Ability Test (GAT) Mock',
+      badge: 'DEFENCE CDS/NDA',
+      badgeColor: 'bg-slate-100 text-slate-800 border-slate-300',
+      qCount: 100,
+      marks: 100,
+      durationMin: 120,
+      posMarks: 1.00,
+      negMarks: 0.33,
+      sections: [
+        { id: 'english', name: 'English', qCount: 50, marks: 50 },
+        { id: 'ga', name: 'General Knowledge', qCount: 50, marks: 50 }
+      ]
+    }
+  ];
 
-  // 2. Official Commission Pattern Rules
-  const COMMISSION_RULES = {
-    ssc: { pos: 2.00, neg: 0.50, fullQ: 100, fullMin: 60, name: 'SSC Exam' },
-    upsc: { pos: 2.00, neg: 0.66, fullQ: 100, fullMin: 120, name: 'UPSC Civil Services' },
-    banking: { pos: 1.00, neg: 0.25, fullQ: 100, fullMin: 60, name: 'Banking PO/Clerk' },
-    railways: { pos: 1.00, neg: 0.33, fullQ: 100, fullMin: 90, name: 'Railways RRB' }
-  };
-
-  // 3. Authentic PYQ Question Bank
-  const PYQ_DATABASE = {
-    polity: [
+  // 2. MULTI-SECTION AUTHENTIC QUESTION BANK
+  const QUESTION_BANK = {
+    // SECTION 1: REASONING
+    reasoning: [
       {
-        q: "Under which Article of the Constitution of India is the 16th Finance Commission tasked with recommending the devolution formula of net tax proceeds between the Union and the States?",
-        options: ["Article 270 and Article 280", "Article 265 and Article 268", "Article 300A and Article 312", "Article 110 and Article 112"],
+        q: "Statements: \n1. Some rivers are mountains.\n2. All mountains are clouds.\nConclusions: \nI. Some clouds are rivers.\nII. All rivers are clouds.",
+        options: ["Only Conclusion I follows", "Only Conclusion II follows", "Both I and II follow", "Neither I nor II follows"],
         correct: 0,
-        explanation: "Article 280 provides for the establishment of a Finance Commission every fifth year. Article 270 governs the distribution of the Union's divisible tax pool between the Centre and States based on the Commission's recommendations."
+        explanation: "Rivers overlap with mountains, and since all mountains are entirely inside clouds, the overlapping portion of rivers is definitely inside clouds. Therefore, Some clouds are rivers is definitively true."
       },
       {
-        q: "In which landmark verdict did the Supreme Court of India recognize the right to be free from the adverse effects of climate change under Articles 14 and 21 of the Constitution?",
+        q: "In a certain code language, 'EXAMINATION' is written as 'FYBNJOBUJPO'. How will 'COMMISSION' be written in that code language?",
+        options: ["DPNNJTTJPO", "DPNNISSJPO", "DONNJTTJPO", "EPMMJTTJPO"],
+        correct: 0,
+        explanation: "Each letter is shifted forward by +1: C(+1)=D, O(+1)=P, M(+1)=N, M(+1)=N, I(+1)=J, S(+1)=T, S(+1)=T, I(+1)=J, O(+1)=P, N(+1)=O. Hence, DPNNJTTJPO."
+      },
+      {
+        q: "Select the related number pair from the given alternatives: 14 : 210 :: 18 : ?",
+        options: ["342", "324", "360", "306"],
+        correct: 0,
+        explanation: "Pattern: n : (n² + n). Here, 14² + 14 = 196 + 14 = 210. Similarly, 18² + 18 = 324 + 18 = 342."
+      },
+      {
+        q: "Pointing to a photograph, a woman says: 'He is the only son of the wife of the father of my brother.' How is the man in the photograph related to the woman?",
+        options: ["Brother", "Father", "Maternal Uncle", "Cousin"],
+        correct: 0,
+        explanation: "'Father of my brother' = Woman's father. 'Wife of my father' = Woman's mother. 'Only son of my mother' = Woman's brother. Hence, the man is her brother."
+      },
+      {
+        q: "A person travels 12 km North, then turns Right and travels 5 km. How far and in which direction is he now from his starting point?",
+        options: ["13 km North-East", "17 km North", "13 km North-West", "15 km East"],
+        correct: 0,
+        explanation: "Using Pythagoras theorem: Distance = √(12² + 5²) = √(144 + 25) = √169 = 13 km. Direction is North-East."
+      }
+    ],
+
+    // SECTION 2: GENERAL AWARENESS
+    ga: [
+      {
+        q: "Under which Article of the Constitution of India is the Finance Commission constituted by the President every fifth year?",
+        options: ["Article 280", "Article 270", "Article 300A", "Article 110"],
+        correct: 0,
+        explanation: "Article 280 provides for the establishment of a Finance Commission to recommend net tax devolution principles between the Union and States."
+      },
+      {
+        q: "In which landmark verdict did the Supreme Court of India recognize freedom from adverse climate change effects under Articles 14 and 21?",
         options: ["M.K. Ranjitsinh & Ors. v. Union of India (2024)", "Kesavananda Bharati v. State of Kerala (1973)", "Maneka Gandhi v. Union of India (1978)", "Navtej Singh Johar v. Union of India (2018)"],
         correct: 0,
-        explanation: "In M.K. Ranjitsinh (April 2024), a three-judge bench headed by CJI D.Y. Chandrachud held that the right to a clean environment and freedom from adverse climate impacts is an intrinsic facet of the right to life under Article 21 and equality under Article 14."
+        explanation: "In M.K. Ranjitsinh (April 2024), a bench headed by CJI D.Y. Chandrachud linked clean climate rights directly to the fundamental right to life (Art 21) and equality (Art 14)."
       },
       {
-        q: "Which of the following constitutional bodies submits its annual audit reports directly to the President of India under Article 151?",
-        options: ["Comptroller and Auditor General of India (CAG)", "Attorney General of India", "Union Public Service Commission (UPSC)", "National Commission for Scheduled Castes"],
-        correct: 0,
-        explanation: "Under Article 151(1), the reports of the CAG relating to the accounts of the Union shall be submitted to the President, who shall cause them to be laid before each House of Parliament."
-      },
-      {
-        q: "Which constitutional amendment introduced the 10% reservation for Economically Weaker Sections (EWS) in civil posts and educational institutions?",
-        options: ["103rd Constitutional Amendment Act, 2019", "101st Constitutional Amendment Act, 2016", "104th Constitutional Amendment Act, 2020", "99th Constitutional Amendment Act, 2014"],
-        correct: 0,
-        explanation: "The 103rd Amendment Act inserted Articles 15(6) and 16(6) to provide up to 10% reservation for EWS candidates outside SC/ST/OBC quotas."
-      },
-      {
-        q: "The power of judicial review in the Indian Constitution is derived primarily from which of the following Articles?",
-        options: ["Article 13, 32, and 226", "Article 72 and 161", "Article 248 and 249", "Article 352 and 356"],
-        correct: 0,
-        explanation: "Article 13 declares laws inconsistent with fundamental rights void. Articles 32 and 226 empower the Supreme Court and High Courts respectively to issue writs for fundamental rights enforcement."
-      }
-    ],
-    economy: [
-      {
-        q: "Headline Retail Inflation in India is officially measured using which index published monthly by the NSO?",
+        q: "The Reserve Bank of India officially targets headline inflation measured through which index?",
         options: ["Consumer Price Index (Combined) Base 2012=100", "Wholesale Price Index (WPI) Base 2011-12", "Index of Industrial Production (IIP)", "GDP Deflator at Constant Prices"],
         correct: 0,
-        explanation: "The Reserve Bank of India's Monetary Policy Committee (MPC) targets headline CPI (Combined) inflation within the 4% (+/- 2%) band under the amended RBI Act, 1934."
+        explanation: "The RBI Monetary Policy Committee targets headline CPI (Combined) inflation within the 4% (+/- 2%) band under the amended RBI Act, 1934."
       },
-      {
-        q: "What is the primary function of the Standing Deposit Facility (SDF) introduced by the RBI in April 2022?",
-        options: ["To absorb surplus liquidity from commercial banks without providing collateral securities", "To lend emergency funds to state governments against treasury bills", "To monetize fiscal deficit via primary market bond purchases", "To inject foreign exchange reserves during rupee volatility"],
-        correct: 0,
-        explanation: "The SDF allows the RBI to absorb overnight liquidity from commercial banks without having to pledge government securities as collateral, replacing the fixed-rate Reverse Repo as the floor of the LAF corridor."
-      },
-      {
-        q: "Capital Adequacy Ratio (CAR) or CRAR under Basel III norms for Indian Scheduled Commercial Banks is mandated at a minimum of:",
-        options: ["9.0% (plus 2.5% Capital Conservation Buffer)", "6.0% with zero conservation buffer", "12.5% exclusively in Tier-2 capital", "15.0% for all public sector lenders"],
-        correct: 0,
-        explanation: "The RBI mandates a minimum Tier-1 + Tier-2 CAR of 9.0% for Indian commercial banks, plus a 2.5% Capital Conservation Buffer (CCB), bringing the effective requirement to 11.5%."
-      },
-      {
-        q: "Which committee recommended the constitution of a statutory Monetary Policy Committee (MPC) in India?",
-        options: ["Urjit Patel Committee (2014)", "Bimal Jalan Committee (2019)", "Raghuram Rajan Committee (2008)", "N.K. Singh Committee (2017)"],
-        correct: 0,
-        explanation: "The Urjit Patel Committee recommended flexible inflation targeting and a 6-member MPC to decide the policy repo rate democratically."
-      },
-      {
-        q: "The term 'Disinvestment' in government budgets primarily refers to:",
-        options: ["Liquidation or sale of government equity stake in Public Sector Undertakings (CPSEs)", "Repayment of external sovereign market borrowings", "Direct subsidy distribution through Direct Benefit Transfer (DBT)", "Allocation of revenue expenditure to rural welfare schemes"],
-        correct: 0,
-        explanation: "Disinvestment is the sale or liquidation of assets or government stake in Central Public Sector Enterprises (CPSEs) overseen by DIPAM under the Ministry of Finance."
-      }
-    ],
-    environment: [
       {
         q: "The Great Indian Bustard (Ardeotis nigriceps) is classified under which category on the IUCN Red List of Threatened Species?",
         options: ["Critically Endangered (CR)", "Vulnerable (VU)", "Near Threatened (NT)", "Least Concern (LC)"],
         correct: 0,
-        explanation: "The Great Indian Bustard is Critically Endangered on the IUCN Red List and is listed in Schedule-I of India's Wildlife (Protection) Act, 1972, with fewer than 150 individuals remaining in Thar Desert habitats."
+        explanation: "The Great Indian Bustard is Critically Endangered and protected under Schedule-I of the Wildlife (Protection) Act, 1972, with primary breeding habitats in Desert National Park (Rajasthan)."
       },
       {
-        q: "The Kunming-Montreal Global Biodiversity Framework (GBF) aims to protect what percentage of the world's terrestrial and marine areas by 2030 (30x30 target)?",
-        options: ["At least 30% of degraded land and sea", "15% of forested areas", "50% of exclusive economic zones", "10% of wetland ecosystems"],
+        q: "Which constitutional amendment introduced the 10% reservation for Economically Weaker Sections (EWS)?",
+        options: ["103rd Constitutional Amendment Act, 2019", "101st Constitutional Amendment Act, 2016", "104th Constitutional Amendment Act, 2020", "99th Constitutional Amendment Act, 2014"],
         correct: 0,
-        explanation: "Target 3 of the Kunming-Montreal GBF adopted at COP15 commits nations to conserve at least 30% of global land, inland waters, and coastal and marine areas by 2030."
+        explanation: "The 103rd Amendment inserted Articles 15(6) and 16(6) to provide up to 10% reservation for EWS outside SC/ST/OBC quotas."
+      }
+    ],
+
+    // SECTION 3: QUANTITATIVE APTITUDE
+    quants: [
+      {
+        q: "A shopkeeper sells an article for ₹840 at a gain of 20%. If he had sold it for ₹735, what would have been his profit or loss percentage?",
+        options: ["5% Profit", "5% Loss", "8% Profit", "7.5% Loss"],
+        correct: 0,
+        explanation: "Cost Price = 840 / 1.20 = ₹700. If sold for ₹735, Profit = 735 - 700 = ₹35. Profit % = (35 / 700) * 100 = 5% Profit."
       },
       {
-        q: "Which Indian national park is the only floating national park in the world, home to the endangered Sangai deer?",
-        options: ["Keibul Lamjao National Park (Loktak Lake, Manipur)", "Sundarbans National Park (West Bengal)", "Kaziranga National Park (Assam)", "Silent Valley National Park (Kerala)"],
+        q: "A can complete a piece of work in 12 days, while B can complete it in 18 days. If they work together for 4 days, what fraction of work remains to be done?",
+        options: ["4/9", "5/9", "1/3", "2/5"],
         correct: 0,
-        explanation: "Keibul Lamjao in Manipur is characterized by floating decomposed plant matter known as 'phumdis' and is the last refuge of the Eld's deer (Sangai)."
+        explanation: "Total work = LCM(12, 18) = 36 units. Efficiency: A = 3 units/day, B = 2 units/day. Combined = 5 units/day. In 4 days = 20 units done. Remaining = 16 units. Fraction = 16/36 = 4/9."
       },
       {
-        q: "The Kigali Amendment to the Montreal Protocol mandates the gradual phase-down of which category of potent greenhouse gases?",
-        options: ["Hydrofluorocarbons (HFCs)", "Chlorofluorocarbons (CFCs)", "Sulfur hexafluoride (SF6)", "Methane (CH4)"],
+        q: "A train running at a speed of 72 km/h crosses a 250 m long platform in 26 seconds. What is the length of the train?",
+        options: ["270 meters", "250 meters", "280 meters", "300 meters"],
         correct: 0,
-        explanation: "Adopted in 2016, the Kigali Amendment requires countries to cut the production and consumption of HFCs by more than 80% over the next 30 years to avoid up to 0.5°C of global warming by 2100."
+        explanation: "Speed in m/s = 72 * (5/18) = 20 m/s. Total distance in 26s = 20 * 26 = 520 m. Length of train = 520 - 250 = 270 meters."
       },
       {
-        q: "Under the Coastal Regulation Zone (CRZ) Notification, which zone comprises the ecologically sensitive intertidal areas between High Tide Line (HTL) and Low Tide Line (LTL)?",
-        options: ["CRZ-I A (Ecologically Sensitive Areas)", "CRZ-II (Urban Developed Shorelines)", "CRZ-III (Rural Coastal Communities)", "CRZ-IV (Water area up to 12 nautical miles)"],
+        q: "What will be the compound interest on a sum of ₹16,000 at 10% per annum for 2 years compounded annually?",
+        options: ["₹3,360", "₹3,200", "₹3,500", "₹3,640"],
         correct: 0,
-        explanation: "CRZ-I consists of environmentally sensitive areas like mangroves, corals, and the intertidal zone between HTL and LTL where new construction is strictly prohibited."
+        explanation: "Amount = 16,000 * (1.10)² = 16,000 * 1.21 = ₹19,360. CI = 19,360 - 16,000 = ₹3,360."
+      },
+      {
+        q: "The ratio of present ages of A and B is 4 : 5. Six years hence, their ages will be in the ratio 6 : 7. What is the present age of A?",
+        options: ["12 years", "15 years", "18 years", "24 years"],
+        correct: 0,
+        explanation: "Let ages be 4x and 5x. (4x + 6) / (5x + 6) = 6 / 7 => 28x + 42 = 30x + 36 => 2x = 6 => x = 3. Age of A = 4 * 3 = 12 years."
+      }
+    ],
+
+    // SECTION 4: ENGLISH COMPREHENSION
+    english: [
+      {
+        q: "Select the most appropriate meaning of the given idiom: 'Burn the midnight oil'",
+        options: ["Work or study late into the night", "Waste precious resources", "Create accidental fires", "Remain indecisive"],
+        correct: 0,
+        explanation: "'Burn the midnight oil' is an authentic idiom meaning to study or work very late into the night."
+      },
+      {
+        q: "Identify the segment in the sentence which contains a grammatical error: 'Neither of the two candidates who applied (A) / for the executive post (B) / were found eligible (C) / by the selection committee (D).'",
+        options: ["were found eligible", "Neither of the two candidates who applied", "for the executive post", "by the selection committee"],
+        correct: 0,
+        explanation: "'Neither' is singular and must take a singular verb 'was found eligible', not 'were found eligible'."
+      },
+      {
+        q: "Select the most appropriate SYNONYM of the given word: 'PRAGMATIC'",
+        options: ["Realistic", "Theoretical", "Arrogant", "Impulsive"],
+        correct: 0,
+        explanation: "'Pragmatic' means dealing with things sensibly and realistically based on practical rather than theoretical considerations."
+      },
+      {
+        q: "Select the option that can be used as a ONE-WORD substitute for the given group of words: 'A person who is indifferent to both pleasure and pain'",
+        options: ["Stoic", "Ascetic", "Epicurean", "Cynic"],
+        correct: 0,
+        explanation: "A 'Stoic' is a person who can endure pain or hardship without showing their feelings or complaining."
+      },
+      {
+        q: "Select the correctly spelt word:",
+        options: ["Accommodate", "Acommodate", "Accomodate", "Acomodate"],
+        correct: 0,
+        explanation: "The correct spelling is 'Accommodate' with double 'c' and double 'm'."
       }
     ]
   };
 
-  // 4. Candidate Configuration State
-  let candidateConfig = {
-    name: 'Candidate',
-    commission: 'ssc',
-    exam: 'cgl',
-    stage: 'prelims',
-    mode: 'full',
-    scale: 'official',
-    durationMin: 60,
-    qCount: 25, // Active pool count
-    posMarks: 2.00,
-    negMarks: 0.50
-  };
-
-  // Exam Runtime State
-  let activeQuizQuestions = [];
-  let userResponses = {};
-  let markedForReview = new Set();
+  // 3. APPLICATION RUNTIME STATE
+  let activePackage = null;
+  let candidateName = 'Candidate';
+  let activeSections = [];
+  let currentSectionIdx = 0;
+  let activeQuestions = [];
+  let userAnswers = {};
+  let reviewStatus = new Set(); // Set of qIndices marked for review
+  let visitedStatus = new Set(); // Set of qIndices visited
   let currentQIdx = 0;
-  let timerInterval = null;
+  let examTimerInterval = null;
   let timeRemainingSec = 3600;
   let totalTimeSpentSec = 0;
 
-  // Initialize Onboarding & Preferences
+  // Initialize Onboarding & Render Catalog
   document.addEventListener('DOMContentLoaded', () => {
     try {
       const sub = JSON.parse(localStorage.getItem('thc_subscriber') || 'null');
       const savedName = localStorage.getItem('thc_candidate_name') || (sub && sub.name ? sub.name : '');
       if (savedName) {
-        candidateConfig.name = savedName;
+        candidateName = savedName;
         updateCandidateNameInUI(savedName);
       } else {
         document.getElementById('quizIdentityModal').classList.remove('hidden');
       }
     } catch(e) {}
 
-    // Initial render of sub-exams
-    renderExamSubGrid('ssc');
-    updateLiveSummary();
+    renderTestCatalog('all', 'all');
   });
 
   function saveCandidateIdentity() {
@@ -701,266 +1107,346 @@ get_header(); ?>
       alert('Please enter your full candidate name to proceed.');
       return;
     }
-    const commSelect = document.getElementById('candidateTargetCommission');
-    if (commSelect) {
-      setCommission(commSelect.value);
-    }
-    
-    candidateConfig.name = name;
+    candidateName = name;
     localStorage.setItem('thc_candidate_name', name);
     updateCandidateNameInUI(name);
     document.getElementById('quizIdentityModal').classList.add('hidden');
   }
 
   function promptCandidateIdentityChange() {
-    document.getElementById('candidateNameInput').value = candidateConfig.name !== 'Candidate' ? candidateConfig.name : '';
+    document.getElementById('candidateNameInput').value = candidateName !== 'Candidate' ? candidateName : '';
     document.getElementById('quizIdentityModal').classList.remove('hidden');
   }
 
   function updateCandidateNameInUI(name) {
     document.getElementById('displayCandidateName').innerText = name;
     document.getElementById('btnCandidateName').innerText = name.split(' ')[0];
-    document.getElementById('summaryCandidateName').innerText = name;
-    document.getElementById('tcsCandidateNameHeader').innerText = name;
+    document.getElementById('instCandidateName').innerText = name;
+    document.getElementById('cbtCandidateNameHeader').innerText = name;
+    document.getElementById('cbtSideCandidateName').innerText = name;
     document.getElementById('scoreCandidateName').innerText = name;
   }
 
-  function onCommissionModalChange() {
-    // Sync with modal
-  }
-
-  // STEP 1: Commission Selection
-  function setCommission(commKey) {
-    candidateConfig.commission = commKey;
-    
-    // Highlight Card
-    document.querySelectorAll('#commissionGrid .commission-card').forEach(c => {
-      c.classList.remove('active', 'border-2', 'border-ashoka-800', 'dark:border-amber-400', 'bg-slate-50', 'dark:bg-night-800');
-      c.classList.add('border-slate-200', 'dark:border-night-border');
-    });
-    const activeCard = document.querySelector(`#commissionGrid .commission-card[data-commission="${commKey}"]`);
-    if (activeCard) {
-      activeCard.classList.add('active', 'border-2', 'border-ashoka-800', 'dark:border-amber-400', 'bg-slate-50', 'dark:bg-night-800');
-      activeCard.classList.remove('border-slate-200', 'dark:border-night-border');
-    }
-
-    // Update Label & Re-render Sub Exams
-    const names = { ssc: 'SSC', upsc: 'UPSC', banking: 'Banking', railways: 'Railways' };
-    document.getElementById('lblSelectedCommission').innerText = names[commKey] || commKey.toUpperCase();
-    
-    renderExamSubGrid(commKey);
-    applyCommissionRules();
-    updateLiveSummary();
-  }
-
-  // STEP 2: Render Sub-Exams based on selected commission
-  function renderExamSubGrid(commKey) {
-    const grid = document.getElementById('examSubGrid');
+  // RENDER TEST CATALOG (Adda247 Card Layout)
+  function renderTestCatalog(commFilter = 'all', typeFilter = 'all') {
+    const grid = document.getElementById('testCardsGrid');
     if (!grid) return;
     grid.innerHTML = '';
 
-    const exams = EXAM_SUB_DIRECTORIES[commKey] || EXAM_SUB_DIRECTORIES.ssc;
-    // Default to first exam of body
-    candidateConfig.exam = exams[0].id;
+    const filtered = TEST_PACKAGES.filter(pkg => {
+      const commMatch = commFilter === 'all' || pkg.commission === commFilter;
+      const typeMatch = typeFilter === 'all' || pkg.type === typeFilter;
+      return commMatch && typeMatch;
+    });
 
-    exams.forEach((ex, idx) => {
-      const isFirst = idx === 0;
+    document.getElementById('catalogCountDisplay').innerText = filtered.length;
+
+    filtered.forEach(pkg => {
       const card = document.createElement('div');
-      card.className = `exam-sub-card p-3 rounded-xl border ${
-        isFirst 
-          ? 'active border-2 border-ashoka-800 dark:border-amber-400 bg-slate-50 dark:bg-night-800' 
-          : 'border-slate-200 dark:border-night-border hover:border-ashoka-800'
-      } cursor-pointer transition`;
-      card.setAttribute('data-sub-exam', ex.id);
-      card.onclick = () => setSubExam(ex.id);
+      card.className = "bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4";
+      
+      const secTags = pkg.sections.map(s => `<span class="bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 text-[10px] px-2 py-0.5 rounded font-mono">${s.name.split(' ')[0]} (${s.qCount})</span>`).join(' ');
 
       card.innerHTML = `
-        <div class="flex items-center gap-2">
-          <span class="text-base">${ex.icon}</span>
-          <div class="font-bold text-slate-900 dark:text-white">${ex.name}</div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="${pkg.badgeColor} border text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full uppercase">
+              ${pkg.badge}
+            </span>
+            <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">100% Free Mock</span>
+          </div>
+
+          <h3 class="font-bold text-slate-900 dark:text-white text-base leading-snug">
+            ${pkg.title}
+          </h3>
+
+          <div class="grid grid-cols-3 gap-2 text-center text-xs font-mono py-2 bg-slate-50 dark:bg-night-800 rounded-xl border border-slate-100 dark:border-night-border">
+            <div>
+              <span class="text-[10px] text-slate-400 block">QUESTIONS</span>
+              <strong class="text-slate-800 dark:text-slate-200">${pkg.qCount} Qs</strong>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-400 block">MAX MARKS</span>
+              <strong class="text-slate-800 dark:text-slate-200">${pkg.marks} M</strong>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-400 block">DURATION</span>
+              <strong class="text-officer-green font-bold">${pkg.durationMin} Min</strong>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-1">
+            <div class="text-[10px] font-mono text-slate-400 uppercase">Sectional Breakdown:</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${secTags}
+            </div>
+          </div>
         </div>
-        <p class="text-[10px] text-slate-500 mt-1 line-clamp-1">${ex.desc}</p>
+
+        <div class="pt-3 border-t border-slate-100 dark:border-night-border flex items-center justify-between">
+          <div class="text-[11px] text-slate-500 font-mono">
+            +${pkg.posMarks.toFixed(2)} / -${pkg.negMarks.toFixed(2)}
+          </div>
+          <button onclick="selectPackageAndOpenInstructions('${pkg.id}')" class="px-5 py-2.5 bg-officer-green hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow transition font-mono flex items-center gap-1.5">
+            <span>Start Free Mock</span>
+            <span>&rarr;</span>
+          </button>
+        </div>
       `;
       grid.appendChild(card);
     });
   }
 
-  function setSubExam(subExamId) {
-    candidateConfig.exam = subExamId;
-    document.querySelectorAll('#examSubGrid .exam-sub-card').forEach(c => {
-      c.classList.remove('active', 'border-2', 'border-ashoka-800', 'dark:border-amber-400', 'bg-slate-50', 'dark:bg-night-800');
-      c.classList.add('border-slate-200', 'dark:border-night-border');
+  function filterCatalogByCommission(cat) {
+    document.querySelectorAll('#examCategoryTabs .cat-tab').forEach(b => {
+      b.classList.remove('bg-ashoka-800', 'text-white', 'font-bold');
+      b.classList.add('hover:bg-slate-100', 'dark:hover:bg-night-800');
     });
-    const activeCard = document.querySelector(`#examSubGrid .exam-sub-card[data-sub-exam="${subExamId}"]`);
-    if (activeCard) {
-      activeCard.classList.add('active', 'border-2', 'border-ashoka-800', 'dark:border-amber-400', 'bg-slate-50', 'dark:bg-night-800');
-      activeCard.classList.remove('border-slate-200', 'dark:border-night-border');
+    const activeBtn = document.querySelector(`#examCategoryTabs .cat-tab[data-cat="${cat}"]`);
+    if (activeBtn) {
+      activeBtn.classList.add('bg-ashoka-800', 'text-white', 'font-bold');
+      activeBtn.classList.remove('hover:bg-slate-100', 'dark:hover:bg-night-800');
     }
-    updateLiveSummary();
+    renderTestCatalog(cat, 'all');
   }
 
-  // STEP 3: Stage Selection
-  function setStage(stageKey) {
-    candidateConfig.stage = stageKey;
-    document.querySelectorAll('#stageGrid .stage-card').forEach(c => {
-      c.classList.remove('active', 'border-2', 'border-emerald-500', 'bg-emerald-50/40', 'dark:bg-emerald-950/20');
-      c.classList.add('border-slate-200', 'dark:border-night-border');
+  function filterCatalogByType(type) {
+    document.querySelectorAll('#testTypePills .type-pill').forEach(b => {
+      b.classList.remove('bg-slate-200', 'dark:bg-night-800', 'text-slate-900', 'dark:text-white', 'font-bold');
+      b.classList.add('bg-white', 'dark:bg-night-900', 'text-slate-600', 'dark:text-slate-400');
     });
-    const activeCard = document.querySelector(`#stageGrid .stage-card[data-stage="${stageKey}"]`);
-    if (activeCard) {
-      activeCard.classList.add('active', 'border-2', 'border-emerald-500', 'bg-emerald-50/40', 'dark:bg-emerald-950/20');
-      activeCard.classList.remove('border-slate-200', 'dark:border-night-border');
+    const activeBtn = document.querySelector(`#testTypePills .type-pill[data-type="${type}"]`);
+    if (activeBtn) {
+      activeBtn.classList.add('bg-slate-200', 'dark:bg-night-800', 'text-slate-900', 'dark:text-white', 'font-bold');
+      activeBtn.classList.remove('bg-white', 'dark:bg-night-900', 'text-slate-600', 'dark:text-slate-400');
     }
-    updateLiveSummary();
+    renderTestCatalog('all', type);
   }
 
-  // STEP 4: Mode Selection
-  function setMode(modeKey) {
-    candidateConfig.mode = modeKey;
-    document.querySelectorAll('#modeGrid .mode-card').forEach(c => {
-      c.classList.remove('active', 'border-2', 'border-ashoka-800', 'dark:border-amber-400', 'bg-slate-50', 'dark:bg-night-800');
-      c.classList.add('border-slate-200', 'dark:border-night-border');
-    });
-    const activeCard = document.querySelector(`#modeGrid .mode-card[data-mode="${modeKey}"]`);
-    if (activeCard) {
-      activeCard.classList.add('active', 'border-2', 'border-ashoka-800', 'dark:border-amber-400', 'bg-slate-50', 'dark:bg-night-800');
-      activeCard.classList.remove('border-slate-200', 'dark:border-night-border');
-    }
-    updateLiveSummary();
-  }
-
-  // STEP 5: Duration & Question Scale Selection
-  function setDurationFormat(scaleKey) {
-    candidateConfig.scale = scaleKey;
-    document.querySelectorAll('#durationGrid .duration-card').forEach(c => {
-      c.classList.remove('active', 'border-2', 'border-ashoka-800', 'dark:border-amber-400', 'bg-slate-50', 'dark:bg-night-800');
-      c.classList.add('border-slate-200', 'dark:border-night-border');
-    });
-    const activeCard = document.querySelector(`#durationGrid .duration-card[data-scale="${scaleKey}"]`);
-    if (activeCard) {
-      activeCard.classList.add('active', 'border-2', 'border-ashoka-800', 'dark:border-amber-400', 'bg-slate-50', 'dark:bg-night-800');
-      activeCard.classList.remove('border-slate-200', 'dark:border-night-border');
-    }
-
-    applyScaleDurations();
-    updateLiveSummary();
-  }
-
-  function applyCommissionRules() {
-    const rule = COMMISSION_RULES[candidateConfig.commission] || COMMISSION_RULES.ssc;
-    candidateConfig.posMarks = rule.pos;
-    candidateConfig.negMarks = rule.neg;
-
-    // Update Step 5 Official Card Info
-    const badge = document.getElementById('officialCardBadge');
-    const desc = document.getElementById('officialCardDesc');
-    if (badge) badge.innerText = `${rule.fullMin} MIN`;
-    if (desc) desc.innerText = `${rule.fullQ} Questions • Official ${rule.fullMin}m timer • Marks: +${rule.pos.toFixed(2)} / -${rule.neg.toFixed(2)}`;
-
-    applyScaleDurations();
-  }
-
-  function applyScaleDurations() {
-    const rule = COMMISSION_RULES[candidateConfig.commission] || COMMISSION_RULES.ssc;
-    if (candidateConfig.scale === 'official') {
-      candidateConfig.durationMin = rule.fullMin;
-      candidateConfig.qCount = 25; // 25 High-yield question pool in current testbed
-    } else if (candidateConfig.scale === 'sectional') {
-      candidateConfig.durationMin = 20;
-      candidateConfig.qCount = 20;
-    } else if (candidateConfig.scale === 'express') {
-      candidateConfig.durationMin = 10;
-      candidateConfig.qCount = 10;
-    }
-  }
-
-  function updateLiveSummary() {
-    const commNames = { ssc: 'SSC', upsc: 'UPSC', banking: 'Banking', railways: 'Railways' };
-    const stageNames = { prelims: 'Tier-1 / Prelims', mains: 'Tier-2 / Mains' };
-    const modeNames = { full: 'Full Mock Test', sectional: 'Sectional Mock', pyq: 'PYQ Vault Drill' };
-
-    const rule = COMMISSION_RULES[candidateConfig.commission] || COMMISSION_RULES.ssc;
-
-    const summaryText = document.getElementById('configSummaryText');
-    if (summaryText) {
-      summaryText.innerText = `${commNames[candidateConfig.commission] || ''} • Exam: ${candidateConfig.exam.toUpperCase()} • ${stageNames[candidateConfig.stage] || ''} • ${modeNames[candidateConfig.mode] || ''} • ${candidateConfig.qCount} Questions / ${candidateConfig.durationMin} Mins`;
-    }
-
-    const markingText = document.getElementById('configMarkingText');
-    if (markingText) {
-      markingText.innerText = `+${rule.pos.toFixed(2)} Marks Correct • -${rule.neg.toFixed(2)} Penalty`;
-    }
+  function toggleCustomWizard() {
+    const wiz = document.getElementById('customMockAnchor');
+    if (wiz) wiz.classList.toggle('hidden');
   }
 
   // ========================================================================
-  // START OFFICIAL EXAMINATION (TCS iON CONSOLE)
+  // STAGE 2: INSTRUCTIONS INITIALIZATION
   // ========================================================================
-  function startTcsExam() {
-    // Build question pool
-    let pool = [...PYQ_DATABASE.polity, ...PYQ_DATABASE.economy, ...PYQ_DATABASE.environment];
-    activeQuizQuestions = [];
+  function selectPackageAndOpenInstructions(pkgId) {
+    const pkg = TEST_PACKAGES.find(p => p.id === pkgId) || TEST_PACKAGES[0];
+    activePackage = pkg;
 
-    while (activeQuizQuestions.length < candidateConfig.qCount) {
-      for (let item of pool) {
-        if (activeQuizQuestions.length < candidateConfig.qCount) {
-          activeQuizQuestions.push(JSON.parse(JSON.stringify(item)));
-        }
-      }
-    }
+    // Populate Instructions Screen
+    document.getElementById('instExamTitle').innerText = pkg.title;
+    document.getElementById('declExamTitle').innerText = pkg.title;
+    document.getElementById('instMetaQCount').innerText = pkg.qCount;
+    document.getElementById('instMetaMaxMarks').innerText = pkg.marks;
+    document.getElementById('instMetaDuration').innerText = `${pkg.durationMin} mins`;
+    document.getElementById('instBodyDurationText').innerText = `${pkg.durationMin} minutes`;
 
-    userResponses = {};
-    markedForReview.clear();
-    currentQIdx = 0;
-    timeRemainingSec = candidateConfig.durationMin * 60;
-    totalTimeSpentSec = 0;
-
-    // Header Badges
-    const badgeNames = {
-      ssc: 'SSC ' + candidateConfig.exam.toUpperCase() + ' TIER-1 CBT',
-      upsc: 'UPSC ' + candidateConfig.exam.toUpperCase() + ' PRELIMS GS-1',
-      banking: 'BANKING ' + candidateConfig.exam.toUpperCase() + ' CBT',
-      railways: 'RAILWAYS RRB ' + candidateConfig.exam.toUpperCase() + ' CBT'
-    };
-    document.getElementById('tcsExamBadge').innerText = badgeNames[candidateConfig.commission] || 'OFFICIAL CBT MOCK';
-    document.getElementById('tcsCandidateRoll').innerText = 'THC-2026-' + Math.floor(1000 + Math.random() * 9000);
-    document.getElementById('tcsPosMarks').innerText = `Marks: +${candidateConfig.posMarks.toFixed(2)}`;
-    document.getElementById('tcsNegMarks').innerText = `Negative: -${candidateConfig.negMarks.toFixed(2)}`;
-
-    // Show Exam Console
-    document.getElementById('quizLandingPane').classList.add('hidden');
-    document.getElementById('tcsScorecardPane').classList.add('hidden');
-    document.getElementById('tcsExamConsole').classList.remove('hidden');
-
-    renderTcsPalette();
-    renderCurrentQuestion();
-    startTcsTimer();
+    // Toggle Panes
+    document.getElementById('tsCatalogPane').classList.add('hidden');
+    document.getElementById('tsInstructionsPane').classList.remove('hidden');
+    document.getElementById('tsDeclarationPane').classList.add('hidden');
+    document.getElementById('tsConsolePane').classList.add('hidden');
+    document.getElementById('tsScorecardPane').classList.add('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function startTcsTimer() {
-    if (timerInterval) clearInterval(timerInterval);
-    updateTimerDisplay();
+  function returnToCatalog() {
+    document.getElementById('tsInstructionsPane').classList.add('hidden');
+    document.getElementById('tsDeclarationPane').classList.add('hidden');
+    document.getElementById('tsConsolePane').classList.add('hidden');
+    document.getElementById('tsScorecardPane').classList.add('hidden');
+    document.getElementById('tsCatalogPane').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
-    timerInterval = setInterval(() => {
+  // ========================================================================
+  // STAGE 3: SECTIONAL SCHEME & DECLARATION
+  // ========================================================================
+  function proceedToDeclaration() {
+    if (!activePackage) activePackage = TEST_PACKAGES[0];
+
+    // Populate Sectional Table
+    const tbody = document.getElementById('declSectionalTableBody');
+    tbody.innerHTML = '';
+
+    activePackage.sections.forEach(s => {
+      const tr = document.createElement('tr');
+      tr.className = "hover:bg-slate-50 dark:hover:bg-night-800 transition";
+      tr.innerHTML = `
+        <td class="py-2.5 px-4 font-bold text-slate-800 dark:text-slate-200">${s.name}</td>
+        <td class="py-2.5 px-4 text-center">${s.qCount}</td>
+        <td class="py-2.5 px-4 text-center">${s.marks}</td>
+        <td class="py-2.5 px-4 text-center text-rose-500">-${activePackage.negMarks.toFixed(2)}</td>
+        <td class="py-2.5 px-4 text-center text-slate-500">${activePackage.durationMin} Mins</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Reset Checkbox & Button
+    document.getElementById('declUnderTakingCheckbox').checked = false;
+    const btn = document.getElementById('btnReadyToBegin');
+    btn.disabled = true;
+    btn.classList.add('cursor-not-allowed', 'bg-slate-300', 'dark:bg-night-800');
+    btn.classList.remove('bg-sky-600', 'hover:bg-sky-500');
+
+    document.getElementById('tsInstructionsPane').classList.add('hidden');
+    document.getElementById('tsDeclarationPane').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function returnToInstructions() {
+    document.getElementById('tsDeclarationPane').classList.add('hidden');
+    document.getElementById('tsInstructionsPane').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleBeginButton() {
+    const chk = document.getElementById('declUnderTakingCheckbox');
+    const btn = document.getElementById('btnReadyToBegin');
+    if (chk && chk.checked) {
+      btn.disabled = false;
+      btn.classList.remove('cursor-not-allowed', 'bg-slate-300', 'dark:bg-night-800');
+      btn.classList.add('bg-sky-600', 'hover:bg-sky-500');
+    } else {
+      btn.disabled = true;
+      btn.classList.add('cursor-not-allowed', 'bg-slate-300', 'dark:bg-night-800');
+      btn.classList.remove('bg-sky-600', 'hover:bg-sky-500');
+    }
+  }
+
+  // ========================================================================
+  // STAGE 4: LAUNCH LIVE CBT CONSOLE
+  // ========================================================================
+  function launchLiveExam() {
+    if (!activePackage) activePackage = TEST_PACKAGES[0];
+
+    // Build Sectional Questions Pool
+    activeSections = activePackage.sections;
+    activeQuestions = [];
+
+    activeSections.forEach((sec, sIdx) => {
+      // Pick matching question bank pool or fallback
+      let bankKey = sec.id.toLowerCase();
+      if (bankKey.includes('reason')) bankKey = 'reasoning';
+      else if (bankKey.includes('ga') || bankKey.includes('polity') || bankKey.includes('general')) bankKey = 'ga';
+      else if (bankKey.includes('quant') || bankKey.includes('math') || bankKey.includes('numer')) bankKey = 'quants';
+      else if (bankKey.includes('eng')) bankKey = 'english';
+      else bankKey = 'ga';
+
+      const pool = QUESTION_BANK[bankKey] || QUESTION_BANK.ga;
+
+      // Duplicate or pick pool up to sec.qCount (for high-yield mock testing)
+      for (let i = 0; i < sec.qCount; i++) {
+        const item = pool[i % pool.length];
+        activeQuestions.push({
+          qId: activeQuestions.length,
+          secIdx: sIdx,
+          secName: sec.name,
+          secLocalNum: i + 1,
+          q: item.q,
+          options: item.options,
+          correct: item.correct,
+          explanation: item.explanation
+        });
+      }
+    });
+
+    // Reset Runtime Counters
+    userAnswers = {};
+    reviewStatus.clear();
+    visitedStatus.clear();
+    currentQIdx = 0;
+    currentSectionIdx = 0;
+    timeRemainingSec = activePackage.durationMin * 60;
+    totalTimeSpentSec = 0;
+
+    // Header Badges
+    document.getElementById('cbtExamBadge').innerText = activePackage.badge;
+    const rollNum = 'THC-2026-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('cbtCandidateRoll').innerText = rollNum;
+    document.getElementById('cbtSideRoll').innerText = rollNum;
+    document.getElementById('cbtPosMarks').innerText = `+${activePackage.posMarks.toFixed(2)}`;
+    document.getElementById('cbtNegMarks').innerText = `-${activePackage.negMarks.toFixed(2)}`;
+
+    // Render Section Tabs
+    renderCbtSectionTabs();
+
+    // Show Exam Console
+    document.getElementById('tsDeclarationPane').classList.add('hidden');
+    document.getElementById('tsConsolePane').classList.remove('hidden');
+
+    visitedStatus.add(0);
+    renderCurrentCbtQuestion();
+    startCbtTimer();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderCbtSectionTabs() {
+    const tabsBar = document.getElementById('cbtSectionTabsBar');
+    if (!tabsBar) return;
+    tabsBar.innerHTML = '';
+
+    activeSections.forEach((sec, idx) => {
+      const btn = document.createElement('button');
+      btn.onclick = () => switchCbtSection(idx);
+
+      const isActive = idx === currentSectionIdx;
+      btn.className = `px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition shrink-0 flex items-center gap-2 ${
+        isActive 
+          ? 'bg-ashoka-800 text-white shadow-xs' 
+          : 'bg-white dark:bg-night-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border hover:bg-slate-50'
+      }`;
+
+      // Calculate answered in this section
+      const secQs = activeQuestions.filter(q => q.secIdx === idx);
+      const ansCount = secQs.filter(q => userAnswers.hasOwnProperty(q.qId)).length;
+
+      btn.innerHTML = `
+        <span>${sec.name}</span>
+        <span class="text-[10px] ${isActive ? 'bg-amber-400 text-slate-950' : 'bg-slate-200 dark:bg-night-700 text-slate-700 dark:text-slate-300'} px-1.5 py-0.2 rounded-full font-mono">${ansCount}/${sec.qCount}</span>
+      `;
+      tabsBar.appendChild(btn);
+    });
+  }
+
+  function switchCbtSection(secIdx) {
+    currentSectionIdx = secIdx;
+    // Jump to first question of this section
+    const targetQ = activeQuestions.find(q => q.secIdx === secIdx);
+    if (targetQ) {
+      currentQIdx = targetQ.qId;
+      visitedStatus.add(currentQIdx);
+      renderCbtSectionTabs();
+      renderCurrentCbtQuestion();
+    }
+  }
+
+  function startCbtTimer() {
+    if (examTimerInterval) clearInterval(examTimerInterval);
+    updateCbtTimerDisplay();
+
+    examTimerInterval = setInterval(() => {
       timeRemainingSec--;
       totalTimeSpentSec++;
-      updateTimerDisplay();
+      updateCbtTimerDisplay();
 
       if (timeRemainingSec <= 0) {
-        clearInterval(timerInterval);
+        clearInterval(examTimerInterval);
         alert('Time is up! Submitting examination automatically.');
-        finishTcsExam();
+        finalSubmitExam();
       }
     }, 1000);
   }
 
-  function updateTimerDisplay() {
+  function updateCbtTimerDisplay() {
     const mins = Math.floor(timeRemainingSec / 60);
     const secs = timeRemainingSec % 60;
-    const disp = document.getElementById('tcsTimerDisplay');
+    const disp = document.getElementById('cbtTimerDisplay');
     if (disp) {
       disp.innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-      if (timeRemainingSec <= 120) {
+      if (timeRemainingSec <= 180) {
         disp.classList.add('text-rose-400', 'animate-pulse');
       } else {
         disp.classList.remove('text-rose-400', 'animate-pulse');
@@ -968,163 +1454,328 @@ get_header(); ?>
     }
   }
 
-  function renderCurrentQuestion() {
-    const q = activeQuizQuestions[currentQIdx];
-    document.getElementById('qNumHeader').innerText = `Question No. ${currentQIdx + 1} of ${activeQuizQuestions.length}`;
-    document.getElementById('tcsQuestionText').innerText = q.q;
+  function renderCurrentCbtQuestion() {
+    const q = activeQuestions[currentQIdx];
+    currentSectionIdx = q.secIdx;
 
-    const optCont = document.getElementById('tcsOptionsContainer');
+    document.getElementById('cbtQNumHeader').innerText = `Question No. ${q.secLocalNum} of ${activeSections[q.secIdx].qCount}`;
+    document.getElementById('cbtSectionBadge').innerText = `Section: ${q.secName}`;
+    document.getElementById('cbtPaletteSectionLabel').innerText = q.secName;
+    document.getElementById('cbtQuestionText').innerText = q.q;
+
+    // Render Options
+    const optCont = document.getElementById('cbtOptionsContainer');
     optCont.innerHTML = '';
-
     const letters = ['A', 'B', 'C', 'D'];
+
     q.options.forEach((optText, optIdx) => {
-      const isSelected = userResponses[currentQIdx] === optIdx;
+      const isSelected = userAnswers[currentQIdx] === optIdx;
       const optDiv = document.createElement('label');
       optDiv.className = `flex items-center gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
         isSelected 
-          ? 'border-ashoka-800 bg-ashoka-50/70 dark:bg-night-800 dark:border-amber-400' 
+          ? 'border-ashoka-800 bg-ashoka-50/70 dark:bg-night-800 dark:border-amber-400 ring-1 ring-ashoka-800' 
           : 'border-slate-200 dark:border-night-border hover:bg-slate-50 dark:hover:bg-night-800'
       }`;
 
       optDiv.innerHTML = `
-        <input type="radio" name="tcsOption" value="${optIdx}" ${isSelected ? 'checked' : ''} onchange="selectTcsOption(${optIdx})" class="accent-ashoka-800 dark:accent-amber-400 w-4 h-4">
+        <input type="radio" name="cbtOption" value="${optIdx}" ${isSelected ? 'checked' : ''} onchange="selectCbtOption(${optIdx})" class="accent-ashoka-800 dark:accent-amber-400 w-4 h-4">
         <span class="font-bold font-mono text-xs w-6 h-6 rounded-full bg-slate-100 dark:bg-night-700 flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0">${letters[optIdx]}</span>
         <span class="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-medium">${optText}</span>
       `;
       optCont.appendChild(optDiv);
     });
 
-    renderTcsPalette();
+    renderCbtSectionTabs();
+    renderCbtPalette();
   }
 
-  function selectTcsOption(optIdx) {
-    userResponses[currentQIdx] = optIdx;
-    renderTcsPalette();
+  function selectCbtOption(optIdx) {
+    userAnswers[currentQIdx] = optIdx;
+    renderCbtPalette();
+    renderCbtSectionTabs();
   }
 
-  function saveAndNextTcs() {
-    if (currentQIdx < activeQuizQuestions.length - 1) {
+  function saveAndNextCbt() {
+    if (currentQIdx < activeQuestions.length - 1) {
       currentQIdx++;
-      renderCurrentQuestion();
+      visitedStatus.add(currentQIdx);
+      renderCurrentCbtQuestion();
     } else {
-      confirmSubmitTcs();
+      openTestSummaryModal();
     }
   }
 
-  function clearTcsResponse() {
-    delete userResponses[currentQIdx];
-    markedForReview.delete(currentQIdx);
-    renderCurrentQuestion();
-  }
-
-  function markTcsForReview() {
-    markedForReview.add(currentQIdx);
-    if (currentQIdx < activeQuizQuestions.length - 1) {
-      currentQIdx++;
-      renderCurrentQuestion();
-    } else {
-      renderTcsPalette();
+  function prevCbtQuestion() {
+    if (currentQIdx > 0) {
+      currentQIdx--;
+      visitedStatus.add(currentQIdx);
+      renderCurrentCbtQuestion();
     }
   }
 
-  function jumpToTcsQuestion(idx) {
-    currentQIdx = idx;
-    renderCurrentQuestion();
+  function clearCbtResponse() {
+    delete userAnswers[currentQIdx];
+    reviewStatus.delete(currentQIdx);
+    renderCurrentCbtQuestion();
   }
 
-  function renderTcsPalette() {
-    const grid = document.getElementById('tcsPaletteGrid');
+  function markCbtForReview() {
+    reviewStatus.add(currentQIdx);
+    if (currentQIdx < activeQuestions.length - 1) {
+      currentQIdx++;
+      visitedStatus.add(currentQIdx);
+      renderCurrentCbtQuestion();
+    } else {
+      renderCbtPalette();
+      renderCbtSectionTabs();
+    }
+  }
+
+  function jumpToCbtQuestion(qIdx) {
+    currentQIdx = qIdx;
+    visitedStatus.add(qIdx);
+    renderCurrentCbtQuestion();
+  }
+
+  // RENDER QUESTION PALETTE (Active Section Only)
+  function renderCbtPalette() {
+    const grid = document.getElementById('cbtPaletteGrid');
     if (!grid) return;
     grid.innerHTML = '';
 
-    activeQuizQuestions.forEach((_, idx) => {
+    const secQuestions = activeQuestions.filter(q => q.secIdx === currentSectionIdx);
+
+    let countAns = 0;
+    let countNotAns = 0;
+    let countNotVis = 0;
+    let countRev = 0;
+    let countAnsRev = 0;
+
+    secQuestions.forEach(q => {
+      const idx = q.qId;
+      const isAns = userAnswers.hasOwnProperty(idx);
+      const isRev = reviewStatus.has(idx);
+      const isVis = visitedStatus.has(idx);
+      const isCurr = idx === currentQIdx;
+
       const btn = document.createElement('button');
-      btn.onclick = () => jumpToTcsQuestion(idx);
-      btn.innerText = idx + 1;
+      btn.onclick = () => jumpToCbtQuestion(idx);
+      btn.innerText = q.secLocalNum;
 
-      const hasAnswer = userResponses.hasOwnProperty(idx);
-      const isReview = markedForReview.has(idx);
-      const isCurrent = idx === currentQIdx;
+      let btnClass = "w-8 h-8 rounded-lg font-mono font-bold text-xs flex items-center justify-center transition relative ";
 
-      let styleClass = 'w-9 h-9 rounded-lg font-mono font-bold text-xs flex items-center justify-center transition ';
-
-      if (hasAnswer && isReview) {
-        styleClass += 'bg-purple-600 text-white border-2 border-emerald-400 shadow-xs';
-      } else if (hasAnswer) {
-        styleClass += 'bg-emerald-600 text-white shadow-xs';
-      } else if (isReview) {
-        styleClass += 'bg-purple-600 text-white shadow-xs';
-      } else if (isCurrent) {
-        styleClass += 'bg-rose-500 text-white animate-pulse';
+      if (isAns && isRev) {
+        countAnsRev++;
+        btnClass += "bg-purple-600 text-white";
+        btn.innerHTML = `${q.secLocalNum}<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400"></span>`;
+      } else if (isAns) {
+        countAns++;
+        btnClass += "bg-emerald-600 text-white shadow-xs";
+      } else if (isRev) {
+        countRev++;
+        btnClass += "bg-amber-500 text-white shadow-xs";
+      } else if (isVis) {
+        countNotAns++;
+        btnClass += "bg-rose-500 text-white shadow-xs";
       } else {
-        styleClass += 'bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border hover:bg-slate-200';
+        countNotVis++;
+        btnClass += "bg-slate-200 dark:bg-night-700 text-slate-700 dark:text-slate-300";
       }
 
-      btn.className = styleClass;
+      if (isCurr) {
+        btnClass += " ring-2 ring-amber-400 ring-offset-1";
+      }
+
+      btn.className = btnClass;
       grid.appendChild(btn);
     });
+
+    // Update Side Counters
+    document.getElementById('legCountAnswered').innerText = countAns;
+    document.getElementById('legCountNotAnswered').innerText = countNotAns;
+    document.getElementById('legCountNotVisited').innerText = countNotVis;
+    document.getElementById('legCountReview').innerText = countRev;
   }
 
-  function confirmSubmitTcs() {
-    const answeredCount = Object.keys(userResponses).length;
-    const totalCount = activeQuizQuestions.length;
-    const unanswered = totalCount - answeredCount;
+  // ========================================================================
+  // STAGE 5: TEST SUMMARY MODAL (Screenshot 5 top-right)
+  // ========================================================================
+  function openTestSummaryModal() {
+    const modal = document.getElementById('tsSummaryModal');
+    if (!modal) return;
 
-    if (confirm(`Are you sure you want to submit your examination?\n\n• Answered: ${answeredCount}\n• Not Answered / Visited: ${unanswered}\n\nClick OK to generate your verified scorecard.`)) {
-      finishTcsExam();
-    }
+    const tbody = document.getElementById('summaryModalTableBody');
+    tbody.innerHTML = '';
+
+    let totQ = 0, totAns = 0, totNotAns = 0, totRev = 0, totAnsRev = 0, totNotVis = 0;
+
+    activeSections.forEach((sec, sIdx) => {
+      const secQs = activeQuestions.filter(q => q.secIdx === sIdx);
+      let sAns = 0, sNotAns = 0, sRev = 0, sAnsRev = 0, sNotVis = 0;
+
+      secQs.forEach(q => {
+        const isAns = userAnswers.hasOwnProperty(q.qId);
+        const isRev = reviewStatus.has(q.qId);
+        const isVis = visitedStatus.has(q.qId);
+
+        if (isAns && isRev) sAnsRev++;
+        else if (isAns) sAns++;
+        else if (isRev) sRev++;
+        else if (isVis) sNotAns++;
+        else sNotVis++;
+      });
+
+      totQ += sec.qCount;
+      totAns += sAns;
+      totNotAns += sNotAns;
+      totRev += sRev;
+      totAnsRev += sAnsRev;
+      totNotVis += sNotVis;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="py-2.5 px-3 font-semibold text-slate-800 dark:text-slate-200">${sec.name}</td>
+        <td class="py-2.5 px-2 text-center">${sec.qCount}</td>
+        <td class="py-2.5 px-2 text-center text-emerald-600 font-bold">${sAns}</td>
+        <td class="py-2.5 px-2 text-center text-rose-500 font-bold">${sNotAns}</td>
+        <td class="py-2.5 px-2 text-center text-amber-500 font-bold">${sRev}</td>
+        <td class="py-2.5 px-2 text-center text-purple-600 font-bold">${sAnsRev}</td>
+        <td class="py-2.5 px-2 text-center text-slate-400 font-bold">${sNotVis}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // Total Row
+    const totalTr = document.createElement('tr');
+    totalTr.className = "bg-slate-50 dark:bg-night-800 font-bold border-t-2 border-slate-200 dark:border-night-border";
+    totalTr.innerHTML = `
+      <td class="py-2.5 px-3">TOTAL</td>
+      <td class="py-2.5 px-2 text-center">${totQ}</td>
+      <td class="py-2.5 px-2 text-center text-emerald-600">${totAns}</td>
+      <td class="py-2.5 px-2 text-center text-rose-500">${totNotAns}</td>
+      <td class="py-2.5 px-2 text-center text-amber-500">${totRev}</td>
+      <td class="py-2.5 px-2 text-center text-purple-600">${totAnsRev}</td>
+      <td class="py-2.5 px-2 text-center text-slate-400">${totNotVis}</td>
+    `;
+    tbody.appendChild(totalTr);
+
+    modal.classList.remove('hidden');
   }
 
-  function finishTcsExam() {
-    if (timerInterval) clearInterval(timerInterval);
+  function closeTestSummaryModal() {
+    document.getElementById('tsSummaryModal').classList.add('hidden');
+  }
 
-    let correctCount = 0;
-    let wrongCount = 0;
+  // ========================================================================
+  // STAGE 6: FINAL SUBMIT & RESULT ANALYTICS (Screenshot 5 middle-left)
+  // ========================================================================
+  function finalSubmitExam() {
+    closeTestSummaryModal();
+    if (examTimerInterval) clearInterval(examTimerInterval);
 
-    activeQuizQuestions.forEach((q, idx) => {
-      if (userResponses.hasOwnProperty(idx)) {
-        if (userResponses[idx] === q.correct) {
-          correctCount++;
+    let totalCorrect = 0;
+    let totalWrong = 0;
+
+    // Sectional Stats
+    const secStats = activeSections.map((sec, sIdx) => ({
+      name: sec.name,
+      total: sec.qCount,
+      correct: 0,
+      wrong: 0,
+      unattempted: 0,
+      marks: 0
+    }));
+
+    activeQuestions.forEach((q, idx) => {
+      const sStat = secStats[q.secIdx];
+      if (userAnswers.hasOwnProperty(idx)) {
+        if (userAnswers[idx] === q.correct) {
+          totalCorrect++;
+          sStat.correct++;
         } else {
-          wrongCount++;
+          totalWrong++;
+          sStat.wrong++;
         }
+      } else {
+        sStat.unattempted++;
       }
     });
 
-    const netMarks = (correctCount * candidateConfig.posMarks) - (wrongCount * candidateConfig.negMarks);
-    const attempted = correctCount + wrongCount;
-    const accuracy = attempted > 0 ? Math.round((correctCount / attempted) * 100) : 0;
+    // Calculate Marks
+    secStats.forEach(s => {
+      s.marks = (s.correct * activePackage.posMarks) - (s.wrong * activePackage.negMarks);
+    });
+
+    const netScore = (totalCorrect * activePackage.posMarks) - (totalWrong * activePackage.negMarks);
+    const attempted = totalCorrect + totalWrong;
+    const accuracy = attempted > 0 ? Math.round((totalCorrect / attempted) * 100) : 0;
     const timeSpentMin = Math.ceil(totalTimeSpentSec / 60);
 
-    // Populate Scorecard
-    document.getElementById('scoreFinalMarks').innerText = netMarks.toFixed(2);
+    // Realistic Percentile & Rank simulation
+    const percentile = Math.min(99.9, Math.max(45.0, (netScore / activePackage.marks) * 100 + 12.5)).toFixed(1);
+    const simulatedRank = Math.max(1, Math.round((100 - percentile) * 85 + Math.random() * 15));
+
+    // Populate Scorecard Hero
+    document.getElementById('scoreFinalMarks').innerText = `${netScore.toFixed(2)} / ${activePackage.marks}`;
+    document.getElementById('scoreRank').innerText = `Rank ${simulatedRank}`;
+    document.getElementById('scorePercentile').innerText = `${percentile}%`;
     document.getElementById('scoreAccuracy').innerText = `${accuracy}%`;
-    document.getElementById('scoreCounts').innerText = `${correctCount} / ${wrongCount}`;
+    document.getElementById('scoreCounts').innerText = `${totalCorrect} / ${totalWrong}`;
     document.getElementById('scoreTimeTaken').innerText = `${timeSpentMin}m`;
+    document.getElementById('scoreExamSubhead').innerText = `${activePackage.title} • Completed on ${new Date().toLocaleDateString('en-GB')}`;
 
-    // Render Solutions
-    renderSolutionsList();
+    // Render Section-Wise Cards
+    const secContainer = document.getElementById('scorecardSectionCards');
+    secContainer.innerHTML = '';
+    secStats.forEach(s => {
+      const secAcc = (s.correct + s.wrong) > 0 ? Math.round((s.correct / (s.correct + s.wrong)) * 100) : 0;
+      const card = document.createElement('div');
+      card.className = "p-4 bg-slate-50 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border space-y-2";
+      card.innerHTML = `
+        <div class="font-bold text-slate-900 dark:text-white text-xs truncate">${s.name}</div>
+        <div class="flex items-center justify-between text-xs font-mono">
+          <span class="text-slate-500">Net Score:</span>
+          <strong class="text-officer-green dark:text-emerald-400 font-bold">${s.marks.toFixed(2)}</strong>
+        </div>
+        <div class="flex items-center justify-between text-xs font-mono">
+          <span class="text-slate-500">Correct / Wrong:</span>
+          <span><strong class="text-emerald-600">${s.correct}</strong> / <strong class="text-rose-500">${s.wrong}</strong></span>
+        </div>
+        <div class="flex items-center justify-between text-xs font-mono">
+          <span class="text-slate-500">Accuracy:</span>
+          <strong>${secAcc}%</strong>
+        </div>
+      `;
+      secContainer.appendChild(card);
+    });
 
-    // Toggle Panes
-    document.getElementById('tcsExamConsole').classList.add('hidden');
-    document.getElementById('tcsScorecardPane').classList.remove('hidden');
+    // Render Detailed Solutions
+    renderDetailedSolutionsList('all');
+
+    // Toggle to Scorecard
+    document.getElementById('tsConsolePane').classList.add('hidden');
+    document.getElementById('tsScorecardPane').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function renderSolutionsList() {
-    const list = document.getElementById('tcsSolutionsList');
+  function renderDetailedSolutionsList(filterMode = 'all') {
+    const list = document.getElementById('cbtSolutionsList');
     if (!list) return;
     list.innerHTML = '';
 
     const letters = ['A', 'B', 'C', 'D'];
 
-    activeQuizQuestions.forEach((q, idx) => {
-      const userAns = userResponses[idx];
+    activeQuestions.forEach((q, idx) => {
+      const userAns = userAnswers[idx];
+      const isAttempted = userAnswers.hasOwnProperty(idx);
       const isCorrect = userAns === q.correct;
-      const isAttempted = userResponses.hasOwnProperty(idx);
 
-      const div = document.createElement('div');
-      div.className = `p-4 rounded-xl border ${
+      if (filterMode === 'correct' && (!isAttempted || !isCorrect)) return;
+      if (filterMode === 'wrong' && (!isAttempted || isCorrect)) return;
+      if (filterMode === 'unattempted' && isAttempted) return;
+
+      const card = document.createElement('div');
+      card.className = `p-4 rounded-xl border ${
         !isAttempted 
           ? 'border-slate-200 dark:border-night-border bg-slate-50 dark:bg-night-800' 
           : isCorrect 
@@ -1132,9 +1783,9 @@ get_header(); ?>
             : 'border-rose-300 dark:border-rose-800 bg-rose-50/40 dark:bg-rose-950/20'
       } space-y-2.5`;
 
-      div.innerHTML = `
+      card.innerHTML = `
         <div class="flex items-center justify-between font-mono text-[11px] pb-1.5 border-b border-slate-200 dark:border-night-border">
-          <span class="font-bold text-slate-800 dark:text-slate-200">Question ${idx + 1}</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200">${q.secName} • Q.${q.secLocalNum}</span>
           <span class="px-2 py-0.5 rounded font-bold uppercase ${
             !isAttempted 
               ? 'bg-slate-200 text-slate-700 dark:bg-night-700 dark:text-slate-300' 
@@ -1142,27 +1793,127 @@ get_header(); ?>
                 ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200' 
                 : 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-200'
           }">
-            ${!isAttempted ? 'UNATTEMPTED' : isCorrect ? 'CORRECT (+ ' + candidateConfig.posMarks.toFixed(2) + ')' : 'INCORRECT (- ' + candidateConfig.negMarks.toFixed(2) + ')'}
+            ${!isAttempted ? 'UNATTEMPTED' : isCorrect ? 'CORRECT (+ ' + activePackage.posMarks.toFixed(2) + ')' : 'INCORRECT (- ' + activePackage.negMarks.toFixed(2) + ')'}
           </span>
         </div>
-        <p class="text-xs font-semibold text-slate-900 dark:text-white leading-relaxed">${q.q}</p>
+        <p class="text-xs font-semibold text-slate-900 dark:text-white leading-relaxed whitespace-pre-line">${q.q}</p>
         <div class="space-y-1 font-mono text-[11px]">
           <div>Your Answer: <strong class="${!isAttempted ? 'text-slate-400' : isCorrect ? 'text-emerald-600' : 'text-rose-500'}">${isAttempted ? letters[userAns] + ') ' + q.options[userAns] : 'None'}</strong></div>
           <div class="text-emerald-600 dark:text-emerald-400 font-bold">Official Answer: ${letters[q.correct]}) ${q.options[q.correct]}</div>
         </div>
         <div class="bg-white dark:bg-night-900 p-2.5 rounded-lg border border-slate-200 dark:border-night-border text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
-          <strong>Verified Citation:</strong> ${q.explanation}
+          <strong>Verified Explanation & Citation:</strong> ${q.explanation}
         </div>
       `;
-      list.appendChild(div);
+      list.appendChild(card);
     });
   }
 
-  function returnToQuizLanding() {
-    document.getElementById('tcsScorecardPane').classList.add('hidden');
-    document.getElementById('tcsExamConsole').classList.add('hidden');
-    document.getElementById('quizLandingPane').classList.remove('hidden');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  function filterSolutions(mode) {
+    document.querySelectorAll('#solFilterPills .sol-pill').forEach(b => {
+      b.classList.remove('bg-ashoka-800', 'text-white', 'font-bold');
+      b.classList.add('bg-slate-100', 'dark:bg-night-800', 'hover:bg-slate-200');
+    });
+    const activeBtn = document.querySelector(`#solFilterPills .sol-pill[data-sol="${mode}"]`);
+    if (activeBtn) {
+      activeBtn.classList.add('bg-ashoka-800', 'text-white', 'font-bold');
+      activeBtn.classList.remove('bg-slate-100', 'dark:bg-night-800');
+    }
+    renderDetailedSolutionsList(mode);
+  }
+
+  // ========================================================================
+  // CUSTOM WIZARD COMMISSION / SUB-EXAM LOGIC
+  // ========================================================================
+  const SUB_EXAMS = {
+    ssc: [
+      { id: 'cgl', name: 'SSC CGL' },
+      { id: 'chsl', name: 'SSC CHSL' },
+      { id: 'cpo', name: 'SSC CPO' },
+      { id: 'mts', name: 'SSC MTS' }
+    ],
+    banking: [
+      { id: 'sbipo', name: 'SBI PO' },
+      { id: 'ibpspo', name: 'IBPS PO' },
+      { id: 'clerk', name: 'IBPS Clerk' }
+    ],
+    railways: [
+      { id: 'ntpc', name: 'RRB NTPC' },
+      { id: 'groupd', name: 'RRB Group D' },
+      { id: 'alp', name: 'RRB ALP' }
+    ],
+    upsc: [
+      { id: 'cse', name: 'UPSC CSE' },
+      { id: 'cds', name: 'UPSC CDS' },
+      { id: 'nda', name: 'UPSC NDA' }
+    ]
+  };
+
+  let customConfig = { commission: 'ssc', subExam: 'cgl', scale: 'official' };
+
+  function setCommission(comm) {
+    customConfig.commission = comm;
+    document.querySelectorAll('#commissionGrid .commission-card').forEach(c => {
+      c.classList.remove('active', 'border-2', 'border-ashoka-800', 'dark:border-amber-400', 'bg-slate-50', 'dark:bg-night-800');
+      c.classList.add('border-slate-200', 'dark:border-night-border');
+    });
+    const active = document.querySelector(`#commissionGrid .commission-card[data-commission="${comm}"]`);
+    if (active) {
+      active.classList.add('active', 'border-2', 'border-ashoka-800', 'dark:border-amber-400', 'bg-slate-50', 'dark:bg-night-800');
+      active.classList.remove('border-slate-200', 'dark:border-night-border');
+    }
+    renderSubExams(comm);
+  }
+
+  function renderSubExams(comm) {
+    const grid = document.getElementById('examSubGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    const list = SUB_EXAMS[comm] || SUB_EXAMS.ssc;
+    customConfig.subExam = list[0].id;
+
+    list.forEach((ex, idx) => {
+      const card = document.createElement('div');
+      card.className = `p-2.5 rounded-xl border cursor-pointer font-bold transition text-center ${
+        idx === 0 ? 'border-2 border-ashoka-800 bg-slate-50 dark:bg-night-800' : 'border-slate-200 dark:border-night-border'
+      }`;
+      card.innerText = ex.name;
+      card.onclick = () => {
+        customConfig.subExam = ex.id;
+        document.querySelectorAll('#examSubGrid div').forEach(d => d.className = "p-2.5 rounded-xl border cursor-pointer font-bold transition text-center border-slate-200 dark:border-night-border");
+        card.className = "p-2.5 rounded-xl border cursor-pointer font-bold transition text-center border-2 border-ashoka-800 bg-slate-50 dark:bg-night-800";
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  function setDurationFormat(scale) {
+    customConfig.scale = scale;
+    document.querySelectorAll('#durationGrid .duration-card').forEach(c => {
+      c.classList.remove('active', 'border-2', 'border-ashoka-800', 'dark:border-amber-400', 'bg-slate-50', 'dark:bg-night-800');
+      c.classList.add('border-slate-200', 'dark:border-night-border');
+    });
+    const active = document.querySelector(`#durationGrid .duration-card[data-scale="${scale}"]`);
+    if (active) {
+      active.classList.add('active', 'border-2', 'border-ashoka-800', 'dark:border-amber-400', 'bg-slate-50', 'dark:bg-night-800');
+      active.classList.remove('border-slate-200', 'dark:border-night-border');
+    }
+  }
+
+  function launchConfiguredCustomTest() {
+    // Match package or create custom package
+    const matched = TEST_PACKAGES.find(p => p.commission === customConfig.commission) || TEST_PACKAGES[0];
+    const customPkg = JSON.parse(JSON.stringify(matched));
+    customPkg.title = `${customConfig.subExam.toUpperCase()} Custom Mock Test (${customConfig.scale.toUpperCase()})`;
+    if (customConfig.scale === 'sectional') {
+      customPkg.durationMin = 20;
+      customPkg.qCount = 25;
+    } else if (customConfig.scale === 'express') {
+      customPkg.durationMin = 10;
+      customPkg.qCount = 10;
+    }
+    activePackage = customPkg;
+    selectPackageAndOpenInstructions(customPkg.id);
   }
 </script>
 

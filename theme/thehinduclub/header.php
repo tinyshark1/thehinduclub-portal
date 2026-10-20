@@ -511,7 +511,7 @@
           <span class="text-slate-300 dark:text-slate-700">•</span>
           <a href="<?php echo esc_url(home_url('/current-affairs/')); ?>" class="px-2.5 py-1 rounded-md hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white transition">⚡ Current Affairs</a>
           <span class="text-slate-300 dark:text-slate-700">•</span>
-          <a href="<?php echo esc_url(home_url('/quiz/')); ?>" class="px-2.5 py-1 rounded-md hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white transition">🎯 Quiz</a>
+          <a href="<?php echo esc_url(home_url('/test-series/')); ?>" class="px-2.5 py-1 rounded-md hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white transition">🎯 Test Series</a>
           <span class="text-slate-300 dark:text-slate-700">•</span>
           <a href="<?php echo esc_url(home_url('/job-radar/')); ?>" class="px-2.5 py-1 rounded-md hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white transition">💼 Job Radar</a>
           <span class="text-slate-300 dark:text-slate-700">•</span>
