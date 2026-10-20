@@ -130,6 +130,36 @@ function thehinduclub_register_cpts() {
 add_action('init', 'thehinduclub_register_cpts');
 
 /**
+ * Automatically Enforce Exact Blogger 1:1 Permalinks: /%year%/%monthnum%/%postname%.html
+ * Ensures all posts natively live at their original /YYYY/MM/post-title.html URL.
+ */
+function thehinduclub_enforce_blogger_permalinks() {
+    $target = '/%year%/%monthnum%/%postname%.html';
+    if (get_option('permalink_structure') !== $target) {
+        update_option('permalink_structure', $target);
+        flush_rewrite_rules(false);
+    }
+}
+add_action('init', 'thehinduclub_enforce_blogger_permalinks', 1);
+add_action('after_switch_theme', 'thehinduclub_enforce_blogger_permalinks');
+
+/**
+ * AdSense ads.txt Interceptor
+ * Serves the official Google AdSense authorized seller record on /ads.txt with HTTP 200.
+ */
+function thehinduclub_serve_ads_txt() {
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    $path = trim(parse_url($uri, PHP_URL_PATH) ?? '', '/');
+    if ($path === 'ads.txt') {
+        header('Content-Type: text/plain; charset=utf-8');
+        header('X-Robots-Tag: all');
+        echo "google.com, pub-9196669065377363, DIRECT, f08c47fec0942fa0\n";
+        exit;
+    }
+}
+add_action('init', 'thehinduclub_serve_ads_txt', 0);
+
+/**
  * SEO & Redirection Engine
  * Eliminates 404s for legacy /tools/*.html paths, Blogger URLs, and social sitelinks, preserving Google search equity.
  */
@@ -202,19 +232,6 @@ function thehinduclub_seo_redirects() {
             exit;
         }
     }
-
-/**
- * Automatically Enforce Exact Blogger 1:1 Permalinks: /%year%/%monthnum%/%postname%.html
- * Ensures all posts natively live at their original /YYYY/MM/post-title.html URL.
- */
-function thehinduclub_enforce_blogger_permalinks() {
-    $target = '/%year%/%monthnum%/%postname%.html';
-    if (get_option('permalink_structure') !== $target) {
-        update_option('permalink_structure', $target);
-        flush_rewrite_rules(false);
-    }
-}
-add_action('init', 'thehinduclub_enforce_blogger_permalinks', 1);
 
     // Comprehensive Legacy Blogger URL pattern: /YYYY/MM/post-title.html (handles ?m=1, uppercase, and trailing params)
     $req_path = parse_url($uri, PHP_URL_PATH) ?? '';

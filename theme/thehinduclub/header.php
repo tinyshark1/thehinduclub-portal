@@ -10,6 +10,21 @@
 <head>
   <meta charset="<?php bloginfo('charset'); ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Google Search Console & Verification Tags -->
+  <meta content="UmEvSlliMExtVGtUVTBaaUt5SjZQL1BCTVZ4TGljeGl0SzZNSXZpUFNxZz01" name="dmca-site-verification" />
+
+  <!-- Google Analytics 4 (GA4) Tracking -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-4RLL7WWXTS"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-4RLL7WWXTS');
+  </script>
+
+  <!-- Google AdSense Auto Ads Integration -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9196669065377363" crossorigin="anonymous"></script>
   
   <!-- Instant Robust Theme Engine (Dark / Light Switcher) -->
   <script>
