@@ -130,18 +130,45 @@ function thehinduclub_register_cpts() {
 add_action('init', 'thehinduclub_register_cpts');
 
 /**
- * Automatically Enforce Exact Blogger 1:1 Permalinks: /%year%/%monthnum%/%postname%.html
- * Ensures all posts natively live at their original /YYYY/MM/post-title.html URL.
+ * Dual-Engine Permalink System:
+ * 1. Global WordPress permalinks set to standard clean /%postname%/ (No .html on new posts!).
+ * 2. Rewrite rule and custom post_link filter ensure all legacy imported Blogger posts
+ *    natively live and resolve at their exact /YYYY/MM/slug.html URL.
  */
-function thehinduclub_enforce_blogger_permalinks() {
-    $target = '/%year%/%monthnum%/%postname%.html';
+function thehinduclub_enforce_standard_permalinks() {
+    $target = '/%postname%/';
     if (get_option('permalink_structure') !== $target) {
         update_option('permalink_structure', $target);
         flush_rewrite_rules(false);
     }
 }
-add_action('init', 'thehinduclub_enforce_blogger_permalinks', 1);
-add_action('after_switch_theme', 'thehinduclub_enforce_blogger_permalinks');
+add_action('init', 'thehinduclub_enforce_standard_permalinks', 1);
+add_action('after_switch_theme', 'thehinduclub_enforce_standard_permalinks');
+
+function thehinduclub_blogger_rewrite_rules() {
+    add_rewrite_rule('^([0-9]{4})/([0-9]{2})/([^/]+)\.html/?$', 'index.php?name=$matches[3]', 'top');
+}
+add_action('init', 'thehinduclub_blogger_rewrite_rules', 5);
+
+function thehinduclub_custom_post_link($permalink, $post) {
+    if (!$post || $post->post_type !== 'post') {
+        return $permalink;
+    }
+    // Only legacy imported posts from Blogger keep the /YYYY/MM/slug.html structure
+    $blogger_fn = get_post_meta($post->ID, '_blogger_filename', true);
+    if (!empty($blogger_fn)) {
+        return home_url(ltrim($blogger_fn, '/'));
+    }
+    $post_time = strtotime($post->post_date);
+    if ($post_time && $post_time < strtotime('2026-01-01')) {
+        $year = get_the_date('Y', $post);
+        $month = get_the_date('m', $post);
+        return home_url("/{$year}/{$month}/{$post->post_name}.html");
+    }
+    // New posts (2026+) get clean standard URL without .html
+    return home_url("/{$post->post_name}/");
+}
+add_filter('post_link', 'thehinduclub_custom_post_link', 10, 2);
 
 /**
  * AdSense ads.txt Interceptor
@@ -260,22 +287,21 @@ function thehinduclub_seo_redirects() {
         }
 
         if (!empty($found_posts)) {
-            $canonical_url = get_permalink($found_posts[0]->ID);
-            $canonical_path = parse_url($canonical_url, PHP_URL_PATH);
+            $post_obj = $found_posts[0];
+            $post_year = intval(get_the_date('Y', $post_obj));
             
-            // If already at the canonical .html path, DO NOT REDIRECT! Serve natively!
-            if ($req_path === $canonical_path) {
-                // If Google mobile crawler sent ?m=1, clean it cleanly to canonical
-                if (!empty($_GET['m'])) {
-                    wp_redirect($canonical_url, 301);
-                    exit;
-                }
-                return; // Native 1:1 match, stays at /YYYY/MM/post-title.html!
+            // If new post (2026+) accessed with .html: 301 redirect to clean modern URL!
+            if ($post_year >= 2026) {
+                wp_redirect(home_url("/{$post_obj->post_name}/"), 301);
+                exit;
             }
             
-            // If current URL is clean or mismatch, redirect to the canonical .html URL
-            wp_redirect($canonical_url, 301);
-            exit;
+            // If legacy Blogger post: serve natively at /YYYY/MM/post-title.html!
+            if (!empty($_GET['m'])) {
+                wp_redirect(home_url($req_path), 301);
+                exit;
+            }
+            return; // Native 1:1 match!
         }
     }
 
@@ -429,16 +455,15 @@ function thehinduclub_robots_txt($output, $public) {
 add_filter('robots_txt', 'thehinduclub_robots_txt', 10, 2);
 
 /**
- * Zero-404 Virtual Page Router
- * Automatically maps standard portal tool, exam, policy and community URLs to theme template files.
- * Eliminates the need to manually create pages in WordPress admin on fresh installations.
+ * Early Virtual Page Router & Canonical Redirect Hijack Shield
+ * Executes at priority 0 on template_redirect BEFORE WordPress core redirect_canonical runs.
+ * Prevents WordPress from falsely guessing and redirecting /current-affairs/ to a 2021 post.
  */
-function thehinduclub_virtual_page_router($template) {
-    global $wp_query;
-
-    $path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+function thehinduclub_early_page_router() {
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    $path = trim(parse_url($uri, PHP_URL_PATH) ?? '', '/');
     
-    // Normalize path if WordPress is installed in a subdirectory
+    // Normalize path if WordPress is in a subdirectory
     $site_path = trim(parse_url(home_url(), PHP_URL_PATH) ?? '', '/');
     if ($site_path && strpos($path, $site_path) === 0) {
         $path = trim(substr($path, strlen($site_path)), '/');
@@ -485,29 +510,59 @@ function thehinduclub_virtual_page_router($template) {
     );
 
     if (isset($routes[$path])) {
+        // Prevent core WordPress redirect_canonical from guessing 404
+        remove_action('template_redirect', 'redirect_canonical');
+        
         $theme_file = get_template_directory() . '/' . $routes[$path];
         if (file_exists($theme_file)) {
             status_header(200);
+            global $wp_query;
             if ($wp_query) {
                 $wp_query->is_404 = false;
                 $wp_query->is_page = true;
                 $wp_query->is_singular = true;
             }
-            return $theme_file;
-        }
-    }
-
-    // Safety fallback for empty current-affairs category archives
-    if ($path === 'category/current-affairs' || $path === 'category/current-affairs/') {
-        if ($wp_query && $wp_query->is_404) {
-            wp_redirect(home_url('/current-affairs/'), 302);
+            include $theme_file;
             exit;
         }
     }
-
-    return $template;
 }
-add_filter('template_include', 'thehinduclub_virtual_page_router', 99);
+add_action('template_redirect', 'thehinduclub_early_page_router', 0);
+
+/**
+ * Filter to disable 404 guess redirect for virtual routes
+ */
+function thehinduclub_disable_canonical_guess($redirect_url) {
+    $path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
+    if ($path === 'current-affairs' || $path === 'editorial-analysis' || $path === 'tools') {
+        return false;
+    }
+    return $redirect_url;
+}
+add_filter('redirect_canonical', 'thehinduclub_disable_canonical_guess', 10, 1);
+
+/**
+ * Automatic Content Sanitizer for Legacy Blogger Posts
+ * Strips keyword spam blocks, raw legacy ads, and repairs broken Blogger download shortcodes.
+ */
+function thehinduclub_clean_legacy_post_content($content) {
+    if (!is_singular('post')) {
+        return $content;
+    }
+    // 1. Remove keyword-stuffing blocks (<h6><i>...</i></h6> or similar clusters at end of post)
+    $content = preg_replace('/<h6>\s*<i[^>]*>.*?<\/i>\s*<\/h6>/is', '', $content);
+    $content = preg_replace('/<i style="text-align:\s*justify;">.*?current affairs.*?<\/i>/is', '', $content);
+    
+    // 2. Turn broken Blogger download shortcodes like {getButton} into sleek modern buttons
+    $content = preg_replace('/\{getButton\}\s*\$text=\{([^}]+)\}\s*\$icon=\{[^}]*\}\s*\$color=\{[^}]*\}/i', '<span class="inline-block px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow-sm text-xs">$1</span>', $content);
+    
+    // 3. Remove inline raw adsense scripts (since Auto Ads is now active in head)
+    $content = preg_replace('/<script[^>]*adsbygoogle[^>]*>.*?<\/script>/is', '', $content);
+    $content = preg_replace('/<ins[^>]*adsbygoogle[^>]*>.*?<\/ins>/is', '', $content);
+    
+    return $content;
+}
+add_filter('the_content', 'thehinduclub_clean_legacy_post_content', 9);
 
 /**
  * Verified Branded PDF Download & Serving Engine.
