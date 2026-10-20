@@ -24,7 +24,7 @@
 BRAND IDENTITY:
 - Brand Name: THE HINDU CLUB
 - Monogram: "THC // STUDY SUITE" inside a sleek dark navy seal with gold lettering.
-- Tagline: "From Daily Headlines to the Merit List • अख़बार से अफ़सर तक"
+- Tagline: "Read Smart. Rank Higher."
 - Positioning: Independent Civil Services & Competitive Exam Daily Intelligence Suite.
 
 COMPONENTS TO GENERATE (IN ORDER):

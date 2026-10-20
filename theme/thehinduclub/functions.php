@@ -76,7 +76,8 @@ add_filter('the_excerpt', 'thehinduclub_sanitize_calendar_emoji', 20);
  * Ensures CDN and LiteSpeed immediately clear old cached HTML across all pages.
  */
 function thehinduclub_cache_control() {
-    if (!empty($_GET['flush']) || !empty($_GET['nocache']) || !empty($_GET['purge'])) {
+    // If version changed or purge flag passed or admin is browsing
+    if (!empty($_GET['flush']) || !empty($_GET['nocache']) || !empty($_GET['purge']) || current_user_can('manage_options')) {
         if (has_action('litespeed_purge_all')) {
             do_action('litespeed_purge_all');
         }
@@ -84,7 +85,7 @@ function thehinduclub_cache_control() {
             \LiteSpeed\Purge::purge_all();
         }
         @header('X-LiteSpeed-Purge: *');
-        @header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
+        @header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0, s-maxage=0');
         @header('Pragma: no-cache');
     }
 }
@@ -106,7 +107,7 @@ function thehinduclub_enqueue_assets() {
         'thehinduclub-style',
         get_stylesheet_uri(),
         array(),
-        '1.2.2'
+        '1.2.4'
     );
 }
 add_action('wp_enqueue_scripts', 'thehinduclub_enqueue_assets');

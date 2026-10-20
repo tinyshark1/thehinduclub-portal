@@ -15,7 +15,7 @@
 
 ## 1. Product Identity & Design Tokens
 - **Brand Name**: THE HINDU CLUB
-- **Brand Slogan**: *"From Daily Headlines to the Merit List."*
+- **Brand Slogan**: *"Read Smart. Rank Higher.."*
 - **Sub-Tagline**: *"Read Smart. Rank Higher."* | **Hindi**: *"अख़बार से अफ़सर तक"*
 - **Target Audience**: 18–32 year old Indian competitive exam aspirants (UPSC Civil Services, SSC CGL/CHSL, Banking SBI/IBPS, Railways RRB).
 - **Color Palette**:
@@ -46,7 +46,7 @@
 ### B. Grand Editorial Masthead
 - Tagline: *"Democratizing Civil Services & Competitive Exam Intelligence Across India"*
 - Master Wordmark: **"THE HINDU CLUB"** in large serif letters with gold accent.
-- Sub-Tagline: *"From Daily Headlines to the Merit List"*
+- Sub-Tagline: *"Read Smart. Rank Higher."*
 
 ### C. Sticky Navigation Bar
 - Links: `Daily Editorial` • `Current Affairs Digest` • `Job Vacancy Radar [14k+]` • `Free Aspirant Tools` • `Photo Resizer (20-50 KB)` • `SSC Typing Simulator` • `Age Calculator` • `Monthly PDF Magazine`.
@@ -100,6 +100,6 @@
 - Card 2 (Forest Green Gradient): *"📄 September 2026 Monthly Magazine Out. Comprehensive 50-page revision digest compiling every major editorial & 15 solved Prelims MCQs."* Button: `[Download Free PDF →]`.
 
 ### I. Authoritative Footer
-- Wordmark: "The Hindu Club — From Daily Headlines to the Merit List"
+- Wordmark: "The Hindu Club — Read Smart. Rank Higher."
 - 3 Columns: Aspirant Tools • Examination Streams • Legal & Fair Dealing
 - Bottom Line: "© 2026 TheHindu.Club — All Rights Reserved. Built for Indian Competitive Exam Aspirants."

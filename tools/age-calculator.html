@@ -201,6 +201,14 @@
 <body>
 
 <div class="header">
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; margin-bottom:12px;">
+        <a href="../" style="display:inline-block; text-decoration:none;">
+            <img src="data:image/png;base64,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" alt="theHINDU.club" style="height:32px; width:auto; display:block; margin:0 auto;">
+        </a>
+        <p style="font-size:11px; color:#e0f2fe; margin-top:4px; text-align:center; width:100%; font-weight:500;">
+            Read Smart. Rank Higher.
+        </p>
+    </div>
     <h1>🧮 Government Exam Age Calculator</h1>
     <p>Check your eligibility with category-wise age relaxation</p>
 </div>
@@ -278,15 +286,18 @@
     </div>
 
     <div class="cta-banner">
-        <p>📚 Start Preparing for Government Exams Today</p>
-        <a href="https://testbook.com/?ref=thehinduclub" target="_blank" rel="nofollow sponsored">Try Testbook Free →</a>
+        <p>📚 Start Preparing for Government Exams Today — Testbook Pass Pro (Code: <strong>P39A74</strong>)</p>
+        <a href="https://testbook.com/invite/P39A74" target="_blank" rel="nofollow sponsored">Get Testbook Discount (Code: P39A74) →</a>
     </div>
 
     <div class="footer">
-        <p>Built by <a href="https://www.thehindu.club">TheHindu.Club</a> — Your Free Exam Companion</p>
+        <p>Built by <a href="../">TheHindu.Club</a> — Dedicated to Indian Competitive Exam Aspirants.</p>
         <p style="margin-top:4px;">
-            <a href="https://t.me/thehindubackups">📱 Join Telegram</a> •
-            <a href="https://www.thehindu.club">📰 Daily Current Affairs</a>
+            <a href="../">🏠 Home</a> •
+            <a href="./">🛠️ All Tools</a> •
+            <a href="../privacy-policy/">Privacy</a> •
+            <a href="../disclaimer/">Disclaimer</a> •
+            <a href="https://t.me/thehindubackups" target="_blank" rel="noopener">📱 Telegram</a>
         </p>
     </div>
 </div>

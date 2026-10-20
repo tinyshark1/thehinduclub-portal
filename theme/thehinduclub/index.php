@@ -13,17 +13,17 @@ get_header(); ?>
   <!-- ========================================================================
        1. STREAM SWITCHER: PERSONALIZE YOUR STUDY DESK
        ======================================================================== -->
-  <section class="stream-filter-bar transition-colors">
+  <section class="stream-filter-bar transition-colors" id="studyDeskBar">
     <div>
       <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">Personalize Your Study Desk</span>
       <h2 class="text-base font-bold text-ashoka-800 dark:text-white" id="modeHeadline">What are you preparing for today?</h2>
     </div>
     
     <div class="inline-flex p-1 bg-slate-100 dark:bg-night-800 rounded-lg border border-slate-200 dark:border-night-border text-xs font-bold gap-1" id="examTabs">
-      <button onclick="switchExamMode('all')" class="tab-btn-pill active" id="tab-all">🌟 All Streams</button>
-      <button onclick="switchExamMode('upsc')" class="tab-btn-pill" id="tab-upsc">🏛️ UPSC & State PSC</button>
-      <button onclick="switchExamMode('ssc')" class="tab-btn-pill" id="tab-ssc">⚡ SSC & Railways</button>
-      <button onclick="switchExamMode('banking')" class="tab-btn-pill" id="tab-banking">🏦 Banking (SBI / IBPS)</button>
+      <button type="button" onclick="switchExamMode('all')" class="tab-btn-pill active" id="tab-all">🌟 All Streams</button>
+      <button type="button" onclick="switchExamMode('upsc')" class="tab-btn-pill" id="tab-upsc">🏛️ UPSC & State PSC</button>
+      <button type="button" onclick="switchExamMode('ssc')" class="tab-btn-pill" id="tab-ssc">⚡ SSC & Railways</button>
+      <button type="button" onclick="switchExamMode('banking')" class="tab-btn-pill" id="tab-banking">🏦 Banking (SBI / IBPS)</button>
     </div>
   </section>
 
@@ -40,11 +40,185 @@ get_header(); ?>
       <a href="<?php echo esc_url(home_url('/upsc-exams/')); ?>" id="streamHubLink" class="bg-ashoka-800 hover:bg-ashoka-700 text-white px-3 py-1.5 rounded-lg font-bold font-mono text-xs transition">
         Open Commission Hub &rarr;
       </a>
-      <button onclick="switchExamMode('all')" class="text-slate-500 hover:text-slate-800 dark:hover:text-white font-mono text-[11px] underline">
-        Reset
+      <button type="button" onclick="switchExamMode('all')" class="text-slate-500 hover:text-slate-800 dark:hover:text-white font-mono text-[11px] underline">
+        Reset to All Streams
       </button>
     </div>
   </div>
+
+  <script>
+    // Immediate early-bound switchExamMode function
+    window.switchExamMode = function(mode, showFeedback) {
+      if (typeof showFeedback === 'undefined') showFeedback = true;
+      mode = (mode || 'all').toLowerCase();
+      if (!['all', 'upsc', 'ssc', 'banking'].includes(mode)) mode = 'all';
+
+      // 1. Highlight tab button
+      var allTabs = document.querySelectorAll('#examTabs .tab-btn-pill, .tab-btn');
+      for (var i = 0; i < allTabs.length; i++) {
+        allTabs[i].classList.remove('active');
+      }
+      var activeBtn = document.getElementById('tab-' + mode);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      // 2. Update Headline & Feedback Banner
+      var banner = document.getElementById('streamFeedbackBanner');
+      var icon = document.getElementById('streamFeedbackIcon');
+      var title = document.getElementById('streamFeedbackTitle');
+      var desc = document.getElementById('streamFeedbackDesc');
+      var hubLink = document.getElementById('streamHubLink');
+      var headline = document.getElementById('modeHeadline');
+
+      var streamName = 'All Streams';
+
+      if (mode === 'all') {
+        if (banner) banner.classList.add('hidden');
+        if (headline) headline.innerText = 'What are you preparing for today?';
+      } else {
+        if (banner) banner.classList.remove('hidden');
+        if (mode === 'upsc') {
+          streamName = 'UPSC Civil Services & State PSC';
+          if (icon) icon.innerText = '🏛️';
+          if (title) title.innerText = 'Personalized Study Desk: UPSC Civil Services & State PSC';
+          if (desc) desc.innerText = 'GS Paper I–IV syllabus matrix, Daily Editorial breakdown & Mains model answer blueprints prioritized.';
+          if (hubLink) {
+            hubLink.href = '<?php echo esc_url(home_url('/upsc-exams/')); ?>';
+            hubLink.innerText = 'Open UPSC Central Hub →';
+          }
+          if (headline) headline.innerText = 'Preparing for UPSC & State PSC';
+        } else if (mode === 'ssc') {
+          streamName = 'SSC & Railways Central Hub';
+          if (icon) icon.innerText = '⚡';
+          if (title) title.innerText = 'Personalized Study Desk: SSC & Railways Central Hub';
+          if (desc) desc.innerText = 'SSC CGL Tier-2 Architecture & Polity Vault, DEST typing simulators & photo resizer prioritized.';
+          if (hubLink) {
+            hubLink.href = '<?php echo esc_url(home_url('/ssc-exams/')); ?>';
+            hubLink.innerText = 'Open SSC Central Hub →';
+          }
+          if (headline) headline.innerText = 'Preparing for SSC & Railways';
+        } else if (mode === 'banking') {
+          streamName = 'Banking & Insurance Hub';
+          if (icon) icon.innerText = '🏦';
+          if (title) title.innerText = 'Personalized Study Desk: Banking & Insurance Hub';
+          if (desc) desc.innerText = 'RBI Monetary Policy, PSL targets, Descriptive letter & essay simulators prioritized.';
+          if (hubLink) {
+            hubLink.href = '<?php echo esc_url(home_url('/banking-exams/')); ?>';
+            hubLink.innerText = 'Open Banking Central Hub →';
+          }
+          if (headline) headline.innerText = 'Preparing for Banking (SBI / IBPS)';
+        }
+      }
+
+      // 3. Switch Core Study Decks
+      var streamPanels = {
+        all: document.getElementById('deck-stream-all'),
+        upsc: document.getElementById('deck-stream-upsc'),
+        ssc: document.getElementById('deck-stream-ssc'),
+        banking: document.getElementById('deck-stream-banking')
+      };
+      Object.keys(streamPanels).forEach(function(key) {
+        var el = streamPanels[key];
+        if (el) {
+          if (key === mode) {
+            el.classList.remove('hidden');
+            el.classList.remove('animate-streamFadeIn', 'animate-streamFlash');
+            void el.offsetWidth;
+            el.classList.add('animate-streamFlash');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      // 4. Switch Question of the Day & 5-Min Radar
+      var targetRightStream = (mode === 'all') ? 'upsc' : mode;
+      var quizPanels = {
+        upsc: document.getElementById('quiz-panel-upsc'),
+        ssc: document.getElementById('quiz-panel-ssc'),
+        banking: document.getElementById('quiz-panel-banking')
+      };
+      Object.keys(quizPanels).forEach(function(key) {
+        var el = quizPanels[key];
+        if (el) {
+          if (key === targetRightStream) {
+            el.classList.remove('hidden');
+            el.classList.remove('animate-streamFadeIn', 'animate-streamFlash');
+            void el.offsetWidth;
+            el.classList.add('animate-streamFlash');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      var radarPanels = {
+        upsc: document.getElementById('radar-panel-upsc'),
+        ssc: document.getElementById('radar-panel-ssc'),
+        banking: document.getElementById('radar-panel-banking')
+      };
+      Object.keys(radarPanels).forEach(function(key) {
+        var el = radarPanels[key];
+        if (el) {
+          if (key === targetRightStream) {
+            el.classList.remove('hidden');
+            el.classList.remove('animate-streamFadeIn', 'animate-streamFlash');
+            void el.offsetWidth;
+            el.classList.add('animate-streamFlash');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      var qBadge = document.getElementById('quizStreamBadge');
+      if (qBadge) {
+        if (mode === 'ssc') qBadge.innerText = '🎯 QUESTION OF THE DAY • SSC & RAILWAYS';
+        else if (mode === 'banking') qBadge.innerText = '🎯 QUESTION OF THE DAY • BANKING';
+        else qBadge.innerText = '🎯 QUESTION OF THE DAY • UPSC & STATE PSC';
+      }
+
+      var rTag = document.getElementById('radarStreamTag');
+      if (rTag) {
+        if (mode === 'ssc') rTag.innerText = 'SSC & RAILWAYS RADAR';
+        else if (mode === 'banking') rTag.innerText = 'BANKING RADAR';
+        else if (mode === 'upsc') rTag.innerText = 'UPSC RADAR';
+        else rTag.innerText = 'ALL STREAMS';
+      }
+
+      // 5. Toast Feedback
+      if (showFeedback && typeof showToast === 'function') {
+        var iconMap = { all: '🌟', upsc: '🏛️', ssc: '⚡', banking: '🏦' };
+        showToast((iconMap[mode] || '✓') + ' Switched to ' + streamName + '!');
+      }
+
+      // 6. Sticky Persistence (localStorage + URL hash)
+      try {
+        localStorage.setItem('thc_preferred_stream', mode);
+        if (window.history && window.history.replaceState) {
+          var newHash = (mode === 'all') ? '' : ('#' + mode);
+          window.history.replaceState(null, null, window.location.pathname + window.location.search + newHash);
+        }
+      } catch(e) {}
+    };
+
+    // Auto-initialize from URL hash or localStorage immediately
+    (function() {
+      try {
+        var hash = (window.location.hash || '').replace('#', '').toLowerCase();
+        var saved = localStorage.getItem('thc_preferred_stream');
+        var initial = hash || saved || 'all';
+        if (['all', 'upsc', 'ssc', 'banking'].includes(initial)) {
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function() {
+              window.switchExamMode(initial, false);
+            });
+          } else {
+            window.switchExamMode(initial, false);
+          }
+        }
+      } catch(e) {}
+    })();
+  </script>
 
   <!-- ========================================================================
        2. POLISHED LIVE BREAKING TICKER (SMOOTH CONTINUOUS MARQUEE)

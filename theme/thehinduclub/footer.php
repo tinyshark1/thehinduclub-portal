@@ -515,7 +515,8 @@
       });
     }
 
-    function switchExamMode(mode, showFeedback = true) {
+    if (!window.switchExamMode) {
+      window.switchExamMode = function(mode, showFeedback = true) {
       // 1. Highlight tab button
       document.querySelectorAll('#examTabs .tab-btn-pill, .tab-btn').forEach(b => {
         b.classList.remove('active');
@@ -722,6 +723,7 @@
       try {
         localStorage.setItem('thc_preferred_stream', mode);
       } catch(e) {}
+      };
     }
 
     document.addEventListener('DOMContentLoaded', function() {

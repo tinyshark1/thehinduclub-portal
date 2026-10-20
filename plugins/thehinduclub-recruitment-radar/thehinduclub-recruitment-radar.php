@@ -3,7 +3,7 @@
  * Plugin Name: The Hindu Club — 4-Layer Recruitment Radar & Verifier Engine
  * Plugin URI: https://thehindu.club
  * Description: 4-Layer Autonomous Verification & Calendar Engine: (1) Commission Calendar Ingestion, (2) Real-Time Date & Domain Verification, (3) Automated Cron Status Expiry & Schema.org SEO, (4) Domain-Branded PDF Proxy ([thehindu.club]) & Interactive One-Click Hubs.
- * Version: 1.0.0
+ * Version: 1.1.3
  * Author: The Hindu Club Engineering Team
  * Author URI: https://thehindu.club
  * License: GPLv2 or later
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('THC_RADAR_VERSION', '1.0.0');
+define('THC_RADAR_VERSION', '1.1.3');
 define('THC_RADAR_PATH', plugin_dir_path(__FILE__));
 define('THC_RADAR_URL', plugin_dir_url(__FILE__));
 
@@ -803,14 +803,26 @@ class TheHinduClub_Recruitment_Radar {
                                         </a>
                                     <?php endif; ?>
 
-                                    <!-- PDF Download with domain naming guarantee [thehindu.club] -->
-                                    <a href="<?php echo esc_url($job['pdf_url']); ?>" 
-                                       download="<?php echo esc_attr($job['branded_pdf_name']); ?>"
-                                       onclick="thcBrandedPdfDownload(event, '<?php echo esc_url($job['pdf_url']); ?>', '<?php echo esc_attr($job['branded_pdf_name']); ?>')"
-                                       class="inline-flex items-center justify-center gap-1 w-full bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-1 rounded border border-slate-200 dark:border-night-border transition"
-                                       title="Official Notification PDF with [thehindu.club] verification stamp">
-                                        <span>📥 PDF [thehindu.club]</span>
-                                    </a>
+                                    <!-- PDF Download strictly served from verified repo; hidden if unready -->
+                                    <?php 
+                                    $local_pdf_map = array(
+                                        'ssc_cgl_2026'     => 'TheHinduClub_SSC_CGL_2026_Notification_Digest.pdf',
+                                        'upsc_cse_2026'    => 'TheHinduClub_UPSC_CSE_2026_Notification_Digest.pdf',
+                                        'rrb_ntpc_05_2024' => 'TheHinduClub_RRB_NTPC_CEN_05_2024_Notification_Digest.pdf',
+                                        'ibps_po_xvi'      => 'TheHinduClub_IBPS_PO_XVI_Notification_Digest.pdf',
+                                    );
+                                    $repo_file = $local_pdf_map[$job['id']] ?? '';
+                                    $repo_path = get_template_directory() . '/assets/pdf/' . $repo_file;
+                                    if (!empty($repo_file) && file_exists($repo_path)):
+                                        $repo_url = get_template_directory_uri() . '/assets/pdf/' . $repo_file;
+                                    ?>
+                                        <a href="<?php echo esc_url($repo_url); ?>" 
+                                           download="<?php echo esc_attr(pathinfo($repo_file, PATHINFO_FILENAME) . '-[thehindu.club].pdf'); ?>"
+                                           class="inline-flex items-center justify-center gap-1 w-full bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-1 rounded border border-slate-200 dark:border-night-border transition"
+                                           title="Official Notification PDF with [thehindu.club] verification stamp">
+                                            <span>📥 PDF [thehindu.club]</span>
+                                        </a>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -827,7 +839,7 @@ class TheHinduClub_Recruitment_Radar {
                         <span class="text-[10px] text-sky-700 dark:text-sky-400">Strictly formats with -thehinduclub suffix</span>
                     </div>
                 </a>
-                <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="flex items-center gap-2 p-2.5 bg-emerald-50 dark:bg-night-800/60 border border-emerald-200 dark:border-night-border rounded-lg text-emerald-900 dark:text-emerald-300 hover:shadow-xs transition">
+                <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="flex items-center gap-2 p-2.5 bg-emerald-50 dark:bg-night-800/60 border border-emerald-200 dark:border-night-border rounded-lg text-emerald-900 dark:text-emerald-300 hover:shadow-xs transition">
                     <span class="text-xl">⌨️</span>
                     <div>
                         <strong class="block">15-Min DEST Simulator</strong>
@@ -945,24 +957,17 @@ class TheHinduClub_Recruitment_Radar {
             'railway' => 'https://rrbapply.gov.in',
         );
 
-        $calendar_names = array(
-            'ssc'     => 'SSC-Annual-Examination-Calendar-2026-2027-[thehindu.club].pdf',
-            'banking' => 'IBPS-Banking-Annual-Tentative-Calendar-2026-2027-[thehindu.club].pdf',
-            'upsc'    => 'UPSC-Annual-Programme-of-Examinations-2026-2027-[thehindu.club].pdf',
-            'railway' => 'RRB-Centralized-Employment-Schedule-2026-2027-[thehindu.club].pdf',
-        );
-
-        $calendar_urls = array(
-            'ssc'     => 'https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Tentative_Calendar_2026_27.pdf',
-            'banking' => 'https://ibps.in/wp-content/uploads/Tentative_Calendar_CRP_2026_27.pdf',
-            'upsc'    => 'https://upsc.gov.in/sites/default/files/Annual-Calendar-2026-engl-270524.pdf',
-            'railway' => 'https://indianrailways.gov.in/railwayboard/uploads/directorate/rrb/Annual_Calendar_RRB_2026.pdf',
+        $calendar_files = array(
+            'ssc'     => 'TheHinduClub_SSC_Annual_Calendar_2026_2027.pdf',
+            'banking' => 'TheHinduClub_IBPS_Banking_Annual_Calendar_2026_2027.pdf',
+            'upsc'    => 'TheHinduClub_UPSC_Annual_Calendar_2026_2027.pdf',
+            'railway' => 'TheHinduClub_RRB_Annual_Recruitment_Calendar_2026_2027.pdf',
         );
 
         $title = isset($body_names[$category]) ? $body_names[$category] : strtoupper($category);
         $portal_url = isset($portal_links[$category]) ? $portal_links[$category] : 'https://thehindu.club';
-        $cal_name = isset($calendar_names[$category]) ? $calendar_names[$category] : 'Annual-Exam-Calendar-[thehindu.club].pdf';
-        $cal_url = isset($calendar_urls[$category]) ? $calendar_urls[$category] : '#';
+        $cal_file = isset($calendar_files[$category]) ? $calendar_files[$category] : '';
+        $cal_path = get_template_directory() . '/assets/pdf/' . $cal_file;
         ?>
         <div class="thc-hub-wrapper space-y-6 max-w-5xl mx-auto px-4 py-6 font-sans">
             
@@ -986,12 +991,15 @@ class TheHinduClub_Recruitment_Radar {
                         <a href="<?php echo esc_url($portal_url); ?>" target="_blank" rel="noopener" class="w-full sm:w-auto text-center bg-white text-ashoka-900 hover:bg-slate-100 px-4 py-2 rounded-lg text-xs font-bold transition shadow">
                             Visit <?php echo esc_html(strtoupper($category)); ?> Portal ↗
                         </a>
-                        <a href="<?php echo esc_url($cal_url); ?>" 
-                           download="<?php echo esc_attr($cal_name); ?>"
-                           onclick="thcBrandedPdfDownload(event, '<?php echo esc_url($cal_url); ?>', '<?php echo esc_attr($cal_name); ?>')"
-                           class="w-full sm:w-auto text-center bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg text-xs font-bold font-mono transition">
-                            📥 Download Annual Calendar PDF
-                        </a>
+                        <?php if (!empty($cal_file) && file_exists($cal_path)): 
+                            $cal_url = get_template_directory_uri() . '/assets/pdf/' . $cal_file;
+                        ?>
+                            <a href="<?php echo esc_url($cal_url); ?>" 
+                               download="<?php echo esc_attr(pathinfo($cal_file, PATHINFO_FILENAME) . '-[thehindu.club].pdf'); ?>"
+                               class="w-full sm:w-auto text-center bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-lg text-xs font-bold font-mono transition">
+                                📥 Download Annual Calendar PDF
+                            </a>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
