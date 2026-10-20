@@ -235,15 +235,93 @@ function thehinduclub_seo_redirects() {
         }
     }
 
+    // Comprehensive Legacy Blogger Static Pages: /p/page-slug.html (Google Sitelinks Protection)
+    if (preg_match('#^/p/([^/]+)\.html$#i', $req_path, $p_matches)) {
+        $p_slug = sanitize_title($p_matches[1]);
+        
+        // Exact Sitelinks Mappings from Google Search Console & Serp
+        if (strpos($p_slug, 'telegram') !== false) {
+            wp_redirect('https://t.me/thehindubackups', 301);
+            exit;
+        }
+        if (strpos($p_slug, 'upsc-cse-ias-materials') !== false || strpos($p_slug, 'free-upsc-resources') !== false || strpos($p_slug, 'standard-books') !== false || strpos($p_slug, 'books-notes') !== false) {
+            wp_redirect(home_url('/upsc-exams/'), 301);
+            exit;
+        }
+        if (strpos($p_slug, 'how-to-download-hindu') !== false || strpos($p_slug, 'download-newspaper') !== false || strpos($p_slug, 'download-hindu') !== false) {
+            wp_redirect(home_url('/editorial-analysis/'), 301);
+            exit;
+        }
+        if (strpos($p_slug, 'quiz') !== false) {
+            wp_redirect(home_url('/quiz/'), 301);
+            exit;
+        }
+        if (strpos($p_slug, 'toppers-answer-sheet') !== false) {
+            wp_redirect(home_url('/upsc-exams/'), 301);
+            exit;
+        }
+        if (strpos($p_slug, 'prelims') !== false || strpos($p_slug, 'previous-year') !== false || strpos($p_slug, 'pyq') !== false) {
+            wp_redirect(home_url('/quiz/'), 301);
+            exit;
+        }
+        if (strpos($p_slug, 'about') !== false) {
+            wp_redirect(home_url('/about/'), 301);
+            exit;
+        }
+        if (strpos($p_slug, 'disclaimer') !== false || strpos($p_slug, 'terms') !== false) {
+            wp_redirect(home_url('/disclaimer/'), 301);
+            exit;
+        }
+        if (strpos($p_slug, 'privacy') !== false) {
+            wp_redirect(home_url('/privacy-policy/'), 301);
+            exit;
+        }
+        if (strpos($p_slug, 'current') !== false || strpos($p_slug, 'daily-top') !== false) {
+            wp_redirect(home_url('/current-affairs/'), 301);
+            exit;
+        }
+        
+        // Fallback: check if WordPress page exists with this slug
+        $target_page = get_page_by_path($p_slug, OBJECT, array('page', 'post'));
+        if ($target_page) {
+            wp_redirect(get_permalink($target_page->ID), 301);
+            exit;
+        }
+        
+        // Universal safety net: Redirect to home page with 301 (ZERO 404s for Googlebot)
+        wp_redirect(home_url('/'), 301);
+        exit;
+    }
+
     // Legacy Blogger Label/Category URLs: /search/label/CategoryName
     if (preg_match('#^/search/label/([^/?&#]+)#i', $req_path, $cat_matches)) {
-        $cat_slug = sanitize_title(urldecode($cat_matches[1]));
+        $raw_cat = urldecode($cat_matches[1]);
+        $cat_slug = sanitize_title($raw_cat);
+        
+        // Sitelink 3: "Government Exam Study ... /search/label/THE HINDU REVIEW"
+        if (stripos($raw_cat, 'HINDU REVIEW') !== false || stripos($raw_cat, 'EDITORIAL') !== false || stripos($raw_cat, 'ANALYSIS') !== false) {
+            wp_redirect(home_url('/editorial-analysis/'), 301);
+            exit;
+        }
+        if (stripos($raw_cat, 'CURRENT') !== false || stripos($raw_cat, 'CA') !== false) {
+            wp_redirect(home_url('/current-affairs/'), 301);
+            exit;
+        }
+        if (stripos($raw_cat, 'JOB') !== false || stripos($raw_cat, 'GOVERNMENT') !== false) {
+            wp_redirect(home_url('/#job-radar'), 301);
+            exit;
+        }
+        if (stripos($raw_cat, 'UPSC') !== false) {
+            wp_redirect(home_url('/upsc-exams/'), 301);
+            exit;
+        }
+        
         $cat_obj = get_category_by_slug($cat_slug);
         if ($cat_obj) {
             wp_redirect(get_category_link($cat_obj->term_id), 301);
             exit;
         } else {
-            wp_redirect(home_url('/current-affairs/'), 301);
+            wp_redirect(home_url('/editorial-analysis/'), 301);
             exit;
         }
     }
