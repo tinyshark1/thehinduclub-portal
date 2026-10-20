@@ -149,13 +149,18 @@ def generate_what_to_read():
         # Limit text snippet sent to AI to 35,000 characters
         pdf_context = raw_text[:35000] if raw_text else ""
 
+    if pdf_context:
+        ground_truth_context = f"GROUND TRUTH FROM TODAY'S THE HINDU E-PAPER:\n{pdf_context}\n"
+    else:
+        ground_truth_context = "Synthesize today's genuine ongoing national and international themes relevant to UPSC CSE 2026/2027."
+
     prompt = f"""You are a master UPSC Civil Services Examination mentor writing for "TheHindu.Club".
 Today is {date_str}.
 
 TASK:
 Write the authoritative daily morning roadmap: "What to Read in The Hindu Today ({date_str}) | UPSC Syllabus Mapping & Aspirant Guide".
 
-{f"GROUND TRUTH FROM TODAY'S THE HINDU E-PAPER:\n{pdf_context}\n" if pdf_context else "Synthesize today's genuine ongoing national and international themes relevant to UPSC CSE 2026/2027."}
+{ground_truth_context}
 
 STRUCTURE:
 1. **Executive Reading Summary**: Overall tone of today's newspaper, target reading time (e.g. 45-50 mins), and key GS papers prioritized today.
