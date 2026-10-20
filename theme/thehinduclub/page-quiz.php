@@ -81,6 +81,346 @@ get_header(); ?>
       </div>
     </div>
 
+    
+    <!-- ====================================================================
+         MASTER PORTAL SWITCHER: LIVE CBT MOCK ARENA vs SOVEREIGN RESOURCE CENTRE
+         ==================================================================== -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 p-2.5 bg-slate-100 dark:bg-night-800 rounded-2xl border border-slate-200 dark:border-night-border shadow-xs">
+      <div class="flex items-center gap-2 w-full sm:w-auto" id="portalViewSwitchers">
+        <button onclick="switchPortalSection('tests')" id="portalBtnTests" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold font-mono text-xs bg-ashoka-800 text-white shadow transition flex items-center justify-center gap-2">
+          <span>🎯</span>
+          <span>Live CBT Mock Arena (88 Packages)</span>
+        </button>
+        <button onclick="switchPortalSection('resources')" id="portalBtnResources" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold font-mono text-xs bg-white dark:bg-night-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition border border-slate-200 dark:border-night-border flex items-center justify-center gap-2">
+          <span>📚</span>
+          <span>Sovereign Resource Centre (Prelims • Mains • Descriptive)</span>
+        </button>
+      </div>
+
+      <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 px-3 flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>100% Rewritten • Verified Commission Standards</span>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         SOVEREIGN RESOURCE CENTRE (PRELIMS, MAINS & DESCRIPTIVE REPOSITORIES)
+         ==================================================================== -->
+    <div id="sovereignResourcesSection" class="hidden space-y-6">
+      
+      <!-- Resource Centre Banner -->
+      <div class="p-6 rounded-2xl bg-gradient-to-r from-ashoka-950 via-slate-900 to-indigo-950 text-white border border-ashoka-800/60 shadow-lg space-y-2">
+        <div class="inline-flex items-center gap-2 bg-amber-500/20 text-amber-300 text-[11px] font-mono font-bold px-3 py-1 rounded-full border border-amber-400/30 uppercase">
+          <span>🏛️ THE HINDU CLUB SOVEREIGN ACADEMIC REPOSITORY</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold font-cinzel text-white">
+          Sovereign Rewritten Compendiums, Dossiers &amp; Mind Maps
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
+          Zero 3rd-party claims. Every formula, theorem, and editorial breakdown is synthesized, rewritten from first principles, and stamped under The Hindu Club sovereign academic seal (Section 52 of Indian Copyright Act).
+        </p>
+      </div>
+
+      <!-- Resource Commission Quick Filter Tabs -->
+      <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl p-2 shadow-xs">
+        <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap custom-scroll pb-1 text-xs font-semibold text-slate-600 dark:text-slate-300" id="resourceCategoryTabs">
+          <button onclick="filterResourcesByCommission('all')" class="res-cat-tab px-4 py-2 rounded-lg bg-ashoka-800 text-white font-bold transition shrink-0" data-rcat="all">
+            🌟 All Streams (6 Sovereign Compendiums)
+          </button>
+          <button onclick="filterResourcesByCommission('ssc')" class="res-cat-tab px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 transition shrink-0" data-rcat="ssc">
+            ⚡ SSC Resource Centre
+          </button>
+          <button onclick="filterResourcesByCommission('banking')" class="res-cat-tab px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 transition shrink-0" data-rcat="banking">
+            🏦 Banking Resource Centre
+          </button>
+          <button onclick="filterResourcesByCommission('railways')" class="res-cat-tab px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 transition shrink-0" data-rcat="railways">
+            🚆 Railways Resource Centre
+          </button>
+          <button onclick="filterResourcesByCommission('upsc')" class="res-cat-tab px-4 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 transition shrink-0" data-rcat="upsc">
+            🏛️ UPSC Resource Centre
+          </button>
+        </div>
+      </div>
+
+      <!-- Resource Grid by Tier: Prelims, Mains & Descriptive -->
+      <div id="resourceContainersHolder" class="space-y-8">
+        
+        <!-- SECTION 1: PRELIMS RESOURCES -->
+        <div class="space-y-4 res-tier-block" data-tier="prelims">
+          <div class="flex items-center gap-2 border-b border-slate-200 dark:border-night-border pb-2">
+            <span class="text-xl">📖</span>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white font-cinzel">
+              Stage 1: Prelims High-Yield Formulae, Theorems &amp; Rapid Notes
+            </h3>
+            <span class="bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">
+              OBJECTIVE SCORING
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            
+            <!-- Card 1: SSC GS Master Vault -->
+            <div class="res-card bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4" data-comm="ssc">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="bg-emerald-100 text-emerald-800 border-emerald-300 border text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full uppercase">
+                    ⚡ SSC &amp; RRB PRELIMS
+                  </span>
+                  <span class="text-[10px] font-mono text-slate-400">PDF • 5 Pages</span>
+                </div>
+                <h4 class="font-bold text-slate-900 dark:text-white text-base">
+                  SSC General Studies Master Vault 2026: Architecture &amp; Polity
+                </h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Synthesized from 169+ Parmar SSC dossiers. In-depth comparative tables on Mauryan polished art, Nagara/Dravida/Vesara temple styles, and Articles 243A–243ZG local governance.
+                </p>
+                <div class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
+                  ✓ Sarnath Capital Animals • Rekha Deula • Hoysala Stellate Schist
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-night-border flex items-center justify-between">
+                <span class="text-[11px] font-mono text-slate-500">Free Sovereign PDF</span>
+                <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_SSC_General_Studies_Master_Vault_2026.pdf'); ?>" download class="px-4 py-2 bg-ashoka-800 hover:bg-ashoka-700 text-white font-bold text-xs rounded-xl shadow transition font-mono flex items-center gap-1.5">
+                  <span>📥 Download PDF</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Card 2: Advance Maths Formula Vault -->
+            <div class="res-card bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4" data-comm="ssc railways">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="bg-blue-100 text-blue-800 border-blue-300 border text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full uppercase">
+                    ⚡ SSC &amp; RAILWAYS MATHS
+                  </span>
+                  <span class="text-[10px] font-mono text-slate-400">PDF • Sovereign FRB</span>
+                </div>
+                <h4 class="font-bold text-slate-900 dark:text-white text-base">
+                  Advance Mathematics Master Formula Vault: Algebra &amp; Geometry
+                </h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Euler sum transformations, reciprocal recursion (x⁵+1/x⁵), triangle centers (Incenter r=Δ/s, Circumcenter R=abc/4Δ, Centroid 2:1), and tangent-secant theorems.
+                </p>
+                <div class="text-[10px] font-mono text-blue-600 dark:text-blue-400">
+                  ✓ Appollonius Theorem • Euler Line HG:GO=2:1 • Ptolemy Cyclic Quad
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-night-border flex items-center justify-between">
+                <span class="text-[11px] font-mono text-slate-500">Free Sovereign PDF</span>
+                <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Advance_Maths_Formula_Vault_2026.pdf'); ?>" download class="px-4 py-2 bg-ashoka-800 hover:bg-ashoka-700 text-white font-bold text-xs rounded-xl shadow transition font-mono flex items-center gap-1.5">
+                  <span>📥 Download PDF</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Card 3: Railway General Science Master Dossier -->
+            <div class="res-card bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4" data-comm="railways">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="bg-amber-100 text-amber-800 border-amber-300 border text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full uppercase">
+                    🚆 RRB NTPC &amp; GROUP D
+                  </span>
+                  <span class="text-[10px] font-mono text-slate-400">PDF • General Science</span>
+                </div>
+                <h4 class="font-bold text-slate-900 dark:text-white text-base">
+                  Railway General Science High-Yield Master Dossier: Physics, Chemistry &amp; Bio
+                </h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Newtonian mechanics, optical lenses &amp; mirrors, commercial chemical formulations (POP, Bleaching Powder, Washing Soda), human blood groups, and plant hormones.
+                </p>
+                <div class="text-[10px] font-mono text-amber-600 dark:text-amber-400">
+                  ✓ Work &amp; Power Formulae • pH Scale • Double Circulation • Phytohormones
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-night-border flex items-center justify-between">
+                <span class="text-[11px] font-mono text-slate-500">Free Sovereign PDF</span>
+                <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Railway_General_Science_Master_Dossier_2026.pdf'); ?>" download class="px-4 py-2 bg-ashoka-800 hover:bg-ashoka-700 text-white font-bold text-xs rounded-xl shadow transition font-mono flex items-center gap-1.5">
+                  <span>📥 Download PDF</span>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SECTION 2: MAINS RESOURCES -->
+        <div class="space-y-4 res-tier-block" data-tier="mains">
+          <div class="flex items-center gap-2 border-b border-slate-200 dark:border-night-border pb-2">
+            <span class="text-xl">📝</span>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white font-cinzel">
+              Stage 2: Mains Analytical Dossiers &amp; Financial Frameworks
+            </h3>
+            <span class="bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">
+              ANALYTICAL RIGOR
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            
+            <!-- Card 4: UPSC Prelims & Mains Compendium -->
+            <div class="res-card bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4" data-comm="upsc">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="bg-kesar-100 text-kesar-800 border-kesar-300 border text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full uppercase">
+                    🏛️ UPSC CSE MAINS GS 1-4
+                  </span>
+                  <span class="text-[10px] font-mono text-slate-400">PDF • Sovereign Edition</span>
+                </div>
+                <h4 class="font-bold text-slate-900 dark:text-white text-base">
+                  UPSC Civil Services Prelims &amp; Mains Thematic Compendium
+                </h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Articles 14 &amp; 21 climate jurisprudence (M.K. Ranjitsinh 2024), 16th Finance Commission tax sharing matrix, Panchamrit net-zero commitments, and Gazetted Officer verdicts.
+                </p>
+                <div class="text-[10px] font-mono text-kesar-600 dark:text-kesar-400">
+                  ✓ Basic Structure Doctrine • FRBM Glide Path • Gazetted Officer Rubric
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-night-border flex items-center justify-between">
+                <span class="text-[11px] font-mono text-slate-500">Free Sovereign PDF</span>
+                <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_UPSC_Prelims_Mains_Editorial_Compendium_2026.pdf'); ?>" download class="px-4 py-2 bg-ashoka-800 hover:bg-ashoka-700 text-white font-bold text-xs rounded-xl shadow transition font-mono flex items-center gap-1.5">
+                  <span>📥 Download PDF</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Card 5: Banking Financial Awareness Mains Dossier -->
+            <div class="res-card bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4" data-comm="banking">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="bg-indigo-100 text-indigo-800 border-indigo-300 border text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full uppercase">
+                    🏦 SBI PO &amp; IBPS PO MAINS
+                  </span>
+                  <span class="text-[10px] font-mono text-slate-400">PDF • 3 Pages</span>
+                </div>
+                <h4 class="font-bold text-slate-900 dark:text-white text-base">
+                  Banking &amp; Financial Awareness Mains Dossier: RBI &amp; PSL
+                </h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Liquidity adjustment corridor (Repo, SDF uncollateralized facility, MSF), Priority Sector Lending (40% total with 10% SMF sub-target), and Prompt Corrective Action trigger metrics.
+                </p>
+                <div class="text-[10px] font-mono text-indigo-600 dark:text-indigo-400">
+                  ✓ Uncollateralized SDF • Net NPA ≥ 6% Trigger • Basel-III CRAR
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-night-border flex items-center justify-between">
+                <span class="text-[11px] font-mono text-slate-500">Free Sovereign PDF</span>
+                <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Banking_Financial_Awareness_Mains_Descriptive_Dossier_2026.pdf'); ?>" download class="px-4 py-2 bg-ashoka-800 hover:bg-ashoka-700 text-white font-bold text-xs rounded-xl shadow transition font-mono flex items-center gap-1.5">
+                  <span>📥 Download PDF</span>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SECTION 3: DESCRIPTIVE & LANGUAGE RESOURCES -->
+        <div class="space-y-4 res-tier-block" data-tier="descriptive">
+          <div class="flex items-center gap-2 border-b border-slate-200 dark:border-night-border pb-2">
+            <span class="text-xl">✍️</span>
+            <h3 class="font-bold text-base text-slate-900 dark:text-white font-cinzel">
+              Stage 3: Descriptive English, 100 Grammar Rules &amp; Letter/Essay Rubrics
+            </h3>
+            <span class="bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">
+              DESCRIPTIVE MASTERY
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            
+            <!-- Card 6: 100 Golden Rules of Grammar -->
+            <div class="res-card bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4" data-comm="ssc banking upsc">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="bg-rose-100 text-rose-800 border-rose-300 border text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full uppercase">
+                    ✍️ ALL COMMISSIONS ENGLISH
+                  </span>
+                  <span class="text-[10px] font-mono text-slate-400">PDF • 4 Pages</span>
+                </div>
+                <h4 class="font-bold text-slate-900 dark:text-white text-base">
+                  100 Golden Rules of English Grammar &amp; Error Detection Mastery
+                </h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Synthesized from top exam faculties. Subject-verb agreement with correlative conjunctions, negative adverb inversion (Hardly/Scarcely with When, No Sooner with Than), and gerund rules.
+                </p>
+                <div class="text-[10px] font-mono text-rose-600 dark:text-rose-400">
+                  ✓ Inversion Syntax • Hyphenated Nouns • Dangling Participles
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-night-border flex items-center justify-between">
+                <span class="text-[11px] font-mono text-slate-500">Free Sovereign PDF</span>
+                <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_100_Golden_Rules_English_Grammar_Mastery_2026.pdf'); ?>" download class="px-4 py-2 bg-ashoka-800 hover:bg-ashoka-700 text-white font-bold text-xs rounded-xl shadow transition font-mono flex items-center gap-1.5">
+                  <span>📥 Download PDF</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Card 7: Descriptive Letter & Essay Rubric -->
+            <div class="res-card bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4" data-comm="banking upsc">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="bg-indigo-100 text-indigo-800 border-indigo-300 border text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full uppercase">
+                    ✍️ DESCRIPTIVE WRITING
+                  </span>
+                  <span class="text-[10px] font-mono text-slate-400">RUBRIC &amp; TEMPLATES</span>
+                </div>
+                <h4 class="font-bold text-slate-900 dark:text-white text-base">
+                  Mains Descriptive English: Formal Letter &amp; DPI Essay Framework
+                </h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Standard 150-word formal letter format addressing Banking Ombudsman under RBI Integrated Ombudsman Scheme (2021) and 250-word model essay on Digital Public Infrastructure (UPI &amp; CBDC).
+                </p>
+                <div class="text-[10px] font-mono text-indigo-600 dark:text-indigo-400">
+                  ✓ Formal Salutation • Deficiency in Service Clause • 250-W Essay
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-night-border flex items-center justify-between">
+                <span class="text-[11px] font-mono text-slate-500">Interactive Model</span>
+                <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Banking_Financial_Awareness_Mains_Descriptive_Dossier_2026.pdf'); ?>" download class="px-4 py-2 bg-ashoka-800 hover:bg-ashoka-700 text-white font-bold text-xs rounded-xl shadow transition font-mono flex items-center gap-1.5">
+                  <span>📥 View Rubric</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Card 8: SSC DEST Typing Simulator -->
+            <div class="res-card bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4" data-comm="ssc">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="bg-emerald-100 text-emerald-800 border-emerald-300 border text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full uppercase">
+                    ⌨️ SKILL TEST SIMULATOR
+                  </span>
+                  <span class="text-[10px] font-mono text-slate-400">INTERACTIVE TOOL</span>
+                </div>
+                <h4 class="font-bold text-slate-900 dark:text-white text-base">
+                  SSC CGL &amp; CHSL DEST Typing Simulator (2000 Strokes in 15 Min)
+                </h4>
+                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Authentic commission typing interface with live keystroke evaluation, backspace penalty metrics, full/half mistake auditing, and net words per minute (WPM) calculations.
+                </p>
+                <div class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400">
+                  ✓ 15-Minute Official Countdown • Zero Server Lag • Client Canvas
+                </div>
+              </div>
+              <div class="pt-3 border-t border-slate-100 dark:border-night-border flex items-center justify-between">
+                <span class="text-[11px] font-mono text-slate-500">100% Free Tool</span>
+                <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="px-4 py-2 bg-officer-green hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow transition font-mono flex items-center gap-1.5">
+                  <span>Launch Simulator →</span>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ====================================================================
+         LIVE CBT TESTS CATALOG SECTION (WRAPPED FOR SWITCHING)
+         ==================================================================== -->
+    <div id="testsCatalogSection" class="space-y-6">
+
     <!-- Exam Category Navigation Tabs -->
     <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl p-2 shadow-xs">
       <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap custom-scroll pb-1 text-xs font-semibold text-slate-600 dark:text-slate-300" id="examCategoryTabs">
@@ -121,6 +461,8 @@ get_header(); ?>
     <!-- Official Test Packages Grid (Matches Adda247 Card Layout) -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="testCardsGrid">
       <!-- Test Cards Populated Dynamically via JavaScript -->
+    </div>
+
     </div>
 
     <!-- PARTNER BANNER: Testbook Pass Pro -->
@@ -783,219 +1125,2809 @@ get_header(); ?>
 <script>
   // 1. MASTER TEST CATALOG PACKAGES (Adda247 / Testbook Style)
   const TEST_PACKAGES = [
-    {
-      id: 'ssc_cgl_day_based_2026',
-      commission: 'ssc',
-      type: 'exam_day',
-      title: 'SSC CGL Exam Day Based Paper (30 Sep 2026)',
-      badge: 'SSC CGL TIER-1',
-      badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-      qCount: 100,
-      marks: 200,
-      durationMin: 60,
-      posMarks: 2.00,
-      negMarks: 0.50,
-      sections: [
-        { id: 'reasoning', name: 'General Intelligence & Reasoning', qCount: 25, marks: 50 },
-        { id: 'ga', name: 'General Awareness', qCount: 25, marks: 50 },
-        { id: 'quants', name: 'Quantitative Aptitude', qCount: 25, marks: 50 },
-        { id: 'english', name: 'English Comprehension', qCount: 25, marks: 50 }
-      ]
-    },
-    {
-      id: 'ssc_chsl_mock_1',
-      commission: 'ssc',
-      type: 'full',
-      title: 'SSC CHSL T-I Full Mock Test 1 (Exam Level)',
-      badge: 'SSC CHSL (10+2)',
-      badgeColor: 'bg-sky-100 text-sky-800 border-sky-300',
-      qCount: 100,
-      marks: 200,
-      durationMin: 60,
-      posMarks: 2.00,
-      negMarks: 0.50,
-      sections: [
-        { id: 'reasoning', name: 'General Intelligence', qCount: 25, marks: 50 },
-        { id: 'ga', name: 'General Awareness', qCount: 25, marks: 50 },
-        { id: 'quants', name: 'Quantitative Aptitude', qCount: 25, marks: 50 },
-        { id: 'english', name: 'English Language', qCount: 25, marks: 50 }
-      ]
-    },
-    {
-      id: 'ssc_cgl_pyq_2025',
-      commission: 'ssc',
-      type: 'pyq',
-      title: 'SSC CGL Tier-1 Official Shift Solved PYQ Paper',
-      badge: 'OFFICIAL PYQ',
-      badgeColor: 'bg-purple-100 text-purple-800 border-purple-300',
-      qCount: 100,
-      marks: 200,
-      durationMin: 60,
-      posMarks: 2.00,
-      negMarks: 0.50,
-      sections: [
-        { id: 'reasoning', name: 'Reasoning Ability', qCount: 25, marks: 50 },
-        { id: 'ga', name: 'General Studies', qCount: 25, marks: 50 },
-        { id: 'quants', name: 'Numerical Aptitude', qCount: 25, marks: 50 },
-        { id: 'english', name: 'English Comprehension', qCount: 25, marks: 50 }
-      ]
-    },
-    {
-      id: 'sbi_po_prelims_mock',
-      commission: 'banking',
-      type: 'full',
-      title: 'SBI PO Prelims All-India Live Mock Test 1',
-      badge: 'BANKING SBI PO',
-      badgeColor: 'bg-indigo-100 text-indigo-800 border-indigo-300',
-      qCount: 100,
-      marks: 100,
-      durationMin: 60,
-      posMarks: 1.00,
-      negMarks: 0.25,
-      sections: [
-        { id: 'english', name: 'English Language', qCount: 30, marks: 30 },
-        { id: 'quants', name: 'Quantitative Aptitude', qCount: 35, marks: 35 },
-        { id: 'reasoning', name: 'Reasoning Ability', qCount: 35, marks: 35 }
-      ]
-    },
-    {
-      id: 'ibps_clerk_speed_drill',
-      commission: 'banking',
-      type: 'sectional',
-      title: 'IBPS PO / Clerk High-Speed Sectional Mock',
-      badge: 'IBPS DRILL',
-      badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
-      qCount: 50,
-      marks: 50,
-      durationMin: 30,
-      posMarks: 1.00,
-      negMarks: 0.25,
-      sections: [
-        { id: 'quants', name: 'Quantitative Aptitude', qCount: 25, marks: 25 },
-        { id: 'reasoning', name: 'Reasoning Ability', qCount: 25, marks: 25 }
-      ]
-    },
-    {
-      id: 'rrb_ntpc_cbt1_mock',
-      commission: 'railways',
-      type: 'full',
-      title: 'RRB NTPC CBT-1 All India Benchmark Mock Test',
-      badge: 'RAILWAYS RRB',
-      badgeColor: 'bg-amber-100 text-amber-800 border-amber-300',
-      qCount: 100,
-      marks: 100,
-      durationMin: 90,
-      posMarks: 1.00,
-      negMarks: 0.33,
-      sections: [
-        { id: 'ga', name: 'General Awareness', qCount: 40, marks: 40 },
-        { id: 'quants', name: 'Mathematics', qCount: 30, marks: 30 },
-        { id: 'reasoning', name: 'General Intelligence & Reasoning', qCount: 30, marks: 30 }
-      ]
-    },
-    {
-      id: 'upsc_cse_gs1_mock',
-      commission: 'upsc',
-      type: 'full',
-      title: 'UPSC CSE Prelims 2026 GS Paper-1 All India Mock',
-      badge: 'UPSC CSE GS-1',
-      badgeColor: 'bg-kesar-100 text-kesar-800 border-kesar-300',
-      qCount: 100,
-      marks: 200,
-      durationMin: 120,
-      posMarks: 2.00,
-      negMarks: 0.66,
-      sections: [
-        { id: 'ga', name: 'Polity & Constitution', qCount: 25, marks: 50 },
-        { id: 'ga_eco', name: 'Economy & Development', qCount: 25, marks: 50 },
-        { id: 'ga_env', name: 'Environment & Geography', qCount: 25, marks: 50 },
-        { id: 'ga_ca', name: 'Science & Current Affairs', qCount: 25, marks: 50 }
-      ]
-    },
-    {
-      id: 'upsc_cds_nda_gat',
-      commission: 'upsc',
-      type: 'pyq',
-      title: 'UPSC CDS / NDA General Ability Test (GAT) Mock',
-      badge: 'DEFENCE CDS/NDA',
-      badgeColor: 'bg-slate-100 text-slate-800 border-slate-300',
-      qCount: 100,
-      marks: 100,
-      durationMin: 120,
-      posMarks: 1.00,
-      negMarks: 0.33,
-      sections: [
-        { id: 'english', name: 'English', qCount: 50, marks: 50 },
-        { id: 'ga', name: 'General Knowledge', qCount: 50, marks: 50 }
-      ]
-    },
-    {
-      id: 'ssc_cgl_tier2_gs_vault',
-      commission: 'ssc',
-      type: 'full',
-      title: 'SSC CGL Tier-2 All India GS Master Mock (Architecture & Polity Vault)',
-      badge: 'SSC CGL TIER-2',
-      badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-      qCount: 25,
-      marks: 75,
-      durationMin: 30,
-      posMarks: 3.00,
-      negMarks: 1.00,
-      sections: [
-        { id: 'ga_arch', name: 'Indian Architecture & Culture', qCount: 10, marks: 30 },
-        { id: 'ga_polity', name: 'Polity & Local Governance (Art 243)', qCount: 10, marks: 30 },
-        { id: 'ga_static', name: 'Static GK & Classical Dances', qCount: 5, marks: 15 }
-      ]
-    },
-    {
-      id: 'ssc_grammar_100_rules_drill',
-      commission: 'ssc',
-      type: 'sectional',
-      title: '100 Golden Rules English Grammar Speed Mastery Drill',
-      badge: 'ENGLISH SPEED DRILL',
-      badgeColor: 'bg-blue-100 text-blue-800 border-blue-300',
-      qCount: 25,
-      marks: 50,
-      durationMin: 20,
-      posMarks: 2.00,
-      negMarks: 0.50,
-      sections: [
-        { id: 'english', name: 'Golden Grammar Rules & Spotting Errors', qCount: 25, marks: 50 }
-      ]
-    },
-    {
-      id: 'rrb_ntpc_polity_pyq_mock',
-      commission: 'railways',
-      type: 'pyq',
-      title: 'RRB NTPC Indian Polity & Constitution Official PYQ Test',
-      badge: 'OFFICIAL PYQ',
-      badgeColor: 'bg-amber-100 text-amber-800 border-amber-300',
-      qCount: 25,
-      marks: 25,
-      durationMin: 20,
-      posMarks: 1.00,
-      negMarks: 0.33,
-      sections: [
-        { id: 'ga_polity', name: 'Constitution & Local Governance', qCount: 25, marks: 25 }
-      ]
-    },
-    {
-      id: 'banking_financial_mains_mock',
-      commission: 'banking',
-      type: 'sectional',
-      title: 'Banking & Financial Awareness Phase-I Mock Test (RBI & PSL)',
-      badge: 'BANKING AWARENESS',
-      badgeColor: 'bg-indigo-100 text-indigo-800 border-indigo-300',
-      qCount: 25,
-      marks: 50,
-      durationMin: 20,
-      posMarks: 2.00,
-      negMarks: 0.50,
-      sections: [
-        { id: 'ga_eco', name: 'Banking & Financial Awareness', qCount: 25, marks: 50 }
-      ]
-    }
-  ];
+  {
+    "id": "ssc_cgl_day_based_2026",
+    "commission": "ssc",
+    "type": "exam_day",
+    "title": "SSC CGL Exam Day Based Paper (30 Sep 2026)",
+    "badge": "SSC CGL TIER-1",
+    "badgeColor": "bg-emerald-100 text-emerald-800 border-emerald-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 60,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "General Intelligence & Reasoning",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "english",
+        "name": "English Comprehension",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ssc_chsl_day_based_2026",
+    "commission": "ssc",
+    "type": "exam_day",
+    "title": "SSC CHSL (10+2) Exam Day Real-Shift Simulator",
+    "badge": "SSC CHSL (10+2)",
+    "badgeColor": "bg-sky-100 text-sky-800 border-sky-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 60,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ssc_cpo_day_based_2026",
+    "commission": "ssc",
+    "type": "exam_day",
+    "title": "SSC CPO Sub-Inspector Paper-1 Exam Day Live Mock",
+    "badge": "SSC CPO SI",
+    "badgeColor": "bg-indigo-100 text-indigo-800 border-indigo-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "Reasoning & Intelligence",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "ga",
+        "name": "General Knowledge & GS",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "english",
+        "name": "English Comprehension",
+        "qCount": 25,
+        "marks": 25
+      }
+    ]
+  },
+  {
+    "id": "ssc_mts_day_based_2026",
+    "commission": "ssc",
+    "type": "exam_day",
+    "title": "SSC MTS & Havaldar Exam Day Speed Simulator",
+    "badge": "SSC MTS TIER-1",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 90,
+    "marks": 270,
+    "durationMin": 90,
+    "posMarks": 3.0,
+    "negMarks": 1.0,
+    "sections": [
+      {
+        "id": "quants",
+        "name": "Numerical Ability",
+        "qCount": 20,
+        "marks": 60
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 20,
+        "marks": 60
+      },
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 25,
+        "marks": 75
+      },
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 25,
+        "marks": 75
+      }
+    ]
+  },
+  {
+    "id": "ssc_cgl_tier1_full_mock1",
+    "commission": "ssc",
+    "type": "full",
+    "title": "SSC CGL Tier-1 All India Live Mock Test 1",
+    "badge": "SSC CGL TIER-1",
+    "badgeColor": "bg-emerald-100 text-emerald-800 border-emerald-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 60,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "english",
+        "name": "English Comprehension",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ssc_cgl_tier1_full_mock2",
+    "commission": "ssc",
+    "type": "full",
+    "title": "SSC CGL Tier-1 All India Live Mock Test 2 (High Accuracy)",
+    "badge": "SSC CGL TIER-1",
+    "badgeColor": "bg-emerald-100 text-emerald-800 border-emerald-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 60,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "english",
+        "name": "English Comprehension",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ssc_cgl_tier2_gs_vault",
+    "commission": "ssc",
+    "type": "full",
+    "title": "SSC CGL Tier-2 All India GS Master Mock (Architecture & Polity Vault)",
+    "badge": "SSC CGL TIER-2",
+    "badgeColor": "bg-emerald-100 text-emerald-800 border-emerald-300",
+    "qCount": 25,
+    "marks": 75,
+    "durationMin": 30,
+    "posMarks": 3.0,
+    "negMarks": 1.0,
+    "sections": [
+      {
+        "id": "ga_arch",
+        "name": "Indian Architecture & Culture",
+        "qCount": 10,
+        "marks": 30
+      },
+      {
+        "id": "ga_polity",
+        "name": "Polity & Local Governance (Art 243)",
+        "qCount": 10,
+        "marks": 30
+      },
+      {
+        "id": "ga_static",
+        "name": "Static GK & Classical Dances",
+        "qCount": 5,
+        "marks": 15
+      }
+    ]
+  },
+  {
+    "id": "ssc_cgl_tier2_full_model",
+    "commission": "ssc",
+    "type": "full",
+    "title": "SSC CGL Tier-2 Full Model Examination (Session I: Sec 1 & 2)",
+    "badge": "SSC CGL TIER-2",
+    "badgeColor": "bg-emerald-100 text-emerald-800 border-emerald-300",
+    "qCount": 100,
+    "marks": 300,
+    "durationMin": 120,
+    "posMarks": 3.0,
+    "negMarks": 1.0,
+    "sections": [
+      {
+        "id": "quants",
+        "name": "Mathematical Abilities",
+        "qCount": 30,
+        "marks": 90
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning & Intelligence",
+        "qCount": 30,
+        "marks": 90
+      },
+      {
+        "id": "english",
+        "name": "English Language & Comprehension",
+        "qCount": 25,
+        "marks": 75
+      },
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 15,
+        "marks": 45
+      }
+    ]
+  },
+  {
+    "id": "ssc_chsl_mock_1",
+    "commission": "ssc",
+    "type": "full",
+    "title": "SSC CHSL T-I Full Mock Test 1 (Exam Level)",
+    "badge": "SSC CHSL (10+2)",
+    "badgeColor": "bg-sky-100 text-sky-800 border-sky-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 60,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ssc_chsl_mock_2",
+    "commission": "ssc",
+    "type": "full",
+    "title": "SSC CHSL T-I Full Mock Test 2 (Speed Booster)",
+    "badge": "SSC CHSL (10+2)",
+    "badgeColor": "bg-sky-100 text-sky-800 border-sky-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 60,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ssc_cpo_full_mock_1",
+    "commission": "ssc",
+    "type": "full",
+    "title": "SSC CPO Sub-Inspector Paper-1 All India Live Benchmark Mock",
+    "badge": "SSC CPO SI",
+    "badgeColor": "bg-indigo-100 text-indigo-800 border-indigo-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "ga",
+        "name": "General Knowledge",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "english",
+        "name": "English Comprehension",
+        "qCount": 25,
+        "marks": 25
+      }
+    ]
+  },
+  {
+    "id": "ssc_gd_full_mock_1",
+    "commission": "ssc",
+    "type": "full",
+    "title": "SSC GD Constable All India Live Benchmark Mock",
+    "badge": "SSC GD CONSTABLE",
+    "badgeColor": "bg-emerald-100 text-emerald-800 border-emerald-300",
+    "qCount": 80,
+    "marks": 160,
+    "durationMin": 60,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "Intelligence & Reasoning",
+        "qCount": 20,
+        "marks": 40
+      },
+      {
+        "id": "ga",
+        "name": "General Knowledge",
+        "qCount": 20,
+        "marks": 40
+      },
+      {
+        "id": "quants",
+        "name": "Elementary Mathematics",
+        "qCount": 20,
+        "marks": 40
+      },
+      {
+        "id": "english",
+        "name": "English / Hindi Language",
+        "qCount": 20,
+        "marks": 40
+      }
+    ]
+  },
+  {
+    "id": "ssc_cgl_pyq_2025",
+    "commission": "ssc",
+    "type": "pyq",
+    "title": "SSC CGL Tier-1 Official Shift Solved PYQ Paper 1",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 60,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga",
+        "name": "General Studies",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "quants",
+        "name": "Numerical Aptitude",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "english",
+        "name": "English Comprehension",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ssc_cgl_pyq_2024_shift2",
+    "commission": "ssc",
+    "type": "pyq",
+    "title": "SSC CGL Tier-1 Official Shift-2 Solved PYQ Paper",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 60,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga",
+        "name": "General Studies",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "quants",
+        "name": "Numerical Aptitude",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "english",
+        "name": "English Comprehension",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ssc_chsl_pyq_official",
+    "commission": "ssc",
+    "type": "pyq",
+    "title": "SSC CHSL Tier-1 Official Shift Solved PYQ Paper",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 60,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ssc_cpo_pyq_official",
+    "commission": "ssc",
+    "type": "pyq",
+    "title": "SSC CPO Sub-Inspector Paper-1 Official Solved PYQ",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "ga",
+        "name": "General Knowledge",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 25,
+        "marks": 25
+      }
+    ]
+  },
+  {
+    "id": "ssc_mts_pyq_official",
+    "commission": "ssc",
+    "type": "pyq",
+    "title": "SSC MTS Non-Technical Official Solved Shift PYQ",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 90,
+    "marks": 270,
+    "durationMin": 90,
+    "posMarks": 3.0,
+    "negMarks": 1.0,
+    "sections": [
+      {
+        "id": "quants",
+        "name": "Numerical Aptitude",
+        "qCount": 20,
+        "marks": 60
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 20,
+        "marks": 60
+      },
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 25,
+        "marks": 75
+      },
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 25,
+        "marks": 75
+      }
+    ]
+  },
+  {
+    "id": "ssc_grammar_100_rules_drill",
+    "commission": "ssc",
+    "type": "sectional",
+    "title": "100 Golden Rules English Grammar Speed Mastery Drill",
+    "badge": "ENGLISH DRILL",
+    "badgeColor": "bg-blue-100 text-blue-800 border-blue-300",
+    "qCount": 25,
+    "marks": 50,
+    "durationMin": 20,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "english",
+        "name": "Golden Grammar Rules & Spotting Errors",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ssc_arch_art_drill",
+    "commission": "ssc",
+    "type": "sectional",
+    "title": "SSC CGL Indian Architecture & Temple Art High-Yield Drill",
+    "badge": "ARCHITECTURE DRILL",
+    "badgeColor": "bg-emerald-100 text-emerald-800 border-emerald-300",
+    "qCount": 25,
+    "marks": 50,
+    "durationMin": 20,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "ga_arch",
+        "name": "Indian Temple Styles & Mauryan Art",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ssc_advance_maths_drill",
+    "commission": "ssc",
+    "type": "sectional",
+    "title": "SSC CGL Advance Maths (Algebra & Geometry Theorems) Drill",
+    "badge": "MATHS SPEED DRILL",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 25,
+    "marks": 50,
+    "durationMin": 25,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "quants",
+        "name": "Algebra, Triangles & Circles Theorems",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ssc_reasoning_speed_drill",
+    "commission": "ssc",
+    "type": "sectional",
+    "title": "SSC Reasoning (Syllogisms, Coding & Series) 25-Q Drill",
+    "badge": "REASONING DRILL",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 25,
+    "marks": 50,
+    "durationMin": 20,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "Syllogism, Coding & Direction Tests",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ssc_ckm_computer_drill",
+    "commission": "ssc",
+    "type": "sectional",
+    "title": "SSC CGL Tier-2 Computer Knowledge Module (CKM) Qualifying Drill",
+    "badge": "COMPUTER QUALIFYING",
+    "badgeColor": "bg-slate-100 text-slate-800 border-slate-300",
+    "qCount": 20,
+    "marks": 60,
+    "durationMin": 15,
+    "posMarks": 3.0,
+    "negMarks": 1.0,
+    "sections": [
+      {
+        "id": "ga_static",
+        "name": "Computer Architecture & Networking Basics",
+        "qCount": 20,
+        "marks": 60
+      }
+    ]
+  },
+  {
+    "id": "sbi_po_day_based_2026",
+    "commission": "banking",
+    "type": "exam_day",
+    "title": "SBI PO Prelims Exam Day Based Live Simulator (Exact 20-Min Timer)",
+    "badge": "SBI PO PRELIMS",
+    "badgeColor": "bg-indigo-100 text-indigo-800 border-indigo-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 35,
+        "marks": 35
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 35,
+        "marks": 35
+      }
+    ]
+  },
+  {
+    "id": "ibps_po_day_based_2026",
+    "commission": "banking",
+    "type": "exam_day",
+    "title": "IBPS PO Prelims Exam Day Live Test (Official Shift Pattern)",
+    "badge": "IBPS PO PRELIMS",
+    "badgeColor": "bg-blue-100 text-blue-800 border-blue-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 35,
+        "marks": 35
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 35,
+        "marks": 35
+      }
+    ]
+  },
+  {
+    "id": "sbi_clerk_day_based_2026",
+    "commission": "banking",
+    "type": "exam_day",
+    "title": "SBI Clerk Prelims Exam Day Speed Sprint (High Cutoff Mock)",
+    "badge": "SBI CLERK",
+    "badgeColor": "bg-sky-100 text-sky-800 border-sky-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "quants",
+        "name": "Numerical Ability",
+        "qCount": 35,
+        "marks": 35
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 35,
+        "marks": 35
+      }
+    ]
+  },
+  {
+    "id": "ibps_rrb_po_day_based_2026",
+    "commission": "banking",
+    "type": "exam_day",
+    "title": "IBPS RRB Officer Scale-I Prelims Exam Day Mock (Composite 45 Min)",
+    "badge": "IBPS RRB PO",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 80,
+    "marks": 80,
+    "durationMin": 45,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 40,
+        "marks": 40
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 40,
+        "marks": 40
+      }
+    ]
+  },
+  {
+    "id": "sbi_po_prelims_mock1",
+    "commission": "banking",
+    "type": "full",
+    "title": "SBI PO Prelims All-India Live Mock Test 1",
+    "badge": "SBI PO PRELIMS",
+    "badgeColor": "bg-indigo-100 text-indigo-800 border-indigo-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 35,
+        "marks": 35
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 35,
+        "marks": 35
+      }
+    ]
+  },
+  {
+    "id": "sbi_po_prelims_mock2",
+    "commission": "banking",
+    "type": "full",
+    "title": "SBI PO Prelims All-India Live Mock Test 2 (Moderate-Hard)",
+    "badge": "SBI PO PRELIMS",
+    "badgeColor": "bg-indigo-100 text-indigo-800 border-indigo-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 35,
+        "marks": 35
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 35,
+        "marks": 35
+      }
+    ]
+  },
+  {
+    "id": "sbi_po_mains_mock1",
+    "commission": "banking",
+    "type": "full",
+    "title": "SBI PO Mains All India Live Benchmark Mock (Data Analysis & GA)",
+    "badge": "SBI PO MAINS",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 75,
+    "marks": 150,
+    "durationMin": 90,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "quants",
+        "name": "Data Analysis & Interpretation",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning & Computer Aptitude",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_eco",
+        "name": "General & Banking Awareness",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ibps_po_prelims_mock1",
+    "commission": "banking",
+    "type": "full",
+    "title": "IBPS PO Prelims All-India Live Mock Test 1",
+    "badge": "IBPS PO PRELIMS",
+    "badgeColor": "bg-blue-100 text-blue-800 border-blue-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 35,
+        "marks": 35
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 35,
+        "marks": 35
+      }
+    ]
+  },
+  {
+    "id": "ibps_po_prelims_mock2",
+    "commission": "banking",
+    "type": "full",
+    "title": "IBPS PO Prelims All-India Live Mock Test 2",
+    "badge": "IBPS PO PRELIMS",
+    "badgeColor": "bg-blue-100 text-blue-800 border-blue-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 35,
+        "marks": 35
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 35,
+        "marks": 35
+      }
+    ]
+  },
+  {
+    "id": "sbi_clerk_prelims_mock1",
+    "commission": "banking",
+    "type": "full",
+    "title": "SBI Clerk Prelims Benchmark Mock Test 1",
+    "badge": "SBI CLERK",
+    "badgeColor": "bg-sky-100 text-sky-800 border-sky-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "quants",
+        "name": "Numerical Ability",
+        "qCount": 35,
+        "marks": 35
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 35,
+        "marks": 35
+      }
+    ]
+  },
+  {
+    "id": "ibps_clerk_prelims_mock1",
+    "commission": "banking",
+    "type": "full",
+    "title": "IBPS Clerk Prelims Benchmark Mock Test 1",
+    "badge": "IBPS CLERK",
+    "badgeColor": "bg-sky-100 text-sky-800 border-sky-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "quants",
+        "name": "Numerical Ability",
+        "qCount": 35,
+        "marks": 35
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 35,
+        "marks": 35
+      }
+    ]
+  },
+  {
+    "id": "rbi_grade_b_phase1_mock",
+    "commission": "banking",
+    "type": "full",
+    "title": "RBI Grade B Phase-1 All India Benchmark Mock Test",
+    "badge": "RBI GRADE B",
+    "badgeColor": "bg-slate-100 text-slate-800 border-slate-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "ga_eco",
+        "name": "General & Economic Awareness",
+        "qCount": 40,
+        "marks": 40
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 15,
+        "marks": 15
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 15,
+        "marks": 15
+      }
+    ]
+  },
+  {
+    "id": "sbi_po_pyq_2025",
+    "commission": "banking",
+    "type": "pyq",
+    "title": "SBI PO Prelims Official Memory Based Solved PYQ 2025",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 35,
+        "marks": 35
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 35,
+        "marks": 35
+      }
+    ]
+  },
+  {
+    "id": "ibps_po_pyq_2025",
+    "commission": "banking",
+    "type": "pyq",
+    "title": "IBPS PO Prelims Official Memory Based Solved PYQ 2025",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 35,
+        "marks": 35
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 35,
+        "marks": 35
+      }
+    ]
+  },
+  {
+    "id": "sbi_clerk_pyq_official",
+    "commission": "banking",
+    "type": "pyq",
+    "title": "SBI Clerk Prelims Official Shift Solved PYQ Paper",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "quants",
+        "name": "Numerical Ability",
+        "qCount": 35,
+        "marks": 35
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 35,
+        "marks": 35
+      }
+    ]
+  },
+  {
+    "id": "ibps_rrb_po_pyq_official",
+    "commission": "banking",
+    "type": "pyq",
+    "title": "IBPS RRB Officer Scale-I Official Shift Solved PYQ",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 80,
+    "marks": 80,
+    "durationMin": 45,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 40,
+        "marks": 40
+      },
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 40,
+        "marks": 40
+      }
+    ]
+  },
+  {
+    "id": "rbi_grade_b_ga_pyq",
+    "commission": "banking",
+    "type": "pyq",
+    "title": "RBI Grade B Phase-1 GA & Economic Awareness Solved PYQ",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 50,
+    "marks": 50,
+    "durationMin": 45,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "ga_eco",
+        "name": "Economic & Financial Awareness",
+        "qCount": 50,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "banking_financial_mains_mock",
+    "commission": "banking",
+    "type": "sectional",
+    "title": "Banking & Financial Awareness Phase-I Mock Test (RBI & PSL)",
+    "badge": "BANKING AWARENESS",
+    "badgeColor": "bg-indigo-100 text-indigo-800 border-indigo-300",
+    "qCount": 25,
+    "marks": 50,
+    "durationMin": 20,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "ga_eco",
+        "name": "Banking & Financial Awareness",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "ibps_clerk_speed_drill",
+    "commission": "banking",
+    "type": "sectional",
+    "title": "IBPS PO / Clerk High-Speed Sectional Mock (Quants & DI)",
+    "badge": "IBPS DRILL",
+    "badgeColor": "bg-blue-100 text-blue-800 border-blue-300",
+    "qCount": 50,
+    "marks": 50,
+    "durationMin": 30,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "quants",
+        "name": "Quantitative Aptitude",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "reasoning",
+        "name": "Reasoning Ability",
+        "qCount": 25,
+        "marks": 25
+      }
+    ]
+  },
+  {
+    "id": "banking_puzzle_drill",
+    "commission": "banking",
+    "type": "sectional",
+    "title": "Banking Reasoning (Puzzles & Seating Arrangements) Speed Drill",
+    "badge": "PUZZLE SPEED DRILL",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 25,
+    "marks": 25,
+    "durationMin": 20,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "Puzzles, Box & Circular Arrangements",
+        "qCount": 25,
+        "marks": 25
+      }
+    ]
+  },
+  {
+    "id": "banking_english_drill",
+    "commission": "banking",
+    "type": "sectional",
+    "title": "Banking English (Reading Comprehension & Cloze Test) Drill",
+    "badge": "ENGLISH SPEED DRILL",
+    "badgeColor": "bg-sky-100 text-sky-800 border-sky-300",
+    "qCount": 30,
+    "marks": 30,
+    "durationMin": 20,
+    "posMarks": 1.0,
+    "negMarks": 0.25,
+    "sections": [
+      {
+        "id": "english",
+        "name": "Comprehension, Cloze Test & Error Spotting",
+        "qCount": 30,
+        "marks": 30
+      }
+    ]
+  },
+  {
+    "id": "banking_rbi_corridor_drill",
+    "commission": "banking",
+    "type": "sectional",
+    "title": "RBI Monetary Policy & Priority Sector Lending (PSL) Specialist Drill",
+    "badge": "RBI POLICY DRILL",
+    "badgeColor": "bg-indigo-100 text-indigo-800 border-indigo-300",
+    "qCount": 25,
+    "marks": 50,
+    "durationMin": 20,
+    "posMarks": 2.0,
+    "negMarks": 0.5,
+    "sections": [
+      {
+        "id": "ga_eco",
+        "name": "Repo, SDF, MSF & Priority Sector Targets",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "rrb_ntpc_day_based_2026",
+    "commission": "railways",
+    "type": "exam_day",
+    "title": "RRB NTPC CBT-1 Exam Day Based Mock (100 Qs / 90 Mins)",
+    "badge": "RRB NTPC CBT-1",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 40,
+        "marks": 40
+      },
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence & Reasoning",
+        "qCount": 30,
+        "marks": 30
+      }
+    ]
+  },
+  {
+    "id": "rrb_group_d_day_based_2026",
+    "commission": "railways",
+    "type": "exam_day",
+    "title": "RRB Group D Exam Day Live Simulator (100 Qs / 90 Mins)",
+    "badge": "RRB GROUP D",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga_sci",
+        "name": "General Science",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "ga",
+        "name": "Current Affairs & GK",
+        "qCount": 20,
+        "marks": 20
+      }
+    ]
+  },
+  {
+    "id": "rrb_alp_cbt1_day_based_2026",
+    "commission": "railways",
+    "type": "exam_day",
+    "title": "RRB ALP (Assistant Loco Pilot) CBT-1 Exam Day Mock",
+    "badge": "RRB ALP CBT-1",
+    "badgeColor": "bg-sky-100 text-sky-800 border-sky-300",
+    "qCount": 75,
+    "marks": 75,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 20,
+        "marks": 20
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "ga_sci",
+        "name": "General Science",
+        "qCount": 20,
+        "marks": 20
+      },
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 10,
+        "marks": 10
+      }
+    ]
+  },
+  {
+    "id": "rrb_ntpc_cbt2_day_based_2026",
+    "commission": "railways",
+    "type": "exam_day",
+    "title": "RRB NTPC CBT-2 Level 5/6 Exam Day Benchmark Paper",
+    "badge": "RRB NTPC CBT-2",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 40,
+        "marks": 40
+      },
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 30,
+        "marks": 30
+      }
+    ]
+  },
+  {
+    "id": "rrb_ntpc_cbt1_mock",
+    "commission": "railways",
+    "type": "full",
+    "title": "RRB NTPC CBT-1 All India Benchmark Mock Test 1",
+    "badge": "RAILWAYS RRB",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 40,
+        "marks": 40
+      },
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence & Reasoning",
+        "qCount": 30,
+        "marks": 30
+      }
+    ]
+  },
+  {
+    "id": "rrb_ntpc_cbt1_mock2",
+    "commission": "railways",
+    "type": "full",
+    "title": "RRB NTPC CBT-1 All India Benchmark Mock Test 2",
+    "badge": "RAILWAYS RRB",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 40,
+        "marks": 40
+      },
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence & Reasoning",
+        "qCount": 30,
+        "marks": 30
+      }
+    ]
+  },
+  {
+    "id": "rrb_ntpc_cbt1_mock3",
+    "commission": "railways",
+    "type": "full",
+    "title": "RRB NTPC CBT-1 All India Benchmark Mock Test 3",
+    "badge": "RAILWAYS RRB",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 40,
+        "marks": 40
+      },
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence & Reasoning",
+        "qCount": 30,
+        "marks": 30
+      }
+    ]
+  },
+  {
+    "id": "rrb_ntpc_cbt2_mock1",
+    "commission": "railways",
+    "type": "full",
+    "title": "RRB NTPC CBT-2 All India Full Length Mock Test 1",
+    "badge": "RAILWAYS RRB",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 40,
+        "marks": 40
+      },
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence & Reasoning",
+        "qCount": 30,
+        "marks": 30
+      }
+    ]
+  },
+  {
+    "id": "rrb_group_d_mock1",
+    "commission": "railways",
+    "type": "full",
+    "title": "RRB Group D All India Live Mock Test 1",
+    "badge": "RRB GROUP D",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga_sci",
+        "name": "General Science",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "ga",
+        "name": "Current Affairs & GK",
+        "qCount": 20,
+        "marks": 20
+      }
+    ]
+  },
+  {
+    "id": "rrb_group_d_mock2",
+    "commission": "railways",
+    "type": "full",
+    "title": "RRB Group D All India Live Mock Test 2",
+    "badge": "RRB GROUP D",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga_sci",
+        "name": "General Science",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "ga",
+        "name": "Current Affairs & GK",
+        "qCount": 20,
+        "marks": 20
+      }
+    ]
+  },
+  {
+    "id": "rrb_alp_cbt1_full_mock",
+    "commission": "railways",
+    "type": "full",
+    "title": "RRB ALP (Assistant Loco Pilot) CBT-1 Full Mock Test",
+    "badge": "RRB ALP CBT-1",
+    "badgeColor": "bg-sky-100 text-sky-800 border-sky-300",
+    "qCount": 75,
+    "marks": 75,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 20,
+        "marks": 20
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "ga_sci",
+        "name": "General Science",
+        "qCount": 20,
+        "marks": 20
+      },
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 10,
+        "marks": 10
+      }
+    ]
+  },
+  {
+    "id": "rrb_technician_mock",
+    "commission": "railways",
+    "type": "full",
+    "title": "RRB Technician Grade-III All India Mock Test",
+    "badge": "RRB TECHNICIAN",
+    "badgeColor": "bg-emerald-100 text-emerald-800 border-emerald-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga_sci",
+        "name": "General Science & Basic Physics",
+        "qCount": 40,
+        "marks": 40
+      },
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 30,
+        "marks": 30
+      }
+    ]
+  },
+  {
+    "id": "rrb_ntpc_pyq_shift1",
+    "commission": "railways",
+    "type": "pyq",
+    "title": "RRB NTPC CBT-1 Official Shift Solved PYQ Paper (Shift 1)",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 40,
+        "marks": 40
+      },
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 30,
+        "marks": 30
+      }
+    ]
+  },
+  {
+    "id": "rrb_ntpc_pyq_shift2",
+    "commission": "railways",
+    "type": "pyq",
+    "title": "RRB NTPC CBT-1 Official Shift Solved PYQ Paper (Shift 2)",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 40,
+        "marks": 40
+      },
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 30,
+        "marks": 30
+      }
+    ]
+  },
+  {
+    "id": "rrb_group_d_pyq_official",
+    "commission": "railways",
+    "type": "pyq",
+    "title": "RRB Group D Official Shift Solved PYQ Paper",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 90,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga_sci",
+        "name": "General Science",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "ga",
+        "name": "Current Affairs",
+        "qCount": 20,
+        "marks": 20
+      }
+    ]
+  },
+  {
+    "id": "rrb_alp_pyq_official",
+    "commission": "railways",
+    "type": "pyq",
+    "title": "RRB ALP CBT-1 Official Shift Solved PYQ Paper",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 75,
+    "marks": 75,
+    "durationMin": 60,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "quants",
+        "name": "Mathematics",
+        "qCount": 20,
+        "marks": 20
+      },
+      {
+        "id": "reasoning",
+        "name": "General Intelligence",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "ga_sci",
+        "name": "General Science",
+        "qCount": 20,
+        "marks": 20
+      },
+      {
+        "id": "ga",
+        "name": "General Awareness",
+        "qCount": 10,
+        "marks": 10
+      }
+    ]
+  },
+  {
+    "id": "rrb_ntpc_polity_pyq_mock",
+    "commission": "railways",
+    "type": "pyq",
+    "title": "RRB NTPC Indian Polity & Constitution Official PYQ Test",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 25,
+    "marks": 25,
+    "durationMin": 20,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga_polity",
+        "name": "Constitution & Local Governance",
+        "qCount": 25,
+        "marks": 25
+      }
+    ]
+  },
+  {
+    "id": "rrb_general_science_drill",
+    "commission": "railways",
+    "type": "sectional",
+    "title": "RRB General Science (Physics, Chemistry & Biology) Rapid 30-Q Drill",
+    "badge": "SCIENCE DRILL",
+    "badgeColor": "bg-emerald-100 text-emerald-800 border-emerald-300",
+    "qCount": 30,
+    "marks": 30,
+    "durationMin": 20,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga_sci",
+        "name": "Physics, Chemistry & Biology PYQs",
+        "qCount": 30,
+        "marks": 30
+      }
+    ]
+  },
+  {
+    "id": "rrb_maths_speed_drill",
+    "commission": "railways",
+    "type": "sectional",
+    "title": "RRB Mathematics (Arithmetic & Fast Calculation) Booster Drill",
+    "badge": "MATHS SPEED DRILL",
+    "badgeColor": "bg-blue-100 text-blue-800 border-blue-300",
+    "qCount": 30,
+    "marks": 30,
+    "durationMin": 25,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "quants",
+        "name": "Arithmetic & Numerical Speed Hacks",
+        "qCount": 30,
+        "marks": 30
+      }
+    ]
+  },
+  {
+    "id": "rrb_reasoning_drill",
+    "commission": "railways",
+    "type": "sectional",
+    "title": "RRB General Intelligence (Analogy, Series & Direction) Drill",
+    "badge": "REASONING DRILL",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 30,
+    "marks": 30,
+    "durationMin": 20,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "reasoning",
+        "name": "Series, Analogy & Venn Diagrams",
+        "qCount": 30,
+        "marks": 30
+      }
+    ]
+  },
+  {
+    "id": "rrb_railway_gk_drill",
+    "commission": "railways",
+    "type": "sectional",
+    "title": "Indian Railways Static GK, Zones & Tech Facts Drill",
+    "badge": "RAILWAY GK DRILL",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 25,
+    "marks": 25,
+    "durationMin": 15,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga_static",
+        "name": "Railway History, Zones & Modern Rolling Stock",
+        "qCount": 25,
+        "marks": 25
+      }
+    ]
+  },
+  {
+    "id": "rrb_ca_budget_drill",
+    "commission": "railways",
+    "type": "sectional",
+    "title": "RRB Current Affairs & Railway Union Budget Capsule Drill",
+    "badge": "BUDGET & CA DRILL",
+    "badgeColor": "bg-sky-100 text-sky-800 border-sky-300",
+    "qCount": 25,
+    "marks": 25,
+    "durationMin": 15,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga",
+        "name": "Union Budget 2026-27 & Rail Capex Outlay",
+        "qCount": 25,
+        "marks": 25
+      }
+    ]
+  },
+  {
+    "id": "upsc_cse_day_based_2026",
+    "commission": "upsc",
+    "type": "exam_day",
+    "title": "UPSC CSE Prelims 2026 GS Paper-1 Exam Day Simulation",
+    "badge": "UPSC CSE GS-1",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 120,
+    "posMarks": 2.0,
+    "negMarks": 0.66,
+    "sections": [
+      {
+        "id": "ga_polity",
+        "name": "Polity & Governance",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_eco",
+        "name": "Economy & Social Development",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_env",
+        "name": "Environment & Ecology",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_ca",
+        "name": "Science, Tech & Current Events",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_csat_day_based_2026",
+    "commission": "upsc",
+    "type": "exam_day",
+    "title": "UPSC CSE Prelims CSAT Paper-2 Exam Day Speed Simulator (80 Qs)",
+    "badge": "UPSC CSAT",
+    "badgeColor": "bg-blue-100 text-blue-800 border-blue-300",
+    "qCount": 80,
+    "marks": 200,
+    "durationMin": 120,
+    "posMarks": 2.5,
+    "negMarks": 0.83,
+    "sections": [
+      {
+        "id": "english",
+        "name": "Reading Comprehension",
+        "qCount": 30,
+        "marks": 75
+      },
+      {
+        "id": "reasoning",
+        "name": "Logical Reasoning & Analytical Ability",
+        "qCount": 25,
+        "marks": 62.5
+      },
+      {
+        "id": "quants",
+        "name": "Basic Numeracy & Data Interpretation",
+        "qCount": 25,
+        "marks": 62.5
+      }
+    ]
+  },
+  {
+    "id": "upsc_cds_day_based_2026",
+    "commission": "upsc",
+    "type": "exam_day",
+    "title": "UPSC CDS-I Examination GAT Exam Day Live Test",
+    "badge": "UPSC CDS",
+    "badgeColor": "bg-slate-100 text-slate-800 border-slate-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 120,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Language",
+        "qCount": 50,
+        "marks": 50
+      },
+      {
+        "id": "ga",
+        "name": "General Knowledge & Science",
+        "qCount": 50,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_nda_day_based_2026",
+    "commission": "upsc",
+    "type": "exam_day",
+    "title": "UPSC NDA & NA General Ability Test (GAT) Exam Day Mock",
+    "badge": "UPSC NDA",
+    "badgeColor": "bg-slate-100 text-slate-800 border-slate-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 120,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English",
+        "qCount": 50,
+        "marks": 50
+      },
+      {
+        "id": "ga_sci",
+        "name": "General Science & Physics",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "ga",
+        "name": "History, Geography & GK",
+        "qCount": 25,
+        "marks": 25
+      }
+    ]
+  },
+  {
+    "id": "upsc_cse_gs1_mock",
+    "commission": "upsc",
+    "type": "full",
+    "title": "UPSC CSE Prelims 2026 GS Paper-1 All India Mock 1",
+    "badge": "UPSC CSE GS-1",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 120,
+    "posMarks": 2.0,
+    "negMarks": 0.66,
+    "sections": [
+      {
+        "id": "ga_polity",
+        "name": "Polity & Constitution",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_eco",
+        "name": "Economy & Development",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_env",
+        "name": "Environment & Geography",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_ca",
+        "name": "Science & Current Affairs",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_cse_gs1_mock2",
+    "commission": "upsc",
+    "type": "full",
+    "title": "UPSC CSE Prelims 2026 GS Paper-1 All India Mock 2",
+    "badge": "UPSC CSE GS-1",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 120,
+    "posMarks": 2.0,
+    "negMarks": 0.66,
+    "sections": [
+      {
+        "id": "ga_polity",
+        "name": "Polity & Constitution",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_eco",
+        "name": "Economy & Development",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_env",
+        "name": "Environment & Geography",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_ca",
+        "name": "Science & Current Affairs",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_cse_gs1_mock3",
+    "commission": "upsc",
+    "type": "full",
+    "title": "UPSC CSE Prelims 2026 GS Paper-1 All India Mock 3",
+    "badge": "UPSC CSE GS-1",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 120,
+    "posMarks": 2.0,
+    "negMarks": 0.66,
+    "sections": [
+      {
+        "id": "ga_polity",
+        "name": "Polity & Constitution",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_eco",
+        "name": "Economy & Development",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_env",
+        "name": "Environment & Geography",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_ca",
+        "name": "Science & Current Affairs",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_csat_full_mock1",
+    "commission": "upsc",
+    "type": "full",
+    "title": "UPSC CSE Prelims CSAT Paper-2 All India Mock Test 1",
+    "badge": "UPSC CSAT",
+    "badgeColor": "bg-blue-100 text-blue-800 border-blue-300",
+    "qCount": 80,
+    "marks": 200,
+    "durationMin": 120,
+    "posMarks": 2.5,
+    "negMarks": 0.83,
+    "sections": [
+      {
+        "id": "english",
+        "name": "Reading Comprehension",
+        "qCount": 30,
+        "marks": 75
+      },
+      {
+        "id": "reasoning",
+        "name": "Logical Reasoning & Analytical Ability",
+        "qCount": 25,
+        "marks": 62.5
+      },
+      {
+        "id": "quants",
+        "name": "Basic Numeracy & Data Interpretation",
+        "qCount": 25,
+        "marks": 62.5
+      }
+    ]
+  },
+  {
+    "id": "upsc_cds_maths_mock",
+    "commission": "upsc",
+    "type": "full",
+    "title": "UPSC CDS Elementary Mathematics Full Length Mock Test",
+    "badge": "UPSC CDS MATHS",
+    "badgeColor": "bg-slate-100 text-slate-800 border-slate-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 120,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "quants",
+        "name": "Arithmetic, Algebra & Trigonometry",
+        "qCount": 50,
+        "marks": 50
+      },
+      {
+        "id": "quants",
+        "name": "Geometry, Mensuration & Statistics",
+        "qCount": 50,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_cds_gk_mock",
+    "commission": "upsc",
+    "type": "full",
+    "title": "UPSC CDS General Knowledge & Current Affairs Full Mock",
+    "badge": "UPSC CDS GK",
+    "badgeColor": "bg-slate-100 text-slate-800 border-slate-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 120,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "ga_sci",
+        "name": "General Science (Physics, Chem, Bio)",
+        "qCount": 40,
+        "marks": 40
+      },
+      {
+        "id": "ga_polity",
+        "name": "Indian Polity & History",
+        "qCount": 35,
+        "marks": 35
+      },
+      {
+        "id": "ga_ca",
+        "name": "Geography & Defence Affairs",
+        "qCount": 25,
+        "marks": 25
+      }
+    ]
+  },
+  {
+    "id": "upsc_nda_gat_full_mock",
+    "commission": "upsc",
+    "type": "full",
+    "title": "UPSC NDA Mathematics & GAT Full Length Mock Test",
+    "badge": "UPSC NDA",
+    "badgeColor": "bg-slate-100 text-slate-800 border-slate-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 120,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Vocabulary & Grammar",
+        "qCount": 50,
+        "marks": 50
+      },
+      {
+        "id": "ga_sci",
+        "name": "Physics & Chemistry",
+        "qCount": 30,
+        "marks": 30
+      },
+      {
+        "id": "ga",
+        "name": "History, Geography & Current Events",
+        "qCount": 20,
+        "marks": 20
+      }
+    ]
+  },
+  {
+    "id": "upsc_capf_paper1_mock",
+    "commission": "upsc",
+    "type": "full",
+    "title": "UPSC CAPF (Assistant Commandants) Paper-1 General Ability Mock",
+    "badge": "UPSC CAPF AC",
+    "badgeColor": "bg-emerald-100 text-emerald-800 border-emerald-300",
+    "qCount": 100,
+    "marks": 250,
+    "durationMin": 120,
+    "posMarks": 2.5,
+    "negMarks": 0.83,
+    "sections": [
+      {
+        "id": "ga_polity",
+        "name": "Indian Polity & Economy",
+        "qCount": 30,
+        "marks": 75
+      },
+      {
+        "id": "ga_sci",
+        "name": "General Science & Tech",
+        "qCount": 25,
+        "marks": 62.5
+      },
+      {
+        "id": "ga_ca",
+        "name": "History, Geography & Security Affairs",
+        "qCount": 25,
+        "marks": 62.5
+      },
+      {
+        "id": "quants",
+        "name": "General Mental Ability",
+        "qCount": 20,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_cse_pyq_2025",
+    "commission": "upsc",
+    "type": "pyq",
+    "title": "UPSC CSE Prelims 2025 GS-1 Official Solved Question Paper",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 120,
+    "posMarks": 2.0,
+    "negMarks": 0.66,
+    "sections": [
+      {
+        "id": "ga_polity",
+        "name": "Polity & Constitution",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_eco",
+        "name": "Economy & Development",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_env",
+        "name": "Environment & Geography",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_ca",
+        "name": "Science & Current Affairs",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_cse_pyq_2024",
+    "commission": "upsc",
+    "type": "pyq",
+    "title": "UPSC CSE Prelims 2024 GS-1 Official Solved Question Paper",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 100,
+    "marks": 200,
+    "durationMin": 120,
+    "posMarks": 2.0,
+    "negMarks": 0.66,
+    "sections": [
+      {
+        "id": "ga_polity",
+        "name": "Polity & Constitution",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_eco",
+        "name": "Economy & Development",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_env",
+        "name": "Environment & Geography",
+        "qCount": 25,
+        "marks": 50
+      },
+      {
+        "id": "ga_ca",
+        "name": "Science & Current Affairs",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_csat_pyq_2025",
+    "commission": "upsc",
+    "type": "pyq",
+    "title": "UPSC CSE Prelims 2025 CSAT Official Solved Paper with Explanations",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 80,
+    "marks": 200,
+    "durationMin": 120,
+    "posMarks": 2.5,
+    "negMarks": 0.83,
+    "sections": [
+      {
+        "id": "english",
+        "name": "Comprehension Passages",
+        "qCount": 30,
+        "marks": 75
+      },
+      {
+        "id": "reasoning",
+        "name": "Logical Reasoning & Syllogisms",
+        "qCount": 25,
+        "marks": 62.5
+      },
+      {
+        "id": "quants",
+        "name": "Quant & Permutations-Combinations",
+        "qCount": 25,
+        "marks": 62.5
+      }
+    ]
+  },
+  {
+    "id": "upsc_cds_nda_gat",
+    "commission": "upsc",
+    "type": "pyq",
+    "title": "UPSC CDS / NDA General Ability Test (GAT) Mock",
+    "badge": "DEFENCE CDS/NDA",
+    "badgeColor": "bg-slate-100 text-slate-800 border-slate-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 120,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English",
+        "qCount": 50,
+        "marks": 50
+      },
+      {
+        "id": "ga",
+        "name": "General Knowledge",
+        "qCount": 50,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_nda_pyq_official",
+    "commission": "upsc",
+    "type": "pyq",
+    "title": "UPSC NDA GAT Official Shift Solved PYQ Paper",
+    "badge": "OFFICIAL PYQ",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 100,
+    "marks": 100,
+    "durationMin": 120,
+    "posMarks": 1.0,
+    "negMarks": 0.33,
+    "sections": [
+      {
+        "id": "english",
+        "name": "English Grammar & Vocab",
+        "qCount": 50,
+        "marks": 50
+      },
+      {
+        "id": "ga_sci",
+        "name": "General Science & Physics",
+        "qCount": 25,
+        "marks": 25
+      },
+      {
+        "id": "ga",
+        "name": "Social Studies & Current Affairs",
+        "qCount": 25,
+        "marks": 25
+      }
+    ]
+  },
+  {
+    "id": "upsc_polity_constitution_drill",
+    "commission": "upsc",
+    "type": "sectional",
+    "title": "UPSC Indian Polity & Constitution (Articles 1-395 & Judgments) Drill",
+    "badge": "POLITY SPECIALIST",
+    "badgeColor": "bg-amber-100 text-amber-800 border-amber-300",
+    "qCount": 25,
+    "marks": 50,
+    "durationMin": 30,
+    "posMarks": 2.0,
+    "negMarks": 0.66,
+    "sections": [
+      {
+        "id": "ga_polity",
+        "name": "Articles 1-395, Basic Structure & Judgments",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_economy_budget_drill",
+    "commission": "upsc",
+    "type": "sectional",
+    "title": "UPSC Economy, Monetary Policy & 16th Finance Commission Drill",
+    "badge": "ECONOMY DRILL",
+    "badgeColor": "bg-indigo-100 text-indigo-800 border-indigo-300",
+    "qCount": 25,
+    "marks": 50,
+    "durationMin": 30,
+    "posMarks": 2.0,
+    "negMarks": 0.66,
+    "sections": [
+      {
+        "id": "ga_eco",
+        "name": "Inflation Targeting, Devolution & FRBM Act",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_env_biodiversity_drill",
+    "commission": "upsc",
+    "type": "sectional",
+    "title": "UPSC Environment, Ecology & IUCN Red List Species Drill",
+    "badge": "ENVIRONMENT DRILL",
+    "badgeColor": "bg-emerald-100 text-emerald-800 border-emerald-300",
+    "qCount": 25,
+    "marks": 50,
+    "durationMin": 30,
+    "posMarks": 2.0,
+    "negMarks": 0.66,
+    "sections": [
+      {
+        "id": "ga_env",
+        "name": "IUCN Species, Protected Areas & Climate Accords",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_history_culture_drill",
+    "commission": "upsc",
+    "type": "sectional",
+    "title": "UPSC Modern History & Indian Temple Architecture Drill",
+    "badge": "ART & CULTURE DRILL",
+    "badgeColor": "bg-purple-100 text-purple-800 border-purple-300",
+    "qCount": 25,
+    "marks": 50,
+    "durationMin": 30,
+    "posMarks": 2.0,
+    "negMarks": 0.66,
+    "sections": [
+      {
+        "id": "ga_arch",
+        "name": "Mauryan Art, Temple Styles & Freedom Movement",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  },
+  {
+    "id": "upsc_sci_tech_ai_drill",
+    "commission": "upsc",
+    "type": "sectional",
+    "title": "UPSC Science & Tech, AI Mission & Space Exploration Drill",
+    "badge": "SCI-TECH DRILL",
+    "badgeColor": "bg-sky-100 text-sky-800 border-sky-300",
+    "qCount": 25,
+    "marks": 50,
+    "durationMin": 30,
+    "posMarks": 2.0,
+    "negMarks": 0.66,
+    "sections": [
+      {
+        "id": "ga_ca",
+        "name": "IndiaAI, Gaganyaan, Semiconductor & DPI",
+        "qCount": 25,
+        "marks": 50
+      }
+    ]
+  }
+];
 
   // 2. MULTI-SECTION AUTHENTIC QUESTION BANK
   const QUESTION_BANK = {
@@ -1068,6 +4000,73 @@ get_header(); ?>
     ],
 
     // SECTION 2B: INDIAN ARCHITECTURE & ART (PARMAR SSC SYNTHESIS)
+    
+    // SECTION 2C: GENERAL SCIENCE (RRB NTPC, GROUP D & ALP)
+    ga_sci: [
+      {
+        q: "In an electric circuit, what is the equivalent resistance when two resistors of 6 Ω and 12 Ω are connected in parallel?",
+        options: ["4 Ω", "18 Ω", "9 Ω", "2 Ω"],
+        correct: 0,
+        explanation: "For parallel resistors: 1/R_eq = 1/R₁ + 1/R₂ = 1/6 + 1/12 = 3/12 = 1/4. Hence, R_eq = 4 Ω."
+      },
+      {
+        q: "Which plant hormone is exclusively gaseous in nature and regulates the ripening of fruits?",
+        options: ["Ethylene", "Auxin", "Gibberellin", "Abscisic Acid"],
+        correct: 0,
+        explanation: "Ethylene (C₂H₄) is the only gaseous phytohormone responsible for triggering climacteric fruit ripening and leaf abscission."
+      },
+      {
+        q: "What is the chemical name and formula of Plaster of Paris (POP)?",
+        options: ["Calcium sulphate hemihydrate (CaSO₄·½H₂O)", "Calcium sulphate dihydrate (CaSO₄·2H₂O)", "Calcium oxychloride (CaOCl₂)", "Sodium hydrogen carbonate (NaHCO₃)"],
+        correct: 0,
+        explanation: "Plaster of Paris is Calcium sulphate hemihydrate (CaSO₄·½H₂O), prepared by carefully heating Gypsum at 373 K."
+      },
+      {
+        q: "If an object is placed at the center of curvature (C) in front of a concave mirror, where is the image formed?",
+        options: ["At the center of curvature (C), real, inverted and same size", "At the principal focus (F), virtual and diminished", "Beyond C, real and enlarged", "Between C and F, real and diminished"],
+        correct: 0,
+        explanation: "When an object is placed at C in front of a concave mirror, the reflected rays converge at C, producing a real, inverted image of the exact same size."
+      },
+      {
+        q: "Which human organ is commonly termed the 'graveyard of Red Blood Cells (RBCs)'?",
+        options: ["Spleen", "Liver", "Bone Marrow", "Kidney"],
+        correct: 0,
+        explanation: "The Spleen filters worn-out and aged erythrocytes (RBCs after their ~120 day lifespan) and breaks them down, hence termed the graveyard of RBCs."
+      }
+    ],
+
+    // SECTION 2D: UPSC ENVIRONMENT & ECOLOGY
+    ga_env: [
+      {
+        q: "Which of the following Ramsar wetland sites in India is famous for floating vegetation islands known as 'Phumdis'?",
+        options: ["Loktak Lake (Manipur)", "Chilika Lake (Odisha)", "Keoladeo National Park (Rajasthan)", "Wular Lake (Jammu & Kashmir)"],
+        correct: 0,
+        explanation: "Loktak Lake in Manipur is the only floating national park in the world (Keibul Lamjao), famous for Phumdis and the endangered Sangai brow-antlered deer."
+      },
+      {
+        q: "Under India's updated Panchamrit climate commitments presented at COP26/COP28, what is the targeted non-fossil energy capacity by 2030?",
+        options: ["500 GW", "175 GW", "300 GW", "750 GW"],
+        correct: 0,
+        explanation: "India committed to achieving 500 GW of non-fossil fuel electricity generation capacity by the year 2030."
+      }
+    ],
+
+    // SECTION 2E: CENTRAL CURRENT AFFAIRS & TECH (INDIA-AI & DPI)
+    ga_ca: [
+      {
+        q: "Under the IndiaAI Mission approved by the Union Cabinet, how many graphics processing units (GPUs) are targeted to be provisioned as sovereign compute capacity?",
+        options: ["10,000 or more GPUs", "2,500 GPUs", "50,000 GPUs", "1,000 GPUs"],
+        correct: 0,
+        explanation: "The IndiaAI Mission establishes an AI compute infrastructure of 10,000+ GPUs to democratize AI compute access for Indian startups and researchers."
+      },
+      {
+        q: "Which bilateral linkage enabled real-time cross-border retail remittances between India's UPI and Singapore's payment system?",
+        options: ["UPI - PayNow Linkage", "UPI - Pix Linkage", "UPI - PromptPay Linkage", "UPI - Jaywan Linkage"],
+        correct: 0,
+        explanation: "The UPI-PayNow linkage launched between the Reserve Bank of India and Monetary Authority of Singapore enables seamless peer-to-peer cross-border remittances."
+      }
+    ],
+
     ga_arch: [
       {
         q: "The Didarganj Yakshini sculpture, discovered near Patna, is celebrated as a masterpiece of Mauryan court art. Which distinctive surface finish characterizes this sculpture?",
@@ -1387,7 +4386,46 @@ get_header(); ?>
     });
   }
 
+  
+  // ========================================================================
+  // DUAL-FILTERING CONTROLLER & MASTER VIEW SWITCHER
+  // ========================================================================
+  let currentCommissionFilter = 'all';
+  let currentTypeFilter = 'all';
+
+  function switchPortalSection(view) {
+    const testSec = document.getElementById('testsCatalogSection');
+    const resSec = document.getElementById('sovereignResourcesSection');
+    const btnTests = document.getElementById('portalBtnTests');
+    const btnRes = document.getElementById('portalBtnResources');
+
+    if (view === 'resources') {
+      if (testSec) testSec.classList.add('hidden');
+      if (resSec) resSec.classList.remove('hidden');
+      if (btnTests) {
+        btnTests.classList.remove('bg-ashoka-800', 'text-white', 'shadow');
+        btnTests.classList.add('bg-white', 'dark:bg-night-900', 'text-slate-700', 'dark:text-slate-300');
+      }
+      if (btnRes) {
+        btnRes.classList.remove('bg-white', 'dark:bg-night-900', 'text-slate-700', 'dark:text-slate-300');
+        btnRes.classList.add('bg-ashoka-800', 'text-white', 'shadow');
+      }
+    } else {
+      if (resSec) resSec.classList.add('hidden');
+      if (testSec) testSec.classList.remove('hidden');
+      if (btnRes) {
+        btnRes.classList.remove('bg-ashoka-800', 'text-white', 'shadow');
+        btnRes.classList.add('bg-white', 'dark:bg-night-900', 'text-slate-700', 'dark:text-slate-300');
+      }
+      if (btnTests) {
+        btnTests.classList.remove('bg-white', 'dark:bg-night-900', 'text-slate-700', 'dark:text-slate-300');
+        btnTests.classList.add('bg-ashoka-800', 'text-white', 'shadow');
+      }
+    }
+  }
+
   function filterCatalogByCommission(cat) {
+    currentCommissionFilter = cat;
     document.querySelectorAll('#examCategoryTabs .cat-tab').forEach(b => {
       b.classList.remove('bg-ashoka-800', 'text-white', 'font-bold');
       b.classList.add('hover:bg-slate-100', 'dark:hover:bg-night-800');
@@ -1397,10 +4435,12 @@ get_header(); ?>
       activeBtn.classList.add('bg-ashoka-800', 'text-white', 'font-bold');
       activeBtn.classList.remove('hover:bg-slate-100', 'dark:hover:bg-night-800');
     }
-    renderTestCatalog(cat, 'all');
+    renderTestCatalog(currentCommissionFilter, currentTypeFilter);
+    filterResourcesByCommission(cat);
   }
 
   function filterCatalogByType(type) {
+    currentTypeFilter = type;
     document.querySelectorAll('#testTypePills .type-pill').forEach(b => {
       b.classList.remove('bg-slate-200', 'dark:bg-night-800', 'text-slate-900', 'dark:text-white', 'font-bold');
       b.classList.add('bg-white', 'dark:bg-night-900', 'text-slate-600', 'dark:text-slate-400');
@@ -1410,8 +4450,31 @@ get_header(); ?>
       activeBtn.classList.add('bg-slate-200', 'dark:bg-night-800', 'text-slate-900', 'dark:text-white', 'font-bold');
       activeBtn.classList.remove('bg-white', 'dark:bg-night-900', 'text-slate-600', 'dark:text-slate-400');
     }
-    renderTestCatalog('all', type);
+    renderTestCatalog(currentCommissionFilter, currentTypeFilter);
   }
+
+  function filterResourcesByCommission(cat) {
+    document.querySelectorAll('#resourceCategoryTabs .res-cat-tab').forEach(b => {
+      b.classList.remove('bg-ashoka-800', 'text-white', 'font-bold');
+      b.classList.add('hover:bg-slate-100', 'dark:hover:bg-night-800');
+    });
+    const activeBtn = document.querySelector(`#resourceCategoryTabs .res-cat-tab[data-rcat="${cat}"]`);
+    if (activeBtn) {
+      activeBtn.classList.add('bg-ashoka-800', 'text-white', 'font-bold');
+      activeBtn.classList.remove('hover:bg-slate-100', 'dark:hover:bg-night-800');
+    }
+
+    const cards = document.querySelectorAll('.res-card');
+    cards.forEach(card => {
+      const commStr = card.getAttribute('data-comm') || '';
+      if (cat === 'all' || commStr.includes(cat)) {
+        card.style.display = '';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
 
   function toggleCustomWizard() {
     const wiz = document.getElementById('customMockAnchor');

@@ -576,6 +576,7 @@
 
       // 3. Switch Core Study Decks, Quiz Panels, and Current Affairs Radar Panels
       const streamPanels = {
+        all: document.getElementById('deck-stream-all'),
         upsc: document.getElementById('deck-stream-upsc'),
         ssc: document.getElementById('deck-stream-ssc'),
         banking: document.getElementById('deck-stream-banking')
@@ -591,30 +592,30 @@
         banking: document.getElementById('radar-panel-banking')
       };
 
-      const targetStream = (mode === 'all') ? 'upsc' : mode;
-
       Object.keys(streamPanels).forEach(key => {
         const el = streamPanels[key];
         if (el) {
-          if (key === targetStream) {
+          if (key === mode) {
             el.classList.remove('hidden');
-            el.classList.remove('animate-streamFadeIn');
+            el.classList.remove('animate-streamFadeIn', 'animate-streamFlash');
             void el.offsetWidth;
-            el.classList.add('animate-streamFadeIn');
+            el.classList.add('animate-streamFlash');
           } else {
             el.classList.add('hidden');
           }
         }
       });
 
+      const targetRightStream = (mode === 'all') ? 'upsc' : mode;
+
       Object.keys(quizPanels).forEach(key => {
         const el = quizPanels[key];
         if (el) {
-          if (key === targetStream) {
+          if (key === targetRightStream) {
             el.classList.remove('hidden');
-            el.classList.remove('animate-streamFadeIn');
+            el.classList.remove('animate-streamFadeIn', 'animate-streamFlash');
             void el.offsetWidth;
-            el.classList.add('animate-streamFadeIn');
+            el.classList.add('animate-streamFlash');
           } else {
             el.classList.add('hidden');
           }
@@ -624,11 +625,11 @@
       Object.keys(radarPanels).forEach(key => {
         const el = radarPanels[key];
         if (el) {
-          if (key === targetStream) {
+          if (key === targetRightStream) {
             el.classList.remove('hidden');
-            el.classList.remove('animate-streamFadeIn');
+            el.classList.remove('animate-streamFadeIn', 'animate-streamFlash');
             void el.offsetWidth;
-            el.classList.add('animate-streamFadeIn');
+            el.classList.add('animate-streamFlash');
           } else {
             el.classList.add('hidden');
           }
