@@ -3,7 +3,7 @@
  * The Hindu Club Header Template
  *
  * @package TheHinduClub
- * @version 2.0.0
+ * @version 2.1.0
  */
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?> class="light">
