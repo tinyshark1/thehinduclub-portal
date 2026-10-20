@@ -203,6 +203,19 @@ function thehinduclub_seo_redirects() {
         }
     }
 
+/**
+ * Automatically Enforce Exact Blogger 1:1 Permalinks: /%year%/%monthnum%/%postname%.html
+ * Ensures all posts natively live at their original /YYYY/MM/post-title.html URL.
+ */
+function thehinduclub_enforce_blogger_permalinks() {
+    $target = '/%year%/%monthnum%/%postname%.html';
+    if (get_option('permalink_structure') !== $target) {
+        update_option('permalink_structure', $target);
+        flush_rewrite_rules(false);
+    }
+}
+add_action('init', 'thehinduclub_enforce_blogger_permalinks', 1);
+
     // Comprehensive Legacy Blogger URL pattern: /YYYY/MM/post-title.html (handles ?m=1, uppercase, and trailing params)
     $req_path = parse_url($uri, PHP_URL_PATH) ?? '';
     if (preg_match('#^/(\d{4})/(\d{2})/([^/]+)\.html$#i', $req_path, $matches)) {
@@ -230,7 +243,21 @@ function thehinduclub_seo_redirects() {
         }
 
         if (!empty($found_posts)) {
-            wp_redirect(get_permalink($found_posts[0]->ID), 301);
+            $canonical_url = get_permalink($found_posts[0]->ID);
+            $canonical_path = parse_url($canonical_url, PHP_URL_PATH);
+            
+            // If already at the canonical .html path, DO NOT REDIRECT! Serve natively!
+            if ($req_path === $canonical_path) {
+                // If Google mobile crawler sent ?m=1, clean it cleanly to canonical
+                if (!empty($_GET['m'])) {
+                    wp_redirect($canonical_url, 301);
+                    exit;
+                }
+                return; // Native 1:1 match, stays at /YYYY/MM/post-title.html!
+            }
+            
+            // If current URL is clean or mismatch, redirect to the canonical .html URL
+            wp_redirect($canonical_url, 301);
             exit;
         }
     }
