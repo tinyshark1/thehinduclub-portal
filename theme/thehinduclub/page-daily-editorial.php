@@ -62,7 +62,7 @@ $today_short = $ist_now->format('d M Y');
     <div class="flex items-center gap-2 text-xs font-mono">
       <span class="text-slate-500 dark:text-slate-400 font-bold uppercase">Today's Edition:</span>
       <span class="bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 px-3 py-1 rounded-lg font-bold border border-amber-300/40">
-        📅 <span data-auto-date="long"><?php echo esc_html($today_long); ?></span> (National Broadsheet)
+        🗓️ <span data-auto-date="long"><?php echo esc_html($today_long); ?></span> (National Broadsheet)
       </span>
     </div>
 
@@ -397,7 +397,7 @@ $today_short = $ist_now->format('d M Y');
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-night-borderSubtle pb-2.5">
                 <div class="flex items-center gap-2">
                   <span class="bg-slate-100 dark:bg-night-800 text-slate-800 dark:text-slate-200 px-2.5 py-0.5 rounded font-mono font-bold text-xs border border-slate-200 dark:border-night-border">
-                    📅 <?php echo esc_html($arc_date); ?> (<?php echo esc_html($arc_day); ?>)
+                    🗓️ <?php echo esc_html($arc_date); ?> (<?php echo esc_html($arc_day); ?>)
                   </span>
                   <span class="px-2 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-[11px] font-mono font-bold uppercase">
                     GS Paper II & III
@@ -489,7 +489,7 @@ $today_short = $ist_now->format('d M Y');
                 <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl p-5 shadow-xs space-y-3" id="editorial-sample-<?php echo $idx; ?>">
                   <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-night-borderSubtle pb-2.5">
                     <span class="bg-slate-100 dark:bg-night-800 text-slate-800 dark:text-slate-200 px-2.5 py-0.5 rounded font-mono font-bold text-xs border border-slate-200 dark:border-night-border">
-                      📅 <?php echo esc_html($s['date']); ?> (<?php echo esc_html($s['day']); ?>)
+                      🗓️ <?php echo esc_html($s['date']); ?> (<?php echo esc_html($s['day']); ?>)
                     </span>
                     <span class="px-2 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-[11px] font-mono font-bold uppercase">
                       <?php echo esc_html($s['gs']); ?>
@@ -630,7 +630,11 @@ function printArticlePDF(elementId, title, dateStr) {
     return;
   }
 
-  const contentHtml = target.innerHTML;
+  let contentHtml = target.innerHTML;
+  // Strip any legacy '1f4c5' (JUL 17) WordPress smiley images or calendar stickers
+  contentHtml = contentHtml.replace(/<img[^>]*1f4c5[^>]*>/gi, '');
+  contentHtml = contentHtml.replace(/<img[^>]*alt=["']📅["'][^>]*>/gi, '');
+  contentHtml = contentHtml.replace(/📅/g, '🗓️');
   
   printWindow.document.open();
   printWindow.document.write(`<!DOCTYPE html>
@@ -716,6 +720,13 @@ function printArticlePDF(elementId, title, dateStr) {
       width: auto !important;
       object-fit: contain !important;
       page-break-inside: avoid;
+    }
+    img.emoji, img.wp-smiley {
+      display: inline-block !important;
+      height: 1.1em !important;
+      width: 1.1em !important;
+      max-height: 1.1em !important;
+      vertical-align: middle !important;
     }
     .print-cover-page {
       page-break-after: always;

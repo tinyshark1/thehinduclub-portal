@@ -104,14 +104,20 @@ get_header(); ?>
       <?php
       $editorial_query = new WP_Query(array(
           'posts_per_page' => 1,
-          'category_name'  => 'the-hindu-editorial-analysis,editorial-analysis,daily-current-affairs,current-affairs',
-          'post_status'    => 'publish'
+          'category_name'  => 'the-hindu-analysis,the-hindu-editorial-analysis,editorial-analysis,daily-current-affairs,current-affairs,upsc-daily-dose,for-upsc-ias-preparation',
+          'post_status'    => 'publish',
+          'orderby'        => 'date',
+          'order'          => 'DESC',
+          'post__not_in'   => array(42)
       ));
 
       if (!$editorial_query->have_posts()) {
           $editorial_query = new WP_Query(array(
               'posts_per_page' => 1,
-              'post_status'    => 'publish'
+              'post_status'    => 'publish',
+              'orderby'        => 'date',
+              'order'          => 'DESC',
+              'post__not_in'   => array(42)
           ));
       }
 
@@ -130,7 +136,7 @@ get_header(); ?>
                     echo !empty($categories) ? esc_html($categories[0]->name) : 'DAILY EDITORIAL BRIEFING';
                     ?>
                   </span>
-                  <span class="text-xs font-mono text-slate-500 dark:text-slate-400">📅 <?php echo get_the_date('d M Y'); ?></span>
+                  <span class="text-xs font-mono text-slate-500 dark:text-slate-400">🗓️ <?php echo get_the_date('d M Y'); ?></span>
                   <span class="hidden sm:inline text-xs font-mono text-slate-400">•</span>
                   <span class="hidden sm:inline text-xs font-mono text-slate-500 dark:text-slate-400">⏱️ 5 Min Read</span>
                 </div>
@@ -460,6 +466,17 @@ get_header(); ?>
       </div>
 
       <!-- 5-MINUTE DAILY CURRENT AFFAIRS RADAR -->
+      <?php
+      $latest_ca_query = new WP_Query(array(
+          'posts_per_page' => 1,
+          'category_name'  => 'daily-current-affairs,current-affairs,ca',
+          'post_status'    => 'publish',
+          'orderby'        => 'date',
+          'order'          => 'DESC',
+          'post__not_in'   => array(42)
+      ));
+      $latest_ca_url = $latest_ca_query->have_posts() ? get_permalink($latest_ca_query->posts[0]->ID) : home_url('/current-affairs/');
+      ?>
       <div class="widget-box" id="current-affairs">
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-2 mb-3">
           <h3 class="text-sm font-bold text-ashoka-800 dark:text-white flex items-center gap-1.5">
@@ -474,7 +491,7 @@ get_header(); ?>
           <div class="pt-2 first:pt-0 space-y-1">
             <span class="text-[10px] font-mono bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded font-bold">GS-III • TECH</span>
             <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-sky-700 dark:hover:text-sky-400 transition">
-              <a href="<?php echo esc_url(home_url('/daily-current-affairs-13-october-2026-for-upsc-ssc-banking-exams-thehindu-club/')); ?>">ISRO Gaganyaan: Integrated Crew Module Air-Drop Test Successfully Validated</a>
+              <a href="<?php echo esc_url($latest_ca_url); ?>">ISRO Gaganyaan: Integrated Crew Module Air-Drop Test Successfully Validated</a>
             </h4>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Terminal parachute deceleration verified at Sriharikota for crew survival envelope.</p>
           </div>
@@ -482,7 +499,7 @@ get_header(); ?>
           <div class="pt-2 space-y-1">
             <span class="text-[10px] font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded font-bold">GS-II • POLITY</span>
             <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-sky-700 dark:hover:text-sky-400 transition">
-              <a href="<?php echo esc_url(home_url('/daily-current-affairs-13-october-2026-for-upsc-ssc-banking-exams-thehindu-club/')); ?>">Supreme Court 7-Judge Bench Upholds Sub-Classification in SC/ST Quotas</a>
+              <a href="<?php echo esc_url($latest_ca_url); ?>">Supreme Court 7-Judge Bench Upholds Sub-Classification in SC/ST Quotas</a>
             </h4>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Verdict affirms States possess competence under Article 341 to identify marginalized sub-groups.</p>
           </div>
@@ -490,13 +507,13 @@ get_header(); ?>
           <div class="pt-2 space-y-1">
             <span class="text-[10px] font-mono bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded font-bold">GS-III • ECONOMY</span>
             <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-sky-700 dark:hover:text-sky-400 transition">
-              <a href="<?php echo esc_url(home_url('/daily-current-affairs-13-october-2026-for-upsc-ssc-banking-exams-thehindu-club/')); ?>">NPCI Expands Real-Time UPI Remittances to Thailand & Malaysia</a>
+              <a href="<?php echo esc_url($latest_ca_url); ?>">NPCI Expands Real-Time UPI Remittances to Thailand & Malaysia</a>
             </h4>
             <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Bilateral linkage framework bypasses legacy SWIFT correspondent banking charges.</p>
           </div>
         </div>
 
-        <a href="<?php echo esc_url(home_url('/category/current-affairs/')); ?>" class="block text-center w-full py-2 bg-slate-50 dark:bg-night-800 hover:bg-slate-100 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-bold transition mt-3">
+        <a href="<?php echo esc_url(home_url('/current-affairs/')); ?>" class="block text-center w-full py-2 bg-slate-50 dark:bg-night-800 hover:bg-slate-100 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-bold transition mt-3">
           View All Topics in Current Affairs Digest →
         </a>
       </div>

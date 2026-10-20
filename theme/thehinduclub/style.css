@@ -1,10 +1,10 @@
 /*
-Theme Name: The Hindu Club V-1.2.0
+Theme Name: The Hindu Club V-1.2.1
 Theme URI: https://thehindu.club
 Author: The Hindu Club Engineering Team
 Author URI: https://thehindu.club
 Description: High-authority, zero-confusion educational and civil services study deck theme. Engineered for Indian competitive exam aspirants (UPSC CSE, SSC CGL, Banking, State PSC). Features All India Test Series Portal (TCS iON & Adda247 pattern CBT simulator), Executive PDF Cover Page with 8 tools and 1-click links, and automated daily editorial dispatches.
-Version: 1.2.0
+Version: 1.2.1
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: thehinduclub
@@ -890,6 +890,15 @@ html.dark .entry-content div[style*="#e8f5e9"] b,
     width: auto !important;
     object-fit: contain !important;
     page-break-inside: avoid;
+  }
+
+  /* Emoji and inline icons must stay inline at font size */
+  img.emoji, img.wp-smiley {
+    display: inline-block !important;
+    height: 1.1em !important;
+    width: 1.1em !important;
+    max-height: 1.1em !important;
+    vertical-align: middle !important;
   }
 
   .print-cover-page {

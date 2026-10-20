@@ -3,7 +3,7 @@
  * The Hindu Club Theme Functions
  *
  * @package TheHinduClub
- * @version 1.1.6
+ * @version 1.2.1
  */
 
 if (!defined('ABSPATH')) {
@@ -23,6 +23,53 @@ function thehinduclub_theme_setup() {
     ));
 }
 add_action('after_setup_theme', 'thehinduclub_theme_setup');
+
+/**
+ * Disable WordPress native emoji transformation
+ * Prevents s.w.org external scripts and prevents Unicode 📅 from being turned into 
+ * the static 'JUL 17' image sticker across prints, PDFs, and modern mobile browsers.
+ */
+function thehinduclub_disable_emojis() {
+    remove_action('wp_head', 'print_emoji_detection_script', 7);
+    remove_action('admin_print_scripts', 'print_emoji_detection_script');
+    remove_action('wp_print_styles', 'print_emoji_styles');
+    remove_action('admin_print_styles', 'print_emoji_styles');
+    remove_filter('the_content_feed', 'wp_staticize_emoji');
+    remove_filter('comment_text_rss', 'wp_staticize_emoji');
+    remove_filter('wp_mail', 'wp_staticize_emoji_for_email');
+    add_filter('tiny_mce_plugins', function($plugins) {
+        if (is_array($plugins)) {
+            return array_diff($plugins, array('wpemoji'));
+        }
+        return array();
+    });
+    add_filter('wp_resource_hints', function($urls, $relation_type) {
+        if ('dns-prefetch' === $relation_type) {
+            $emoji_svg_url = apply_filters('emoji_svg_url', 'https://s.w.org/images/core/emoji/');
+            $urls = array_diff($urls, array($emoji_svg_url));
+        }
+        return $urls;
+    }, 10, 2);
+}
+add_action('init', 'thehinduclub_disable_emojis');
+
+/**
+ * Universal Sanitizer for Calendar Stickers / Legacy 17 July Graphic
+ * Removes 1f4c5 SVG images and normalizes 📅 in content and excerpts.
+ */
+function thehinduclub_sanitize_calendar_emoji($content) {
+    if (empty($content)) {
+        return $content;
+    }
+    // Remove any WordPress emoji img tags representing U+1F4C5 ("JUL 17")
+    $content = preg_replace('/<img[^>]*1f4c5[^>]*>/i', '', $content);
+    $content = preg_replace('/<img[^>]*alt=["\']📅["\'][^>]*>/iu', '', $content);
+    // Replace raw calendar emoji with neutral spiral calendar
+    $content = str_replace('📅', '🗓️', $content);
+    return $content;
+}
+add_filter('the_content', 'thehinduclub_sanitize_calendar_emoji', 20);
+add_filter('the_excerpt', 'thehinduclub_sanitize_calendar_emoji', 20);
 
 /**
  * Universal Brand Cache Invalidation & LiteSpeed Purge
@@ -59,7 +106,7 @@ function thehinduclub_enqueue_assets() {
         'thehinduclub-style',
         get_stylesheet_uri(),
         array(),
-        '1.1.6'
+        '1.2.1'
     );
 }
 add_action('wp_enqueue_scripts', 'thehinduclub_enqueue_assets');

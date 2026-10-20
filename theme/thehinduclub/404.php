@@ -59,7 +59,7 @@ get_header(); ?>
     </a>
 
     <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="p-3.5 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 hover:border-officer-green transition shadow-xs">
-      <span class="text-xl">📅</span>
+      <span class="text-xl">🎂</span>
       <h2 class="text-xs font-bold text-slate-900 dark:text-white mt-1">Age Reckoner</h2>
       <p class="text-[11px] text-slate-500 dark:text-slate-400">Official gazette cutoff reckoning</p>
     </a>

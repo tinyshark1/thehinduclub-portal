@@ -191,7 +191,7 @@ def build_post_html(raw_content, date_str):
             ✓ 4-LAYER VERIFIED AUTHENTIC • PIB & GAZETTE GROUNDED
         </div>
         <p style="font-size: 15px; margin: 0; color: #1b5e20;">
-            <strong>📅 Daily Current Affairs Digest — {date_str}</strong><br/>
+            <strong>📰 Daily Current Affairs Digest — {date_str}</strong><br/>
             <span style="font-size: 13px; color: #2e7d32;">Multi-model verified against Press Information Bureau (PIB), The Hindu National Edition & Central Ministries for UPSC GS-I–IV, SSC & Banking.</span>
         </p>
     </div>

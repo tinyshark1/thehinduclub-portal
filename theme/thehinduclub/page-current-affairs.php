@@ -57,7 +57,7 @@ get_header(); ?>
       
       <!-- View Granularity Switcher Tabs -->
       <div class="inline-flex p-1 bg-slate-100 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border text-xs font-bold gap-1" id="caViewTabs">
-        <button onclick="switchCAView('daily')" class="tab-btn-pill active" id="tab-ca-daily">📅 Daily Dispatches (Descending)</button>
+        <button onclick="switchCAView('daily')" class="tab-btn-pill active" id="tab-ca-daily">🗓️ Daily Dispatches (Descending)</button>
         <button onclick="switchCAView('weekly')" class="tab-btn-pill" id="tab-ca-weekly">🗓️ Weekly Capsules</button>
         <button onclick="switchCAView('monthly')" class="tab-btn-pill" id="tab-ca-monthly">📚 Monthly Compendiums</button>
       </div>
@@ -94,8 +94,11 @@ get_header(); ?>
     // Query published Current Affairs posts from WordPress if available
     $ca_wp_posts = new WP_Query(array(
         'posts_per_page' => 5,
-        'category_name'  => 'daily-current-affairs,current-affairs',
-        'post_status'    => 'publish'
+        'category_name'  => 'daily-current-affairs,current-affairs,ca,daily-ca',
+        'post_status'    => 'publish',
+        'orderby'        => 'date',
+        'order'          => 'DESC',
+        'post__not_in'   => array(42)
     ));
 
     if ($ca_wp_posts->have_posts()) :
@@ -122,7 +125,7 @@ get_header(); ?>
 
           <!-- Direct Date-Wise PDF Download & Quiz -->
           <div class="flex items-center gap-2 no-print">
-            <button onclick="printCAPostPDF('ca-post-<?php echo esc_attr($post_id); ?>', '<?php echo esc_js($post_title); ?>', '<?php echo esc_js($post_date); ?>')" class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition">
+            <button onclick="printCAPostPDF('ca-full-<?php echo esc_attr($post_id); ?>', '<?php echo esc_js($post_title); ?>', '<?php echo esc_js($post_date); ?>')" class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition" title="Download Complete Daily Current Affairs PDF Booklet">
               <span>📥</span>
               <span>Download PDF Digest</span>
             </button>
@@ -149,6 +152,39 @@ get_header(); ?>
           <span class="text-slate-400">By The Hindu Club Editorial Desk</span>
         </div>
 
+      </div>
+
+      <!-- Complete Current Affairs Post Content Stored for Full-Page PDF Printing -->
+      <div id="ca-full-<?php echo esc_attr($post_id); ?>" class="hidden">
+        <div style="margin-bottom: 16px; border-bottom: 2px solid #0A192F; padding-bottom: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 8.5pt; color: #046A38; font-weight: bold; text-transform: uppercase;">
+              ✓ 4-LAYER VERIFIED AUTHENTIC • PIB &amp; GAZETTE GROUNDED
+            </span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-size: 8.5pt; color: #64748b; font-weight: bold;">
+              🗓️ <?php echo esc_html($post_date); ?> (<?php echo esc_html($post_day); ?>)
+            </span>
+          </div>
+          <h1 style="font-family: 'Cinzel', Georgia, serif; font-size: 18pt; font-weight: bold; color: #0A192F; margin: 4px 0 8px 0; line-height: 1.3;">
+            <?php echo esc_html($post_title); ?>
+          </h1>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 8pt; color: #475569;">
+            Sovereign Factual Daily Digest for UPSC CSE (GS I–IV), SSC CGL, Banking &amp; State PSC
+          </div>
+        </div>
+
+        <div class="entry-content" style="line-height: 1.7; font-size: 10.5pt; color: #1e293b;">
+          <?php the_content(); ?>
+        </div>
+
+        <div style="margin-top: 24px; padding: 14px; background: #ecfdf5; border-left: 4px solid #046A38; border-radius: 6px; page-break-inside: avoid;">
+          <strong style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #046A38; display: block; margin-bottom: 4px;">
+            🖋️ The Gazetted Officer's Administrative Verdict
+          </strong>
+          <p style="font-size: 9pt; font-style: italic; color: #064e3b; margin: 0; line-height: 1.5;">
+            “Current affairs retention in civil services demands linking daily institutional decisions to core constitutional provisions, statutory bodies, and administrative governance mechanisms.”
+          </p>
+        </div>
       </div>
 
     <?php
@@ -408,7 +444,11 @@ get_header(); ?>
       return;
     }
 
-    const contentHtml = target.innerHTML;
+    let contentHtml = target.innerHTML;
+    // Strip any legacy '1f4c5' (JUL 17) WordPress smiley images or calendar stickers
+    contentHtml = contentHtml.replace(/<img[^>]*1f4c5[^>]*>/gi, '');
+    contentHtml = contentHtml.replace(/<img[^>]*alt=["']📅["'][^>]*>/gi, '');
+    contentHtml = contentHtml.replace(/📅/g, '🗓️');
 
     printWindow.document.open();
     printWindow.document.write(`<!DOCTYPE html>
@@ -477,6 +517,13 @@ get_header(); ?>
       width: auto !important;
       object-fit: contain !important;
       page-break-inside: avoid;
+    }
+    img.emoji, img.wp-smiley {
+      display: inline-block !important;
+      height: 1.1em !important;
+      width: 1.1em !important;
+      max-height: 1.1em !important;
+      vertical-align: middle !important;
     }
     .print-cover-page {
       page-break-after: always;
