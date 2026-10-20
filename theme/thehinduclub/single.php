@@ -16,6 +16,156 @@ get_header(); ?>
     <?php
     if (have_posts()) :
         while (have_posts()) : the_post(); ?>
+          <!-- EXECUTIVE PDF COVER PAGE (PRINT-ONLY: APPEARS ON PAGE 1 OF PDF DOWNLOADS) -->
+          <div class="print-only print-cover-page" style="page-break-after: always; break-after: page; min-height: 92vh; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 24px;">
+            <!-- Brand Masthead -->
+            <div style="border-bottom: 3px solid #0A192F; padding-bottom: 14px; margin-bottom: 18px;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                <div>
+                  <h1 style="font-family: 'Cinzel', Georgia, serif; font-size: 24pt; font-weight: 800; color: #0A192F; margin: 0; line-height: 1;">theHINDU.club</h1>
+                  <p style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #046A38; font-weight: bold; margin: 4px 0 0 0; text-transform: uppercase; letter-spacing: 0.08em;">
+                    Read Smart. Rank Higher. • Sovereign Civil Services Study Platform
+                  </p>
+                </div>
+                <div style="text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 8.5pt; color: #64748b;">
+                  <div>Published: <?php echo get_the_date('d M Y'); ?></div>
+                  <div>UPSC CSE • SSC CGL • BANKING • STATE PSC</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- About The Hindu Club Introduction -->
+            <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-left: 5px solid #046A38; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px;">
+              <h2 style="font-family: 'Cinzel', serif; font-size: 11pt; font-weight: bold; color: #0A192F; margin: 0 0 4px 0;">
+                About The Hindu Club
+              </h2>
+              <p style="font-size: 8.5pt; line-height: 1.45; color: #334155; margin: 0;">
+                The Hindu Club (<strong><a href="<?php echo esc_url(home_url('/')); ?>" style="color: #046A38; text-decoration: underline;">thehindu.club</a></strong>) is an independent, non-commercial educational repository engineered for serious competitive examination aspirants. We synthesize daily national broadsheet journalism into structured GS Papers I–IV editorial breakdowns, 5-minute factual current affairs dispatches, and Gazetted Officer administrative answer blueprints. All tools and mock platforms are 100% free, run offline on client-side canvas, and guarantee zero user data tracking.
+              </p>
+            </div>
+
+            <!-- The 8 Digital Aspirant Platforms Showcase (With One-Click Clickable Links) -->
+            <div style="margin-bottom: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 8px;">
+                <h3 style="font-family: 'Cinzel', serif; font-size: 10pt; font-weight: bold; color: #0A192F; margin: 0; text-transform: uppercase;">
+                  🚀 TheHindu Suite — 8 Free Aspirant Digital Utilities (Tap to Launch)
+                </h3>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; color: #046A38; font-weight: bold;">100% Client-Side • Zero Server Upload</span>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 8pt;">
+                
+                <!-- Tool 1 -->
+                <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+                  <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+                    📷 <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" style="color: #1e40af; text-decoration: underline;">Exam Photo & Signature Resizer</a>
+                  </div>
+                  <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+                    Compress to exact 20–50 KB (UPSC, SSC, Banking) offline in canvas with Date-of-Photo (DOP) stamp generator.
+                  </p>
+                  <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/photo-resizer</a>
+                </div>
+
+                <!-- Tool 2 -->
+                <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+                  <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+                    ⌨️ <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" style="color: #1e40af; text-decoration: underline;">TheHindu Typing Simulator</a>
+                  </div>
+                  <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+                    22 real exam patterns (SSC CGL DEST, CHSL, RRB, High Court) with live WPM, backspace rules & error penalty.
+                  </p>
+                  <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Simulator → thehindu.club/descriptive-typing</a>
+                </div>
+
+                <!-- Tool 3 -->
+                <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+                  <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+                    🎂 <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" style="color: #1e40af; text-decoration: underline;">Official Age & Cutoff Reckoner</a>
+                  </div>
+                  <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+                    Calculate exact age as of 01-08-2026 with statutory relaxations (OBC: 3y, SC/ST: 5y, PwBD: 10y) across 15+ commissions.
+                  </p>
+                  <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/age-calculator</a>
+                </div>
+
+                <!-- Tool 4 -->
+                <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+                  <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+                    🔝 <a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" style="color: #1e40af; text-decoration: underline;">TheHindu Score & Rank Predictor</a>
+                  </div>
+                  <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+                    Multi-shift normalizer & percentile estimator. Calculates shift difficulty coefficient and predicted Cutoff index.
+                  </p>
+                  <a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/rank-calculator</a>
+                </div>
+
+                <!-- Tool 5 -->
+                <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+                  <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+                    💻 <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" style="color: #1e40af; text-decoration: underline;">Computer CPT Exam Simulator</a>
+                  </div>
+                  <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+                    Interactive hands-on Excel spreadsheet & PowerPoint module simulator for SSC CGL Tier-2 Module-I qualifying cutoff.
+                  </p>
+                  <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/computer-proficiency</a>
+                </div>
+
+                <!-- Tool 6 -->
+                <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+                  <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+                    📊 <a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" style="color: #1e40af; text-decoration: underline;">Mock Performance & Leakage Tracker</a>
+                  </div>
+                  <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+                    Negative mark auditor that analyzes unforced errors, blind guessing penalties, and accuracy vs speed quadrants.
+                  </p>
+                  <a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/mock-analyzer</a>
+                </div>
+
+                <!-- Tool 7 -->
+                <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+                  <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+                    🛠️ <a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" style="color: #1e40af; text-decoration: underline;">Exam PC & Keyboard Diagnostics</a>
+                  </div>
+                  <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+                    Tests key switch latency, detects sticky/ghost keys, and audits TCS iON browser compatibility before test day.
+                  </p>
+                  <a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/exam-pc-tester</a>
+                </div>
+
+                <!-- Tool 8 -->
+                <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+                  <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+                    📁 <a href="<?php echo esc_url(home_url('/tools/')); ?>" style="color: #1e40af; text-decoration: underline;">All Digital Platforms Vault & PYQs</a>
+                  </div>
+                  <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+                    Central launchpad with direct links to all 8 platforms, annual commission calendars, and sovereign PDF compendiums.
+                  </p>
+                  <a href="<?php echo esc_url(home_url('/tools/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Explore Vault → thehindu.club/tools</a>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Aspirant Community Banner & Testbook Pass Promotion -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 8pt; border-top: 1.5px solid #e2e8f0; padding-top: 10px;">
+              <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 8px 10px;">
+                <div style="font-weight: bold; color: #1e40af;">✈️ Join Official Telegram Channel</div>
+                <p style="margin: 2px 0 4px 0; color: #475569; font-size: 7.5pt;">Instant PDF notifications, daily editorial summaries, and exam alerts.</p>
+                <a href="https://t.me/thehindubackups" style="color: #2563eb; font-weight: bold; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt;">t.me/thehindubackups (10,000+ Aspirants) →</a>
+              </div>
+
+              <div style="background: #fefce8; border: 1px solid #fef08a; border-radius: 6px; padding: 8px 10px;">
+                <div style="font-weight: bold; color: #854d0e;">🎯 Testbook Pass Pro (Discount Code: P39A74)</div>
+                <p style="margin: 2px 0 4px 0; color: #713f12; font-size: 7.5pt;">50,000+ TCS iON Mocks & PYQs for SSC CGL, RRB, Banking & State PSC.</p>
+                <a href="https://testbook.com/invite/P39A74" style="color: #ca8a04; font-weight: bold; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt;">testbook.com/invite/P39A74 →</a>
+              </div>
+            </div>
+
+            <div style="text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 8pt; color: #94a3b8; margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
+              Turn to Page 2 for Today's Complete Editorial Breakdown &amp; UPSC Mains Model Answer Matrix &darr;
+            </div>
+          </div>
+
           <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
             <span class="bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 px-2.5 py-1 rounded font-bold uppercase border border-amber-300 dark:border-amber-700">
               <?php 

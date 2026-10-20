@@ -19,8 +19,13 @@
 name: Daily Auto-Publish
 
 on:
-  # Run daily at 1:30 AM UTC (7:00 AM IST), 2:30 AM UTC (8:00 AM IST), and 5:30 AM UTC (11:00 AM IST)
+  # Run daily:
+  # - 1:00 AM UTC (6:30 AM IST) — What to Read in The Hindu Today
+  # - 1:30 AM UTC (7:00 AM IST) — Daily Current Affairs
+  # - 2:30 AM UTC (8:00 AM IST) — Editorial Analysis & Model Answers
+  # - 5:30 AM UTC (11:00 AM IST) — Government Job Notifications
   schedule:
+    - cron: '0 1 * * *'    # 6:30 AM IST — What to Read in The Hindu
     - cron: '30 1 * * *'   # 7:00 AM IST — Current Affairs
     - cron: '30 2 * * *'   # 8:00 AM IST — Editorial Analysis
     - cron: '30 5 * * *'   # 11:00 AM IST — Government Job Notifications
@@ -31,16 +36,18 @@ on:
       post_type:
         description: 'Which action to perform'
         required: true
-        default: 'all'
+        default: 'auto'
         type: choice
         options:
+          - auto
+          - what_to_read
+          - editorial
+          - current_affairs
+          - jobs
+          - all
           - setup_site
           - clean_and_refresh
           - fix_tools
-          - current_affairs
-          - editorial
-          - jobs
-          - all
 
 concurrency:
   group: thehinduclub-publish
@@ -110,37 +117,15 @@ jobs:
           echo "$GOOGLE_CREDENTIALS_B64" | base64 -d > credentials.json
           echo "$GOOGLE_TOKEN_B64" | base64 -d > token.pickle
 
-      - name: Determine which post to publish
+      - name: Determine Action
         id: determine
         run: |
-          # Check if this is a scheduled run or manual
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            case "${{ github.event.schedule }}" in
-              "30 1 * * *")
-                echo "post_type=current_affairs" >> $GITHUB_OUTPUT
-                ;;
-              "30 2 * * *")
-                echo "post_type=editorial" >> $GITHUB_OUTPUT
-                ;;
-              "30 5 * * *")
-                echo "post_type=jobs" >> $GITHUB_OUTPUT
-                ;;
-              *)
-                # Fallback to hour window if schedule string is unmatched
-                HOUR=$(date -u +%H)
-                if [ "$HOUR" = "01" ]; then
-                  echo "post_type=current_affairs" >> $GITHUB_OUTPUT
-                elif [ "$HOUR" = "02" ] || [ "$HOUR" = "03" ] || [ "$HOUR" = "04" ]; then
-                  echo "post_type=editorial" >> $GITHUB_OUTPUT
-                else
-                  echo "post_type=jobs" >> $GITHUB_OUTPUT
-                fi
-                ;;
-            esac
-          elif [ -n "${{ github.event.inputs.post_type }}" ]; then
+          if [ -n "${{ github.event.inputs.post_type }}" ]; then
             echo "post_type=${{ github.event.inputs.post_type }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "post_type=auto" >> $GITHUB_OUTPUT
           else
-            echo "post_type=all" >> $GITHUB_OUTPUT
+            echo "post_type=auto" >> $GITHUB_OUTPUT
           fi
 
       - name: Build and Configure Entire Website (Pages, Categories, Legal)
@@ -158,31 +143,15 @@ jobs:
         working-directory: scripts
         run: python fix_tools_live.py
 
-      - name: Publish Daily Current Affairs
-        if: steps.determine.outputs.post_type == 'current_affairs' || steps.determine.outputs.post_type == 'all'
+      - name: Execute Daily Dispatcher (What to Read, Current Affairs, Editorial, Jobs)
+        if: steps.determine.outputs.post_type != 'setup_site' && steps.determine.outputs.post_type != 'clean_and_refresh' && steps.determine.outputs.post_type != 'fix_tools'
         working-directory: scripts
-        run: python daily_poster.py
-
-      - name: Wait between posts
-        if: steps.determine.outputs.post_type == 'all'
-        run: sleep 30
-
-      - name: Publish Editorial Analysis
-        if: steps.determine.outputs.post_type == 'editorial' || steps.determine.outputs.post_type == 'all'
-        working-directory: scripts
-        run: python editorial_analyzer.py
-
-      - name: Wait between posts
-        if: steps.determine.outputs.post_type == 'all'
-        run: sleep 30
-
-      - name: Publish Government Job Notifications
-        if: steps.determine.outputs.post_type == 'jobs' || steps.determine.outputs.post_type == 'all'
-        working-directory: scripts
-        run: python job_notification_poster.py
+        run: |
+          python daily_dispatch.py --action="${{ steps.determine.outputs.post_type }}" --schedule="${{ github.event.schedule }}"
 
       - name: Share to Telegram (catch any missed posts)
         if: env.TELEGRAM_BOT_TOKEN != ''
         working-directory: scripts
         run: python telegram_sharer.py
+
 

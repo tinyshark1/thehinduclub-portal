@@ -1,10 +1,10 @@
 /*
-Theme Name: The Hindu Club V-1.1.8
+Theme Name: The Hindu Club V-1.1.9
 Theme URI: https://thehindu.club
 Author: The Hindu Club Engineering Team
 Author URI: https://thehindu.club
-Description: High-authority, zero-confusion educational and civil services study deck theme. Engineered for Indian competitive exam aspirants (UPSC CSE, SSC CGL, Banking, State PSC). Features universal automated IST date/time binding, Quick Revision Drills below all editorials, subtle professional watermarked PDF generation, native Dark/Light mode, and Mains model answer frameworks.
-Version: 1.1.8
+Description: High-authority, zero-confusion educational and civil services study deck theme. Engineered for Indian competitive exam aspirants (UPSC CSE, SSC CGL, Banking, State PSC). Features Executive PDF Cover Page with 8 tools and 1-click links, full editorial archive PDF downloads, universal automated IST time, and Quick Revision Drills.
+Version: 1.1.9
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: thehinduclub
@@ -827,17 +827,25 @@ html.dark .entry-content div[style*="#e8f5e9"] b,
   color: #34d399 !important; /* emerald-400 */
 }
 
+.print-only {
+  display: none !important;
+}
+
 /* ==========================================================================
    10. PRINT & CORE WEB VITALS OPTIMIZATIONS (WATERMARKED PDF GENERATOR)
    ========================================================================== */
 @media print {
-  /* Hide UI chrome, navigation, interactive controls */
+  /* Hide UI chrome, navigation, interactive controls, and sidebar */
   .ticker-container, .stream-filter-bar, header, footer, .tools-dock-section,
-  #quizIdentityModal, #authModal, #aspirantTelemetryRibbon, nav,
-  .no-print, button, .btn-primary-action, .pdf-hide-on-print {
+  #quizIdentityModal, #authModal, #aspirantTelemetryRibbon, nav, aside, .sidebar,
+  .no-print, button, .btn-primary-action, .pdf-hide-on-print, #progressBar {
     display: none !important;
   }
   
+  .print-only {
+    display: block !important;
+  }
+
   body {
     background: #ffffff !important;
     color: #0f172a !important;
@@ -865,19 +873,33 @@ html.dark .entry-content div[style*="#e8f5e9"] b,
     white-space: nowrap;
   }
 
-  article, .card-hero-editorial, .container-deck {
+  main, article, .card-hero-editorial, .container-deck {
     background: #ffffff !important;
     color: #0f172a !important;
     border: none !important;
     box-shadow: none !important;
     padding: 0 !important;
-    margin: 0 0 20pt 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  /* Constrain images in print so they never blow up to full page height */
+  img, svg {
+    max-height: 180px !important;
+    width: auto !important;
+    object-fit: contain !important;
     page-break-inside: avoid;
+  }
+
+  .print-cover-page {
+    page-break-after: always !important;
+    break-after: page !important;
   }
 
   a {
     color: #0f172a !important;
-    text-decoration: none !important;
+    text-decoration: underline !important;
   }
 }
 

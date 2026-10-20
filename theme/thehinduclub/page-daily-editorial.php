@@ -404,7 +404,7 @@ $today_short = $ist_now->format('d M Y');
                   </span>
                 </div>
                 <div class="flex items-center gap-2 no-print">
-                  <button onclick="printArticlePDF('editorial-archive-<?php echo esc_attr($arc_id); ?>', '<?php echo esc_js($arc_title); ?>', '<?php echo esc_js($arc_date); ?>')" class="inline-flex items-center gap-1 text-officer-green dark:text-emerald-400 font-mono text-xs font-bold hover:underline">
+                  <button onclick="printArticlePDF('editorial-full-<?php echo esc_attr($arc_id); ?>', '<?php echo esc_js($arc_title); ?>', '<?php echo esc_js($arc_date); ?>')" class="inline-flex items-center gap-1 text-officer-green dark:text-emerald-400 font-mono text-xs font-bold hover:underline">
                     <span>📥 Download PDF</span>
                   </button>
                 </div>
@@ -428,16 +428,61 @@ $today_short = $ist_now->format('d M Y');
               </div>
             </div>
 
+            <!-- Complete Post Content Stored for Full-Page PDF Printing -->
+            <div id="editorial-full-<?php echo esc_attr($arc_id); ?>" class="hidden">
+              <div style="margin-bottom: 16px; border-bottom: 2px solid #0A192F; padding-bottom: 8px;">
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #7c3aed; font-weight: bold; text-transform: uppercase;">🏛️ GS Paper II & III • Published: <?php echo esc_html($arc_date); ?> (<?php echo esc_html($arc_day); ?>)</span>
+                <h1 style="font-family: 'Cinzel', Georgia, serif; font-size: 18pt; font-weight: bold; color: #0A192F; margin: 8px 0;"><?php echo esc_html($arc_title); ?></h1>
+              </div>
+              <div class="entry-content" style="line-height: 1.7; font-size: 10.5pt; color: #1e293b;">
+                <?php the_content(); ?>
+              </div>
+              <div style="margin-top: 24px; padding: 14px; background: #ecfdf5; border-left: 4px solid #046A38; border-radius: 6px;">
+                <strong style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #046A38; display: block; margin-bottom: 4px;">🖋️ The Gazetted Officer's Administrative Verdict</strong>
+                <p style="font-size: 9pt; font-style: italic; color: #064e3b; margin: 0; line-height: 1.5;">
+                  “Administrative solutions must bridge constitutional ideals with ground realities. Policy analysis in competitive exams requires identifying the root institutional constraint, citing relevant bare acts, and proposing actionable, multi-stakeholder governance frameworks.”
+                </p>
+              </div>
+            </div>
+
           <?php
               endwhile;
               wp_reset_postdata();
           else :
               // Structured curated archive dates if database only has 1 post
               $sample_archives = array(
-                  array('date' => '19 October 2026', 'day' => 'Monday', 'title' => 'The Monetary Policy Paradox: Why Banking Liquidity Demands a Revised LCR Framework', 'gs' => 'GS III: Indian Economy'),
-                  array('date' => '18 October 2026', 'day' => 'Sunday', 'title' => 'Article 21 & Under-Trial Incarcerations: Decoding the Judicial Mandate on Speedy Bail', 'gs' => 'GS II: Judiciary & Rights'),
-                  array('date' => '17 October 2026', 'day' => 'Saturday', 'title' => 'Great Nicobar Transshipment Port: Ecological Equilibrium vs Strategic Maritime Hegemony', 'gs' => 'GS III: Environment & IR'),
-                  array('date' => '16 October 2026', 'day' => 'Friday', 'title' => 'Sub-Classification in Affirmative Action: The Constitutional Limits of State Executive Power', 'gs' => 'GS II: Social Justice')
+                  array(
+                      'date' => '19 October 2026', 
+                      'day' => 'Monday', 
+                      'title' => 'The Monetary Policy Paradox: Why Banking Liquidity Demands a Revised LCR Framework', 
+                      'gs' => 'GS III: Indian Economy',
+                      'analysis' => 'The Reserve Bank updated run-off factors for digital banking deposits and fine-tuned Standing Deposit Facility absorption corridors to support festive credit expansion. Commercial banks face friction reconciling liquidity ratios under Basel III norms with volatile retail digital outflows.',
+                      'question' => 'Examine the operational challenges faced by commercial banks in managing Liquidity Coverage Ratios (LCR) amidst rapid digitalization of retail deposits.'
+                  ),
+                  array(
+                      'date' => '18 October 2026', 
+                      'day' => 'Sunday', 
+                      'title' => 'Article 21 & Under-Trial Incarcerations: Decoding the Judicial Mandate on Speedy Bail', 
+                      'gs' => 'GS II: Judiciary & Rights',
+                      'analysis' => 'Apex Court issues binding guidelines directing trial courts to conclude bail hearings within 14 days under the Bharatiya Nagarik Suraksha Sanhita (BNSS). Prolonged pre-trial detention violates the core human dignity guaranteed under Article 21.',
+                      'question' => 'Critically assess the procedural reforms introduced by the BNSS to alleviate undertrial congestion in Indian prisons.'
+                  ),
+                  array(
+                      'date' => '17 October 2026', 
+                      'day' => 'Saturday', 
+                      'title' => 'Great Nicobar Transshipment Port: Ecological Equilibrium vs Strategic Maritime Hegemony', 
+                      'gs' => 'GS III: Environment & IR',
+                      'analysis' => 'The multi-billion dollar transshipment terminal on Great Nicobar represents a strategic counterbalance to Malacca Strait shipping choke points. However, satellite monitoring indicates sensitive nesting grounds for leatherback turtles and tribal reserve buffer zones require strict containment.',
+                      'question' => 'Analyze the geopolitical imperative of developing transshipment infrastructure in the Andaman & Nicobar archipelago against biodiversity conservation constraints.'
+                  ),
+                  array(
+                      'date' => '16 October 2026', 
+                      'day' => 'Friday', 
+                      'title' => 'Sub-Classification in Affirmative Action: The Constitutional Limits of State Executive Power', 
+                      'gs' => 'GS II: Social Justice',
+                      'analysis' => 'A landmark 7-judge Constitution Bench held that States possess legislative competence to create sub-quotas within Scheduled Castes under Articles 15(4) and 16(4), provided such policies are grounded in empirical socio-economic data demonstrating non-homogeneity.',
+                      'question' => 'Discuss the constitutional rationale of permitting sub-categorisation within reserved categories while safeguarding against political arbitrary exclusions.'
+                  )
               );
 
               foreach ($sample_archives as $idx => $s) : ?>
@@ -453,11 +498,35 @@ $today_short = $ist_now->format('d M Y');
                   <h3 class="text-base font-bold font-serif text-slate-900 dark:text-white leading-snug">
                     <?php echo esc_html($s['title']); ?>
                   </h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-sans line-clamp-2">
+                    <?php echo esc_html($s['analysis']); ?>
+                  </p>
                   <div class="pt-2 flex items-center justify-between text-xs font-mono">
-                    <button onclick="printArticlePDF('editorial-sample-<?php echo $idx; ?>', '<?php echo esc_js($s['title']); ?>', '<?php echo esc_js($s['date']); ?>')" class="inline-flex items-center gap-1 text-officer-green dark:text-emerald-400 font-bold hover:underline">
-                      <span>📥 Download PDF [thehindu.club]</span>
+                    <button onclick="printArticlePDF('editorial-sample-full-<?php echo $idx; ?>', '<?php echo esc_js($s['title']); ?>', '<?php echo esc_js($s['date']); ?>')" class="inline-flex items-center gap-1 text-officer-green dark:text-emerald-400 font-bold hover:underline">
+                      <span>📥 Download PDF</span>
                     </button>
                     <span class="text-slate-400">Full Model Answer Included</span>
+                  </div>
+                </div>
+
+                <!-- Complete Sample Editorial Document for Print -->
+                <div id="editorial-sample-full-<?php echo $idx; ?>" class="hidden">
+                  <div style="margin-bottom: 16px; border-bottom: 2px solid #0A192F; padding-bottom: 8px;">
+                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #7c3aed; font-weight: bold; text-transform: uppercase;">🏛️ <?php echo esc_html($s['gs']); ?> • <?php echo esc_html($s['date']); ?> (<?php echo esc_html($s['day']); ?>)</span>
+                    <h1 style="font-family: 'Cinzel', Georgia, serif; font-size: 18pt; font-weight: bold; color: #0A192F; margin: 8px 0;"><?php echo esc_html($s['title']); ?></h1>
+                  </div>
+                  <div class="entry-content" style="line-height: 1.7; font-size: 10.5pt; color: #1e293b;">
+                    <p><strong>Core Analysis:</strong> <?php echo esc_html($s['analysis']); ?></p>
+                    <div style="margin: 16px 0; padding: 12px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px;">
+                      <strong style="color: #92400e; font-size: 9.5pt; display: block; margin-bottom: 4px;">🎯 UPSC Mains Practice Question (15 Marks • 250 Words)</strong>
+                      <p style="font-style: italic; color: #78350f; font-size: 9.5pt; margin: 0;">“<?php echo esc_html($s['question']); ?>”</p>
+                    </div>
+                  </div>
+                  <div style="margin-top: 24px; padding: 14px; background: #ecfdf5; border-left: 4px solid #046A38; border-radius: 6px;">
+                    <strong style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #046A38; display: block; margin-bottom: 4px;">🖋️ The Gazetted Officer's Administrative Verdict</strong>
+                    <p style="font-size: 9pt; font-style: italic; color: #064e3b; margin: 0; line-height: 1.5;">
+                      “Administrative solutions must bridge constitutional ideals with ground realities. Policy analysis in competitive exams requires identifying the root institutional constraint, citing relevant bare acts, and proposing actionable, multi-stakeholder governance frameworks.”
+                    </p>
                   </div>
                 </div>
           <?php endforeach;
@@ -642,9 +711,172 @@ function printArticlePDF(elementId, title, dateStr) {
       margin: 10pt 0;
       font-style: italic;
     }
+    img, svg {
+      max-height: 180px !important;
+      width: auto !important;
+      object-fit: contain !important;
+      page-break-inside: avoid;
+    }
+    .print-cover-page {
+      page-break-after: always;
+      break-after: page;
+    }
   </style>
 </head>
 <body>
+  <!-- ========================================================================
+       PAGE 1: THE HINDU CLUB EXECUTIVE COVER & 8 DIGITAL TOOLS SHOWCASE
+       ======================================================================== -->
+  <div class="print-cover-page" style="page-break-after: always; break-after: page; min-height: 92vh; display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 24px;">
+    <!-- Brand Masthead -->
+    <div style="border-bottom: 3px solid #0A192F; padding-bottom: 14px; margin-bottom: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+          <h1 style="font-family: 'Cinzel', Georgia, serif; font-size: 24pt; font-weight: 800; color: #0A192F; margin: 0; line-height: 1;">theHINDU.club</h1>
+          <p style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #046A38; font-weight: bold; margin: 4px 0 0 0; text-transform: uppercase; letter-spacing: 0.08em;">
+            Read Smart. Rank Higher. • Sovereign Civil Services Study Platform
+          </p>
+        </div>
+        <div style="text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 8.5pt; color: #64748b;">
+          <div>Published: ${dateStr || 'Official Daily Digest'}</div>
+          <div>UPSC CSE • SSC CGL • BANKING • STATE PSC</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- About The Hindu Club Introduction -->
+    <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-left: 5px solid #046A38; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px;">
+      <h2 style="font-family: 'Cinzel', serif; font-size: 11pt; font-weight: bold; color: #0A192F; margin: 0 0 4px 0;">
+        About The Hindu Club
+      </h2>
+      <p style="font-size: 8.5pt; line-height: 1.45; color: #334155; margin: 0;">
+        The Hindu Club (<strong><a href="https://mediumturquoise-dog-510606.hostingersite.com" style="color: #046A38; text-decoration: underline;">thehindu.club</a></strong>) is an independent, non-commercial educational repository engineered for serious competitive examination aspirants. We synthesize daily national broadsheet journalism into structured GS Papers I–IV editorial breakdowns, 5-minute factual current affairs dispatches, and Gazetted Officer administrative answer blueprints. All tools and mock platforms are 100% free, run offline on client-side canvas, and guarantee zero user data tracking.
+      </p>
+    </div>
+
+    <!-- The 8 Digital Aspirant Platforms Showcase (With One-Click Clickable Links) -->
+    <div style="margin-bottom: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 4px; margin-bottom: 8px;">
+        <h3 style="font-family: 'Cinzel', serif; font-size: 10pt; font-weight: bold; color: #0A192F; margin: 0; text-transform: uppercase;">
+          🚀 TheHindu Suite — 8 Free Aspirant Digital Utilities (Tap to Launch)
+        </h3>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 7.5pt; color: #046A38; font-weight: bold;">100% Client-Side • Zero Server Upload</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 8pt;">
+        <!-- Tool 1 -->
+        <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+          <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+            📷 <a href="https://mediumturquoise-dog-510606.hostingersite.com/photo-resizer/" style="color: #1e40af; text-decoration: underline;">Exam Photo & Signature Resizer</a>
+          </div>
+          <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+            Compress to exact 20–50 KB (UPSC, SSC, Banking) offline in canvas with Date-of-Photo (DOP) stamp generator.
+          </p>
+          <a href="https://mediumturquoise-dog-510606.hostingersite.com/photo-resizer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/photo-resizer</a>
+        </div>
+
+        <!-- Tool 2 -->
+        <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+          <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+            ⌨️ <a href="https://mediumturquoise-dog-510606.hostingersite.com/descriptive-typing/" style="color: #1e40af; text-decoration: underline;">TheHindu Typing Simulator</a>
+          </div>
+          <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+            22 real exam patterns (SSC CGL DEST, CHSL, RRB, High Court) with live WPM, backspace rules & error penalty.
+          </p>
+          <a href="https://mediumturquoise-dog-510606.hostingersite.com/descriptive-typing/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Simulator → thehindu.club/descriptive-typing</a>
+        </div>
+
+        <!-- Tool 3 -->
+        <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+          <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+            🎂 <a href="https://mediumturquoise-dog-510606.hostingersite.com/age-calculator/" style="color: #1e40af; text-decoration: underline;">Official Age & Cutoff Reckoner</a>
+          </div>
+          <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+            Calculate exact age as of 01-08-2026 with statutory relaxations (OBC: 3y, SC/ST: 5y, PwBD: 10y) across 15+ commissions.
+          </p>
+          <a href="https://mediumturquoise-dog-510606.hostingersite.com/age-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/age-calculator</a>
+        </div>
+
+        <!-- Tool 4 -->
+        <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+          <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+            🔝 <a href="https://mediumturquoise-dog-510606.hostingersite.com/rank-calculator/" style="color: #1e40af; text-decoration: underline;">TheHindu Score & Rank Predictor</a>
+          </div>
+          <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+            Multi-shift normalizer & percentile estimator. Calculates shift difficulty coefficient and predicted Cutoff index.
+          </p>
+          <a href="https://mediumturquoise-dog-510606.hostingersite.com/rank-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/rank-calculator</a>
+        </div>
+
+        <!-- Tool 5 -->
+        <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+          <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+            💻 <a href="https://mediumturquoise-dog-510606.hostingersite.com/computer-proficiency/" style="color: #1e40af; text-decoration: underline;">Computer CPT Exam Simulator</a>
+          </div>
+          <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+            Interactive hands-on Excel spreadsheet & PowerPoint module simulator for SSC CGL Tier-2 Module-I qualifying cutoff.
+          </p>
+          <a href="https://mediumturquoise-dog-510606.hostingersite.com/computer-proficiency/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/computer-proficiency</a>
+        </div>
+
+        <!-- Tool 6 -->
+        <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+          <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+            📊 <a href="https://mediumturquoise-dog-510606.hostingersite.com/mock-analyzer/" style="color: #1e40af; text-decoration: underline;">Mock Performance & Leakage Tracker</a>
+          </div>
+          <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+            Negative mark auditor that analyzes unforced errors, blind guessing penalties, and accuracy vs speed quadrants.
+          </p>
+          <a href="https://mediumturquoise-dog-510606.hostingersite.com/mock-analyzer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/mock-analyzer</a>
+        </div>
+
+        <!-- Tool 7 -->
+        <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+          <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+            🛠️ <a href="https://mediumturquoise-dog-510606.hostingersite.com/exam-pc-tester/" style="color: #1e40af; text-decoration: underline;">Exam PC & Keyboard Diagnostics</a>
+          </div>
+          <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+            Tests key switch latency, detects sticky/ghost keys, and audits TCS iON browser compatibility before test day.
+          </p>
+          <a href="https://mediumturquoise-dog-510606.hostingersite.com/exam-pc-tester/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/exam-pc-tester</a>
+        </div>
+
+        <!-- Tool 8 -->
+        <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
+          <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
+            📁 <a href="https://mediumturquoise-dog-510606.hostingersite.com/tools/" style="color: #1e40af; text-decoration: underline;">All Digital Platforms Vault & PYQs</a>
+          </div>
+          <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
+            Central launchpad with direct links to all 8 platforms, annual commission calendars, and sovereign PDF compendiums.
+          </p>
+          <a href="https://mediumturquoise-dog-510606.hostingersite.com/tools/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Explore Vault → thehindu.club/tools</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aspirant Community Banner & Testbook Pass Promotion -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 8pt; border-top: 1.5px solid #e2e8f0; padding-top: 10px;">
+      <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 8px 10px;">
+        <div style="font-weight: bold; color: #1e40af;">✈️ Join Official Telegram Channel</div>
+        <p style="margin: 2px 0 4px 0; color: #475569; font-size: 7.5pt;">Instant PDF notifications, daily editorial summaries, and exam alerts.</p>
+        <a href="https://t.me/thehindubackups" style="color: #2563eb; font-weight: bold; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt;">t.me/thehindubackups (10,000+ Aspirants) →</a>
+      </div>
+
+      <div style="background: #fefce8; border: 1px solid #fef08a; border-radius: 6px; padding: 8px 10px;">
+        <div style="font-weight: bold; color: #854d0e;">🎯 Testbook Pass Pro (Discount Code: P39A74)</div>
+        <p style="margin: 2px 0 4px 0; color: #713f12; font-size: 7.5pt;">50,000+ TCS iON Mocks & PYQs for SSC CGL, RRB, Banking & State PSC.</p>
+        <a href="https://testbook.com/invite/P39A74" style="color: #ca8a04; font-weight: bold; font-family: 'JetBrains Mono', monospace; font-size: 7.5pt;">testbook.com/invite/P39A74 →</a>
+      </div>
+    </div>
+
+    <div style="text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 8pt; color: #94a3b8; margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
+      Turn to Page 2 for Today's Complete Editorial Breakdown &amp; UPSC Mains Model Answer Matrix &darr;
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       PAGE 2+: ACTUAL EDITORIAL ANALYSIS & MODEL ANSWER BLUEPRINT
+       ======================================================================== -->
   <div class="print-header">
     <div class="print-logo">theHINDU.club</div>
     <div>${dateStr || ''} • Daily Editorial Analysis</div>
