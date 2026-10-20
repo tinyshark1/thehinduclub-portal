@@ -894,15 +894,137 @@
       } catch(e) {}
     }
 
+    // ==========================================
+    // OMNISEARCH MODAL & REAL-TIME SEARCH ENGINE
+    // ==========================================
+    const THC_SEARCH_INDEX = [
+      { title: 'SSC / UPSC Photo Resizer (20–50 KB)', desc: 'Client-side offline image compressor with DOP stamp', url: '<?php echo esc_url(home_url('/photo-resizer/')); ?>', category: 'Digital Tool', icon: '📷' },
+      { title: 'Multi-Exam Descriptive & DEST Typing Simulator', desc: '22 Real exam interfaces for SSC, Banking PO & RRB', url: '<?php echo esc_url(home_url('/descriptive-typing/')); ?>', category: 'CBT Simulator', icon: '⌨️' },
+      { title: 'Exam Age & Cutoff Reckoner (2026)', desc: 'Instant eligibility calculator across UPSC, SSC & IBPS', url: '<?php echo esc_url(home_url('/age-calculator/')); ?>', category: 'Digital Tool', icon: '🗓️' },
+      { title: 'Rank & Raw-to-Normalized Score Calculator', desc: 'Normalized percentile & shift difficulty estimator', url: '<?php echo esc_url(home_url('/rank-calculator/')); ?>', category: 'Digital Tool', icon: '📊' },
+      { title: 'Computer Proficiency Test (CPT) Simulator', desc: 'Excel, PowerPoint & Word tests for SSC & Banking', url: '<?php echo esc_url(home_url('/computer-proficiency/')); ?>', category: 'Skill Test', icon: '💻' },
+      { title: 'Exam Hall PC & Hardware Tester', desc: 'Zero-latency keyboard & mouse key-event latency tester', url: '<?php echo esc_url(home_url('/exam-pc-tester/')); ?>', category: 'Digital Tool', icon: '🖥️' },
+      { title: 'Mock Test Score & Accuracy Analyzer', desc: 'Subject-wise negative marking audit & speed analytics', url: '<?php echo esc_url(home_url('/mock-analyzer/')); ?>', category: 'Analytics', icon: '📈' },
+      { title: 'UPSC Civil Services Central Hub', desc: 'GS Paper I-IV syllabus matrix & Mains model blueprints', url: '<?php echo esc_url(home_url('/upsc-exams/')); ?>', category: 'Exam Hub', icon: '🏛️' },
+      { title: 'SSC & Railways Sovereign Resource Desk', desc: 'CGL Tier-2 architecture, GS Master Vault & PYQs', url: '<?php echo esc_url(home_url('/ssc-exams/')); ?>', category: 'Exam Hub', icon: '⚡' },
+      { title: '100 Golden Rules of English Grammar Compendium', desc: 'Universal PDF for SSC CGL, CHSL, CDS & Banking PO', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_100_Golden_Rules_English_Grammar_Mastery_2026.pdf'); ?>', category: 'PDF Vault', icon: '📘' },
+      { title: 'Banking Financial Awareness & Descriptive Dossier', desc: 'RBI monetary policy, PSL targets & 20 Model Essays', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Banking_Financial_Awareness_Mains_Descriptive_Dossier_2026.pdf'); ?>', category: 'PDF Vault', icon: '🏦' },
+      { title: 'SSC General Studies Master Vault (2026)', desc: '1,200 high-yield verified questions with analytical notes', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_SSC_General_Studies_Master_Vault_2026.pdf'); ?>', category: 'PDF Vault', icon: '📑' },
+      { title: 'Solved PYQ Master Vault (10 Years)', desc: 'Official UPSC CSE & SSC solved question compendium', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_UPSC_SSC_PYQ_Vault_2026.pdf'); ?>', category: 'PDF Vault', icon: '📚' },
+      { title: '16th Finance Commission & Article 270 Analysis', desc: 'GS Paper II Centre-State fiscal devolution breakdown', url: '<?php echo esc_url(home_url('/editorial-analysis/')); ?>', category: 'Editorial', icon: '📰' },
+      { title: 'Daily Current Affairs & Prelims Radar', desc: 'High-yield 5-minute factual summaries for all exams', url: '<?php echo esc_url(home_url('/current-affairs/')); ?>', category: 'Current Affairs', icon: '⚡' }
+    ];
+
+    function openSearchModal() {
       const modal = document.getElementById('searchModal');
       if (modal) {
         modal.classList.remove('hidden');
-        document.getElementById('omniSearchInput').focus();
+        const input = document.getElementById('omniSearchInput');
+        if (input) {
+          const headerInput = document.getElementById('headerSearchInput');
+          if (headerInput && headerInput.value) {
+            input.value = headerInput.value;
+            handleOmniSearch(input.value);
+          }
+          input.focus();
+          input.select();
+        }
       }
     }
+
     function closeSearchModal() {
       const modal = document.getElementById('searchModal');
       if (modal) modal.classList.add('hidden');
+    }
+
+    let _omniDebounceTimer = null;
+    function handleOmniSearch(rawQuery) {
+      const q = (rawQuery || '').trim().toLowerCase();
+      const resultsContainer = document.getElementById('omniResults');
+      if (!resultsContainer) return;
+
+      if (!q) {
+        // Show default shortcuts
+        resultsContainer.innerHTML = `
+          <div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider px-2">Quick Shortcuts</div>
+          <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+            <div class="font-bold text-slate-900 dark:text-white">📰 16th Finance Commission & Article 270 Analysis</div>
+            <div class="text-slate-500 dark:text-slate-400">GS Paper II • Centre-State devolution breakdown</div>
+          </a>
+          <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+            <div class="font-bold text-sky-600 dark:text-sky-400">📷 SSC / UPSC Photo Resizer (20–50 KB)</div>
+            <div class="text-slate-500 dark:text-slate-400">Client-side offline image compressor with DOP stamp</div>
+          </a>
+          <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+            <div class="font-bold text-emerald-600 dark:text-emerald-400">⌨️ Multi-Exam Typing & Descriptive Simulator (22 Tests)</div>
+            <div class="text-slate-500 dark:text-slate-400">SSC DEST, Banking PO Essay & Letter, RRB NTPC 10x penalty</div>
+          </a>
+          <a href="<?php echo esc_url(home_url('/#job-radar')); ?>" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+            <div class="font-bold text-amber-600 dark:text-amber-400">💼 Government Job Radar (122,000+ Vacancies)</div>
+            <div class="text-slate-500 dark:text-slate-400">SSC CGL, RRB NTPC, IBPS PO & State PSCs</div>
+          </a>
+        `;
+        return;
+      }
+
+      // 1. Instant client-side matches
+      const matchedLocal = THC_SEARCH_INDEX.filter(item => {
+        return item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+      });
+
+      let html = '';
+      if (matchedLocal.length > 0) {
+        html += `<div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider px-2">Tools, Exam Hubs & Compendiums (${matchedLocal.length})</div>`;
+        matchedLocal.slice(0, 6).forEach(item => {
+          html += `
+            <a href="${item.url}" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+              <div class="flex items-center justify-between">
+                <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <span>${item.icon}</span>
+                  <span>${item.title}</span>
+                </div>
+                <span class="text-[10px] font-mono bg-slate-100 dark:bg-night-700 px-1.5 py-0.5 rounded text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-night-border">${item.category}</span>
+              </div>
+              <div class="text-slate-500 dark:text-slate-400 mt-0.5">${item.desc}</div>
+            </a>
+          `;
+        });
+      }
+
+      // Add direct search link for full site
+      const fullSearchUrl = '<?php echo esc_url(home_url('/?s=')); ?>' + encodeURIComponent(q);
+      html += `
+        <div class="pt-2 border-t border-slate-100 dark:border-night-border">
+          <a href="${fullSearchUrl}" class="block p-2.5 rounded-lg bg-ashoka-50 dark:bg-night-800 hover:bg-ashoka-100 dark:hover:bg-night-700 border border-ashoka-200 dark:border-sky-500/30 text-ashoka-900 dark:text-sky-400 transition text-center font-bold">
+            🔍 Search all articles and notes for "${rawQuery}" →
+          </a>
+        </div>
+      `;
+
+      resultsContainer.innerHTML = html;
+
+      // 2. Debounced asynchronous live query from WordPress REST API
+      clearTimeout(_omniDebounceTimer);
+      _omniDebounceTimer = setTimeout(() => {
+        fetch('<?php echo esc_url(home_url('/wp-json/wp/v2/posts?per_page=5&search=')); ?>' + encodeURIComponent(q))
+          .then(res => res.json())
+          .then(posts => {
+            if (Array.isArray(posts) && posts.length > 0) {
+              let articleHtml = `<div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider px-2 pt-2 border-t border-slate-100 dark:border-night-border">Articles & Daily Notes (${posts.length})</div>`;
+              posts.forEach(post => {
+                const title = post.title && post.title.rendered ? post.title.rendered : 'Untitled';
+                articleHtml += `
+                  <a href="${post.link}" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+                    <div class="font-bold text-slate-900 dark:text-white">📄 ${title}</div>
+                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">Published ${post.date ? post.date.substring(0, 10) : ''}</div>
+                  </a>
+                `;
+              });
+              resultsContainer.innerHTML = html + articleHtml;
+            }
+          })
+          .catch(() => {});
+      }, 250);
     }
 
     window.addEventListener('keydown', function(e) {

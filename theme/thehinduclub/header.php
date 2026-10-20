@@ -427,18 +427,30 @@
         </p>
       </div>
 
-      <!-- Quick Finder / Instant Omnisearch Bar -->
+      <!-- Quick Finder / Active Responsive Search Bar -->
       <div class="relative flex-1 min-w-0 max-w-xs md:max-w-sm lg:max-w-md hidden md:block">
-        <button 
-          onclick="openSearchModal()" 
-          class="w-full pl-9 pr-12 lg:pr-16 py-2 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg text-sm text-left flex items-center justify-between transition focus:outline-none focus:ring-2 focus:ring-ashoka-700 dark:focus:ring-sky-500"
-        >
-          <span class="flex items-center gap-2 min-w-0 truncate">
-            <svg class="w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <span class="text-xs text-slate-500 dark:text-slate-400 truncate">Search Article 270, Photo Resizer, SSC CGL...</span>
-          </span>
-          <kbd class="font-mono text-[10px] bg-slate-200 dark:bg-night-700 px-1.5 py-0.5 rounded text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-night-border shrink-0">⌘K</kbd>
-        </button>
+        <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="relative m-0 w-full" id="headerSearchForm">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <input 
+            type="search" 
+            name="s" 
+            id="headerSearchInput" 
+            value="<?php echo esc_attr(get_search_query()); ?>"
+            placeholder="Search Article 270, Photo Resizer, SSC CGL..." 
+            autocomplete="off"
+            class="w-full pl-9 pr-14 py-2 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 rounded-lg text-xs sm:text-sm transition focus:outline-none focus:ring-2 focus:ring-ashoka-700 dark:focus:ring-sky-500 focus:bg-white dark:focus:bg-night-900"
+          >
+          <button 
+            type="button" 
+            onclick="openSearchModal()" 
+            title="Open Omnisearch (⌘K / Ctrl+K)" 
+            class="absolute inset-y-0 right-0 pr-2 flex items-center"
+          >
+            <kbd class="font-mono text-[10px] bg-slate-200 dark:bg-night-700 px-1.5 py-0.5 rounded text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-night-border hover:bg-slate-300 dark:hover:bg-night-600 transition cursor-pointer">⌘K</kbd>
+          </button>
+        </form>
       </div>
 
       <!-- Action Items: Theme Toggle + Fast Tools + Sign In -->
