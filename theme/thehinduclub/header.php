@@ -133,8 +133,47 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', updateThemeIcons);
-    window.addEventListener('load', updateThemeIcons);
+    function updateUniversalPortalTime() {
+      try {
+        const now = new Date();
+        const istOptions = { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' };
+        const istLongOptions = { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'long', year: 'numeric' };
+        const istMonthDayOptions = { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short' };
+        const istDayOptions = { timeZone: 'Asia/Kolkata', weekday: 'long' };
+        
+        const istDateStr = new Intl.DateTimeFormat('en-IN', istOptions).format(now);
+        const istLongStr = new Intl.DateTimeFormat('en-IN', istLongOptions).format(now);
+        const istMonthDay = new Intl.DateTimeFormat('en-IN', istMonthDayOptions).format(now);
+        const istDayStr = new Intl.DateTimeFormat('en-IN', istDayOptions).format(now);
+
+        const ribbonEl = document.getElementById('liveRibbonToday');
+        if (ribbonEl) {
+          ribbonEl.innerText = 'TODAY: ' + istDateStr;
+        }
+
+        const upscTarget = new Date('2027-05-23T09:30:00+05:30');
+        const diffUpsc = Math.max(0, Math.ceil((upscTarget - now) / (1000 * 60 * 60 * 24)));
+        const upscTicker = document.getElementById('ribbonUpscTicker');
+        if (upscTicker) {
+          upscTicker.innerHTML = `⏱️ UPSC CSE Prelims 2027: <strong class="text-white">${diffUpsc} Days</strong>`;
+        }
+
+        document.querySelectorAll('[data-auto-date="today"]').forEach(el => el.innerText = istDateStr);
+        document.querySelectorAll('[data-auto-date="long"]').forEach(el => el.innerText = istLongStr);
+        document.querySelectorAll('[data-auto-date="month-day"]').forEach(el => el.innerText = istMonthDay);
+        document.querySelectorAll('[data-auto-day="long"]').forEach(el => el.innerText = `(${istDayStr})`);
+      } catch(e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateThemeIcons();
+      updateUniversalPortalTime();
+      setInterval(updateUniversalPortalTime, 60000);
+    });
+    window.addEventListener('load', () => {
+      updateThemeIcons();
+      updateUniversalPortalTime();
+    });
   </script>
 
   <!-- Typography -->
@@ -328,7 +367,11 @@
       <div class="flex items-center gap-3">
         <span class="inline-flex items-center gap-1.5 bg-officer-green text-white px-2 py-0.5 rounded text-[11px] font-bold">
           <span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span>
-          TODAY: <?php echo date('d M Y'); ?>
+          <span id="liveRibbonToday" data-auto-date="today">TODAY: <?php 
+            $tz_kolkata = new DateTimeZone('Asia/Kolkata');
+            $ist_now = new DateTime('now', $tz_kolkata);
+            echo esc_html($ist_now->format('d M Y')); 
+          ?></span>
         </span>
         <span class="hidden sm:inline text-slate-500">|</span>
         <span class="hidden sm:inline text-slate-200" id="ribbonUpscTicker">⏱️ UPSC CSE Prelims <?php echo esc_html($thc_telemetry['upsc_year']); ?>: <strong class="text-white"><?php echo esc_html($thc_telemetry['upsc_days']); ?> Days</strong></span>

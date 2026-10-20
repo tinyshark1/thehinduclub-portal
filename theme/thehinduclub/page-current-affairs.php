@@ -31,7 +31,7 @@ get_header(); ?>
             Daily, Weekly & Monthly Current Affairs Vault
           </h1>
           <p class="text-slate-300 text-sm max-w-2xl mt-1 leading-relaxed">
-            High-yield, zero-fluff factual intelligence for UPSC CSE Prelims, SSC CGL, Banking (SBI/IBPS PO), and Railways RRB. Organized in descending chronological order with watermarked, print-ready PDF digests.
+            High-yield, zero-fluff factual intelligence for UPSC CSE Prelims, SSC CGL, Banking (SBI/IBPS PO), and Railways RRB. Organized in descending chronological order with verified, print-ready PDF digests.
           </p>
         </div>
 
@@ -124,7 +124,7 @@ get_header(); ?>
           <div class="flex items-center gap-2 no-print">
             <button onclick="printCAPostPDF('ca-post-<?php echo esc_attr($post_id); ?>', '<?php echo esc_js($post_title); ?>', '<?php echo esc_js($post_date); ?>')" class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition">
               <span>📥</span>
-              <span>Download Watermarked PDF</span>
+              <span>Download PDF Digest</span>
             </button>
             <a href="<?php echo esc_url(home_url('/quiz/?date=' . urlencode($post_date))); ?>" class="inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
               <span>🎯 Take Quiz</span>
@@ -227,10 +227,10 @@ get_header(); ?>
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-night-border pb-3">
           <div class="flex items-center gap-2">
             <span class="w-3 h-3 rounded-full <?php echo $edition['is_today'] ? 'bg-emerald-500 animate-ping' : 'bg-slate-400'; ?>"></span>
-            <h2 class="font-cinzel text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
+            <h2 class="font-cinzel text-lg sm:text-xl font-bold text-slate-900 dark:text-white" <?php if ($edition['is_today']) echo 'data-auto-date="long"'; ?>>
               <?php echo esc_html($edition['date_str']); ?>
             </h2>
-            <span class="text-xs font-mono text-slate-500 dark:text-slate-400">(<?php echo esc_html($edition['day']); ?>)</span>
+            <span class="text-xs font-mono text-slate-500 dark:text-slate-400" <?php if ($edition['is_today']) echo 'data-auto-day="long"'; ?>>(<?php echo esc_html($edition['day']); ?>)</span>
             <?php if ($edition['is_today']) : ?>
               <span class="bg-emerald-100 dark:bg-emerald-950/80 text-officer-green dark:text-emerald-300 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">TODAY'S LIVE DISPATCH</span>
             <?php endif; ?>
@@ -240,7 +240,7 @@ get_header(); ?>
           <div class="flex items-center gap-2 no-print">
             <button onclick="printCAPostPDF('<?php echo esc_attr($edition['id']); ?>', 'Current Affairs: <?php echo esc_js($edition['date_str']); ?>', '<?php echo esc_js($edition['date_str']); ?>')" class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition">
               <span>📥</span>
-              <span>Download Day PDF [thehindu.club]</span>
+              <span>Download Day PDF</span>
             </button>
             <a href="<?php echo esc_url(home_url('/quiz/?date=' . urlencode($edition['date_str']))); ?>" class="inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
               <span>🎯 Take Quiz</span>
@@ -287,7 +287,7 @@ get_header(); ?>
         </p>
         <div class="pt-2">
           <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Weekly_Oct_Week3_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-officer-green hover:bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow">
-            <span>📥 Download Week 3 PDF [thehindu.club]</span>
+            <span>📥 Download Week 3 PDF</span>
           </a>
         </div>
       </div>
@@ -428,16 +428,16 @@ get_header(); ?>
       padding: 0;
     }
     body::before {
-      content: "The Hindu Club • thehindu.club";
+      content: "THE HINDU CLUB";
       position: fixed;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%) rotate(-35deg);
-      font-size: 42pt;
+      transform: translate(-50%, -50%) rotate(-32deg);
+      font-size: 52pt;
       font-weight: 800;
-      font-family: 'Cinzel', Georgia, serif;
-      color: rgba(15, 23, 42, 0.04);
-      letter-spacing: 0.15em;
+      font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+      color: rgba(100, 116, 139, 0.035);
+      letter-spacing: 0.28em;
       text-transform: uppercase;
       pointer-events: none;
       z-index: 999999;

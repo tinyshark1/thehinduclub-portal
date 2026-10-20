@@ -89,9 +89,19 @@ TELEGRAM_CHANNEL_ID = os.environ.get("TELEGRAM_CHANNEL_ID", "@thehindubackups")
 AMAZON_AFFILIATE_TAG = os.environ.get("AMAZON_AFFILIATE_TAG", "thehinduclub-21")
 TESTBOOK_AFFILIATE_URL = os.environ.get(
     "TESTBOOK_AFFILIATE_URL",
-    "https://testbook.com/?ref=thehinduclub",
+    "https://testbook.com/invite/P39A74",
 )
+TESTBOOK_COUPON_CODE = os.environ.get("TESTBOOK_COUPON_CODE", "P39A74")
 CUELINKS_ID = os.environ.get("CUELINKS_ID", "")
+
+# Official Testbook Pass Logo Data URI
+_logo_file = Path(__file__).resolve().parent.parent / "theme" / "thehinduclub" / "assets" / "img" / "testbook-pass-logo.png"
+if _logo_file.exists():
+    import base64
+    TESTBOOK_LOGO_DATA_URI = "data:image/png;base64," + base64.b64encode(_logo_file.read_bytes()).decode("utf-8")
+else:
+    TESTBOOK_LOGO_DATA_URI = "https://thehindu.club/wp-content/themes/thehinduclub/assets/img/testbook-pass-logo.png"
+
 
 # ---------------------------------------------------------------------------
 # Content Settings

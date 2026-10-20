@@ -183,6 +183,53 @@ get_header(); ?>
                 </p>
               </div>
 
+              <!-- QUICK REVISION QUIZ FOR TODAY'S EDITORIAL -->
+              <div class="my-4 p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-200/80 dark:border-night-borderSubtle pb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-base">🧠</span>
+                    <h4 class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white font-mono uppercase tracking-wide">
+                      Quick Revision Drill: Today's Editorial Concept
+                    </h4>
+                  </div>
+                  <span class="bg-emerald-100 dark:bg-emerald-950/80 text-officer-green dark:text-emerald-300 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">
+                    PRELIMS HIGH-YIELD
+                  </span>
+                </div>
+
+                <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+                  Q. Which constitutional article governs the distribution of the Union's divisible tax proceeds between the Centre and the States based on the Finance Commission's recommendations?
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono" id="editorialQuickQuiz">
+                  <button onclick="handleQuickDrill(this, true, 'Article 270 mandates the sharing of net proceeds of Union taxes with the States, excluding non-divisible cesses and surcharges under Article 271.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                    <span>A) Article 270 (Tax Devolution)</span>
+                    <span class="drill-mark hidden font-bold"></span>
+                  </button>
+                  <button onclick="handleQuickDrill(this, false, 'Article 270 mandates the sharing of net proceeds of Union taxes with the States, excluding non-divisible cesses and surcharges under Article 271.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                    <span>B) Article 265 (Taxes Authority)</span>
+                    <span class="drill-mark hidden font-bold"></span>
+                  </button>
+                  <button onclick="handleQuickDrill(this, false, 'Article 270 mandates the sharing of net proceeds of Union taxes with the States, excluding non-divisible cesses and surcharges under Article 271.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                    <span>C) Article 275 (Grants-in-Aid)</span>
+                    <span class="drill-mark hidden font-bold"></span>
+                  </button>
+                  <button onclick="handleQuickDrill(this, false, 'Article 270 mandates the sharing of net proceeds of Union taxes with the States, excluding non-divisible cesses and surcharges under Article 271.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                    <span>D) Article 280 (Commission Setup)</span>
+                    <span class="drill-mark hidden font-bold"></span>
+                  </button>
+                </div>
+
+                <div id="quickDrillExplanation" class="hidden text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border"></div>
+
+                <div class="pt-1 flex items-center justify-between text-[11px] font-mono text-slate-500">
+                  <span>Score instant Prelims marks</span>
+                  <a href="<?php echo esc_url(home_url('/quiz/')); ?>" class="text-officer-green dark:text-emerald-400 font-bold hover:underline">
+                    Take Full TCS iON Mock Exam →
+                  </a>
+                </div>
+              </div>
+
               <!-- Action CTAs -->
               <div class="hero-actions-bar">
                 <a href="<?php the_permalink(); ?>" class="btn-primary-action btn-blue inline-flex items-center justify-center gap-2 max-w-xs">
@@ -383,7 +430,11 @@ get_header(); ?>
           <span class="badge-kesar text-[11px] font-mono font-bold px-2 py-0.5 rounded uppercase">
             🎯 QUESTION OF THE DAY
           </span>
-          <span class="text-[11px] font-mono text-slate-400 dark:text-slate-500"><?php echo date('d M Y'); ?></span>
+          <span class="text-[11px] font-mono text-slate-400 dark:text-slate-500" data-auto-date="today"><?php 
+            $tz_kolkata = new DateTimeZone('Asia/Kolkata');
+            $ist_now = new DateTime('now', $tz_kolkata);
+            echo esc_html($ist_now->format('d M Y')); 
+          ?></span>
         </div>
         
         <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug mb-3">
@@ -414,7 +465,9 @@ get_header(); ?>
           <h3 class="text-sm font-bold text-ashoka-800 dark:text-white flex items-center gap-1.5">
             <span>⚡ 5-Min Current Affairs Radar</span>
           </h3>
-          <span class="text-xs font-mono text-slate-500 dark:text-slate-400"><?php echo date('d M'); ?></span>
+          <span class="text-xs font-mono text-slate-500 dark:text-slate-400" data-auto-date="month-day"><?php 
+            echo esc_html($ist_now->format('d M')); 
+          ?></span>
         </div>
 
         <div class="space-y-3 divide-y divide-slate-100 dark:divide-night-border">

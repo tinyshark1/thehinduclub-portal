@@ -67,7 +67,7 @@
       </div>
 
       <div class="border-t border-ashoka-700 dark:border-night-border pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 font-mono gap-3">
-        <p>© 2026 TheHindu.Club — All Rights Reserved.</p>
+        <p>© <?php echo esc_html(date('Y')); ?> TheHindu.Club — All Rights Reserved.</p>
         <div class="flex items-center gap-3">
           <a href="<?php echo esc_url(home_url('/about/')); ?>" class="hover:text-white transition">About</a>
           <span>•</span>
@@ -760,7 +760,40 @@
       }
     }
 
-    function openSearchModal() {
+    function handleQuickDrill(btn, isCorrect, expText) {
+      try {
+        const parent = btn.closest('#editorialQuickQuiz') || btn.closest('.quick-quiz-grid') || btn.parentElement;
+        const allBtns = parent.querySelectorAll('button');
+        allBtns.forEach(b => {
+          b.disabled = true;
+          b.classList.remove('hover:bg-slate-100', 'dark:hover:bg-night-700');
+        });
+
+        const expBox = parent.parentElement.querySelector('#quickDrillExplanation') || parent.parentElement.querySelector('.quick-drill-explanation');
+
+        if (isCorrect) {
+          btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-700');
+          const mark = btn.querySelector('.drill-mark');
+          if (mark) { mark.innerText = '✓ Correct'; mark.classList.remove('hidden'); }
+          if (expBox) {
+            expBox.className = 'text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200';
+            expBox.innerHTML = '<strong>✅ Correct Concept:</strong> ' + expText;
+            expBox.classList.remove('hidden');
+          }
+        } else {
+          btn.classList.add('bg-rose-600', 'text-white', 'border-rose-700');
+          const mark = btn.querySelector('.drill-mark');
+          if (mark) { mark.innerText = '✗ Incorrect'; mark.classList.remove('hidden'); }
+          allBtns[0].classList.add('bg-emerald-100', 'text-emerald-900', 'border-emerald-500', 'dark:bg-emerald-950/60', 'dark:text-emerald-200');
+          if (expBox) {
+            expBox.className = 'text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200';
+            expBox.innerHTML = '<strong>❌ Incorrect:</strong> Correct Answer is <strong>(A)</strong>.<br/><span class="mt-1 block text-slate-700 dark:text-slate-300">' + expText + '</span>';
+            expBox.classList.remove('hidden');
+          }
+        }
+      } catch(e) {}
+    }
+
       const modal = document.getElementById('searchModal');
       if (modal) {
         modal.classList.remove('hidden');

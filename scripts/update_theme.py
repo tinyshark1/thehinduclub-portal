@@ -150,7 +150,7 @@ def main():
             </span>
           </div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-            From Daily Headlines to the Merit List • <span class="text-kesar-600 dark:text-amber-400 font-semibold">अख़बार से अफ़सर तक</span>
+            Read Smart. Rank Higher.
           </p>
         </div>
       </div>
@@ -249,7 +249,7 @@ def main():
             <span class="badge-gazetted text-[9px] font-mono px-2 py-0.5 rounded font-bold uppercase">INDEPENDENT SUITE</span>
           </div>
           <p class="text-xs text-slate-400 mt-1">
-            Democratizing Civil Services & Competitive Exam Intelligence Across India • अख़बार से अफ़सर तक
+            Democratizing Civil Services & Competitive Exam Intelligence Across India • Read Smart. Rank Higher.
           </p>
         </div>
         <div class="text-xs font-mono text-slate-400">

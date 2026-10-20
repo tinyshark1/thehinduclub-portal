@@ -217,9 +217,8 @@ def create_masterplan_pdf(output_path: Path):
         [
             Paragraph(
                 "<b>👑 OFFICIAL BRAND SLOGAN:</b><br/>"
-                "<font size='11' color='#0369a1'><b>\"From Daily Headlines to the Merit List.\"</b></font><br/>"
-                "• <b>Sub-Tagline:</b> <i>\"Read Smart. Rank Higher.\"</i><br/>"
-                "• <b>Hindi Brand Motto:</b> <i>\"अख़बार से अफ़सर तक\" (From Newspaper to Officer)</i><br/><br/>"
+                "<font size='11' color='#0369a1'><b>\"Read Smart. Rank Higher.\"</b></font><br/>"
+                "• <b>Universal Positioning:</b> <i>Democratizing Civil Services & Competitive Exam Intelligence</i><br/><br/>"
                 "<b>👁️ VISION STATEMENT:</b><br/>"
                 "To democratize elite Civil Services and competitive exam preparation across India — ensuring that every hardworking student in every small town has free access to the highest-caliber editorial intelligence, verified career notifications, and digital preparation tools.<br/><br/>"
                 "<b>🎯 MISSION STATEMENT:</b><br/>"

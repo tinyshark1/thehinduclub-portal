@@ -38,17 +38,73 @@ from reportlab.platypus import (
 )
 from reportlab.pdfgen import canvas
 
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+
 # Ensure UTF-8 output on Windows
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 
+def get_registered_fonts():
+    """Register fonts supporting Devanagari script without rendering tofu boxes."""
+    candidate_regular = [
+        r"C:\Windows\Fonts\Nirmala.ttf",
+        r"C:\Windows\Fonts\mangal.ttf",
+        r"C:\Windows\Fonts\aparaj.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSerif.ttf",
+    ]
+    candidate_bold = [
+        r"C:\Windows\Fonts\NirmalaB.ttf",
+        r"C:\Windows\Fonts\mangalb.ttf",
+        r"C:\Windows\Fonts\aparajb.ttf",
+        "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf",
+    ]
+    reg_font = None
+    bold_font = None
+    for p in candidate_regular:
+        if Path(p).exists():
+            reg_font = p
+            break
+    for p in candidate_bold:
+        if Path(p).exists():
+            bold_font = p
+            break
+
+    font_name = "Helvetica"
+    bold_name = "Helvetica-Bold"
+
+    if reg_font:
+        try:
+            pdfmetrics.registerFont(TTFont("IndicFont", reg_font))
+            font_name = "IndicFont"
+            if bold_font:
+                pdfmetrics.registerFont(TTFont("IndicFont-Bold", bold_font))
+                bold_name = "IndicFont-Bold"
+            else:
+                bold_name = "IndicFont"
+        except Exception as e:
+            sys.stderr.write(f"Warning: font registration failed: {e}\n")
+
+    return font_name, bold_name
+
+
+FONT_NAME, BOLD_NAME = get_registered_fonts()
+
+
 class NumberedCanvas(canvas.Canvas):
-    """Two-pass canvas to dynamically compute and print total page count."""
+    """Two-pass canvas to dynamically compute and print total page count + branded watermark."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._saved_page_states = []
+        full_title = "Monthly Current Affairs & Editorial Compendium — The Hindu Club [thehindu.club]"
+        self.setTitle(full_title)
+        self.setAuthor("The Hindu Club")
+        self.setSubject("Monthly Current Affairs & Editorial Compendium [thehindu.club]")
+        self.setCreator("The Hindu Club Automated PDF Engine")
 
     def showPage(self):
         self._saved_page_states.append(dict(self.__dict__))
@@ -63,8 +119,18 @@ class NumberedCanvas(canvas.Canvas):
         super().save()
 
     def draw_page_decorations(self, page_count):
+        # Subtle, elegant, non-intrusive watermark (Harvard / Cambridge publication standard)
         self.saveState()
-        self.setFont("Helvetica", 8)
+        self.setFillColor(colors.Color(0.40, 0.45, 0.55, alpha=0.038))
+        self.translate(306, 396)
+        self.rotate(32)
+        self.setFont(BOLD_NAME, 46)
+        self.drawCentredString(0, 0, "THE HINDU CLUB")
+        self.restoreState()
+
+        # 2. Page Header & Footer
+        self.saveState()
+        self.setFont(FONT_NAME, 8)
         self.setFillColor(colors.HexColor("#64748b"))
 
         # Header (pages > 1)
@@ -93,6 +159,9 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
         rightMargin=54,
         topMargin=54,
         bottomMargin=54,
+        title="Monthly Current Affairs and Editorial Compendium — The Hindu Club [thehindu.club]",
+        author="The Hindu Club",
+        subject="Monthly Current Affairs and Editorial Compendium [thehindu.club]"
     )
 
     styles = getSampleStyleSheet()
@@ -101,7 +170,7 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
     title_style = ParagraphStyle(
         "CoverTitle",
         parent=styles["Normal"],
-        fontName="Helvetica-Bold",
+        fontName=BOLD_NAME,
         fontSize=24,
         leading=28,
         textColor=colors.HexColor("#0f172a"),
@@ -111,7 +180,7 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
     subtitle_style = ParagraphStyle(
         "CoverSubtitle",
         parent=styles["Normal"],
-        fontName="Helvetica-Bold",
+        fontName=BOLD_NAME,
         fontSize=12,
         leading=16,
         textColor=colors.HexColor("#0284c7"),
@@ -121,7 +190,7 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
     h1_style = ParagraphStyle(
         "SectionHeading",
         parent=styles["Normal"],
-        fontName="Helvetica-Bold",
+        fontName=BOLD_NAME,
         fontSize=15,
         leading=18,
         textColor=colors.HexColor("#0f172a"),
@@ -132,7 +201,7 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
     h2_style = ParagraphStyle(
         "TopicHeading",
         parent=styles["Normal"],
-        fontName="Helvetica-Bold",
+        fontName=BOLD_NAME,
         fontSize=11,
         leading=14,
         textColor=colors.HexColor("#0369a1"),
@@ -143,7 +212,7 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
     body_style = ParagraphStyle(
         "BodyDark",
         parent=styles["Normal"],
-        fontName="Helvetica",
+        fontName=FONT_NAME,
         fontSize=9,
         leading=13,
         textColor=colors.HexColor("#334155"),
@@ -161,7 +230,7 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
     callout_style = ParagraphStyle(
         "CalloutText",
         parent=styles["Normal"],
-        fontName="Helvetica",
+        fontName=FONT_NAME,
         fontSize=8.5,
         leading=12,
         textColor=colors.HexColor("#1e293b"),
@@ -176,13 +245,13 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
         [
             Paragraph(
                 f"<b>THE HINDU CLUB</b><br/>"
-                f"<font size='8' color='#e0f2fe'>MONTHLY CURRENT AFFAIRS & EDITORIAL COMPILATION</font>",
-                ParagraphStyle("HeadL", fontName="Helvetica-Bold", fontSize=13, textColor=colors.white, leading=16)
+                f"<font size='8' color='#e0f2fe'>MONTHLY CURRENT AFFAIRS & EDITORIAL COMPILATION (मासिक करेंट अफेयर्स)</font>",
+                ParagraphStyle("HeadL", fontName=BOLD_NAME, fontSize=13, textColor=colors.white, leading=16)
             ),
             Paragraph(
                 f"<b>EDITION: {month_name.upper()}</b><br/>"
-                f"<font size='8' color='#e0f2fe'>UPSC CSE • SSC CGL • BANKING • STATE PSC</font>",
-                ParagraphStyle("HeadR", fontName="Helvetica", fontSize=9, textColor=colors.white, alignment=2, leading=13)
+                f"<font size='8' color='#e0f2fe'>UPSC CSE • SSC CGL • BANKING • STATE PSC (प्रतियोगी परीक्षा)</font>",
+                ParagraphStyle("HeadR", fontName=FONT_NAME, fontSize=9, textColor=colors.white, alignment=2, leading=13)
             ),
         ]
     ]
@@ -211,18 +280,18 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
     # Table of Contents Quick Index Box
     toc_data = [
         [
-            Paragraph("<b>📚 CONTENTS AT A GLANCE</b>", ParagraphStyle("TOCHead", fontName="Helvetica-Bold", fontSize=9.5, textColor=colors.HexColor("#0f172a"))),
-            Paragraph("<b>TARGET EXAMS & UTILITY</b>", ParagraphStyle("TOCHeadR", fontName="Helvetica-Bold", fontSize=9.5, textColor=colors.HexColor("#0f172a"))),
+            Paragraph("<b>📚 CONTENTS AT A GLANCE (विषय सूची)</b>", ParagraphStyle("TOCHead", fontName=BOLD_NAME, fontSize=9.5, textColor=colors.HexColor("#0f172a"))),
+            Paragraph("<b>TARGET EXAMS & UTILITY (लक्ष्य परीक्षाएं)</b>", ParagraphStyle("TOCHeadR", fontName=BOLD_NAME, fontSize=9.5, textColor=colors.HexColor("#0f172a"))),
         ],
         [
-            Paragraph("1. Polity, Governance & Constitutional Affairs<br/>"
-                      "2. Economic Developments & Union Policy<br/>"
-                      "3. Science, Technology, Defence & Space (ISRO)<br/>"
-                      "4. Environment, Biodiversity & Climate Change", body_style),
-            Paragraph("5. International Relations & Bilateral Summits<br/>"
-                      "6. The Hindu Editorial In-Depth Focus<br/>"
-                      "7. 15 High-Yield Prelims Practice MCQs<br/>"
-                      "8. Free Aspirant Tools Suite & Portal Access", body_style),
+            Paragraph("1. Polity, Governance & Constitution (राजव्यवस्था एवं संविधान)<br/>"
+                      "2. Economic Developments & Union Policy (आर्थिक नीतियां)<br/>"
+                      "3. Science, Technology & Space / ISRO (विज्ञान एवं प्रौद्योगिकी)<br/>"
+                      "4. Environment & Biodiversity (पर्यावरण एवं जैव विविधता)", body_style),
+            Paragraph("5. International Relations & Summits (अंतरराष्ट्रीय संबंध)<br/>"
+                      "6. The Hindu Editorial In-Depth Focus (संपादकीय विश्लेषण)<br/>"
+                      "7. 15 High-Yield Prelims MCQs (अभ्यास प्रश्नोत्तरी)<br/>"
+                      "8. Free Aspirant Tools & PYQ Vault (सॉल्व्ड प्रश्न बैंक)", body_style),
         ]
     ]
     toc_table = Table(toc_data, colWidths=[250, 254])
@@ -238,25 +307,25 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
     # =========================================================================
     # SECTION 1: POLITY & GOVERNANCE
     # =========================================================================
-    story.append(Paragraph("1. Polity, Governance & Constitutional Affairs", h1_style))
+    story.append(Paragraph("1. Polity, Governance & Constitutional Affairs (राजव्यवस्था एवं संविधान)", h1_style))
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#0284c7"), spaceBefore=2, spaceAfter=8))
 
-    story.append(Paragraph("A. Electoral Reforms & Simultaneous Elections Framework", h2_style))
+    story.append(Paragraph("A. Electoral Reforms & Simultaneous Elections (एक राष्ट्र, एक चुनाव)", h2_style))
     story.append(Paragraph(
-        "• <b>Key Development:</b> High-level committee recommendations regarding 'One Nation, One Election' "
-        "emphasized phased constitutional amendments across Article 83 (Duration of Houses of Parliament) and "
-        "Article 172 (Duration of State Legislatures).<br/>"
-        "• <b>Constitutional Safeguards:</b> Requires ratification by not less than one-half of state legislatures "
+        "• <b>Key Development (प्रमुख घटनाक्रम):</b> High-level committee recommendations regarding 'One Nation, One Election' "
+        "(एक देश, एक चुनाव) emphasized phased constitutional amendments across Article 83 (संसद के सदनों की अवधि) and "
+        "Article 172 (राज्य विधानसभाओं की अवधि).<br/>"
+        "• <b>Constitutional Safeguards (संवैधानिक सुरक्षा):</b> Requires ratification by not less than one-half of state legislatures "
         "under Article 368(2) for changes impacting federal balance and local governance bodies.<br/>"
-        "• <b>Exam Takeaway:</b> Focus on Law Commission reports (170th & 255th Reports) and logistics of the Election Commission of India.",
+        "• <b>Exam Takeaway:</b> Focus on Law Commission reports (170th & 255th Reports) and logistics of the Election Commission of India (भारतीय चुनाव आयोग).",
         bullet_style
     ))
 
-    story.append(Paragraph("B. Sub-Categorisation of Scheduled Castes (Supreme Court Ruling)", h2_style))
+    story.append(Paragraph("B. Sub-Categorisation of Scheduled Castes (अनुसूचित जातियों का उप-वर्गीकरण)", h2_style))
     story.append(Paragraph(
-        "• <b>Seven-Judge Constitution Bench Verdict:</b> The Supreme Court affirmed that States possess constitutional "
+        "• <b>Seven-Judge Constitution Bench Verdict (संविधान पीठ का ऐतिहासिक निर्णय):</b> The Supreme Court affirmed that States possess constitutional "
         "authority to create sub-classifications within SC/ST categories for reservations, under Articles 15(4) and 16(4).<br/>"
-        "• <b>Key Criteria:</b> Sub-classification must be backed by quantifiable empirical data proving inadequate representation, "
+        "• <b>Key Criteria (मुख्य मानदंड):</b> Sub-classification must be backed by quantifiable empirical data proving inadequate representation, "
         "and cannot result in 100% reservation for any sub-group.<br/>"
         "• <b>Overruled Precedent:</b> Clarified and revised the earlier 2004 <i>E.V. Chinnaiah</i> precedent.",
         bullet_style
@@ -408,7 +477,7 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
     for q_text, options, explanation in mcqs:
         mcq_data = [
             [Paragraph(q_text, body_style)],
-            [Paragraph(options, ParagraphStyle("Opts", parent=body_style, fontName="Helvetica-Bold", textColor=colors.HexColor("#1e293b")))],
+            [Paragraph(options, ParagraphStyle("Opts", parent=body_style, fontName=BOLD_NAME, textColor=colors.HexColor("#1e293b")))],
             [Paragraph(f"<font color='#059669'>{explanation}</font>", ParagraphStyle("Exp", parent=body_style, fontSize=8.5, textColor=colors.HexColor("#059669")))],
         ]
         mcq_table = Table(mcq_data, colWidths=[504])
@@ -429,12 +498,13 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
     promo_data = [
         [
             Paragraph(
-                "<b>🚀 PREPARE SMARTER WITH THEHINDU.CLUB FREE TOOLS & RESOURCES</b><br/>"
-                "• <b>Exam Photo & Signature Resizer:</b> 100% offline, exact 20-50 KB compressor (<a href='https://www.thehindu.club/p/tools.html'>thehindu.club/p/tools.html</a>)<br/>"
-                "• <b>Age Eligibility Calculator:</b> Calculate exact age with OBC, SC/ST, and PwBD relaxations<br/>"
-                "• <b>SSC Typing Test Simulator:</b> Practice real 15-minute DEST passages with key depression counters<br/>"
+                "<b>🚀 PREPARE SMARTER WITH THEHINDU.CLUB FREE TOOLS & RESOURCES (निशुल्क डिजिटल प्लेटफॉर्म्स)</b><br/>"
+                "• <b>Exam Photo & Signature Resizer (फोटो रिसाइज़र):</b> 100% offline, exact 20-50 KB compressor (<a href='https://mediumturquoise-dog-510606.hostingersite.com/photo-resizer/'>thehindu.club/photo-resizer</a>)<br/>"
+                "• <b>Official Age Cutoff Reckoner (आयु कैलकुलेटर):</b> Calculate exact cutoff age with OBC, SC/ST, and PwBD relaxations<br/>"
+                "• <b>TheHindu Typing Simulator (टंकण परीक्षा):</b> Practice 22 real exam patterns with key depression counters<br/>"
+                "• <b>Testbook Pass Pro (टेस्टबुक पास प्रो):</b> Exclusive discount with referral link <a href='https://testbook.com/invite/P39A74'><b>testbook.com/invite/P39A74</b></a> (Code: <b>P39A74</b>)<br/>"
                 "• <b>Telegram Community:</b> Daily updates, instant job notifications & free PDFs at <b>@thehindubackups</b>",
-                ParagraphStyle("Promo", parent=styles["Normal"], fontName="Helvetica", fontSize=8.5, leading=13, textColor=colors.white)
+                ParagraphStyle("Promo", parent=styles["Normal"], fontName=FONT_NAME, fontSize=8.5, leading=13, textColor=colors.white)
             )
         ]
     ]

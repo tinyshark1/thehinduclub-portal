@@ -1,10 +1,10 @@
 /*
-Theme Name: The Hindu Club V-1.1.7
+Theme Name: The Hindu Club V-1.1.8
 Theme URI: https://thehindu.club
 Author: The Hindu Club Engineering Team
 Author URI: https://thehindu.club
-Description: High-authority, zero-confusion educational and civil services study deck theme. Engineered for Indian competitive exam aspirants (UPSC CSE, SSC CGL, Banking, State PSC). Features native Dark/Light mode, pure pre-compiled CSS, interactive tool embeds, and Mains model answer frameworks.
-Version: 1.1.7
+Description: High-authority, zero-confusion educational and civil services study deck theme. Engineered for Indian competitive exam aspirants (UPSC CSE, SSC CGL, Banking, State PSC). Features universal automated IST date/time binding, Quick Revision Drills below all editorials, subtle professional watermarked PDF generation, native Dark/Light mode, and Mains model answer frameworks.
+Version: 1.1.8
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: thehinduclub
@@ -847,18 +847,18 @@ html.dark .entry-content div[style*="#e8f5e9"] b,
     margin: 0 !important;
   }
 
-  /* Non-intrusive, elegant brand watermark for PDF export */
+  /* Subtle, elegant, non-intrusive brand watermark for PDF export */
   body::before {
-    content: "The Hindu Club • thehindu.club";
+    content: "THE HINDU CLUB";
     position: fixed;
     top: 50%;
     left: 50%;
-    transform: translate(-50%, -50%) rotate(-35deg);
-    font-size: 46pt;
+    transform: translate(-50%, -50%) rotate(-32deg);
+    font-size: 52pt;
     font-weight: 800;
     font-family: 'Cinzel', Georgia, serif;
-    color: rgba(15, 23, 42, 0.04) !important;
-    letter-spacing: 0.15em;
+    color: rgba(100, 116, 139, 0.035) !important;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
     pointer-events: none;
     z-index: 999999;

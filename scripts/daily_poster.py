@@ -19,6 +19,7 @@ import google.generativeai as genai
 from config import (
     DEFAULT_LABELS,
     TESTBOOK_AFFILIATE_URL,
+    TESTBOOK_LOGO_DATA_URI,
     AMAZON_AFFILIATE_TAG,
     BOOK_AFFILIATE_LINKS,
 )
@@ -103,20 +104,40 @@ IMPORTANT: Do NOT include any fake or made-up news. Focus on general topics that
 def inject_affiliate_links(html_content):
     """Insert affiliate links into the content intelligently."""
 
-    # Add Testbook banner after first H2
+    # Add High-Converting Graphic Testbook Pass Pro Banner after first H2
     testbook_banner = f"""
-    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                border-radius: 10px; padding: 20px; margin: 20px 0; text-align: center;">
-        <p style="color: #fff; font-size: 18px; font-weight: bold; margin: 0 0 10px;">
-            📚 Ace Your Exams with India's #1 Test Series
+    <div style="background: linear-gradient(135deg, #312e81 0%, #4338ca 50%, #3730a3 100%);
+                border-radius: 16px; padding: 24px; margin: 24px 0; border: 1px solid rgba(165, 180, 252, 0.3);
+                box-shadow: 0 10px 25px -5px rgba(49, 46, 129, 0.3); text-align: left; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+            <div style="background: #ffffff; padding: 4px 10px; border-radius: 8px; display: inline-flex; align-items: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <img src="{TESTBOOK_LOGO_DATA_URI}" alt="Testbook Pass" style="height: 22px; width: auto; display: block;" />
+            </div>
+            <div style="display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
+                        color: #fde047; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 20px;
+                        letter-spacing: 0.5px; text-transform: uppercase;">
+                ⚡ OFFICIAL PARTNER • EXTRA 10% OFF
+            </div>
+        </div>
+        <h3 style="color: #ffffff; font-size: 20px; font-weight: 800; margin: 0 0 8px; line-height: 1.3;">
+            🎯 Practice 50,000+ Mock Tests & PYQs on Testbook
+        </h3>
+        <p style="color: #e0e7ff; font-size: 13px; margin: 0 0 16px; line-height: 1.5;">
+            Official TCS iON pattern test series with All India Ranks, percentiles and verified solutions for SSC CGL, CHSL, RRB NTPC, SBI/IBPS PO & UPSC CSE Prelims.
         </p>
-        <a href="{TESTBOOK_AFFILIATE_URL}"
-           target="_blank" rel="nofollow sponsored"
-           style="display: inline-block; background: #fff; color: #667eea;
-                  font-weight: bold; padding: 12px 30px; border-radius: 25px;
-                  text-decoration: none; font-size: 16px;">
-            Start Free Trial on Testbook →
-        </a>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 14px;">
+            <div style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 6px 14px; text-align: center;">
+                <span style="display: block; font-size: 9px; color: #c7d2fe; text-transform: uppercase; font-family: monospace;">Use Coupon Code:</span>
+                <span style="font-size: 15px; font-weight: 800; color: #fde047; font-family: monospace; letter-spacing: 1px;">P39A74</span>
+            </div>
+            <a href="{TESTBOOK_AFFILIATE_URL}"
+               target="_blank" rel="nofollow sponsored"
+               style="display: inline-block; background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #0f172a;
+                      font-weight: 800; padding: 10px 22px; border-radius: 10px;
+                      text-decoration: none; font-size: 13px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);">
+                Claim Pass Pro Offer with Code P39A74 →
+            </a>
+        </div>
     </div>
     """
 
@@ -165,8 +186,8 @@ def build_post_html(raw_content, date_str):
     """Wrap the AI-generated content with intro, 4-layer verification badge, disclaimer, and CTAs."""
 
     intro = f"""
-    <div style="background: #e8f5e9; border-left: 4px solid #2e7d32; padding: 15px; margin: 0 0 25px; border-radius: 4px;">
-        <div style="display: inline-block; background: #2e7d32; color: #fff; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 3px; margin-bottom: 8px; font-family: monospace;">
+    <div class="thc-callout-digest" style="background: #e8f5e9; border-left: 4px solid #2e7d32; padding: 15px; margin: 0 0 25px; border-radius: 6px;">
+        <div style="display: inline-block; background: #2e7d32; color: #ffffff; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 4px; margin-bottom: 8px; font-family: monospace;">
             ✓ 4-LAYER VERIFIED AUTHENTIC • PIB & GAZETTE GROUNDED
         </div>
         <p style="font-size: 15px; margin: 0; color: #1b5e20;">

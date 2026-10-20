@@ -32,7 +32,7 @@ get_header(); ?>
             Official Government Recruitment Radar [25,000+ Active]
           </h1>
           <p class="text-slate-300 text-sm max-w-2xl mt-1 leading-relaxed">
-            Direct calendar synchronization with UPSC, SSC, Banking (IBPS/SBI), and Railway Recruitment Boards. Track deadlines in descending closing order with watermarked official notification PDFs.
+            Direct calendar synchronization with UPSC, SSC, Banking (IBPS/SBI), and Railway Recruitment Boards. Track deadlines in descending closing order with verified official notification digests.
           </p>
         </div>
 

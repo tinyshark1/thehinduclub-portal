@@ -53,6 +53,49 @@ get_header(); ?>
             </p>
           </div>
 
+          <!-- QUICK REVISION DRILL: EDITORIAL CONCEPTUAL RECALL -->
+          <div class="my-6 bg-gradient-to-br from-slate-50 to-slate-100 dark:from-night-850 dark:to-night-800 border-2 border-emerald-500/40 rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-night-border pb-2">
+              <span class="text-xs font-bold font-mono text-slate-800 dark:text-slate-200 uppercase flex items-center gap-1.5">
+                <span>🧠</span> Quick Revision Drill: Editorial Concept Check
+              </span>
+              <span class="text-[10px] font-mono text-officer-green dark:text-emerald-400 font-bold">HIGH-YIELD RECALL</span>
+            </div>
+            <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">
+              Q. In competitive examination answers, which constitutional principle harmonizes fiscal devolution with state autonomy under Article 280?
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
+              <button onclick="handleQuickDrill(this, true, 'Cooperative Federalism balances equitable revenue redistribution under Article 280 while preserving state fiscal capacity and policy autonomy.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(B) Cooperative Federalism</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, false, 'Cooperative Federalism balances equitable revenue redistribution under Article 280 while preserving state fiscal capacity and policy autonomy.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(A) Unitary Centralization</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, false, 'Cooperative Federalism balances equitable revenue redistribution under Article 280 while preserving state fiscal capacity and policy autonomy.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(C) Financial Emergency (Art 360)</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, false, 'Cooperative Federalism balances equitable revenue redistribution under Article 280 while preserving state fiscal capacity and policy autonomy.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(D) Judicial Review (Art 32)</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+            </div>
+            <div class="quick-drill-explanation hidden text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border"></div>
+          </div>
+
+          <!-- EDITORIAL ACTION STRIP (PRINT & TELEGRAM) -->
+          <div class="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-night-border text-xs no-print">
+            <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-officer-green hover:bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold font-mono transition shadow-sm">
+              <span>📄</span>
+              <span>Download Editorial PDF</span>
+            </button>
+            <a href="https://t.me/thehindubackups" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sky-600 dark:text-sky-400 font-bold hover:underline">
+              <span>✈️ Discuss on Telegram Community &rarr;</span>
+            </a>
+          </div>
+
         <?php endwhile;
     endif; ?>
   </article>

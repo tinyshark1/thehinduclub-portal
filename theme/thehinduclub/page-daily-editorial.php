@@ -1,13 +1,19 @@
 <?php
 /**
  * Template Name: Daily Editorial Analysis Portal
- * Description: Dedicated portal for daily The Hindu editorial synthesis, syllabus mapping (GS I-IV), historical date-wise archives, and watermarked PDF downloads.
+ * Description: Dedicated portal for daily The Hindu editorial synthesis, syllabus mapping (GS I-IV), historical date-wise archives, quick revision quizzes, and professional printable PDF digests.
  *
  * @package TheHinduClub
- * @version 1.1.7
+ * @version 1.1.8
  */
 
-get_header(); ?>
+get_header(); 
+
+$tz_kolkata = new DateTimeZone('Asia/Kolkata');
+$ist_now = new DateTime('now', $tz_kolkata);
+$today_long = $ist_now->format('d F Y');
+$today_short = $ist_now->format('d M Y');
+?>
 
 <main class="container-deck flex-1 py-8 space-y-8">
 
@@ -50,13 +56,13 @@ get_header(); ?>
   </section>
 
   <!-- ========================================================================
-       2. EDITORIAL DATE SELECTOR & CADENCE BAR
+       2. EDITORIAL DATE SELECTOR & CADENCE BAR (100% AUTOMATED IST TIME)
        ======================================================================== -->
   <div class="flex flex-wrap items-center justify-between gap-4 p-3.5 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl shadow-xs">
     <div class="flex items-center gap-2 text-xs font-mono">
       <span class="text-slate-500 dark:text-slate-400 font-bold uppercase">Today's Edition:</span>
       <span class="bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 px-3 py-1 rounded-lg font-bold border border-amber-300/40">
-        📅 <?php echo date('d F Y'); ?> (National Broadsheet)
+        📅 <span data-auto-date="long"><?php echo esc_html($today_long); ?></span> (National Broadsheet)
       </span>
     </div>
 
@@ -65,7 +71,7 @@ get_header(); ?>
       <span class="text-xs font-bold text-officer-green dark:text-emerald-400 font-mono bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800">
         ⚡ 08:00 AM IST Morning Delivery
       </span>
-      <button onclick="printCurrentEditorial('main-lead-editorial')" class="no-print inline-flex items-center gap-1.5 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-night-border px-3 py-1 rounded-lg text-xs font-mono font-bold transition" title="Print or save as watermarked PDF">
+      <button onclick="printCurrentEditorial('main-lead-editorial')" class="no-print inline-flex items-center gap-1.5 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-night-border px-3 py-1 rounded-lg text-xs font-mono font-bold transition" title="Print or save as PDF">
         <span>🖨️ Print / Save PDF</span>
       </button>
     </div>
@@ -163,12 +169,91 @@ get_header(); ?>
             </div>
           </div>
 
-          <!-- Action Strip with Watermarked PDF Download -->
+          <!-- ================================================================
+               QUICK REVISION QUIZ BELOW THIS EDITORIAL
+               ================================================================ -->
+          <div class="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-night-850 dark:to-night-800 border-2 border-emerald-500/40 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 not-prose">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-night-border pb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-sm">🧠</span>
+                <div>
+                  <h3 class="font-cinzel text-base font-bold text-slate-900 dark:text-white">Quick Revision Quiz: Editorial Concept Drill</h3>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Verify your retention from today's analysis before proceeding</p>
+                </div>
+              </div>
+              <span class="bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10px] font-mono px-2.5 py-1 rounded-full font-bold uppercase hidden sm:inline">
+                2 HIGH-YIELD MCQs
+              </span>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Question 1 -->
+              <div class="space-y-2">
+                <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+                  1. Which Article of the Indian Constitution governs the distribution of the Union's divisible tax proceeds between the Centre and the States based on the Finance Commission's recommendations?
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
+                  <button onclick="handleQuickDrill(this, true, 'Article 270 provides for the mandatory distribution of net tax proceeds between the Centre and States based on the Finance Commission recommendations.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                    <span>A) Article 270</span>
+                    <span class="drill-mark hidden font-bold"></span>
+                  </button>
+                  <button onclick="handleQuickDrill(this, false, 'Article 270 provides for the mandatory distribution of net tax proceeds between the Centre and States based on the Finance Commission recommendations.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                    <span>B) Article 265</span>
+                    <span class="drill-mark hidden font-bold"></span>
+                  </button>
+                  <button onclick="handleQuickDrill(this, false, 'Article 270 provides for the mandatory distribution of net tax proceeds between the Centre and States based on the Finance Commission recommendations.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                    <span>C) Article 275</span>
+                    <span class="drill-mark hidden font-bold"></span>
+                  </button>
+                  <button onclick="handleQuickDrill(this, false, 'Article 270 provides for the mandatory distribution of net tax proceeds between the Centre and States based on the Finance Commission recommendations.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                    <span>D) Article 280</span>
+                    <span class="drill-mark hidden font-bold"></span>
+                  </button>
+                </div>
+                <div class="quick-drill-explanation hidden text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border"></div>
+              </div>
+
+              <!-- Question 2 -->
+              <div class="space-y-2 pt-2 border-t border-slate-200/60 dark:border-night-borderSubtle">
+                <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+                  2. Under Article 271 of the Constitution, which of the following levies are kept entirely outside the divisible tax pool allocated to States?
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
+                  <button onclick="handleQuickDrill(this, true, 'Article 271 explicitly excludes cesses and surcharges levied for specific Union purposes from the divisible tax pool shared with states.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                    <span>A) Surcharges & Specific Cesses</span>
+                    <span class="drill-mark hidden font-bold"></span>
+                  </button>
+                  <button onclick="handleQuickDrill(this, false, 'Article 271 explicitly excludes cesses and surcharges levied for specific Union purposes from the divisible tax pool shared with states.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                    <span>B) Integrated GST (IGST)</span>
+                    <span class="drill-mark hidden font-bold"></span>
+                  </button>
+                  <button onclick="handleQuickDrill(this, false, 'Article 271 explicitly excludes cesses and surcharges levied for specific Union purposes from the divisible tax pool shared with states.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                    <span>C) Corporation Tax</span>
+                    <span class="drill-mark hidden font-bold"></span>
+                  </button>
+                  <button onclick="handleQuickDrill(this, false, 'Article 271 explicitly excludes cesses and surcharges levied for specific Union purposes from the divisible tax pool shared with states.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                    <span>D) Central Excise Duties</span>
+                    <span class="drill-mark hidden font-bold"></span>
+                  </button>
+                </div>
+                <div class="quick-drill-explanation hidden text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border"></div>
+              </div>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between text-xs font-mono border-t border-slate-200 dark:border-night-border text-slate-500">
+              <span>Ready for official test timing?</span>
+              <a href="<?php echo esc_url(home_url('/quiz/')); ?>" class="text-officer-green dark:text-emerald-400 font-bold hover:underline">
+                Launch Full TCS iON Console Exam →
+              </a>
+            </div>
+          </div>
+
+          <!-- Action Strip with Clean PDF Download -->
           <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-night-borderSubtle text-xs no-print">
             <div class="flex items-center gap-3">
               <button onclick="printArticlePDF('main-lead-editorial', '<?php echo esc_js($lead_title); ?>', '<?php echo esc_js($lead_date); ?>')" class="inline-flex items-center gap-1.5 bg-officer-green hover:bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold font-mono text-xs shadow-sm transition">
                 <span>📥</span>
-                <span>Download Watermarked Editorial PDF</span>
+                <span>Download Editorial PDF</span>
               </button>
               <a href="https://t.me/share/url?url=<?php echo urlencode($lead_permalink); ?>&text=<?php echo urlencode($lead_title . ' | TheHindu.Club'); ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 hover:underline font-mono">
                 <span>↗ Share on Telegram</span>
@@ -219,31 +304,43 @@ get_header(); ?>
             </p>
           </div>
 
-          <!-- Prelims Flash Drill -->
-          <div class="bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 rounded-xl p-4 space-y-2">
-            <div class="text-xs font-bold font-mono text-sky-800 dark:text-sky-300 uppercase">
-              🧠 Prelims MCQ Drill: Test Your Concept
+          <!-- Quick Revision Quiz -->
+          <div class="bg-gradient-to-br from-slate-50 to-slate-100 dark:from-night-850 dark:to-night-800 border-2 border-emerald-500/40 rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-night-border pb-2">
+              <span class="text-xs font-bold font-mono text-slate-800 dark:text-slate-200 uppercase flex items-center gap-1.5">
+                <span>🧠</span> Quick Revision Drill: Test Your Concept
+              </span>
+              <span class="text-[10px] font-mono text-officer-green font-bold">OFFICIAL ARTICLE DRILL</span>
             </div>
-            <p class="text-xs text-slate-800 dark:text-slate-200 font-medium">
+            <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">
               Which constitutional article mandates the President of India to constitute a Finance Commission every five years?
             </p>
-            <div class="text-xs font-mono text-slate-600 dark:text-slate-400 space-y-1">
-              <div>A) Article 268 &nbsp;&nbsp; B) Article 275</div>
-              <div>C) Article 280 &nbsp;&nbsp; D) Article 300A</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
+              <button onclick="handleQuickDrill(this, true, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(C) Article 280</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, false, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(A) Article 268</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, false, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(B) Article 275</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, false, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(D) Article 300A</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
             </div>
-            <details class="text-xs text-slate-600 dark:text-slate-400 pt-1 cursor-pointer">
-              <summary class="font-bold text-officer-green dark:text-emerald-400">View Answer & Explanation</summary>
-              <p class="mt-1 bg-white dark:bg-night-900 p-2 rounded border border-slate-200 dark:border-night-border text-slate-700 dark:text-slate-300">
-                <strong>Correct: (C) Article 280.</strong> The Finance Commission is a quasi-judicial body constituted by the President under Article 280 to recommend the net distribution of divisible tax proceeds between the Union and the States.
-              </p>
-            </details>
+            <div class="quick-drill-explanation hidden text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border"></div>
           </div>
 
-          <!-- Watermarked Print Action Strip -->
+          <!-- Clean Print Action Strip -->
           <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-night-border text-xs no-print">
-            <button onclick="printArticlePDF('main-lead-editorial', 'Fiscal Federalism at a Crossroads', '<?php echo date('d F Y'); ?>')" class="inline-flex items-center gap-1.5 bg-officer-green hover:bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold font-mono text-xs shadow-sm transition">
+            <button onclick="printArticlePDF('main-lead-editorial', 'Fiscal Federalism at a Crossroads', '<?php echo esc_js($today_long); ?>')" class="inline-flex items-center gap-1.5 bg-officer-green hover:bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold font-mono text-xs shadow-sm transition">
               <span>📥</span>
-              <span>Download Watermarked Editorial PDF</span>
+              <span>Download Editorial PDF</span>
             </button>
             <span class="text-slate-400 font-mono">The Hindu Club Editorial Desk</span>
           </div>
@@ -308,7 +405,7 @@ get_header(); ?>
                 </div>
                 <div class="flex items-center gap-2 no-print">
                   <button onclick="printArticlePDF('editorial-archive-<?php echo esc_attr($arc_id); ?>', '<?php echo esc_js($arc_title); ?>', '<?php echo esc_js($arc_date); ?>')" class="inline-flex items-center gap-1 text-officer-green dark:text-emerald-400 font-mono text-xs font-bold hover:underline">
-                    <span>📥 Watermarked PDF</span>
+                    <span>📥 Download PDF</span>
                   </button>
                 </div>
               </div>
@@ -337,10 +434,10 @@ get_header(); ?>
           else :
               // Structured curated archive dates if database only has 1 post
               $sample_archives = array(
-                  array('date' => '18 October 2026', 'day' => 'Sunday', 'title' => 'The Monetary Policy Paradox: Why Banking Liquidity Demands a Revised LCR Framework', 'gs' => 'GS III: Indian Economy'),
-                  array('date' => '17 October 2026', 'day' => 'Saturday', 'title' => 'Article 21 & Under-Trial Incarcerations: Decoding the Judicial Mandate on Speedy Bail', 'gs' => 'GS II: Judiciary & Rights'),
-                  array('date' => '16 October 2026', 'day' => 'Friday', 'title' => 'Great Nicobar Transshipment Port: Ecological Equilibrium vs Strategic Maritime Hegemony', 'gs' => 'GS III: Environment & IR'),
-                  array('date' => '15 October 2026', 'day' => 'Thursday', 'title' => 'Sub-Classification in Affirmative Action: The Constitutional Limits of State Executive Power', 'gs' => 'GS II: Social Justice')
+                  array('date' => '19 October 2026', 'day' => 'Monday', 'title' => 'The Monetary Policy Paradox: Why Banking Liquidity Demands a Revised LCR Framework', 'gs' => 'GS III: Indian Economy'),
+                  array('date' => '18 October 2026', 'day' => 'Sunday', 'title' => 'Article 21 & Under-Trial Incarcerations: Decoding the Judicial Mandate on Speedy Bail', 'gs' => 'GS II: Judiciary & Rights'),
+                  array('date' => '17 October 2026', 'day' => 'Saturday', 'title' => 'Great Nicobar Transshipment Port: Ecological Equilibrium vs Strategic Maritime Hegemony', 'gs' => 'GS III: Environment & IR'),
+                  array('date' => '16 October 2026', 'day' => 'Friday', 'title' => 'Sub-Classification in Affirmative Action: The Constitutional Limits of State Executive Power', 'gs' => 'GS II: Social Justice')
               );
 
               foreach ($sample_archives as $idx => $s) : ?>
@@ -358,7 +455,7 @@ get_header(); ?>
                   </h3>
                   <div class="pt-2 flex items-center justify-between text-xs font-mono">
                     <button onclick="printArticlePDF('editorial-sample-<?php echo $idx; ?>', '<?php echo esc_js($s['title']); ?>', '<?php echo esc_js($s['date']); ?>')" class="inline-flex items-center gap-1 text-officer-green dark:text-emerald-400 font-bold hover:underline">
-                      <span>📥 Download Day PDF [thehindu.club]</span>
+                      <span>📥 Download PDF [thehindu.club]</span>
                     </button>
                     <span class="text-slate-400">Full Model Answer Included</span>
                   </div>
@@ -444,11 +541,11 @@ get_header(); ?>
 </main>
 
 <!-- ========================================================================
-     CLIENT-SIDE WATERMARKED PDF PRINTING ENGINE
+     CLIENT-SIDE PRINTABLE PDF ENGINE (CLEAN & PROFESSIONAL WATERMARK)
      ======================================================================== -->
 <script>
 function printCurrentEditorial(elementId) {
-  printArticlePDF(elementId, 'Daily Editorial Breakdown', '<?php echo date('d F Y'); ?>');
+  printArticlePDF(elementId, 'Daily Editorial Breakdown', '<?php echo esc_js($today_long); ?>');
 }
 
 function printArticlePDF(elementId, title, dateStr) {
@@ -458,10 +555,8 @@ function printArticlePDF(elementId, title, dateStr) {
     return;
   }
 
-  // Create an isolated printable iframe or window with watermark
   const printWindow = window.open('', '_blank', 'width=850,height=900');
   if (!printWindow) {
-    // If popups blocked, fallback to direct browser print
     window.print();
     return;
   }
@@ -489,18 +584,18 @@ function printArticlePDF(elementId, title, dateStr) {
       padding: 0;
       position: relative;
     }
-    /* Non-intrusive brand watermark */
+    /* Subtle, elegant, non-intrusive brand watermark */
     body::before {
-      content: "The Hindu Club • thehindu.club";
+      content: "THE HINDU CLUB";
       position: fixed;
       top: 50%;
       left: 50%;
-      transform: translate(-50%, -50%) rotate(-35deg);
-      font-size: 42pt;
-      font-weight: 800;
+      transform: translate(-50%, -50%) rotate(-32deg);
+      font-size: 48pt;
+      font-weight: 700;
       font-family: 'Cinzel', Georgia, serif;
-      color: rgba(15, 23, 42, 0.04);
-      letter-spacing: 0.15em;
+      color: rgba(100, 116, 139, 0.035);
+      letter-spacing: 0.20em;
       text-transform: uppercase;
       pointer-events: none;
       z-index: 999999;

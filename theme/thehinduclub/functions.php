@@ -362,7 +362,7 @@ function thehinduclub_render_verified_pdf_button($pdf_filename, $download_label 
     $branded_name = pathinfo($pdf_filename, PATHINFO_FILENAME) . '-[thehindu.club].pdf';
 
     return sprintf(
-        '<a href="%s" download="%s" class="%s" title="Verified Watermarked PDF [thehindu.club]"><span>%s</span></a>',
+        '<a href="%s" download="%s" class="%s" title="Official PDF Digest [thehindu.club]"><span>%s</span></a>',
         esc_url($file_url),
         esc_attr($branded_name),
         esc_attr($css_classes),
