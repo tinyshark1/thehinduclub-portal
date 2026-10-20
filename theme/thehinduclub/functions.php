@@ -203,14 +203,55 @@ function thehinduclub_seo_redirects() {
         }
     }
 
-    // Legacy Blogger URL pattern: /YYYY/MM/post-title.html
-    if (preg_match('#^/\d{4}/\d{2}/([^/]+)\.html$#i', $uri, $matches)) {
-        $slug = sanitize_title($matches[1]);
-        $target_post = get_page_by_path($slug, OBJECT, 'post');
-        if ($target_post) {
-            wp_redirect(get_permalink($target_post->ID), 301);
+    // Comprehensive Legacy Blogger URL pattern: /YYYY/MM/post-title.html (handles ?m=1, uppercase, and trailing params)
+    $req_path = parse_url($uri, PHP_URL_PATH) ?? '';
+    if (preg_match('#^/(\d{4})/(\d{2})/([^/]+)\.html$#i', $req_path, $matches)) {
+        $slug = sanitize_title($matches[3]);
+        
+        // 1. Direct slug match
+        $found_posts = get_posts(array(
+            'name'           => $slug,
+            'post_type'      => 'post',
+            'post_status'    => 'publish',
+            'numberposts'    => 1,
+            'suppress_filters' => false
+        ));
+        
+        // 2. Fallback: meta lookup by original Blogger filename
+        if (empty($found_posts)) {
+            $found_posts = get_posts(array(
+                'meta_key'       => '_blogger_filename',
+                'meta_value'     => $req_path,
+                'post_type'      => 'post',
+                'post_status'    => 'publish',
+                'numberposts'    => 1,
+                'suppress_filters' => false
+            ));
+        }
+
+        if (!empty($found_posts)) {
+            wp_redirect(get_permalink($found_posts[0]->ID), 301);
             exit;
         }
+    }
+
+    // Legacy Blogger Label/Category URLs: /search/label/CategoryName
+    if (preg_match('#^/search/label/([^/?&#]+)#i', $req_path, $cat_matches)) {
+        $cat_slug = sanitize_title(urldecode($cat_matches[1]));
+        $cat_obj = get_category_by_slug($cat_slug);
+        if ($cat_obj) {
+            wp_redirect(get_category_link($cat_obj->term_id), 301);
+            exit;
+        } else {
+            wp_redirect(home_url('/current-affairs/'), 301);
+            exit;
+        }
+    }
+
+    // Legacy Blogger RSS feeds: /feeds/posts/default -> /feed/
+    if (strpos($req_path, '/feeds/posts/default') !== false) {
+        wp_redirect(home_url('/feed/'), 301);
+        exit;
     }
 
     // Common shorthand routes preventing 404 errors

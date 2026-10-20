@@ -1,42 +1,25 @@
-import urllib.request
-import re
+import zipfile
+import xml.etree.ElementTree as ET
 import sys
-from bs4 import BeautifulSoup
 
-url = 'https://mediumturquoise-dog-510606.hostingersite.com/daily-current-affairs-15-october-2026-upsc-ssc-railways-banking-thehindu-club/?nocache=' + str(re.sub(r'\D', '', str(sys.float_info.max)[:6]))
-req = urllib.request.Request(url, headers={
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
-    'Cache-Control': 'no-cache',
-    'Pragma': 'no-cache'
-})
-try:
-    resp = urllib.request.urlopen(req, timeout=10)
-    html = resp.read().decode('utf-8', errors='ignore')
-    soup = BeautifulSoup(html, 'html.parser')
-    
-    print("URL REQUESTED:", url)
-    print("HEADERS:")
-    for k, v in resp.headers.items():
-        if any(w in k.lower() for w in ['cache', 'litespeed', 'server']):
-            print(f"  {k}: {v}")
+sys.stdout.reconfigure(encoding='utf-8')
 
-    # Check for Testbook logo or banner
-    entry = soup.find(class_='entry-content') or soup.find('article')
-    if entry:
-        for aside in entry.find_all('aside'):
-            print("\nFound <aside> in article:")
-            print(str(aside)[:1200])
-        for div in entry.find_all('div', class_=re.compile(r'thc-testbook|testbook')):
-            print("\nFound testbook div:")
-            print(str(div)[:600])
-        # Check all img tags in entry
-        for img in entry.find_all('img'):
-            print("IMG tag in article:", img.get('src')[:80] if img.get('src') else 'no src', img.get('alt'))
+z = zipfile.ZipFile(r'C:\Users\Raj K Verma\Downloads\Blogger Backup\B.zip')
+target = 'Takeout/Blogger/Blogs/Government Exam Study Materials _ Top Resources for Railways, SSC, UPSC, CAPF, CDS, NDA, SSC GD, Ban/feed.atom'
+data = z.read(target)
+root = ET.fromstring(data)
+ns = {'atom': 'http://www.w3.org/2005/Atom', 'blogger': 'http://schemas.google.com/blogger/2018'}
 
-    # Check footer script or wp_footer
-    scripts = soup.find_all('script')
-    has_copy_script = any('thcCopyCode' in (s.string or '') for s in scripts)
-    print("\nHas thcCopyCode script in footer?:", has_copy_script)
-
-except Exception as e:
-    print('Error:', e)
+entries = root.findall('atom:entry', ns)
+for e in entries:
+    st = e.find('blogger:status', ns)
+    tp = e.find('blogger:type', ns)
+    if tp is not None and tp.text == 'POST' and (st is None or st.text == 'LIVE'):
+        print("=== LIVE POST FOUND ===")
+        for child in e:
+            tag = child.tag.split('}')[-1]
+            if tag == 'content':
+                print(f"  {tag}: (HTML content length: {len(child.text or '')} chars)")
+            else:
+                print(f"  {tag}: {child.attrib} | {child.text}")
+        break
