@@ -558,7 +558,7 @@ get_header(); ?>
         About The Hindu Club
       </h2>
       <p style="font-size: 8.5pt; line-height: 1.45; color: #334155; margin: 0;">
-        The Hindu Club (<strong><a href="https://mediumturquoise-dog-510606.hostingersite.com" style="color: #046A38; text-decoration: underline;">thehindu.club</a></strong>) is an independent, non-commercial educational repository engineered for serious competitive examination aspirants. We synthesize daily national broadsheet journalism into structured GS Papers I–IV editorial breakdowns, 5-minute factual current affairs dispatches, and Gazetted Officer administrative answer blueprints. All tools and mock platforms are 100% free, run offline on client-side canvas, and guarantee zero user data tracking.
+        The Hindu Club (<strong><a href="https://thehindu.club" style="color: #046A38; text-decoration: underline;">thehindu.club</a></strong>) is an independent, non-commercial educational repository engineered for serious competitive examination aspirants. We synthesize daily national broadsheet journalism into structured GS Papers I–IV editorial breakdowns, 5-minute factual current affairs dispatches, and Gazetted Officer administrative answer blueprints. All tools and mock platforms are 100% free, run offline on client-side canvas, and guarantee zero user data tracking.
       </p>
     </div>
 
@@ -575,89 +575,89 @@ get_header(); ?>
         <!-- Tool 1 -->
         <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
           <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-            📷 <a href="https://mediumturquoise-dog-510606.hostingersite.com/photo-resizer/" style="color: #1e40af; text-decoration: underline;">Exam Photo & Signature Resizer</a>
+            📷 <a href="https://thehindu.club/photo-resizer/" style="color: #1e40af; text-decoration: underline;">Exam Photo & Signature Resizer</a>
           </div>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Compress to exact 20–50 KB (UPSC, SSC, Banking) offline in canvas with Date-of-Photo (DOP) stamp generator.
           </p>
-          <a href="https://mediumturquoise-dog-510606.hostingersite.com/photo-resizer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/photo-resizer</a>
+          <a href="https://thehindu.club/photo-resizer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/photo-resizer</a>
         </div>
 
         <!-- Tool 2 -->
         <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
           <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-            ⌨️ <a href="https://mediumturquoise-dog-510606.hostingersite.com/descriptive-typing/" style="color: #1e40af; text-decoration: underline;">TheHindu Typing Simulator</a>
+            ⌨️ <a href="https://thehindu.club/descriptive-typing/" style="color: #1e40af; text-decoration: underline;">TheHindu Typing Simulator</a>
           </div>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             22 real exam patterns (SSC CGL DEST, CHSL, RRB, High Court) with live WPM, backspace rules & error penalty.
           </p>
-          <a href="https://mediumturquoise-dog-510606.hostingersite.com/descriptive-typing/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Simulator → thehindu.club/descriptive-typing</a>
+          <a href="https://thehindu.club/descriptive-typing/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Simulator → thehindu.club/descriptive-typing</a>
         </div>
 
         <!-- Tool 3 -->
         <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
           <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-            🎂 <a href="https://mediumturquoise-dog-510606.hostingersite.com/age-calculator/" style="color: #1e40af; text-decoration: underline;">Official Age & Cutoff Reckoner</a>
+            🎂 <a href="https://thehindu.club/age-calculator/" style="color: #1e40af; text-decoration: underline;">Official Age & Cutoff Reckoner</a>
           </div>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Calculate exact age as of 01-08-2026 with statutory relaxations (OBC: 3y, SC/ST: 5y, PwBD: 10y) across 15+ commissions.
           </p>
-          <a href="https://mediumturquoise-dog-510606.hostingersite.com/age-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/age-calculator</a>
+          <a href="https://thehindu.club/age-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/age-calculator</a>
         </div>
 
         <!-- Tool 4 -->
         <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
           <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-            🔝 <a href="https://mediumturquoise-dog-510606.hostingersite.com/rank-calculator/" style="color: #1e40af; text-decoration: underline;">TheHindu Score & Rank Predictor</a>
+            🔝 <a href="https://thehindu.club/rank-calculator/" style="color: #1e40af; text-decoration: underline;">TheHindu Score & Rank Predictor</a>
           </div>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Multi-shift normalizer & percentile estimator. Calculates shift difficulty coefficient and predicted Cutoff index.
           </p>
-          <a href="https://mediumturquoise-dog-510606.hostingersite.com/rank-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/rank-calculator</a>
+          <a href="https://thehindu.club/rank-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/rank-calculator</a>
         </div>
 
         <!-- Tool 5 -->
         <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
           <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-            💻 <a href="https://mediumturquoise-dog-510606.hostingersite.com/computer-proficiency/" style="color: #1e40af; text-decoration: underline;">Computer CPT Exam Simulator</a>
+            💻 <a href="https://thehindu.club/computer-proficiency/" style="color: #1e40af; text-decoration: underline;">Computer CPT Exam Simulator</a>
           </div>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Interactive hands-on Excel spreadsheet & PowerPoint module simulator for SSC CGL Tier-2 Module-I qualifying cutoff.
           </p>
-          <a href="https://mediumturquoise-dog-510606.hostingersite.com/computer-proficiency/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/computer-proficiency</a>
+          <a href="https://thehindu.club/computer-proficiency/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/computer-proficiency</a>
         </div>
 
         <!-- Tool 6 -->
         <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
           <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-            📊 <a href="https://mediumturquoise-dog-510606.hostingersite.com/mock-analyzer/" style="color: #1e40af; text-decoration: underline;">Mock Performance & Leakage Tracker</a>
+            📊 <a href="https://thehindu.club/mock-analyzer/" style="color: #1e40af; text-decoration: underline;">Mock Performance & Leakage Tracker</a>
           </div>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Negative mark auditor that analyzes unforced errors, blind guessing penalties, and accuracy vs speed quadrants.
           </p>
-          <a href="https://mediumturquoise-dog-510606.hostingersite.com/mock-analyzer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/mock-analyzer</a>
+          <a href="https://thehindu.club/mock-analyzer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/mock-analyzer</a>
         </div>
 
         <!-- Tool 7 -->
         <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
           <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-            🛠️ <a href="https://mediumturquoise-dog-510606.hostingersite.com/exam-pc-tester/" style="color: #1e40af; text-decoration: underline;">Exam PC & Keyboard Diagnostics</a>
+            🛠️ <a href="https://thehindu.club/exam-pc-tester/" style="color: #1e40af; text-decoration: underline;">Exam PC & Keyboard Diagnostics</a>
           </div>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Tests key switch latency, detects sticky/ghost keys, and audits TCS iON browser compatibility before test day.
           </p>
-          <a href="https://mediumturquoise-dog-510606.hostingersite.com/exam-pc-tester/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/exam-pc-tester</a>
+          <a href="https://thehindu.club/exam-pc-tester/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/exam-pc-tester</a>
         </div>
 
         <!-- Tool 8 -->
         <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
           <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-            📁 <a href="https://mediumturquoise-dog-510606.hostingersite.com/tools/" style="color: #1e40af; text-decoration: underline;">All Digital Platforms Vault & PYQs</a>
+            📁 <a href="https://thehindu.club/tools/" style="color: #1e40af; text-decoration: underline;">All Digital Platforms Vault & PYQs</a>
           </div>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Central launchpad with direct links to all 8 platforms, annual commission calendars, and sovereign PDF compendiums.
           </p>
-          <a href="https://mediumturquoise-dog-510606.hostingersite.com/tools/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Explore Vault → thehindu.club/tools</a>
+          <a href="https://thehindu.club/tools/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Explore Vault → thehindu.club/tools</a>
         </div>
       </div>
     </div>
