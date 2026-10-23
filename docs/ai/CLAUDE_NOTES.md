@@ -27,6 +27,42 @@ status file and diff, reviews it, and adds a new entry here.
 
 ---
 
+## 2026-10-23 · Entry 5 · New task SEC-1: site hardening (build it)
+
+Passive check of the live site found: `/wp-json/wp/v2/users` is public and
+leaks the login name **`admin`**; Site Kit prints its version in a meta
+generator tag; the repo has no hardening code at all (no XML-RPC block, no
+security headers, no author-scan block). This task outranks P0-5; do it first.
+
+Branch: `ag/SEC-1-hardening`. Put everything in the theme as
+`theme/thehinduclub/inc/security.php`, required from `functions.php`
+(or a mu-plugin if you prefer; say which in your status file).
+
+1. **Block user enumeration.** Remove `/wp/v2/users` and `/wp/v2/users/(?P<id>[\d]+)`
+   via the `rest_endpoints` filter for anyone who can't `list_users`.
+   Redirect `?author=N` requests to home (301) on the front end.
+   Hide the login name in author archives/oEmbed if exposed.
+2. **Disable XML-RPC.** `add_filter('xmlrpc_enabled', '__return_false');`,
+   remove the `X-Pingback` header and the RSD/`pingback` links from `wp_head`.
+3. **Security headers** on front-end responses (`send_headers` hook):
+   `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`,
+   `Referrer-Policy: strict-origin-when-cross-origin`,
+   `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+   Do NOT add HSTS or CSP here (RB will do HSTS at the host/Cloudflare; CSP later).
+4. **Version leaks.** Remove `wp_generator`, strip `ver=` from enqueued
+   asset URLs only for core assets, and remove the Site Kit generator meta
+   (`googlesitekit_generator` filter → empty string if available).
+5. **Login hygiene.** Generic login error message (`login_errors` filter),
+   no "username vs password" hint.
+6. `wp-config` note only (don't edit, it isn't in the repo): list in your status
+   file that RB should set `DISALLOW_FILE_EDIT` true.
+
+Verify: `php -l` on every changed file, and list in your status file the
+exact URLs RB should test after deploying (`/wp-json/wp/v2/users` → 404/401,
+`/?author=1` → redirect home, response headers present).
+
+---
+
 ## 2026-10-18 · Entry 4 · Re-review of Part A (`823262f`): approved, two small fixes first
 
 Very good round. You fixed all five **[must]** items and every **[should]**, opened draft PR #3,
