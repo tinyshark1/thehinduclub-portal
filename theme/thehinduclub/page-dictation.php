@@ -19,7 +19,9 @@ get_header();
 
 $razorpay_key = thehinduclub_get_razorpay_key();
 $is_subscriber = thehinduclub_user_is_steno_subscriber();
-$passages = thehinduclub_get_all_steno_passages();
+$raw_passages = thehinduclub_get_all_steno_passages();
+$passages = thehinduclub_sanitize_steno_passages($raw_passages, $is_subscriber);
+$rest_nonce = wp_create_nonce('wp_rest');
 ?>
 
 <!-- Razorpay Checkout Script (loaded only on this page) -->
@@ -244,8 +246,10 @@ $passages = thehinduclub_get_all_steno_passages();
 <!-- Client-side TTS & Razorpay Integration Logic -->
 <script>
 (function() {
-  const PASSAGES = <?php echo json_encode($passages); ?>;
+  let PASSAGES = <?php echo json_encode($passages); ?>;
   const RAZORPAY_KEY = "<?php echo esc_js($razorpay_key); ?>";
+  const IS_LOGGED_IN = <?php echo is_user_logged_in() ? 'true' : 'false'; ?>;
+  const WP_REST_NONCE = "<?php echo esc_js($rest_nonce); ?>";
   let isSubscriber = <?php echo $is_subscriber ? 'true' : 'false'; ?>;
 
   let currentPassage = PASSAGES[0] || null;
@@ -284,7 +288,7 @@ $passages = thehinduclub_get_all_steno_passages();
 
     if (isLocked) {
       overlay.classList.remove('hidden');
-      textContainer.innerText = p.content.substring(0, 150) + '...';
+      textContainer.innerText = p.content;
       document.getElementById('btnPlay').disabled = true;
       document.getElementById('btnPlay').classList.add('opacity-50', 'cursor-not-allowed');
     } else {
@@ -414,74 +418,97 @@ $passages = thehinduclub_get_all_steno_passages();
 
   // Razorpay Checkout Integration
   window.openRazorpayCheckout = function() {
-    const keyToUse = RAZORPAY_KEY || 'rzp_test_thc_placeholder';
+    if (!IS_LOGGED_IN) {
+      alert("Please sign in to your account to unlock Stenographer Pro.");
+      window.location.href = "<?php echo esc_url(wp_login_url(get_permalink())); ?>";
+      return;
+    }
 
-    const options = {
-      key: keyToUse,
-      amount: 9900, // ₹99.00 in paise
-      currency: "INR",
-      name: "The Hindu Club",
-      description: "Stenographer Speed Vault Pro (₹99/month)",
-      image: "https://thehindu.club/favicon.ico",
-      handler: function(response) {
-        // Send server-side verification request
-        verifyPaymentOnServer(response);
-      },
-      prefill: {
-        name: "Aspirant",
-        email: "candidate@thehindu.club"
-      },
-      theme: {
-        color: "#046A38"
+    // Create Razorpay Order on Server First
+    fetch('/wp-json/thehinduclub/v1/steno/create-order', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-WP-Nonce': WP_REST_NONCE
       }
-    };
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(orderData) {
+      if (!orderData.success) {
+        alert("Order initialization failed: " + (orderData.message || "Unable to contact payment server"));
+        return;
+      }
 
-    if (typeof Razorpay !== 'undefined') {
+      if (typeof Razorpay === 'undefined') {
+        alert("Payment gateway script is unavailable. Please check your network connection and reload the page.");
+        return;
+      }
+
+      const options = {
+        key: orderData.key || RAZORPAY_KEY,
+        amount: orderData.amount || 9900,
+        currency: "INR",
+        order_id: orderData.order_id,
+        name: "The Hindu Club",
+        description: "Stenographer Speed Vault Pro (₹99/month)",
+        image: "https://thehindu.club/favicon.ico",
+        handler: function(response) {
+          verifyPaymentOnServer(response);
+        },
+        theme: {
+          color: "#046A38"
+        }
+      };
+
       const rzp = new Razorpay(options);
       rzp.open();
-    } else {
-      // In offline / fallback test mode
-      const mockPayId = "pay_test_" + Date.now();
-      verifyPaymentOnServer({
-        razorpay_payment_id: mockPayId,
-        razorpay_order_id: "order_mock_123",
-        razorpay_signature: "mock_signature_for_test"
-      });
-    }
+    })
+    .catch(function(err) {
+      alert("Could not connect to subscription server. Please check internet connection.");
+    });
   };
 
   function verifyPaymentOnServer(rzpResponse) {
-    const subStr = localStorage.getItem('thc_subscriber');
-    let email = '';
-    if (subStr) {
-      try { email = JSON.parse(subStr).email || ''; } catch(e) {}
-    }
-
     fetch('/wp-json/thehinduclub/v1/verify-payment', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'X-WP-Nonce': WP_REST_NONCE
       },
       body: JSON.stringify({
         razorpay_payment_id: rzpResponse.razorpay_payment_id,
         razorpay_order_id: rzpResponse.razorpay_order_id,
-        razorpay_signature: rzpResponse.razorpay_signature,
-        email: email
+        razorpay_signature: rzpResponse.razorpay_signature
       })
     })
-    .then(r => r.json())
-    .then(data => {
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
       if (data.success) {
         isSubscriber = true;
         alert('🎉 Payment verified! Stenographer Pro Vault is now fully unlocked.');
-        if (currentPassage) {
-          loadPassage(currentPassage.id);
-        }
+        fetch('/wp-json/thehinduclub/v1/steno/passages', {
+          headers: {
+            'X-WP-Nonce': WP_REST_NONCE
+          }
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(pData) {
+          if (pData && pData.passages) {
+            PASSAGES = pData.passages;
+          }
+          if (currentPassage) {
+            loadPassage(currentPassage.id);
+          }
+          window.location.reload();
+        })
+        .catch(function() {
+          window.location.reload();
+        });
       } else {
         alert('Payment verification failed: ' + (data.message || 'Unknown error'));
       }
     })
-    .catch(err => {
+    .catch(function(err) {
       alert('Verification request failed. Please check internet connection.');
     });
   }
