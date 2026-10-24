@@ -19,6 +19,7 @@ get_header();
 
 $razorpay_key = thehinduclub_get_razorpay_key();
 $is_subscriber = thehinduclub_user_is_steno_subscriber();
+$days_left = thehinduclub_steno_get_subscription_days_left();
 $raw_passages = thehinduclub_get_all_steno_passages();
 $passages = thehinduclub_sanitize_steno_passages($raw_passages, $is_subscriber);
 $rest_nonce = wp_create_nonce('wp_rest');
@@ -38,7 +39,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
           <span>SOVEREIGN STENO ENGINE</span>
         </span>
         <span class="text-xs text-amber-300 font-mono font-bold">• 100% Client-Side TTS</span>
-        <span class="text-xs text-slate-300 font-mono">• SSC Steno / CPCT / UP Steno</span>
+        <span class="text-xs text-slate-300 font-mono">• Hindi &amp; English • SSC / High Court / CPCT</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-bold font-serif text-white tracking-tight">
         Stenographer Dictation &amp; Transcription Simulator
@@ -52,11 +53,11 @@ $rest_nonce = wp_create_nonce('wp_rest');
     <div class="shrink-0">
       <?php if ($is_subscriber): ?>
         <div class="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-mono font-bold flex items-center gap-2">
-          <span>👑</span> <span>PRO SUBSCRIBER (ALL UNLOCKED)</span>
+          <span>👑</span> <span>PRO SUBSCRIBER (<?php echo esc_html($days_left); ?> DAYS LEFT)</span>
         </div>
       <?php else: ?>
         <button type="button" onclick="openRazorpayCheckout()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-4 py-2 rounded-xl text-xs font-mono font-bold shadow-md transition flex items-center gap-2">
-          <span>⚡</span> <span>UNLOCK ALL PASSAGES (₹99/mo)</span>
+          <span>⚡</span> <span>UNLOCK ALL PASSAGES (₹99 / 30 DAYS)</span>
         </button>
       <?php endif; ?>
     </div>
@@ -74,7 +75,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
             <span>Dictation Passages (<?php echo count($passages); ?>)</span>
           </h2>
           <span class="text-[10px] font-mono text-officer-green dark:text-emerald-400 font-bold">
-            <?php echo $is_subscriber ? 'All Unlocked' : '3 Free Included'; ?>
+            <?php echo $is_subscriber ? ($days_left . ' Days Left') : '3 Free Included'; ?>
           </span>
         </div>
 
@@ -87,6 +88,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
               'hard'   => 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300 border-rose-300',
             );
             $diff_class = $diff_colors[$p['difficulty']] ?? $diff_colors['medium'];
+            $lang_label = strtoupper($p['language'] ?? 'english');
           ?>
             <button type="button" 
                     onclick="loadPassage(<?php echo $p['id']; ?>)" 
@@ -94,9 +96,14 @@ $rest_nonce = wp_create_nonce('wp_rest');
                     data-passage-id="<?php echo esc_attr($p['id']); ?>"
                     data-locked="<?php echo $is_locked ? 'true' : 'false'; ?>">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border <?php echo esc_attr($diff_class); ?>">
-                  <?php echo esc_html(strtoupper($p['difficulty'])); ?>
-                </span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded border <?php echo esc_attr($diff_class); ?>">
+                    <?php echo esc_html(strtoupper($p['difficulty'])); ?>
+                  </span>
+                  <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-night-border">
+                    <?php echo esc_html($lang_label); ?>
+                  </span>
+                </div>
                 <div class="flex items-center gap-1">
                   <?php if ($p['is_free']): ?>
                     <span class="text-[10px] font-mono font-bold text-officer-green dark:text-emerald-400">FREE</span>
@@ -485,7 +492,8 @@ $rest_nonce = wp_create_nonce('wp_rest');
     .then(function(data) {
       if (data.success) {
         isSubscriber = true;
-        alert('🎉 Payment verified! Stenographer Pro Vault is now fully unlocked.');
+        const days = data.days_left || 30;
+        alert('🎉 Payment verified! Stenographer Pro Vault unlocked for ' + days + ' days.');
         fetch('/wp-json/thehinduclub/v1/steno/passages', {
           headers: {
             'X-WP-Nonce': WP_REST_NONCE
