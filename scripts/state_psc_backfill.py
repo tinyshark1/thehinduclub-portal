@@ -335,8 +335,10 @@ def analyze_batch_with_claude(
     openrouter_key = os.environ.get("OPENROUTER_API_KEY", "")
 
     if not claude_key and not openrouter_key:
-        print("[AI] No CLAUDE_API_KEY or OPENROUTER_API_KEY detected. Using intelligent rule engine.")
-        return _generate_mock_claude_analysis(batch_posts), 0, 0
+        if mock_claude:
+            return _generate_mock_claude_analysis(batch_posts), 500, 150
+        print("[AI] No CLAUDE_API_KEY or OPENROUTER_API_KEY configured. Skipping batch (never writing fallback or guessed tags).")
+        return [], 0, 0
 
     # Build prompt
     items_text = []
@@ -369,6 +371,7 @@ def analyze_batch_with_claude(
 
     input_tokens = len(prompt) // 4
     output_tokens = len(batch_posts) * 60
+    last_error = None
 
     # Try Anthropic Claude API
     if claude_key:
@@ -397,8 +400,14 @@ def analyze_batch_with_claude(
                 parsed = _parse_ai_json(text)
                 if parsed:
                     return parsed, in_tok, out_tok
+                else:
+                    last_error = f"Unusable non-JSON or invalid response: {text[:100]}"
+            else:
+                last_error = f"Anthropic HTTP {res.status_code}: {res.text[:200]}"
+                print(f"[AI] Anthropic API error: {last_error}")
         except Exception as e:
-            print(f"[AI] Anthropic API note: {e}")
+            last_error = str(e)
+            print(f"[AI] Anthropic API exception: {e}")
 
     # Fallback to OpenRouter Claude
     if openrouter_key:
@@ -429,12 +438,20 @@ def analyze_batch_with_claude(
                 parsed = _parse_ai_json(text)
                 if parsed:
                     return parsed, in_tok, out_tok
+                else:
+                    last_error = f"Unusable non-JSON or invalid response: {text[:100]}"
+            else:
+                last_error = f"OpenRouter HTTP {res.status_code}: {res.text[:200]}"
+                print(f"[AI] OpenRouter error: {last_error}")
         except Exception as e:
-            print(f"[AI] OpenRouter note: {e}")
+            last_error = str(e)
+            print(f"[AI] OpenRouter exception: {e}")
 
-    # Rule-based fallback if APIs fail
-    print("[AI] API call failed or unavailable. Falling back to deterministic rule engine.")
-    return _generate_mock_claude_analysis(batch_posts), 0, 0
+    if mock_claude:
+        return _generate_mock_claude_analysis(batch_posts), 500, 150
+
+    print(f"[AI] AI call failed or returned unusable output ({last_error}). Skipping batch; never writing fallback or guessed tags.")
+    return [], 0, 0
 
 
 def _parse_ai_json(raw_text: str) -> Optional[List[Dict[str, Any]]]:
@@ -643,6 +660,7 @@ def run_state_psc_backfill(
 
         # Map results by post ID
         results_by_id = {str(r.get("id")): r for r in analysis_results if r.get("id")}
+        skipped_posts = []
 
         for p in batch:
             pid = p.get("id")
@@ -652,12 +670,24 @@ def run_state_psc_backfill(
 
             analysis = results_by_id.get(pid_str)
             if not analysis:
-                print(f"⚠️ No AI result for Post #{pid} ('{title_str[:30]}...'), skipping.")
+                print(f"  ⚠️ [SKIP] Post #{pid} ('{title_str[:30]}...'): No AI analysis returned. Skipping post; never writing fallback or guessed tags.")
+                skipped_posts.append({"id": pid, "title": title_str, "reason": "NO_AI_RESULT"})
                 continue
 
-            gs_tag = analysis.get("gs_tag", "GS2")
-            exams = analysis.get("exams", ["UPSC"])
-            state_psc_angle = analysis.get("state_psc_angle", "").strip()
+            gs_tag = analysis.get("gs_tag")
+            if not gs_tag or gs_tag not in VALID_GS_TAGS:
+                print(f"  ⚠️ [SKIP] Post #{pid} ('{title_str[:30]}...'): Unusable GS tag '{gs_tag}' from AI. Expected one of {VALID_GS_TAGS}. Skipping post; never writing fallback or guessed tags.")
+                skipped_posts.append({"id": pid, "title": title_str, "reason": "UNUSABLE_GS_TAG", "gs_tag": gs_tag})
+                continue
+
+            raw_exams = analysis.get("exams")
+            if not isinstance(raw_exams, list) or not any(e in VALID_EXAM_TAGS for e in raw_exams):
+                print(f"  ⚠️ [SKIP] Post #{pid} ('{title_str[:30]}...'): Unusable exams '{raw_exams}' from AI. Expected at least one of {VALID_EXAM_TAGS}. Skipping post; never writing fallback or guessed tags.")
+                skipped_posts.append({"id": pid, "title": title_str, "reason": "UNUSABLE_EXAMS", "exams": raw_exams})
+                continue
+
+            exams = [e for e in raw_exams if e in VALID_EXAM_TAGS]
+            state_psc_angle = (analysis.get("state_psc_angle") or "").strip()
 
             # Compile tags to attach
             tags_to_apply = [gs_tag] + exams
@@ -677,7 +707,7 @@ def run_state_psc_backfill(
                 if et not in tag_ids:
                     tag_ids.append(et)
 
-            # Update WordPress
+            # Update WordPress (skipped if dry_run)
             success = update_wp_post_tags_and_meta(
                 post_id=pid,
                 tag_ids=tag_ids,
@@ -702,13 +732,21 @@ def run_state_psc_backfill(
             if state_psc_angle:
                 total_angles_generated += 1
 
-            status_symbol = "🔍 [DRY-RUN]" if dry_run else ("✅" if success else "❌")
-            print(f"  {status_symbol} #{pid}: {title_str[:35]}... -> [{gs_tag}] [{', '.join(exams)}] "
-                  f"{'🏛️ Has PSC Angle' if state_psc_angle else 'ℹ️ No PSC Angle'}")
+            if dry_run:
+                print(f"  🔍 [DRY-RUN] Post #{pid}: {title_str[:35]}... -> [{gs_tag}] [{', '.join(exams)}] "
+                      f"{'🏛️ Has PSC Angle' if state_psc_angle else 'ℹ️ No PSC Angle'}")
+                print(f"       Proposed Tags:      {tags_to_apply}")
+                if state_psc_angle:
+                    print(f"       Proposed PSC Angle: {state_psc_angle}")
+            else:
+                status_symbol = "✅" if success else "❌"
+                print(f"  {status_symbol} #{pid}: {title_str[:35]}... -> [{gs_tag}] [{', '.join(exams)}] "
+                      f"{'🏛️ Has PSC Angle' if state_psc_angle else 'ℹ️ No PSC Angle'}")
 
-        # Save checkpoint after each batch
-        state["processed_posts"] = processed_map
-        save_backfill_state(state)
+        # Save checkpoint after each batch (only in live mode)
+        if not dry_run:
+            state["processed_posts"] = processed_map
+            save_backfill_state(state)
         time.sleep(0.5)
 
     # 4. Final Health Logging
@@ -728,12 +766,20 @@ def run_state_psc_backfill(
     log_to_health_report(health_entry)
 
     print("\n" + "=" * 60)
-    print(f"RUN SUMMARY ({final_status})")
-    print(f"Posts Processed in this run:  {total_processed}")
-    print(f"Posts Tagged:                 {total_tagged}")
-    print(f"State PSC Angles Generated:   {total_angles_generated}")
-    print(f"Daily Cost Incurred:          ${state['daily_cost_tracker']['cost_usd']:.4f} / ${max_daily_cost:.2f}")
-    print(f"Resumable Posts Remaining:    {remaining}")
+    if dry_run:
+        print("DRY-RUN SUMMARY (No changes saved to WordPress or checkpoint)")
+        print(f"Posts Evaluated in this run:  {total_processed}")
+        print(f"Posts Tagged (Proposed):      {total_tagged}")
+        print(f"State PSC Angles Proposed:    {total_angles_generated}")
+        print(f"Estimated Cost:               ${state['daily_cost_tracker']['cost_usd']:.4f} / ${max_daily_cost:.2f}")
+        print(f"Resumable Posts Remaining:    {remaining}")
+    else:
+        print(f"RUN SUMMARY ({final_status})")
+        print(f"Posts Processed in this run:  {total_processed}")
+        print(f"Posts Tagged:                 {total_tagged}")
+        print(f"State PSC Angles Generated:   {total_angles_generated}")
+        print(f"Daily Cost Incurred:          ${state['daily_cost_tracker']['cost_usd']:.4f} / ${max_daily_cost:.2f}")
+        print(f"Resumable Posts Remaining:    {remaining}")
     print("=" * 60)
 
     return {
