@@ -250,7 +250,7 @@ if (empty($skip_items)) {
       <button type="button" onclick="switchStreamFilter('all')" class="tab-btn-pill active" id="chip-all" role="tab" aria-selected="true">🌟 All Streams</button>
       <button type="button" onclick="switchStreamFilter('upsc')" class="tab-btn-pill" id="chip-upsc" role="tab" aria-selected="false">🏛️ UPSC CSE</button>
       <button type="button" onclick="switchStreamFilter('ssc')" class="tab-btn-pill" id="chip-ssc" role="tab" aria-selected="false">⚡ SSC CGL</button>
-      <button type="button" onclick="switchStreamFilter('state-psc')" class="tab-btn-pill" id="chip-state-psc" role="tab" aria-selected="false">🚩 State PSC</button>
+      <button type="button" onclick="switchStreamFilter('state-psc')" class="tab-btn-pill" id="chip-state-psc" role="tab" aria-selected="false">🏛️ State PSC</button>
       <button type="button" onclick="switchStreamFilter('banking')" class="tab-btn-pill" id="chip-banking" role="tab" aria-selected="false">🏦 Banking (IBPS/SBI)</button>
     </div>
   </section>
@@ -307,32 +307,28 @@ if (empty($skip_items)) {
 
           if (strpos($title_lower, 'judiciary') !== false || strpos($title_lower, 'court') !== false || strpos($title_lower, 'constitution') !== false || strpos($title_lower, 'bail') !== false) {
               $stream_tag = 'GS-II Polity';
-              $stream_attr = 'all upsc state-psc';
+              $stream_attr = 'all upsc';
           } elseif (strpos($title_lower, 'economy') !== false || strpos($title_lower, 'finance') !== false || strpos($title_lower, 'tax') !== false || strpos($title_lower, 'rbi') !== false || strpos($title_lower, 'bank') !== false) {
               $stream_tag = 'GS-III Economy';
-              $stream_attr = 'all upsc banking ssc state-psc';
+              $stream_attr = 'all upsc banking ssc';
           } elseif (strpos($title_lower, 'climate') !== false || strpos($title_lower, 'hydrogen') !== false || strpos($title_lower, 'environment') !== false || strpos($title_lower, 'ecology') !== false) {
               $stream_tag = 'GS-III Environment';
-              $stream_attr = 'all upsc state-psc';
+              $stream_attr = 'all upsc';
           } elseif (strpos($title_lower, 'ssc') !== false || strpos($title_lower, 'cgl') !== false || strpos($title_lower, 'railway') !== false) {
               $stream_tag = 'SSC & Railways';
               $stream_attr = 'all ssc';
-          } elseif (strpos($title_lower, 'uppsc') !== false || strpos($title_lower, 'bpsc') !== false || strpos($title_lower, 'state') !== false) {
-              $stream_tag = 'State PSC';
-              $stream_attr = 'all state-psc upsc';
           }
 
-          // P2-1: Ensure State PSC stream includes posts tagged with state_psc term or with state_psc_angle meta
-          $state_psc_angle = get_post_meta($post_id, 'state_psc_angle', true);
-          $has_state_psc_tag = (function_exists('has_tag') && (has_tag('state_psc', $post_id) || has_tag('state-psc', $post_id)))
-              || (function_exists('has_term') && (has_term('state_psc', 'post_tag', $post_id) || has_term('state-psc', 'post_tag', $post_id)))
-              || (strpos($cat_slugs_str, 'state-psc') !== false || strpos($cat_slugs_str, 'uppsc') !== false || strpos($cat_slugs_str, 'bpsc') !== false);
+          // P2-1: State PSC chip activation strictly requires: meta populated, state_psc tag, or state PSC category
+          $state_psc_angle   = get_post_meta($post_id, 'state_psc_angle', true);
+          $has_state_psc_tag = function_exists('has_tag') && has_tag(array('state_psc', 'state-psc'), $post_id);
+          $is_state_psc_cat  = (strpos($cat_slugs_str, 'state-psc') !== false || strpos($cat_slugs_str, 'uppsc') !== false || strpos($cat_slugs_str, 'bpsc') !== false || strpos($cat_slugs_str, 'mppsc') !== false || strpos($cat_slugs_str, 'rpsc') !== false);
 
-          if (!empty($state_psc_angle) || $has_state_psc_tag) {
+          if (!empty($state_psc_angle) || $has_state_psc_tag || $is_state_psc_cat) {
               if (strpos($stream_attr, 'state-psc') === false) {
                   $stream_attr .= ' state-psc';
               }
-              if (($has_state_psc_tag || !empty($state_psc_angle)) && $stream_tag === 'GS-II / GS-III') {
+              if ($stream_tag === 'GS-II / GS-III') {
                   $stream_tag = 'State PSC';
               }
           }

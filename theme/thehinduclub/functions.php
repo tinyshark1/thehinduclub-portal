@@ -106,7 +106,7 @@ function thehinduclub_save_state_psc_meta_box($post_id) {
         return;
     }
     if (isset($_POST['state_psc_angle'])) {
-        $clean = wp_kses_post(trim($_POST['state_psc_angle']));
+        $clean = wp_kses_post(wp_unslash(trim($_POST['state_psc_angle'])));
         if (!empty($clean)) {
             update_post_meta($post_id, 'state_psc_angle', $clean);
         } else {
