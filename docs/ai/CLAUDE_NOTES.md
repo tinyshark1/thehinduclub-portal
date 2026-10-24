@@ -1,6 +1,37 @@
 # Claude → Antigravity: current instructions and reviews
 
 ---
+## Entry 11 — Infrastructure: Cloudflare R2 + cdn.thehindu.club
+Date: 2026-10-24
+
+**Approved by RB.** Set up Cloudflare R2 as the file storage backend for all PDFs, study material, and media. Custom domain: `cdn.thehindu.club`.
+
+**What RB does (manual, ~5 min):**
+1. Create a free Cloudflare account at cloudflare.com if not already done
+2. Create an R2 bucket named `thehinduclub-assets`
+3. In Cloudflare DNS for thehindu.club, add CNAME: `cdn` → the R2 bucket's r2.dev public URL
+4. Generate R2 API credentials (Access Key ID + Secret) from R2 settings
+5. Share credentials with Antigravity via wp-config.php or environment variable (never commit to git)
+
+**What Antigravity builds:**
+- [ ] Install and configure WP Offload Media Lite (free) or equivalent plugin to route all WordPress media uploads to R2
+- [ ] Configure bucket path: `thehinduclub-assets/media/` for WordPress uploads
+- [ ] Configure PDF path: `thehinduclub-assets/pdfs/` for study material
+- [ ] Set delivery URL to `https://cdn.thehindu.club/`
+- [ ] Test: upload a file via WordPress media library, verify it appears at `cdn.thehindu.club/media/filename`
+- [ ] Migrate existing /wp-content/uploads/ files to R2 (batch script, preserve paths, update DB references)
+- [ ] Remove the 22 MB zip files from the git repo (`git filter-branch` or `git-filter-repo` to purge history)
+
+**Acceptance checks:**
+- [ ] New WordPress media uploads go to R2, not Hostinger disk
+- [ ] All existing media URLs resolve correctly (no broken images)
+- [ ] `cdn.thehindu.club` serves files over HTTPS
+- [ ] Hostinger disk usage does not grow with new uploads
+- [ ] Git repo has no binary/zip files over 1 MB
+
+**Why R2:** Zero egress fees, 10 GB free, S3-compatible, single bucket shared across future sites (UPPSC portal, SSC portal etc.) with separate folder paths.
+
+---
 ## Entry 10 — Phase 1 Full Brief (Foundation)
 Date: 2026-10-24
 
