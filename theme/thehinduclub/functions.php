@@ -1773,4 +1773,42 @@ function thehinduclub_get_live_telemetry() {
 }
 add_filter('the_content', 'thehinduclub_upgrade_testbook_in_content', 20);
 
+/**
+ * P2-2: Schedule Daily Editorial Scanner Bot Cron (7:00 AM IST)
+ *
+ * IST is UTC + 5:30. 7:00 AM IST = 01:30 AM UTC.
+ */
+function thehinduclub_schedule_editorial_scanner() {
+    if (!wp_next_scheduled('thehinduclub_editorial_scanner_daily')) {
+        $tz_utc = new DateTimeZone('UTC');
+        $now = new DateTime('now', $tz_utc);
+        $scheduled_time = new DateTime('today 01:30:00', $tz_utc);
+        if ($scheduled_time <= $now) {
+            $scheduled_time->modify('+1 day');
+        }
+        wp_schedule_event($scheduled_time->getTimestamp(), 'daily', 'thehinduclub_editorial_scanner_daily');
+    }
+}
+add_action('wp', 'thehinduclub_schedule_editorial_scanner');
+
+/**
+ * P2-2: Execute Editorial Scanner Script
+ */
+function thehinduclub_run_editorial_scanner() {
+    $script_path = dirname(__DIR__, 2) . '/scripts/editorial_scanner.py';
+    if (!file_exists($script_path)) {
+        return;
+    }
+
+    $disabled_functions = array_map('trim', explode(',', (string) ini_get('disable_functions')));
+    if (function_exists('exec') && !in_array('exec', $disabled_functions, true)) {
+        // Run asynchronously in background
+        exec('python3 ' . escapeshellarg($script_path) . ' > /dev/null 2>&1 &');
+    } else {
+        error_log('The Hindu Club: PHP exec() is disabled on this server. Daily Editorial Bot should run via server crontab (0 7 * * * Asia/Kolkata) or GitHub Actions workflow.');
+    }
+}
+add_action('thehinduclub_editorial_scanner_daily', 'thehinduclub_run_editorial_scanner');
+
+
 

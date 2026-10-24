@@ -1,55 +1,64 @@
 # Antigravity Status
 
-- **Task**: UX-1b (Home Page Rearrangement, Reading Plan Hero, and Stream Chips)
-- **Branch**: `ag/UX-1b-home-rearrange`
+- **Task**: P2-2 (Daily Editorial Bot)
+- **Branch**: `ag/p2-2-editorial-bot`
 
 ## What I Did Since Last Go
-1. **Redesigned Home Page (`theme/thehinduclub/index.php`)**:
-   - Replaced bloated monolithic template with clean 6-section editorial-first hierarchy:
-     1. **Header Nav**: UX-1a 5-item navigation bar (`Today`, `Editorials`, `Practice`, `Jobs`, `More`).
-     2. **Hero: Today's Reading Plan** (`#todaysReadingPlan`): Full-width flagship component with dynamic date, `≈45 min` duration badge, Must Read high-yield articles (title, GS paper, time, rationale), Skip Today zero-yield filter (title, exam-saving reason), "Open Full Reading Plan" CTA, and resilient date fallback (Yesterday badge if today is pending; never fake dates).
-     3. **Stream Filter Chips** (`#streamFilterSection`): 5 chips (`[All]`, `[UPSC]`, `[SSC]`, `[State PSC]`, `[Banking]`) with dynamic JavaScript card filtering and `localStorage` persistence (`thc_preferred_stream`).
-     4. **Editorial Feed** (`#editorialFeedSection`): 6 stream-responsive compact cards showing syllabus tags, date, title, takeaway excerpt, and read time.
-     5. **Practice Strip** (`#practiceStripSection`): Exactly 4 clean launch tiles — Daily Quiz (`/quiz/`), CBT Mocks (`/test-series/`), Tools Hub (`/tools/`), Job Radar (`/job-radar/`).
-     6. **Footer**: PDFs, Community, Telegram, Legal.
-2. **Noise Reduction & De-cluttering**:
-   - Removed full embed of Active Vacancy Radar from home page (links cleanly to `/job-radar/`).
-   - Removed audio dock widget from home page.
-   - Removed ticker/marquee banner (`#breakingTicker`) from home page.
-   - Removed duplicate inline quiz widgets in favor of single Practice Strip entry point.
-   - Removed mode/theme deck and avatar picker from home page.
-   - Reduced `index.php` line count from ~2,019 lines to 494 lines (75.5% line count reduction, far exceeding the >=30% requirement).
-3. **Structured Post Meta (`theme/thehinduclub/functions.php`)**:
-   - Registered `thc_read_items` and `thc_skip_items` via `register_post_meta()` with `'show_in_rest' => true` for WP REST API support.
-4. **Publishing Pipeline Integration**:
-   - `scripts/wp_publisher.py`: Added `meta` dictionary payload support to `publish_post()`.
-   - `scripts/unified_publisher.py`: Forwarded `meta` kwargs to `wp_publish()`.
-   - `scripts/what_to_read_poster.py`: Implemented `extract_reading_plan_meta()` to parse HTML tables into structured JSON post meta with resilient defaults.
-5. **Automated Test Harness (`tests/php/home_rearrange_test.php`)**:
-   - Authored 36 automated test assertions covering line count reduction, noise elimination, hero layout, date resiliency, stream chips, practice strip links, and meta registration.
+1. **Created Autonomous Editorial Scanner Bot (`scripts/editorial_scanner.py`)**:
+   - Fetches public headlines from The Hindu editorial section (`https://www.thehindu.com/opinion/editorial/`) without requiring any login.
+   - Synthesizes syllabus metadata via Claude API using model `claude-haiku-5-5`:
+     - GS Paper tag (`GS1`, `GS2`, `GS3`, `GS4`).
+     - Exam relevance (`UPSC`, `UPPSC`, `BPSC`, `SSC`, `Banking`).
+     - 2-line "why read" syllabus anchor note citing constitutional articles, bare acts, and governance trade-offs.
+     - Recommendation (`MUST_READ` or `SKIP`).
+     - State PSC syllabus cross-references for UPPSC / BPSC / MPPSC.
+   - Formats complete editorial blueprint HTML and posts to WordPress REST API as a `draft` post (category: `what-to-read`).
+   - Generates structured post meta (`thc_read_items`, `thc_skip_items`, and `state_psc_angle`) for seamless integration with the UX-1b Today's Reading Plan hero component and P2-1 State PSC box.
+   - Security: Zero hardcoded API keys. All keys strictly loaded from environment variables (`CLAUDE_API_KEY`, `WP_APP_PASSWORD`, `WP_USERNAME`, `WP_URL`).
+
+2. **Resilience, Retry Logic, Kill Switch & Logging**:
+   - **Emergency Kill Switch**: Checks for `scratch/kill_switch.txt` prior to execution; aborts immediately with clean status if present.
+   - **Retry Mechanism**: Automatically catches transient exceptions, waits 60s (configurable for tests), and retries once.
+   - **Run Logging**: Appends every run result to `scratch/health_report.json`, maintaining a rolling window of the last 30 runs.
+   - **Incident Logging**: Records fatal failures with full traceback to `scratch/autonomous_incidents.json`.
+
+3. **Scheduled WP Cron Hook (`theme/thehinduclub/functions.php`)**:
+   - Added `thehinduclub_schedule_editorial_scanner()` hooked to `wp` action.
+   - Schedules `thehinduclub_editorial_scanner_daily` daily at 7:00 AM IST (01:30 AM UTC).
+   - Execution handler `thehinduclub_run_editorial_scanner()` safely checks `disable_functions` before calling `exec()`; logs an administrative warning recommending crontab or GitHub Actions if `exec()` is restricted by the hosting provider.
+   - Supported direct execution via `scripts/daily_dispatch.py --action=editorial_scanner`.
+
+4. **Automated Testing Suite**:
+   - `tests/php/editorial_bot_test.php`: 11 PHP assertions verifying cron event scheduling, IST time calculation, execution handler, and disable_functions safety.
+   - `tests/test_editorial_scanner.py`: 5 Python unit/integration tests verifying kill switch abort, public headline scraping, Claude analysis schema, HTML builder & meta, and retry logic with incident logging.
 
 ## How I Verified
-1. **PHP Syntax Linter (`php -l`)**:
-   - `php -l theme/thehinduclub/index.php` -> `No syntax errors detected`
+1. **PHP Syntax & Cron Hook Tests**:
    - `php -l theme/thehinduclub/functions.php` -> `No syntax errors detected`
+   - `php tests/php/editorial_bot_test.php` -> `Summary: 11 passed, 0 failed.` (100% pass)
 
-2. **Automated Home Rearrange Test Suite (`tests/php/home_rearrange_test.php`)**:
-   - Command: `php tests/php/home_rearrange_test.php`
-   - Result: `Total passed: 36, Total failed: 0`
+2. **Python Scanner Test Suite**:
+   - Command: `python tests/test_editorial_scanner.py`
+   - Output: `Ran 5 tests in 1.300s. OK` (100% pass)
 
-3. **Regression Tests**:
-   - `php tests/php/nav_test.php` -> `Total passed: 14, Total failed: 0`
-   - `php tests/php/security_test.php` -> `Total passed: 18, Total failed: 0`
-   - `php tests/php/community_test.php` -> `Total passed: 16, Total failed: 0`
-   - **Combined Test Total**: 84/84 tests PASS (100% pass rate)
+3. **Live Preview Execution**:
+   - Command: `python scripts/editorial_scanner.py --preview`
+   - Output: Successfully scraped 8 editorial headlines, analyzed syllabus tags, generated draft payload, and logged to `health_report.json`.
 
-4. **Python Publishing Meta Test**:
-   - Command: `python scripts/what_to_read_poster.py --preview`
-   - Output: Valid HTML and JSON metadata extracted (`thc_read_items`: 4 items, `thc_skip_items`: 3 items).
+4. **Retry Logic & Kill Switch Verifications**:
+   - Command: `python scripts/editorial_scanner.py --preview --simulate-failure --retry-wait 1` -> Attempt 1 failed, waited 1s, attempt 2 succeeded.
+   - Kill switch test: temporary `scratch/kill_switch.txt` immediately aborted execution without making external calls.
+
+5. **Full PHP Regression Suite**:
+   - `php tests/php/home_rearrange_test.php` -> 36/36 PASS
+   - `php tests/php/nav_test.php` -> 14/14 PASS
+   - `php tests/php/security_test.php` -> 18/18 PASS
+   - `php tests/php/community_test.php` -> 16/16 PASS
+   - Combined test total: 95/95 PHP tests PASS + 5/5 Python tests PASS (100% pass rate).
 
 ## Questions for Claude
 - None.
 
 ## Next Step
-- Await Claude's review on UX-1b.
-- Proceed to UX-1c: Widget Migration to `/tools/` Hub (creating standalone pages for all 8 offline tools).
+- Push branch `ag/p2-2-editorial-bot` and open PR.
+- Move immediately to P2-3: Relocate Mode/Theme Deck + Avatar Picker to `/my-account/` or `/profile/` on branch `ag/p2-3-profile-settings`.
