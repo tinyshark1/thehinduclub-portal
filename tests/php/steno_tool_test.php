@@ -416,6 +416,22 @@ assert_true($sanitized_guest[4]['locked'] === true, "Paid passage 5 is locked fo
 assert_true(strpos($template_content, $paid_text_full_4) === false, "Full text of paid passage 4 is not present in template page source");
 assert_true(strpos($template_content, $paid_text_full_5) === false, "Full text of paid passage 5 is not present in template page source");
 
+// Multi-byte (Devanagari / Hindi) UTF-8 truncation test
+$hindi_test_passage = array(
+    array(
+        'id'         => 9999,
+        'title'      => 'हिंदी डिक्टेशन',
+        'content'    => 'माननीय अध्यक्ष महोदय, भारतीय संविधान के अनुच्छेद 280 के अंतर्गत गठित वित्त आयोग हमारे परिसंघ में समष्टि आर्थिक स्थिरता और क्षैतिज निष्पक्षता बनाए रखने में अपरिहार्य भूमिका निभाता है। राजस्व साझाकरण सूत्रों को जनसांख्यिकीय प्रबंधन, राज्य राजकोषीय अनुशासन और पूंजीगत व्यय को प्रोत्साहित करते हुए पिछड़े जिलों को बिना शर्त अनुदान प्रदान करके समानता और दक्षता को संतुलित करना चाहिए।',
+        'difficulty' => 'medium',
+        'exam_type'  => 'SSC Steno Hindi',
+        'word_count' => 65,
+        'is_free'    => false,
+    ),
+);
+$sanitized_hindi = thehinduclub_sanitize_steno_passages($hindi_test_passage, false);
+assert_true(mb_strlen(str_replace('... [Pro Subscription Required to Unlock Full Dictation]', '', $sanitized_hindi[0]['content']), 'UTF-8') === 120, "mb_substr cuts exactly 120 multi-byte UTF-8 characters for Hindi passage");
+assert_true(strpos($sanitized_hindi[0]['content'], 'समानता और दक्षता') === false, "Full Hindi content beyond 120 characters is properly withheld");
+
 // 8. Router and Functions.php inspection
 $functions_content = file_get_contents(__DIR__ . '/../../theme/thehinduclub/functions.php');
 assert_true(strpos($functions_content, 'inc/steno-tool.php') !== false, "functions.php requires inc/steno-tool.php");
