@@ -64,7 +64,10 @@ GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash").strip()
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-3-5-haiku-20241022").strip()
 
 # Autonomous Editorial Scanner Bot Model (legacy alias)
-EDITORIAL_BOT_MODEL = os.environ.get("EDITORIAL_BOT_MODEL", "claude-haiku-5-5")
+EDITORIAL_BOT_MODEL = os.environ.get("EDITORIAL_BOT_MODEL", "claude-3-5-haiku-20241022")
+
+# API Call Limits per run
+MAX_AI_CALLS_PER_RUN = int(os.environ.get("MAX_AI_CALLS_PER_RUN", "50"))
 
 # API Keys (strictly from environment / GitHub Secrets)
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()

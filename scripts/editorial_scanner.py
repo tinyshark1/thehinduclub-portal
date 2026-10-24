@@ -4,7 +4,7 @@ TheHindu.Club — Autonomous Daily Editorial Scanner Bot (P2-2)
 Autonomous scanner that:
 1. Verifies the emergency kill switch (`scratch/kill_switch.txt`).
 2. Fetches The Hindu editorial section public page (no login required).
-3. Uses Claude API (model: `claude-haiku-5-5`) to synthesize:
+3. Uses Multi-Provider AI Engine (model: `claude-3-5-haiku-20241022` / multi-provider) to synthesize:
    - GS paper tag (GS1 / GS2 / GS3 / GS4)
    - Exam relevance (UPSC / UPPSC / BPSC / SSC / Banking)
    - 2-line "why read" syllabus anchor note
@@ -65,17 +65,18 @@ except ImportError:
     try:
         from scripts.config import EDITORIAL_BOT_MODEL
     except ImportError:
-        EDITORIAL_BOT_MODEL = os.environ.get("EDITORIAL_BOT_MODEL", "claude-haiku-5-5")
+        EDITORIAL_BOT_MODEL = os.environ.get("EDITORIAL_BOT_MODEL", "claude-3-5-haiku-20241022")
 
 try:
-    from ai_client import get_ai_client, VALID_GS_TAGS, VALID_EXAM_TAGS
+    from ai_client import get_ai_client, VALID_GS_TAGS, VALID_EXAM_TAGS, sanitize_error_message
 except ImportError:
     try:
-        from scripts.ai_client import get_ai_client, VALID_GS_TAGS, VALID_EXAM_TAGS
+        from scripts.ai_client import get_ai_client, VALID_GS_TAGS, VALID_EXAM_TAGS, sanitize_error_message
     except ImportError:
         VALID_GS_TAGS = {"GS1", "GS2", "GS3", "GS4"}
         VALID_EXAM_TAGS = {"UPSC", "UPPSC", "BPSC", "SSC"}
         get_ai_client = None
+        sanitize_error_message = lambda x: str(x)
 
 # IST Timezone (UTC + 5:30)
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -99,6 +100,9 @@ def log_run_to_health_report(entry: Dict[str, Any]) -> None:
     """
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
     history: List[Dict[str, Any]] = []
+
+    if entry.get("error"):
+        entry["error"] = sanitize_error_message(entry["error"])
 
     if HEALTH_REPORT_FILE.exists():
         try:
@@ -127,6 +131,11 @@ def log_autonomous_incident(incident: Dict[str, Any]) -> None:
     """
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
     incidents: List[Dict[str, Any]] = []
+
+    if incident.get("error"):
+        incident["error"] = sanitize_error_message(incident["error"])
+    if incident.get("traceback"):
+        incident["traceback"] = sanitize_error_message(incident["traceback"])
 
     if INCIDENTS_FILE.exists():
         try:
@@ -254,7 +263,7 @@ def analyze_headlines_with_ai(headlines: List[Dict[str, str]]) -> Tuple[List[Dic
         "Respond ONLY with a valid JSON array of objects. Do not include markdown code block backticks if possible, or wrap cleanly in ```json."
     )
 
-    client = get_ai_client(skip_startup_check=True) if get_ai_client else None
+    client = get_ai_client() if get_ai_client else None
     if client:
         data, provider, model = client.generate_json_with_fallback(
             prompt=prompt,

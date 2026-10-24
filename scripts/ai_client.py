@@ -30,6 +30,17 @@ from typing import List, Dict, Any, Optional, Tuple, Set, Union
 
 import requests
 
+if sys.stdout and hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+if sys.stderr and hasattr(sys.stderr, "reconfigure"):
+    try:
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 SCRATCH_DIR = Path(__file__).resolve().parent.parent / "scratch"
 SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
 HEALTH_REPORT_FILE = SCRATCH_DIR / "health_report.json"
@@ -51,14 +62,56 @@ PROVIDER_KEYS_ENV = {
 }
 
 
+def sanitize_error_message(text: str) -> str:
+    """
+    Sanitize error strings before logging:
+    - Strips all configured API keys and secrets.
+    - Strips URL query parameters and full URLs.
+    - Masks potential bearer tokens and auth patterns.
+    """
+    if not text:
+        return ""
+
+    clean = str(text)
+
+    # 1. Mask known environment secret values if present
+    secret_envs = [
+        "DEEPSEEK_API_KEY",
+        "OPENROUTER_API_KEY",
+        "GEMINI_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "CLAUDE_API_KEY",
+        "WP_APP_PASSWORD",
+        "WP_PASSWORD",
+    ]
+    for env_var in secret_envs:
+        val = os.environ.get(env_var, "").strip()
+        if val and len(val) >= 4:
+            clean = clean.replace(val, "[REDACTED_SECRET]")
+
+    # 2. Mask regex secret patterns
+    clean = re.sub(r"AIza[0-9A-Za-z-_]{30,}", "[REDACTED_GEMINI_KEY]", clean)
+    clean = re.sub(r"sk-[a-zA-Z0-9_\-\.]{15,}", "[REDACTED_API_KEY]", clean)
+    clean = re.sub(r"(?i)bearer\s+[a-zA-Z0-9_\-\.]{15,}", "Bearer [REDACTED_TOKEN]", clean)
+    clean = re.sub(r"(?i)(?:key|token|secret|password|auth|x-goog-api-key)=[^\s&'\"]+", "key=[REDACTED]", clean)
+    clean = re.sub(r"user_[A-Za-z0-9_-]{10,}", "[REDACTED_USER]", clean)
+
+    # 3. Strip URLs completely from error messages
+    clean = re.sub(r"https?://[^\s'\"\)]+", "[URL]", clean)
+
+    return clean
+
+
 def log_incident(component: str, error_msg: str, attempt: int = 1, tb_str: str = ""):
     """Log fatal autonomous incident to scratch/autonomous_incidents.json."""
+    clean_error = sanitize_error_message(error_msg)[:300]
+    clean_tb = sanitize_error_message(tb_str)
     entry = {
         "timestamp": datetime.now(IST).isoformat(),
         "component": component,
         "attempt": attempt,
-        "error": error_msg[:300],
-        "traceback": tb_str,
+        "error": clean_error,
+        "traceback": clean_tb,
     }
     history = []
     if INCIDENTS_FILE.exists():
@@ -72,11 +125,12 @@ def log_incident(component: str, error_msg: str, attempt: int = 1, tb_str: str =
     history.append(entry)
     with open(INCIDENTS_FILE, "w", encoding="utf-8") as f:
         json.dump(history, f, indent=2, ensure_ascii=False)
-    print(f"[INCIDENT] 🚨 Incident logged in '{INCIDENTS_FILE}': {error_msg[:120]}")
+    print(f"[INCIDENT] 🚨 Incident logged in '{INCIDENTS_FILE}': {clean_error[:120]}")
 
 
 def log_model_telemetry(bot_name: str, model: str, provider: str, status: str, error_msg: str = ""):
     """Log model-level outcome to scratch/health_report.json for weekly reporting."""
+    clean_error = sanitize_error_message(error_msg)[:200] if error_msg else ""
     entry = {
         "timestamp": datetime.now(IST).isoformat(),
         "bot": bot_name,
@@ -84,8 +138,8 @@ def log_model_telemetry(bot_name: str, model: str, provider: str, status: str, e
         "model": model,
         "status": status,
     }
-    if error_msg:
-        entry["error"] = error_msg[:200]
+    if clean_error:
+        entry["error"] = clean_error
 
     history = []
     if HEALTH_REPORT_FILE.exists():
@@ -104,15 +158,17 @@ def log_model_telemetry(bot_name: str, model: str, provider: str, status: str, e
 class MultiProviderAIClient:
     """Universal provider-agnostic LLM client with fallback chain, model validation, and schema gating."""
 
-    def __init__(self, skip_startup_model_check: bool = False):
+    def __init__(self, skip_startup_model_check: bool = False, max_calls_per_run: Optional[int] = None):
         self.skip_startup_model_check = skip_startup_model_check
+        self.max_calls_per_run = max_calls_per_run or int(os.environ.get("MAX_AI_CALLS_PER_RUN", "50"))
+        self.call_count = 0
         self.skipped_models: Set[str] = set()
         self.model_stats: Dict[str, Dict[str, int]] = {}
 
         # Resolve chain order and configured models
         self.providers_chain, self.models_by_provider = self._resolve_providers_and_models()
 
-        if not self.skip_startup_model_check and not any("test" in arg for arg in sys.argv) and "unittest" not in sys.modules:
+        if not self.skip_startup_model_check:
             self.validate_configured_models()
 
     def _resolve_providers_and_models(self) -> Tuple[List[str], Dict[str, List[str]]]:
@@ -155,7 +211,7 @@ class MultiProviderAIClient:
         if not or_model_env:
             or_model_env = os.environ.get("AI_MODEL", "").strip()
         if not or_model_env:
-            or_model_env = "deepseek/deepseek-chat"
+            or_model_env = "poolside/laguna-s-2.1:free,nvidia/nemotron-3-ultra-550b-a55b:free,deepseek/deepseek-chat"
 
         or_models = [m.strip() for m in or_model_env.split(",") if m.strip()]
         models_by_provider["openrouter"] = or_models
@@ -202,7 +258,8 @@ class MultiProviderAIClient:
                     else:
                         print(f"  ⚠️ OpenRouter models list returned HTTP {res.status_code}, skipping online validation check.")
                 except requests.RequestException as e:
-                    print(f"  ⚠️ Network error checking OpenRouter models list ({e}), proceeding with caution.")
+                    clean_net_err = sanitize_error_message(str(e))
+                    print(f"  ⚠️ Network error checking OpenRouter models list ({clean_net_err}), proceeding with caution.")
 
             elif provider == "deepseek":
                 key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
@@ -224,13 +281,15 @@ class MultiProviderAIClient:
                     else:
                         print(f"  ⚠️ DeepSeek models list returned HTTP {res.status_code}, skipping online validation check.")
                 except requests.RequestException as e:
-                    print(f"  ⚠️ Network error checking DeepSeek models list ({e}), proceeding with caution.")
+                    clean_net_err = sanitize_error_message(str(e))
+                    print(f"  ⚠️ Network error checking DeepSeek models list ({clean_net_err}), proceeding with caution.")
 
             elif provider == "gemini":
                 key = os.environ.get("GEMINI_API_KEY", "").strip()
                 try:
                     res = requests.get(
-                        f"https://generativelanguage.googleapis.com/v1beta/models?key={key}",
+                        "https://generativelanguage.googleapis.com/v1beta/models",
+                        headers={"x-goog-api-key": key},
                         timeout=20,
                     )
                     if res.status_code == 200:
@@ -250,7 +309,8 @@ class MultiProviderAIClient:
                     else:
                         print(f"  ⚠️ Gemini models list returned HTTP {res.status_code}, skipping online validation check.")
                 except requests.RequestException as e:
-                    print(f"  ⚠️ Network error checking Gemini models list ({e}), proceeding with caution.")
+                    clean_net_err = sanitize_error_message(str(e))
+                    print(f"  ⚠️ Network error checking Gemini models list ({clean_net_err}), proceeding with caution.")
 
             elif provider == "claude":
                 key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_API_KEY", "")
@@ -272,7 +332,8 @@ class MultiProviderAIClient:
                     else:
                         print(f"  ⚠️ Anthropic models list returned HTTP {res.status_code}, skipping online validation check.")
                 except requests.RequestException as e:
-                    print(f"  ⚠️ Network error checking Claude models list ({e}), proceeding with caution.")
+                    clean_net_err = sanitize_error_message(str(e))
+                    print(f"  ⚠️ Network error checking Claude models list ({clean_net_err}), proceeding with caution.")
 
     def get_candidate_chain(self) -> List[Tuple[str, str]]:
         """Return flattened list of (provider, model) candidates in chain order."""
@@ -286,6 +347,10 @@ class MultiProviderAIClient:
 
     def _call_raw_provider(self, provider: str, model: str, prompt: str, system_prompt: str = "") -> str:
         """Call underlying provider endpoint with timeout and return raw text."""
+        if self.call_count >= self.max_calls_per_run:
+            raise RuntimeError(f"API call cap reached ({self.call_count}/{self.max_calls_per_run} calls per bot run). Halting.")
+        self.call_count += 1
+
         if provider == "deepseek":
             key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
             messages = []
@@ -301,7 +366,8 @@ class MultiProviderAIClient:
             if resp.status_code == 429:
                 raise RuntimeError("HTTP 429: Rate limit exceeded")
             if resp.status_code != 200:
-                raise RuntimeError(f"DeepSeek returned HTTP {resp.status_code}: {resp.text[:250]}")
+                clean_err = sanitize_error_message(resp.text[:250])
+                raise RuntimeError(f"DeepSeek returned HTTP {resp.status_code}: {clean_err}")
             return resp.json()["choices"][0]["message"]["content"]
 
         elif provider == "openrouter":
@@ -324,20 +390,27 @@ class MultiProviderAIClient:
             if resp.status_code == 429:
                 raise RuntimeError("HTTP 429: Rate limit exceeded")
             if resp.status_code != 200:
-                raise RuntimeError(f"OpenRouter returned HTTP {resp.status_code}: {resp.text[:250]}")
+                clean_err = sanitize_error_message(resp.text[:250])
+                raise RuntimeError(f"OpenRouter returned HTTP {resp.status_code}: {clean_err}")
             return resp.json()["choices"][0]["message"]["content"]
 
         elif provider == "gemini":
             key = os.environ.get("GEMINI_API_KEY", "").strip()
             clean_m = model.replace("models/", "")
             full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{clean_m}:generateContent?key={key}"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{clean_m}:generateContent"
             payload = {"contents": [{"parts": [{"text": full_prompt}]}]}
-            resp = requests.post(url, json=payload, timeout=45)
+            resp = requests.post(
+                url,
+                headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+                json=payload,
+                timeout=45,
+            )
             if resp.status_code == 429:
                 raise RuntimeError("HTTP 429: Rate limit exceeded")
             if resp.status_code != 200:
-                raise RuntimeError(f"Gemini returned HTTP {resp.status_code}: {resp.text[:250]}")
+                clean_err = sanitize_error_message(resp.text[:250])
+                raise RuntimeError(f"Gemini returned HTTP {resp.status_code}: {clean_err}")
             candidates = resp.json().get("candidates", [])
             if not candidates:
                 raise RuntimeError("Gemini returned empty candidates")
@@ -365,7 +438,8 @@ class MultiProviderAIClient:
             if resp.status_code == 429:
                 raise RuntimeError("HTTP 429: Rate limit exceeded")
             if resp.status_code != 200:
-                raise RuntimeError(f"Claude returned HTTP {resp.status_code}: {resp.text[:250]}")
+                clean_err = sanitize_error_message(resp.text[:250])
+                raise RuntimeError(f"Claude returned HTTP {resp.status_code}: {clean_err}")
             blocks = resp.json().get("content", [])
             return "".join([b.get("text", "") for b in blocks if b.get("type") == "text"])
 
@@ -464,6 +538,16 @@ class MultiProviderAIClient:
             log_incident(bot_name, err)
             raise RuntimeError(err)
 
+        # Check if all models in chain have already been skipped
+        active_candidates = [c for c in candidates if f"{c[0]}:{c[1]}" not in self.skipped_models]
+        if not active_candidates:
+            fatal_msg = "All configured AI models have been skipped due to prior rate limits or validation failures. Skipping item; never writing guessed tags."
+            log_incident(bot_name, fatal_msg, attempt=1)
+            print(f"[AI ENGINE] 🛑 {fatal_msg}")
+            return None, None, None
+
+        last_err_msg = "all candidate models failed or skipped"
+
         for provider, model in candidates:
             model_key = f"{provider}:{model}"
             if model_key in self.skipped_models:
@@ -474,7 +558,6 @@ class MultiProviderAIClient:
 
             # Try execution with 1 retry on validation failure
             success = False
-            last_err_msg = ""
 
             for attempt in (1, 2):
                 try:
@@ -492,7 +575,7 @@ class MultiProviderAIClient:
                     return parsed_data, provider, model
 
                 except RuntimeError as re_err:
-                    err_str = str(re_err)
+                    err_str = sanitize_error_message(str(re_err))
                     last_err_msg = err_str
                     if "429" in err_str or "rate limit" in err_str.lower():
                         print(f"[AI ENGINE] ⏳ Rate limit hit on {model_key}. Skipping model for remainder of run.")
@@ -507,7 +590,7 @@ class MultiProviderAIClient:
 
                 except ValueError as ve_err:
                     # JSON / Tag validation failure
-                    err_str = str(ve_err)
+                    err_str = sanitize_error_message(str(ve_err))
                     last_err_msg = err_str
                     print(f"[AI ENGINE] ⚠️ Output validation failed on {model_key} (attempt {attempt}/2): {err_str}")
                     if attempt == 1:
@@ -520,7 +603,7 @@ class MultiProviderAIClient:
                         break
 
                 except Exception as ex:
-                    err_str = f"Unexpected error: {ex}"
+                    err_str = sanitize_error_message(f"Unexpected error: {ex}")
                     last_err_msg = err_str
                     print(f"[AI ENGINE] ⚠️ Unexpected exception on {model_key}: {err_str}")
                     if attempt == 2:
@@ -530,11 +613,12 @@ class MultiProviderAIClient:
             # If this model failed, fall through to next model in chain
 
         # If everything in the chain failed
-        fatal_msg = f"All configured AI models failed to provide usable output ({last_err_msg}). Skipping item; never writing guessed tags."
+        clean_last_err = sanitize_error_message(last_err_msg)
+        fatal_msg = f"All configured AI models failed to provide usable output ({clean_last_err}). Skipping item; never writing guessed tags."
         log_incident(bot_name, fatal_msg, attempt=2)
         print(f"[AI ENGINE] 🛑 {fatal_msg}")
         return None, None, None
 
 
-def get_ai_client(skip_startup_check: bool = False) -> MultiProviderAIClient:
-    return MultiProviderAIClient(skip_startup_model_check=skip_startup_check)
+def get_ai_client(skip_startup_check: bool = False, max_calls_per_run: Optional[int] = None) -> MultiProviderAIClient:
+    return MultiProviderAIClient(skip_startup_model_check=skip_startup_check, max_calls_per_run=max_calls_per_run)

@@ -160,6 +160,13 @@ def log_to_health_report(entry: Dict[str, Any]) -> None:
         except Exception as e:
             print(f"[HEALTH] Note: could not parse existing health report: {e}")
 
+    if entry.get("error"):
+        try:
+            from ai_client import sanitize_error_message
+            entry["error"] = sanitize_error_message(entry["error"])
+        except ImportError:
+            pass
+
     history.append(entry)
     trimmed = history[-30:]
 
@@ -174,6 +181,12 @@ def log_to_health_report(entry: Dict[str, Any]) -> None:
 def log_backfill_incident(error_msg: str, post_id: Optional[int] = None) -> None:
     """Log skipped post or unusable AI output to scratch/autonomous_incidents.json."""
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        from ai_client import sanitize_error_message
+        clean_msg = sanitize_error_message(error_msg)
+    except ImportError:
+        clean_msg = str(error_msg)
+
     history: List[Dict[str, Any]] = []
     if INCIDENTS_FILE.exists():
         try:
@@ -188,12 +201,12 @@ def log_backfill_incident(error_msg: str, post_id: Optional[int] = None) -> None
         "timestamp": datetime.now(IST).isoformat(),
         "component": "state_psc_backfill",
         "post_id": post_id,
-        "error": error_msg,
+        "error": clean_msg,
     })
     try:
         with open(INCIDENTS_FILE, "w", encoding="utf-8") as f:
             json.dump(history[-50:], f, indent=2, ensure_ascii=False)
-        print(f"[INCIDENT] 📝 Logged backfill incident: {error_msg}")
+        print(f"[INCIDENT] 📝 Logged backfill incident: {clean_msg}")
     except Exception as e:
         print(f"[INCIDENT] Error writing to incidents file: {e}")
 
@@ -415,7 +428,7 @@ def analyze_batch_with_claude(
         print("[AI] AI client not initialized. Skipping batch; never writing fallback or guessed tags.")
         return [], 0, 0
 
-    client = get_ai_client(skip_startup_check=True)
+    client = get_ai_client()
     data, provider, model = client.generate_json_with_fallback(
         prompt=prompt,
         schema_type="state_psc_analysis",

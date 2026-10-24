@@ -150,7 +150,7 @@ function thehinduclub_render_health_admin_page() {
         }
         $last_status  = strtoupper($latest_run['status'] ?? ($latest_run['wp_status'] ?? 'UNKNOWN'));
         $last_bot     = $latest_run['bot'] ?? 'editorial_scanner';
-        $last_model   = $latest_run['model'] ?? 'claude-haiku-5-5';
+        $last_model   = $latest_run['model'] ?? 'claude-3-5-haiku-20241022';
         $last_attempt = $latest_run['attempt'] ?? 1;
 
         if (isset($latest_run['headlines_analyzed'])) {
@@ -337,7 +337,7 @@ function thehinduclub_render_health_admin_page() {
                             }
                             $r_bot    = $run['bot'] ?? 'editorial_scanner';
                             $r_status = strtoupper($run['status'] ?? ($run['wp_status'] ?? 'UNKNOWN'));
-                            $r_model  = $run['model'] ?? 'claude-haiku-5-5';
+                            $r_model  = $run['model'] ?? 'claude-3-5-haiku-20241022';
                             $r_pass   = in_array($r_status, array('PASS', 'OK', 'SUCCESS', 'REACHABLE'));
 
                             $summary = '';

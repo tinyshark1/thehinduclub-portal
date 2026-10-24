@@ -4,7 +4,7 @@
     "bot": "editorial_scanner",
     "status": "FAIL",
     "attempt": 2,
-    "error": "OpenRouter Claude API returned HTTP 404: {\"error\":{\"message\":\"anthropic/claude-3.5-haiku is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":404},\"user_id\""
+    "error": "OpenRouter Claude API returned HTTP 404: {\"error\":{\"message\":\"anthropic/claude-3.5-haiku is no longer available on OpenRouter: no provider serves this model anymore. See available models at [URL]\",\"code\":404},\"user_id\""
   },
   {
     "timestamp": "2026-10-25T02:25:31.475585+05:30",
@@ -18,7 +18,7 @@
     "bot": "editorial_scanner",
     "status": "FAIL",
     "attempt": 2,
-    "error": "OpenRouter Claude API returned HTTP 400: {\"error\":{\"message\":\"claude-haiku-5-5 is not a valid model ID\",\"code\":400},\"user_id\":\"user_3KYuEQ9awo3CLka8ZssaRZZPWdY\"}"
+    "error": "OpenRouter Claude API returned HTTP 400: {\"error\":{\"message\":\"claude-haiku-5-5 is not a valid model ID\",\"code\":400},\"user_id\":\"[REDACTED_USER]\"}"
   },
   {
     "timestamp": "2026-10-25T04:12:20.250813+05:30",
