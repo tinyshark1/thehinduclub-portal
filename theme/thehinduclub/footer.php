@@ -126,7 +126,7 @@
   </div>
 
   <!-- AUDIO BRIEFING FLOATING DOCK -->
-  <div id="audioDock" class="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 z-40 hidden bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-4 shadow-2xl animate-in slide-in-from-bottom duration-200">
+  <div id="audioDock" class="fixed bottom-20 md:bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 z-40 hidden bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-4 shadow-2xl animate-in slide-in-from-bottom duration-200">
     <div class="flex items-center justify-between gap-3 mb-2">
       <div class="flex items-center gap-2">
         <div class="w-8 h-8 rounded-lg bg-ashoka-800 dark:bg-night-800 text-amber-400 flex items-center justify-center font-bold text-xs">
@@ -485,7 +485,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="appToast" class="fixed bottom-5 right-5 z-50 hidden bg-ashoka-800 dark:bg-night-800 text-white border border-ashoka-700 dark:border-amber-400/30 px-4 py-3 rounded-xl shadow-xl text-xs flex items-center gap-2 transition-all duration-300">
+  <div id="appToast" class="fixed bottom-20 md:bottom-5 right-5 z-50 hidden bg-ashoka-800 dark:bg-night-800 text-white border border-ashoka-700 dark:border-amber-400/30 px-4 py-3 rounded-xl shadow-xl text-xs flex items-center gap-2 transition-all duration-300">
     <span class="text-emerald-400 font-bold" id="toastIcon">✓</span>
     <span id="toastMsg">Welcome! Study account verified.</span>
   </div>
@@ -1700,6 +1700,111 @@
         msgEl.innerText = msg;
         toast.classList.remove('hidden');
         setTimeout(() => toast.classList.add('hidden'), 4500);
+      }
+    }
+  </script>
+
+  <!-- Spacer to prevent mobile bottom tab bar overlap -->
+  <div class="h-16 md:hidden pointer-events-none" aria-hidden="true"></div>
+
+  <!-- MOBILE BOTTOM TAB BAR (5 ITEMS: TODAY, EDITORIALS, PRACTICE, JOBS, MORE) (UX-1a) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-night-900/95 backdrop-blur-md border-t border-slate-200 dark:border-night-border md:hidden transition-colors" id="mobileBottomNav" aria-label="<?php esc_attr_e('Mobile Bottom Navigation', 'thehinduclub'); ?>">
+    <div class="grid grid-cols-5 h-14 max-w-md mx-auto items-stretch">
+      <!-- 1. Today -->
+      <?php $m_is_today = is_front_page() || is_home(); ?>
+      <a href="<?php echo esc_url(home_url('/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_today ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] leading-none">Today</span>
+      </a>
+
+      <!-- 2. Editorials -->
+      <?php $m_is_ed = is_page('editorial-analysis') || is_page('daily-editorial') || (is_single() && (has_category('daily-editorial') || has_category('editorial-analysis') || has_category('what-to-read'))); ?>
+      <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_ed ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+        <span class="text-[10px] leading-none">Editorials</span>
+      </a>
+
+      <!-- 3. Practice -->
+      <?php $m_is_practice = is_page(array('test-series', 'quiz', 'descriptive-typing', 'typing-test', 'computer-proficiency')); ?>
+      <a href="<?php echo esc_url(home_url('/test-series/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_practice ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10px] leading-none">Practice</span>
+      </a>
+
+      <!-- 4. Jobs -->
+      <?php $m_is_jobs = is_page('job-radar') || (is_single() && has_category('job-radar')); ?>
+      <a href="<?php echo esc_url(home_url('/job-radar/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_jobs ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        <span class="text-[10px] leading-none">Jobs</span>
+      </a>
+
+      <!-- 5. More -->
+      <button type="button" onclick="toggleMobileMoreMenu()" class="flex flex-col items-center justify-center text-center py-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition" id="mobileMoreBtn" aria-expanded="false" aria-controls="mobileMoreDrawer">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span class="text-[10px] leading-none">More</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MOBILE "MORE" SLIDE-UP DRAWER -->
+  <div id="mobileMoreDrawer" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm transition-opacity md:hidden" onclick="if(event.target===this) toggleMobileMoreMenu()">
+    <div class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white dark:bg-night-900 border-t border-slate-200 dark:border-night-border rounded-t-2xl p-5 pb-8 shadow-2xl space-y-4 animate-in slide-in-from-bottom duration-200">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-base">📂</span>
+          <span class="font-bold text-sm text-slate-900 dark:text-white">More Hubs & Resources</span>
+        </div>
+        <button type="button" onclick="toggleMobileMoreMenu()" class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs font-mono">✕ Close</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 transition">
+          <span class="text-xl">🛠️</span>
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">Digital Tools</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">8 Offline engines</div>
+          </div>
+        </a>
+
+        <a href="<?php echo esc_url(home_url('/current-affairs/')); ?>" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 transition">
+          <span class="text-xl">⚡</span>
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">Current Affairs</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">5-Min Prelims facts</div>
+          </div>
+        </a>
+
+        <a href="<?php echo esc_url(home_url('/community/')); ?>" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 transition">
+          <span class="text-xl">💬</span>
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">Community</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">Debates & Requests</div>
+          </div>
+        </a>
+
+        <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download target="_blank" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 transition">
+          <span class="text-xl">📄</span>
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">Study PDFs</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">Compendiums & PYQs</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleMobileMoreMenu() {
+      const drawer = document.getElementById('mobileMoreDrawer');
+      const btn = document.getElementById('mobileMoreBtn');
+      if (!drawer) return;
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        drawer.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      } else {
+        drawer.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
       }
     }
   </script>

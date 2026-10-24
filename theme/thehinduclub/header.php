@@ -532,25 +532,118 @@
       </div>
     </div>
 
-    <!-- Sleek Streamlined Navigation Bar -->
-    <nav class="bg-slate-50/90 dark:bg-night-950/90 border-t border-slate-200/80 dark:border-night-border px-4 py-1.5 overflow-x-auto whitespace-nowrap custom-scroll transition-colors">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs font-semibold text-slate-600 dark:text-slate-300">
-        <div class="flex items-center gap-1 sm:gap-2">
-          <a href="<?php echo esc_url(home_url('/')); ?>" class="px-2.5 py-1 rounded-md hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white transition">🏠 Home</a>
-          <span class="text-slate-300 dark:text-slate-700">•</span>
-          <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="px-2.5 py-1 rounded-md hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white transition">📰 Daily Editorial</a>
-          <span class="text-slate-300 dark:text-slate-700">•</span>
-          <a href="<?php echo esc_url(home_url('/current-affairs/')); ?>" class="px-2.5 py-1 rounded-md hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white transition">⚡ Current Affairs</a>
-          <span class="text-slate-300 dark:text-slate-700">•</span>
-          <a href="<?php echo esc_url(home_url('/test-series/')); ?>" class="px-2.5 py-1 rounded-md hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white transition">🎯 Test Series</a>
-          <span class="text-slate-300 dark:text-slate-700">•</span>
-          <a href="<?php echo esc_url(home_url('/job-radar/')); ?>" class="px-2.5 py-1 rounded-md hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white transition">💼 Job Radar</a>
-          <span class="text-slate-300 dark:text-slate-700">•</span>
-          <a href="<?php echo esc_url(home_url('/community/')); ?>" class="px-2.5 py-1 rounded-md hover:bg-white dark:hover:bg-night-800 text-officer-green dark:text-emerald-400 font-bold transition">💬 Community</a>
+    <!-- 5-Item Responsive Primary Navigation Bar (UX-1a) -->
+    <nav class="hidden md:block bg-slate-50/95 dark:bg-night-950/95 border-t border-slate-200/80 dark:border-night-border px-4 py-1.5 transition-colors" id="desktopPrimaryNav" aria-label="<?php esc_attr_e('Main Navigation', 'thehinduclub'); ?>">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
+        <div class="flex items-center gap-1 lg:gap-2">
+          
+          <!-- 1. Today (Home) -->
+          <?php $is_today_active = is_front_page() || is_home(); ?>
+          <a href="<?php echo esc_url(home_url('/')); ?>" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_today_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+            <span>🏠</span>
+            <span>Today</span>
+          </a>
+
+          <!-- 2. Editorials -->
+          <?php $is_ed_active = is_page('editorial-analysis') || is_page('daily-editorial') || (is_single() && (has_category('daily-editorial') || has_category('editorial-analysis') || has_category('what-to-read'))); ?>
+          <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_ed_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+            <span>📰</span>
+            <span>Editorials</span>
+          </a>
+
+          <!-- 3. Practice (Dropdown) -->
+          <?php $is_practice_active = is_page(array('test-series', 'quiz', 'descriptive-typing', 'typing-test', 'computer-proficiency')); ?>
+          <div class="relative group">
+            <a href="<?php echo esc_url(home_url('/test-series/')); ?>" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_practice_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+              <span>🎯</span>
+              <span>Practice</span>
+              <svg class="w-3 h-3 text-slate-400 group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </a>
+            <div class="absolute left-0 mt-1 w-56 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl shadow-xl p-2 hidden group-hover:block z-50 animate-in fade-in zoom-in-95 duration-100">
+              <a href="<?php echo esc_url(home_url('/test-series/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
+                <span class="text-sm">🎯</span>
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white">All India Test Series</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">Authentic CBT Exam Console</div>
+                </div>
+              </a>
+              <a href="<?php echo esc_url(home_url('/quiz/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
+                <span class="text-sm">📝</span>
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white">Daily Prelims Quiz</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">High-Yield Static & Current MCQs</div>
+                </div>
+              </a>
+              <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
+                <span class="text-sm">⌨️</span>
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white">Typing & DEST Simulator</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">22 Govt Exam Formats</div>
+                </div>
+              </a>
+              <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
+                <span class="text-sm">💻</span>
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white">Computer Proficiency CPT</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">Excel, Word & PPT Drills</div>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- 4. Jobs -->
+          <?php $is_jobs_active = is_page('job-radar') || (is_single() && has_category('job-radar')); ?>
+          <a href="<?php echo esc_url(home_url('/job-radar/')); ?>" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_jobs_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+            <span>💼</span>
+            <span>Jobs</span>
+          </a>
+
+          <!-- 5. More (Dropdown) -->
+          <?php $is_more_active = is_page(array('tools', 'community', 'current-affairs', 'about')); ?>
+          <div class="relative group">
+            <button type="button" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_more_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>" aria-haspopup="true">
+              <span>📂</span>
+              <span>More</span>
+              <svg class="w-3 h-3 text-slate-400 group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div class="absolute left-0 mt-1 w-56 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl shadow-xl p-2 hidden group-hover:block z-50 animate-in fade-in zoom-in-95 duration-100">
+              <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
+                <span class="text-sm">🛠️</span>
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white">Digital Tools Hub</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">Photo Resizer, Age Reckoner...</div>
+                </div>
+              </a>
+              <a href="<?php echo esc_url(home_url('/current-affairs/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
+                <span class="text-sm">⚡</span>
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white">Current Affairs</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">5-Minute Prelims Fact Sheets</div>
+                </div>
+              </a>
+              <a href="<?php echo esc_url(home_url('/community/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
+                <span class="text-sm">💬</span>
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white">Aspirant Community</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">Debates, Queries & Peer Review</div>
+                </div>
+              </a>
+              <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download target="_blank" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
+                <span class="text-sm">📄</span>
+                <div>
+                  <div class="font-bold text-slate-900 dark:text-white">Study PDFs & Dossiers</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">Monthly Compendiums & PYQs</div>
+                </div>
+              </a>
+            </div>
+          </div>
+
         </div>
-        <div class="hidden sm:flex items-center gap-2">
-          <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="text-[11px] font-mono text-ashoka-700 dark:text-sky-400 hover:underline flex items-center gap-1 font-bold">
-            <span>Explore 8 Digital Platforms</span>
+
+        <div class="flex items-center gap-3">
+          <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400 hidden xl:inline">Daily Hindu Broadsheet Roadmap</span>
+          <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="text-[11px] font-mono text-ashoka-700 dark:text-sky-400 hover:underline flex items-center gap-1 font-bold">
+            <span>Today's Editorial</span>
             <span>&rarr;</span>
           </a>
         </div>
