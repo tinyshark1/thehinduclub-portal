@@ -261,7 +261,8 @@ def analyze_headlines_with_claude(headlines: List[Dict[str, str]]) -> List[Dict[
             content_blocks = resp_json.get("content", [])
             full_text = "".join([b.get("text", "") for b in content_blocks if b.get("type") == "text"])
         else:
-            print("[AI] Calling OpenRouter Claude API (model: anthropic/claude-3.5-haiku)...")
+            model_name = os.environ.get("OPENROUTER_CLAUDE_MODEL", "anthropic/claude-haiku-5.5")
+            print(f"[AI] Calling OpenRouter Claude API (model: {model_name})...")
             res = requests.post(
                 "https://openrouter.ai/api/v1/chat/completions",
                 headers={
@@ -271,13 +272,32 @@ def analyze_headlines_with_claude(headlines: List[Dict[str, str]]) -> List[Dict[
                     "Content-Type": "application/json",
                 },
                 json={
-                    "model": "anthropic/claude-3.5-haiku",
+                    "model": model_name,
                     "messages": [
                         {"role": "user", "content": prompt}
                     ],
                 },
-                timeout=30,
+                timeout=45,
             )
+            if res.status_code == 404:
+                # Fallback to latest tag if version-pinned name not found
+                print("[AI] Falling back to ~anthropic/claude-haiku-latest...")
+                res = requests.post(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {openrouter_key}",
+                        "HTTP-Referer": "https://thehindu.club",
+                        "X-Title": "The Hindu Club",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": "~anthropic/claude-haiku-latest",
+                        "messages": [
+                            {"role": "user", "content": prompt}
+                        ],
+                    },
+                    timeout=45,
+                )
             if res.status_code != 200:
                 raise RuntimeError(f"OpenRouter Claude API returned HTTP {res.status_code}: {res.text[:200]}")
             resp_json = res.json()
