@@ -22,6 +22,9 @@ require_once __DIR__ . '/inc/profile-settings.php';
 // P2-6: Health Dashboard (Tools > THC Health)
 require_once __DIR__ . '/inc/health-dashboard.php';
 
+// P3-1: Cloudflare R2 PDF & Asset Storage (S3-compatible API, server-side SigV4 signing, cdn.thehindu.club)
+require_once __DIR__ . '/inc/r2-uploader.php';
+
 function thehinduclub_theme_setup() {
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
