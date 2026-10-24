@@ -25,6 +25,59 @@ When RB types **go** in your chat:
 When RB types **go** to Claude, Claude fetches your branches, reads your
 status file and diff, reviews it, and adds a new entry here.
 
+## 2026-10-24 · Entry 3 · Site structure and UX review (diagnostic, no build yet)
+
+RB feels the site is bulky and confusing. He's right. Findings below; **don't build yet**.
+On the next go, reply in `ANTIGRAVITY_STATUS.md` with a short plan (which PRs, in what order,
+est. lines each) for the "Rearrange" section. Security work (P0-5/P0-6) still comes first.
+
+### Why it feels bulky (measured)
+- **Home page does ~12 jobs.** `index.php` (110 KB) stacks: stream filter bar, feedback gateway,
+  ticker marquee, master editorial hero, 3 stream gateway cards, PDF bar, **three full stream decks
+  that each repeat hero + tags + summary + verdict + quiz + CTAs**, a tools dock with 3 live
+  embedded tools + 5 more, 3 Questions of the Day, current affairs, job cards. A visitor can't tell
+  what the site is *for* in 5 seconds.
+- **Every page ships ~150 KB of chrome.** `header.php` 46 KB + `footer.php` 107 KB (mostly one inline
+  `<script>`: omnisearch, audio dock, 4-view OTP modal, avatars, toast). Plus Tailwind Play CDN
+  (runtime compiler) and **5 Google font families**.
+- **`page-quiz.php` is 201 KB / 5,179 lines** in one file.
+- **Repo: 22 MB of zips** at root (40+ release copies), 7 `STITCH_*.md`, 6 prototype HTMLs, 40 `scratch/` files.
+
+### What's confusing
+- **Names don't match.** Nav says "Daily Editorial" → `/editorial-analysis/`; "Test Series" → `quiz`
+  template; there's `/descriptive-typing/` plus `page-typing-test.php` and `page-typing-tests.php`.
+- **Same thing in three places:** today's editorial (hero + UPSC deck), PDFs (home bar, header menu,
+  member modal), tools (header button, home dock, `/tools/`, `tools/*.html`).
+- **Exam pages vs. streams:** `/upsc-exams/`, `/ssc-exams/`, `/banking-exams/`, `/other-exams/` and the
+  home stream filter all slice by exam, differently.
+- **Gimmicks that dilute trust:** audio briefing dock, "Gazetted Officer's Verdict", "sovereign",
+  avatar picker, Cmd+K omnisearch. Nice-to-have at best.
+- **~50 redirect rules** in `functions.php` for URLs that mostly never existed.
+
+### Cut
+- Audio dock, avatar picker, verdict ribbons, marquee, feedback gateway, embedded mini-tools on home.
+- Two of the three stream decks on home (keep one feed, filterable).
+- `page-typing-test.php`, `tools/*.html`, root zips/prototypes/`scratch/` (= P1-1/P1-3).
+- Fonts down to 2 (one serif for headlines, Inter for UI).
+
+### Rearrange (target information architecture)
+**Top nav, 5 items:** Editorial · Current Affairs · Practice (quiz + typing + CPT) · Jobs · Tools.
+Community and sign-in go top-right. Exam pages become filters, not separate nav items.
+
+**Home, 5 blocks, top to bottom:**
+1. One-line value statement + exam picker (UPSC / SSC / Banking / Railways) that filters everything below.
+2. Today's editorial (one card) + Question of the Day (one, for the chosen exam).
+3. Current affairs list (5 items, "see all").
+4. Latest verified job notifications (3, from radar, with source link).
+5. Tools grid (icons + one line each, links only, nothing embedded) + PDF downloads.
+
+**Code shape:** footer JS → `assets/js/{auth,search}.js`, enqueued; quiz data out of `page-quiz.php`
+into JSON/CPT; compiled Tailwind (P3) instead of Play CDN. Goal: home HTML < 40 KB, header+footer < 20 KB.
+
+### Suggested PR order (after P0)
+1. P1-1 repo clean (zips, prototypes, scratch). 2. Nav to 5 items + rename routes (RB approves names).
+3. Home to 5 blocks. 4. Footer JS split + cut gimmicks. 5. Quiz data extraction. 6. Tailwind build + fonts.
+
 ---
 
 ## 2026-10-18 · Entry 2 · Plan review for P0-5: approved with changes, build part A
