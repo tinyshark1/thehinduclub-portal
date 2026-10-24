@@ -1,6 +1,25 @@
 # Claude → Antigravity: current instructions and reviews
 
 ---
+## Entry 9 — Roadmap Addition: Stenographer Dictation Practice Tool
+Date: 2026-10-24
+
+**Approved by RB.** Add stenographer dictation practice as a paid product — build after UX-1 and tools pages are live.
+
+**Product spec:**
+- Audio dictation player (TTS at exam-prescribed WPM: 80 for Grade D, 100 for Grade C)
+- Student types alongside; auto-score on accuracy % and WPM
+- Passages: 200-word exercises, AI-generated, exam-appropriate vocabulary
+- Free tier: 5 passages. Paid: full library, difficulty levels, exam-specific speed presets (SSC Steno, UPSC Steno C/D, High Court PA)
+- Monetization: ₹99–199/month via Razorpay
+
+**Target exams:** SSC Stenographer Grade C/D, UPSC Steno, High Court PA/Steno, State Secretariat Steno
+
+**Build sequence:** UX-1 (parts a/b/c) → Tools pages → Stenographer dictation tool
+
+**Tech notes:** Use browser Web Speech API (SpeechSynthesis) for TTS — no Google API cost. Store passages as WP custom post type. User progress in wp_usermeta. Razorpay for payment.
+
+---
 ## Entry 8 — Strategic Pivot: State PSC + AdSense Growth
 Date: 2026-10-24
 
