@@ -502,8 +502,12 @@
             </div>
 
             <div class="pt-1 space-y-0.5">
+              <a href="<?php echo esc_url(home_url('/profile/')); ?>" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center justify-between transition">
+                <span class="flex items-center gap-2"><span>⚙️</span> Study Desk &amp; Avatar</span>
+                <span class="text-[10px] text-sky-600 dark:text-sky-400 font-mono">/profile/ &rarr;</span>
+              </a>
               <button onclick="openProfileModal(true)" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center gap-2 transition">
-                <span>✏️</span> <span>Edit Profile & Avatar</span>
+                <span>✏️</span> <span>Edit Profile Modal</span>
               </button>
               <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" target="_blank" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center justify-between transition">
                 <span class="flex items-center gap-2"><span>📄</span> Monthly Digest</span>
