@@ -261,9 +261,91 @@
 
   <!-- Dynamic Technical SEO & Social Graph Meta Tags -->
   <?php
+    $current_uri_path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
+    $site_path = trim(parse_url(home_url(), PHP_URL_PATH) ?? '', '/');
+    if ($site_path && strpos($current_uri_path, $site_path) === 0) {
+        $current_uri_path = trim(substr($current_uri_path, strlen($site_path)), '/');
+    }
+
+    $tool_seo_meta = array(
+        'tools' => array(
+            'title' => 'Digital Tools Hub & Aspirant Utilities Directory — The Hindu Club',
+            'desc'  => 'Official The Hindu Club digital platform directory. 100% free client-side tools: Photo Resizer, 22-Exam Typing Simulator, Age Reckoner, and CPT Drills.'
+        ),
+        'tools/age-calculator' => array(
+            'title' => 'Age Calculator for Government Exams (UPSC/SSC/Banking)',
+            'desc'  => 'Calculate your exact age and category relaxation (OBC/SC/ST/PwBD) for UPSC CSE, SSC CGL/CHSL, IBPS, and Railways notifications as on any cutoff date.'
+        ),
+        'age-calculator' => array(
+            'title' => 'Age Calculator for Government Exams (UPSC/SSC/Banking)',
+            'desc'  => 'Calculate your exact age and category relaxation (OBC/SC/ST/PwBD) for UPSC CSE, SSC CGL/CHSL, IBPS, and Railways notifications as on any cutoff date.'
+        ),
+        'tools/typing-test' => array(
+            'title' => 'Typing Test for SSC/Railway Exam (WPM Checker)',
+            'desc'  => 'Official TCS iON pattern typing test simulator for SSC CGL, CHSL, RRB NTPC, and Court exams. Check real-time WPM, key depressions (KDPH), and backspace accuracy.'
+        ),
+        'typing-test' => array(
+            'title' => 'Typing Test for SSC/Railway Exam (WPM Checker)',
+            'desc'  => 'Official TCS iON pattern typing test simulator for SSC CGL, CHSL, RRB NTPC, and Court exams. Check real-time WPM, key depressions (KDPH), and backspace accuracy.'
+        ),
+        'tools/descriptive-typing' => array(
+            'title' => 'Typing Test for SSC/Railway Exam (WPM Checker)',
+            'desc'  => 'Official TCS iON pattern typing test simulator for SSC CGL, CHSL, RRB NTPC, and Court exams. Check real-time WPM, key depressions (KDPH), and backspace accuracy.'
+        ),
+        'descriptive-typing' => array(
+            'title' => 'Typing Test for SSC/Railway Exam (WPM Checker)',
+            'desc'  => 'Official TCS iON pattern typing test simulator for SSC CGL, CHSL, RRB NTPC, and Court exams. Check real-time WPM, key depressions (KDPH), and backspace accuracy.'
+        ),
+        'tools/photo-resizer' => array(
+            'title' => 'Passport Photo Resizer for UPSC/SSC Exam Forms',
+            'desc'  => 'Compress and resize passport photos (20–50 KB), signatures (10–20 KB), and thumb impressions for UPSC, SSC, IBPS, and State PSC forms. 100% offline client-side privacy.'
+        ),
+        'photo-resizer' => array(
+            'title' => 'Passport Photo Resizer for UPSC/SSC Exam Forms',
+            'desc'  => 'Compress and resize passport photos (20–50 KB), signatures (10–20 KB), and thumb impressions for UPSC, SSC, IBPS, and State PSC forms. 100% offline client-side privacy.'
+        ),
+        'tools/computer-proficiency' => array(
+            'title' => 'Computer Proficiency Test (CPT) Simulator for SSC CGL',
+            'desc'  => '15-minute qualifying computer proficiency test (CPT) drill for SSC CGL Tier-II, CHSL, and High Court exams. Practice MS Office, Windows, and Networking questions with instant scoring.'
+        ),
+        'computer-proficiency' => array(
+            'title' => 'Computer Proficiency Test (CPT) Simulator for SSC CGL',
+            'desc'  => '15-minute qualifying computer proficiency test (CPT) drill for SSC CGL Tier-II, CHSL, and High Court exams. Practice MS Office, Windows, and Networking questions with instant scoring.'
+        ),
+        'tools/exam-pc-tester' => array(
+            'title' => 'Exam PC & Browser Diagnostic Tester for CBT Exams',
+            'desc'  => 'Diagnose keyboard key functions, mouse click reliability, screen resolution, browser version, and internet latency for online CBT exam centers.'
+        ),
+        'exam-pc-tester' => array(
+            'title' => 'Exam PC & Browser Diagnostic Tester for CBT Exams',
+            'desc'  => 'Diagnose keyboard key functions, mouse click reliability, screen resolution, browser version, and internet latency for online CBT exam centers.'
+        ),
+        'tools/mock-analyzer' => array(
+            'title' => 'Mock Test Score Analyzer & Percentile Predictor',
+            'desc'  => 'Analyze mock test performance, negative marking penalty, accuracy percentage, and weak subject areas for UPSC, SSC, and Banking aspirants.'
+        ),
+        'mock-analyzer' => array(
+            'title' => 'Mock Test Score Analyzer & Percentile Predictor',
+            'desc'  => 'Analyze mock test performance, negative marking penalty, accuracy percentage, and weak subject areas for UPSC, SSC, and Banking aspirants.'
+        ),
+        'tools/rank-calculator' => array(
+            'title' => 'SSC Normalization & Rank Predictor (Official Formula)',
+            'desc'  => 'Calculate normalized marks, percentile score, and All India Rank (AIR) across exam shifts using official SSC Gazette normalization formulas.'
+        ),
+        'rank-calculator' => array(
+            'title' => 'SSC Normalization & Rank Predictor (Official Formula)',
+            'desc'  => 'Calculate normalized marks, percentile score, and All India Rank (AIR) across exam shifts using official SSC Gazette normalization formulas.'
+        ),
+    );
+
     $page_title = wp_get_document_title();
     $page_url = esc_url(get_permalink());
-    if (is_front_page()) {
+
+    if (isset($tool_seo_meta[$current_uri_path])) {
+        $page_title = $tool_seo_meta[$current_uri_path]['title'];
+        $page_desc  = $tool_seo_meta[$current_uri_path]['desc'];
+        $page_url   = esc_url(home_url('/' . $current_uri_path . '/'));
+    } elseif (is_front_page()) {
         $page_url = esc_url(home_url('/'));
         $page_desc = "Free UPSC, SSC & Banking preparation portal. Daily The Hindu editorial analysis, 5-minute current affairs, job alerts, and zero-server-upload photo resizer & typing tools.";
     } elseif (is_single()) {

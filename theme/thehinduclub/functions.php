@@ -517,6 +517,16 @@ function thehinduclub_early_page_router() {
         'exam-pc-tester'        => 'page-exam-pc-tester.php',
         'age-calculator'        => 'page-age-calculator.php',
         'tools'                 => 'page-tools.php',
+        'tools/age-calculator'        => 'page-age-calculator.php',
+        'tools/typing-test'           => 'page-typing-tests.php',
+        'tools/typing-tests'          => 'page-typing-tests.php',
+        'tools/descriptive-typing'    => 'page-typing-tests.php',
+        'tools/photo-resizer'         => 'page-photo-resizer.php',
+        'tools/rank-calculator'       => 'page-rank-calculator.php',
+        'tools/computer-proficiency'  => 'page-computer-proficiency.php',
+        'tools/cpt-simulator'         => 'page-computer-proficiency.php',
+        'tools/mock-analyzer'         => 'page-mock-analyzer.php',
+        'tools/exam-pc-tester'        => 'page-exam-pc-tester.php',
         'upsc-exams'            => 'page-upsc-exams.php',
         'ssc-exams'             => 'page-ssc-exams.php',
         'banking-exams'         => 'page-banking-exams.php',
@@ -552,16 +562,54 @@ function thehinduclub_early_page_router() {
 add_action('template_redirect', 'thehinduclub_early_page_router', 0);
 
 /**
- * Filter to disable 404 guess redirect for virtual routes
+ * Filter to disable 404 guess redirect for virtual routes and tools
  */
 function thehinduclub_disable_canonical_guess($redirect_url) {
     $path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
-    if ($path === 'current-affairs' || $path === 'editorial-analysis' || $path === 'tools') {
+    if ($path === 'current-affairs' || $path === 'editorial-analysis' || strpos($path, 'tools') === 0) {
         return false;
     }
     return $redirect_url;
 }
 add_filter('redirect_canonical', 'thehinduclub_disable_canonical_guess', 10, 1);
+
+/**
+ * Filter document title for dedicated /tools/* and standalone tool pages (UX-1c)
+ */
+function thehinduclub_tools_document_title($title) {
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    $path = trim(parse_url($uri, PHP_URL_PATH) ?? '', '/');
+    $site_path = trim(parse_url(home_url(), PHP_URL_PATH) ?? '', '/');
+    if ($site_path && strpos($path, $site_path) === 0) {
+        $path = trim(substr($path, strlen($site_path)), '/');
+    }
+
+    $seo_titles = array(
+        'tools'                      => 'Digital Tools Hub & Aspirant Utilities Directory — The Hindu Club',
+        'tools/age-calculator'       => 'Age Calculator for Government Exams (UPSC/SSC/Banking)',
+        'age-calculator'             => 'Age Calculator for Government Exams (UPSC/SSC/Banking)',
+        'tools/typing-test'          => 'Typing Test for SSC/Railway Exam (WPM Checker)',
+        'typing-test'                => 'Typing Test for SSC/Railway Exam (WPM Checker)',
+        'tools/descriptive-typing'   => 'Typing Test for SSC/Railway Exam (WPM Checker)',
+        'descriptive-typing'         => 'Typing Test for SSC/Railway Exam (WPM Checker)',
+        'tools/photo-resizer'        => 'Passport Photo Resizer for UPSC/SSC Exam Forms',
+        'photo-resizer'              => 'Passport Photo Resizer for UPSC/SSC Exam Forms',
+        'tools/computer-proficiency' => 'Computer Proficiency Test (CPT) Simulator for SSC CGL',
+        'computer-proficiency'       => 'Computer Proficiency Test (CPT) Simulator for SSC CGL',
+        'tools/rank-calculator'      => 'SSC Normalization & Rank Predictor (Official Formula)',
+        'rank-calculator'            => 'SSC Normalization & Rank Predictor (Official Formula)',
+        'tools/mock-analyzer'        => 'Mock Test Score Analyzer & Percentile Predictor',
+        'mock-analyzer'              => 'Mock Test Score Analyzer & Percentile Predictor',
+        'tools/exam-pc-tester'       => 'Exam PC & Browser Diagnostic Tester for CBT Exams',
+        'exam-pc-tester'             => 'Exam PC & Browser Diagnostic Tester for CBT Exams',
+    );
+
+    if (isset($seo_titles[$path])) {
+        return $seo_titles[$path];
+    }
+    return $title;
+}
+add_filter('pre_get_document_title', 'thehinduclub_tools_document_title', 20);
 
 /**
  * Automatic Content Sanitizer for Legacy Blogger Posts

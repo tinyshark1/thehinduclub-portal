@@ -21,12 +21,18 @@ get_header(); ?>
       <span>📊 Free Digital Platform: 100% Client-Side Multi-Platform Mock Analytics & Accuracy Tracker</span>
     </div>
     <h1 class="text-3xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-      TheHindu Mocks — Performance & Negative Marking Leakage Analyzer
+      Mock Test Score Analyzer & Percentile Predictor
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
       Analyze mock tests taken across <strong>All Full-Length Mocks & Test Series</strong>. Uncover your exact <strong>Negative Mark Leakage</strong>, diagnose your <strong>Speed vs Accuracy Balance</strong>, track historical progress, and predict exam readiness. 100% private, client-side persistence, zero fees.
     </p>
   </section>
+
+  <!-- AdSense Ad Slot (Above Tool) -->
+  <div class="adsense-slot-above my-4 flex justify-center text-center">
+    <ins class="adsbygoogle" style="display:block; min-height:90px;" data-ad-client="ca-pub-9196669065377363" data-ad-slot="1001001006" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
 
   <!-- WORKBENCH GRID -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -242,6 +248,28 @@ get_header(); ?>
       </table>
     </div>
   </section>
+
+  <!-- AdSense Ad Slot (After Tool) -->
+  <div class="adsense-slot-after my-6 flex justify-center text-center">
+    <ins class="adsbygoogle" style="display:block; min-height:90px;" data-ad-client="ca-pub-9196669065377363" data-ad-slot="2002002007" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <!-- Editorial Cross-Link & Preparation Advisory -->
+  <div class="editorial-cross-link mt-6 p-4 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+    <div>
+      <span class="font-bold text-ashoka-900 dark:text-white block font-serif text-sm">📖 Check Today's Editorial Reading Plan</span>
+      <span class="text-slate-500 dark:text-slate-400">Save 90 minutes every morning with syllabus-mapped broadsheet analysis.</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="shrink-0 bg-officer-green hover:bg-officer-emerald text-white font-bold px-3.5 py-2 rounded-lg transition font-mono">
+        Read Editorials &rarr;
+      </a>
+      <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="shrink-0 bg-slate-200 dark:bg-night-800 hover:bg-slate-300 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 font-bold px-3.5 py-2 rounded-lg transition font-mono">
+        All Tools &rarr;
+      </a>
+    </div>
+  </div>
 
 </main>
 
