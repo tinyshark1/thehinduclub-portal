@@ -1,5 +1,5 @@
 # Weekly Operations Summary — 2026-W41 (18 Oct 2026 – 25 Oct 2026)
-**Generated:** `2026-10-25 02:46:47 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+**Generated:** `2026-10-25 02:59:24 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 

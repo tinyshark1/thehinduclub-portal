@@ -460,6 +460,9 @@ get_header(); ?>
     </div>
   </div>
 
+  <!-- FAQS COMPONENT (P3-5 SEO) -->
+  <?php if (function_exists('thehinduclub_render_tool_faq_accordion')) { thehinduclub_render_tool_faq_accordion('tools/photo-resizer'); } ?>
+
 </main>
 
 <!-- HIDDEN CANVAS FOR HIGH-PRECISION IN-BROWSER RESIZING -->

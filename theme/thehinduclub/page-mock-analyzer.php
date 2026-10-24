@@ -271,6 +271,11 @@ get_header(); ?>
     </div>
   </div>
 
+  <!-- FAQ Section -->
+  <?php if (function_exists('thehinduclub_render_tool_faq_accordion')) {
+    thehinduclub_render_tool_faq_accordion('tools/mock-analyzer');
+  } ?>
+
 </main>
 
 <script>

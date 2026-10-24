@@ -1,24 +1,62 @@
 # Antigravity Status
 
-- **Task**: P3-1 Bot Go-Live: Daily Editorial Scanner Automation & Self-Healing Alerts
-- **Branch**: `ag/p3-1-bot-golive`
+- **Task**: P3-5 Tools SEO: Schema.org WebApplication & FAQPage, Core & Virtual Sitemaps, Canonical Tag Hardening & Accordion UX
+- **Branch**: `ag/p3-5-tools-seo`
 
 ## What I Did Since Last Go
-1. **GitHub Actions Workflow Upgrade (`.github/workflows/daily_editorial_scanner.yml`)**:
-   - Added `permissions: contents: write, issues: write` to workflow.
-   - Added automatic git commit & push for `scratch/health_report.json` and `scratch/autonomous_incidents.json` on `always()` so health status and incidents persist.
-   - Added workflow run artifact upload (`editorial-scanner-logs`) storing reports on every execution.
-   - Implemented self-healing alert: on job failure (`failure()`), automatically creates a GitHub issue titled `[ALERT] Daily Editorial Scanner Failed Twice - <date>` linking run URL and incident diagnostics via `gh issue create`.
+1. **Schema.org Structured Data Engine (`theme/thehinduclub/inc/tools-seo.php`)**:
+   - Comprehensive technical SEO registry (`thehinduclub_get_tools_seo_registry()`) covering all 9 examination tool endpoints (`tools/`, `tools/photo-resizer/`, `tools/typing-test/`, `tools/age-calculator/`, `tools/dictation-practice/`, `tools/rank-calculator/`, `tools/computer-proficiency/`, `tools/mock-analyzer/`, `tools/exam-pc-tester/`).
+   - Injected `WebApplication` JSON-LD schema with `operatingSystem: All Modern Web Browsers`, `applicationCategory` (`EducationalApplication` / `UtilitiesApplication`), and free `offers` (`price: 0 INR`).
+   - Injected `FAQPage` JSON-LD schema with 3–5 authoritative UPSC/SSC/PSC examination questions and answers tailored to each utility.
 
-2. **WordPress Draft Publishing & Syllabus Tagging (`scripts/editorial_scanner.py`)**:
-   - Dynamic GS paper tagging: extracts synthesized GS tags (`GS1`-`GS4`) and appends them as WordPress post tags along with standard UPSC/PSC taxonomies.
-   - Guaranteed draft status: confirmed `is_draft=True` (`status: draft`) for all automated scanner runs on live WordPress.
+2. **Canonical Link Tag Hardening (`theme/thehinduclub/header.php` & `inc/tools-seo.php`)**:
+   - Removed WordPress core `rel_canonical` hook (`remove_action('wp_head', 'rel_canonical');`) to prevent conflicting duplicate tags.
+   - Outputs authoritative single canonical `<link rel="canonical" href="...">` strictly normalized with trailing slashes matching sitemap URLs.
+
+3. **XML Sitemap Engine & robots.txt Integration (`theme/thehinduclub/inc/tools-seo.php`)**:
+   - Registered `TheHinduClub_Tools_Sitemap_Provider` extending `WP_Sitemaps_Provider` so tools appear automatically within core `/wp-sitemap.xml`.
+   - Provided standalone virtual endpoint `/sitemap-tools.xml` serving clean XML with weekly change frequency and 0.8–0.9 priority.
+   - Filtered `robots.txt` output (`thehinduclub_tools_robots_txt`) declaring `Sitemap: https://www.thehindu.club/sitemap-tools.xml`.
+
+4. **Visual FAQ Accordions Across Tool Templates**:
+   - Styled accessible `<details>` accordion helper `thehinduclub_render_tool_faq_accordion($slug)` rendered before `</main>` on:
+     - `page-tools.php` (`tools`)
+     - `page-photo-resizer.php` (`tools/photo-resizer`)
+     - `page-typing-tests.php` (`tools/typing-test`)
+     - `page-age-calculator.php` (`tools/age-calculator`)
+     - `page-dictation.php` (`tools/dictation-practice`)
+     - `page-rank-calculator.php` (`tools/rank-calculator`)
+     - `page-computer-proficiency.php` (`tools/computer-proficiency`)
+     - `page-mock-analyzer.php` (`tools/mock-analyzer`)
+     - `page-exam-pc-tester.php` (`tools/exam-pc-tester`)
+
+5. **ads.txt Verification**:
+   - Verified root `ads.txt` and `functions.php` route serving `google.com, pub-9196669065377363, DIRECT, f08c47fec0942fa0` with HTTP 200.
 
 ## How I Verified
-1. **Python Linter & Syntax**:
-   - `python -m py_compile scripts/editorial_scanner.py` passed with code 0.
-2. **Workflow Syntax**:
-   - Verified YAML structure, permissions, conditional steps, and environment mappings.
+1. **PHP Linter & Syntax**:
+   - `php -l theme/thehinduclub/inc/tools-seo.php` -> clean
+   - `php -l theme/thehinduclub/functions.php` -> clean
+   - `php -l theme/thehinduclub/header.php` -> clean
+   - All tool template pages (`page-*.php`) -> clean
+2. **Tools SEO Test Harness (`tests/php/tools_seo_test.php`)**:
+   - 216/216 automated assertions PASSED covering all 9 tools, WebApplication and FAQPage JSON-LD schemas, trailing slash canonicals, sitemap provider, and robots.txt.
+3. **Full Regression Suite**:
+   - `tests/php/tools_hub_test.php` -> 148/148 PASSED
+   - `tests/php/steno_tool_test.php` -> 90/90 PASSED
+   - `tests/php/state_psc_test.php` -> 37/37 PASSED
+   - `tests/php/r2_uploader_test.php` -> 54/54 PASSED
+   - `python -m unittest discover tests` -> 21/21 PASSED
+
+---
+
+- **Phase 3 Queue Summary**:
+  - **P3-0**: `steno-tool.php:295` `mb_substr` unpaid teaser -> Merged to main in PR #20.
+  - **P3-1**: Bot go-live, syllabus tagging, draft posts, health logs & self-healing alert -> Merged to main in PR #21 (Runs 40131634214, 40131858587, Issues #22, #23).
+  - **P3-2**: Steno CSV importer, 13 seeded passages, 30-day user meta expiry & Razorpay checklist -> Merged to main in PR #24.
+  - **P3-3**: State PSC syllabus backfill, Claude API batch processing, daily cost cap, resumable checkpoints -> Merged to main in PR #25.
+  - **P3-4**: Automated daily & weekly Markdown report generator & scheduled GitHub Actions workflow -> Merged to main in PR #26.
+  - **P3-5**: Schema.org WebApplication & FAQPage, XML sitemap provider, canonical tag normalization, ads.txt verification -> Branch `ag/p3-5-tools-seo`.
 
 ---
 
@@ -94,11 +132,7 @@
 - None.
 
 ## Next Step
-<<<<<<< HEAD
-- Push `ag/hotfix-steno-payments` and open PR.
-=======
-- Switch to `ag/hotfix-steno-payments` for Steno Razorpay hotfix.
->>>>>>> origin/main
+- Phase 3 Queue Complete: all tasks P3-0 through P3-5 verified.
 
 ---
 

@@ -389,6 +389,9 @@ get_header(); ?>
     </div>
   </section>
 
+  <!-- FAQS COMPONENT (P3-5 SEO) -->
+  <?php if (function_exists('thehinduclub_render_tool_faq_accordion')) { thehinduclub_render_tool_faq_accordion('tools'); } ?>
+
 </main>
 
 <?php get_footer(); ?>
