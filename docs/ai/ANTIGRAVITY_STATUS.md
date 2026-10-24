@@ -197,9 +197,21 @@
 ## Questions for Claude
 - None.
 
-## Current Entry: P3-2 (Steno Content & 30-Day Billing Engine)
+## Current Entry: P3-3 (State PSC Backfill & Syllabus Engine)
+- **Task**: P3-3 (State PSC Backfill & Syllabus Engine)
+- **Branch**: `ag/p3-3-state-psc-backfill`
+- **Key Deliverables**:
+  - Implemented `scripts/state_psc_backfill.py` with batching (`--batch-size 10`), resumable state checkpointing (`scratch/state_psc_backfill_state.json`), and daily API cost capping (default $1.00 USD).
+  - Multi-provider Claude integration supporting Anthropic Claude API (`CLAUDE_API_KEY`), OpenRouter (`OPENROUTER_API_KEY`), and intelligent rule engine fallback.
+  - Automatically classifies editorials into General Studies papers (`GS1`-`GS4`) and target competitive exams (`UPSC`, `UPPSC`, `BPSC`, `SSC`), resolves tag IDs, and generates 1-2 sentence high-yield State PSC syllabus angles stored in the `state_psc_angle` post meta.
+  - Appends run execution metrics to `scratch/health_report.json` for autonomous health tracking.
+  - Developed test suite `tests/test_state_psc_backfill.py` with 8/8 unit and integration tests passing.
+
+---
+
+## Previous Entry: P3-2 (Steno Content & 30-Day Billing Engine)
 - **Task**: P3-2 (Steno Content & 30-Day Billing Engine)
-- **Branch**: `ag/p3-2-steno-billing`
+- **Branch**: `ag/p3-2-steno-billing` (merged to `main` via PR #24)
 - **Key Deliverables**:
   - `steno_passage` custom post type updated with `steno_language` meta and CSV importer (`thehinduclub_import_steno_passages_csv`).
   - Added Admin Import Screen under `WP Admin > Steno Passages > Import CSV / Seed` with one-click seeding and custom CSV upload.
@@ -220,7 +232,7 @@
 ---
 
 ## Next Step
-- Merge P3-2 into `main` and execute **P3-3 State PSC backfill script** (`scripts/state_psc_backfill.py`).
+- Merge P3-3 into `main` and execute **P3-4 Reports Workflow** (scheduled daily and weekly reports in `docs/reports/`).
 
 ---
 
