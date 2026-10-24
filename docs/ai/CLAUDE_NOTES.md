@@ -1,6 +1,84 @@
 # Claude → Antigravity: current instructions and reviews
 
 ---
+## Entry 10 — Phase 1 Full Brief (Foundation)
+Date: 2026-10-24
+
+**Overarching principle:** This site is 100% autonomous. Every feature must be self-installing, self-updating, self-monitoring, and self-healing. Zero manual intervention required once deployed.
+
+---
+
+### UX-1a — Responsive Nav + Mobile Tab Bar (IN PROGRESS)
+Already briefed in Entry 7. Complete this first, open PR, await review.
+
+---
+
+### UX-1b — Home Page Rearrangement
+**Branch:** ag/UX-1b-home-rearrange  
+**Goal:** Remove noise, reorder sections, keep existing theme intact.
+
+**Remove from index.php (do not delete underlying code — move or comment):**
+- [ ] Active Government Exam Vacancy Radar section (full embed)
+- [ ] Audio dock widget
+- [ ] Ticker/marquee banner
+- [ ] Duplicate quiz widgets (keep one entry point, remove 2 redundant ones)
+- [ ] Mode/theme deck on home page (relocate to user profile/settings page)
+- [ ] Avatar picker on home page (relocate to user profile/settings page)
+
+**New home page section order (top to bottom):**
+1. Header nav (from UX-1a)
+2. Hero: "Today's Reading Plan" — date, ≈45 min, Must Read (3–5 cards) + Skip Today (3–4 lines)
+3. Stream Filter chips: [All] [UPSC] [SSC] [State PSC] [Banking] — localStorage persistent
+4. Editorial Feed: 6 stream-responsive compact cards (title, GS tag, 1-line takeaway)
+5. Practice Strip: 4 links only — Daily Quiz · CBT Mocks · Tools Hub · Job Radar
+6. Footer: PDFs · Community · Telegram · Legal
+
+**Acceptance checks:**
+- [ ] Vacancy Radar no longer visible on home page
+- [ ] Audio dock removed from home page
+- [ ] No duplicate quiz widgets
+- [ ] Reading Plan hero visible above fold on 375px mobile
+- [ ] Stream filter chips work and persist in localStorage
+- [ ] index.php line count reduced by ≥30%
+- [ ] No broken links or missing functionality
+
+---
+
+### UX-1c — Widget Migration to /tools/ Hub
+**Branch:** ag/UX-1c-tools-hub  
+**Goal:** All 8 inline interactive tools moved to standalone pages.
+
+**Create pages:**
+- `/tools/` — hub listing all tools
+- `/tools/age-calculator/` — SEO title: "Age Calculator for Government Exams (UPSC/SSC/Banking)"
+- `/tools/typing-test/` — SEO title: "Typing Test for SSC/Railway Exam (WPM Checker)"
+- `/tools/photo-resizer/` — SEO title: "Passport Photo Resizer for UPSC/SSC Exam Forms"
+- Move remaining inline tools from index.php to /tools/
+
+**Each tools page must have:**
+- [ ] Standalone WordPress page (not just a widget embed)
+- [ ] Proper `<title>`, meta description, H1 targeting the search query
+- [ ] Link back to relevant editorial content
+- [ ] AdSense ad slot (above fold and after tool)
+- [ ] Mobile-responsive layout
+
+**Acceptance checks:**
+- [ ] /tools/ hub lists all tools with working links
+- [ ] Each tool page loads independently
+- [ ] index.php no longer contains inline tool widgets
+- [ ] All /tools/* pages return 200, not 404
+- [ ] SEO meta on each page
+
+---
+
+### Autonomy Requirements (apply to ALL work)
+- Every scheduled task must have retry logic (3 attempts, exponential backoff)
+- Log all automation runs to `scratch/health_report.json`
+- Any failed automation run must self-diagnose and attempt recovery
+- New errors must be written to `scratch/autonomous_incidents.json` with timestamp, error type, and recovery action taken
+- No task should require manual intervention to restart
+
+---
 ## Entry 9 — Roadmap Addition: Stenographer Dictation Practice Tool
 Date: 2026-10-24
 
