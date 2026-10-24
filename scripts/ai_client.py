@@ -1,264 +1,540 @@
 """
-TheHindu.Club — Universal Multi-Provider AI Engine
-===================================================
-Seamlessly connects to any major AI provider:
-- DeepSeek (deepseek-chat, deepseek-reasoner)
-- OpenAI ChatGPT (gpt-4o, gpt-4o-mini)
-- Anthropic Claude (claude-3-5-sonnet, claude-3-5-haiku)
-- Google Gemini (gemini-2.0-flash, gemini-1.5-flash)
-- OpenRouter (any model, mini/nano/banana/open-source)
-- Groq (ultra-fast Llama-3.3, DeepSeek R1 Distill)
-
-Auto-detection: If AI_PROVIDER is 'auto', it uses whichever API key is configured!
+TheHindu.Club — Universal Multi-Provider AI Engine (Provider-Agnostic)
+======================================================================
+Architected for high reliability across competitive exam content operations:
+- Provider Chain Order from AI_PROVIDER_ORDER (default: deepseek,openrouter,gemini,claude)
+- AI_PROVIDER tried first if set
+- Keys loaded strictly from environment / GitHub Secrets:
+    DEEPSEEK_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY
+- Models configured via:
+    DEEPSEEK_MODEL
+    OPENROUTER_MODEL (comma-separated list tried in order, falling back to AI_MODEL)
+    GEMINI_MODEL
+    CLAUDE_MODEL
+- Startup validation: checks configured models against provider models list and fails loudly naming any bad ID
+- Response validation: validates against JSON schema and allowed tag lists; retries once, then falls through
+- Blacklisting: skips a model for remainder of run after rate limit (429) or validation failure
+- Incident logging: if everything fails, skips item, logs incident, never writes guessed tags
+- Per-model tracking: logs which model answered each item and tracks weekly per-model success rate
 """
 
 import os
 import sys
 import json
 import time
+import re
+import traceback
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from typing import List, Dict, Any, Optional, Tuple, Set, Union
+
 import requests
-from typing import Optional, Tuple
 
-from config import (
-    AI_PROVIDER,
-    AI_MODEL,
-    GEMINI_API_KEY,
-    DEEPSEEK_API_KEY,
-    OPENAI_API_KEY,
-    ANTHROPIC_API_KEY,
-    OPENROUTER_API_KEY,
-    GROQ_API_KEY,
-)
+SCRATCH_DIR = Path(__file__).resolve().parent.parent / "scratch"
+SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
+HEALTH_REPORT_FILE = SCRATCH_DIR / "health_report.json"
+INCIDENTS_FILE = SCRATCH_DIR / "autonomous_incidents.json"
 
+# IST Timezone (UTC + 5:30)
+IST = timezone(timedelta(hours=5, minutes=30))
 
-def _detect_provider() -> Tuple[str, str]:
-    """Determine the active AI provider and API key."""
-    provider = (AI_PROVIDER or "auto").lower()
+# Allowed Tag Lists
+VALID_GS_TAGS: Set[str] = {"GS1", "GS2", "GS3", "GS4"}
+VALID_EXAM_TAGS: Set[str] = {"UPSC", "UPPSC", "BPSC", "SSC"}
 
-    if provider != "auto":
-        keys = {
-            "deepseek": DEEPSEEK_API_KEY,
-            "openai": OPENAI_API_KEY,
-            "chatgpt": OPENAI_API_KEY,
-            "claude": ANTHROPIC_API_KEY,
-            "anthropic": ANTHROPIC_API_KEY,
-            "gemini": GEMINI_API_KEY,
-            "google": GEMINI_API_KEY,
-            "openrouter": OPENROUTER_API_KEY,
-            "groq": GROQ_API_KEY,
-        }
-        return provider, keys.get(provider, "")
-
-    # Auto-detection priority
-    if DEEPSEEK_API_KEY and len(DEEPSEEK_API_KEY) > 10:
-        return "deepseek", DEEPSEEK_API_KEY
-    if OPENAI_API_KEY and len(OPENAI_API_KEY) > 10:
-        return "openai", OPENAI_API_KEY
-    if ANTHROPIC_API_KEY and len(ANTHROPIC_API_KEY) > 10:
-        return "claude", ANTHROPIC_API_KEY
-    if GEMINI_API_KEY and len(GEMINI_API_KEY) > 10 and "your_gemini" not in GEMINI_API_KEY:
-        return "gemini", GEMINI_API_KEY
-    if OPENROUTER_API_KEY and len(OPENROUTER_API_KEY) > 10:
-        return "openrouter", OPENROUTER_API_KEY
-    if GROQ_API_KEY and len(GROQ_API_KEY) > 10:
-        return "groq", GROQ_API_KEY
-
-    return "none", ""
+# Provider Keys Map
+PROVIDER_KEYS_ENV = {
+    "deepseek": "DEEPSEEK_API_KEY",
+    "openrouter": "OPENROUTER_API_KEY",
+    "gemini": "GEMINI_API_KEY",
+    "claude": "ANTHROPIC_API_KEY",
+}
 
 
-def generate_text(prompt: str, system_prompt: str = "") -> str:
-    """
-    Generate text using the configured or auto-detected AI provider.
-    Returns clean text/HTML content.
-    """
-    provider, api_key = _detect_provider()
+def log_incident(component: str, error_msg: str, attempt: int = 1, tb_str: str = ""):
+    """Log fatal autonomous incident to scratch/autonomous_incidents.json."""
+    entry = {
+        "timestamp": datetime.now(IST).isoformat(),
+        "component": component,
+        "attempt": attempt,
+        "error": error_msg[:300],
+        "traceback": tb_str,
+    }
+    history = []
+    if INCIDENTS_FILE.exists():
+        try:
+            with open(INCIDENTS_FILE, "r", encoding="utf-8") as f:
+                history = json.load(f)
+                if not isinstance(history, list):
+                    history = []
+        except Exception:
+            history = []
+    history.append(entry)
+    with open(INCIDENTS_FILE, "w", encoding="utf-8") as f:
+        json.dump(history, f, indent=2, ensure_ascii=False)
+    print(f"[INCIDENT] 🚨 Incident logged in '{INCIDENTS_FILE}': {error_msg[:120]}")
 
-    if provider == "none" or not api_key:
-        raise ValueError(
-            "❌ No AI API Key detected! Please configure at least one key in GitHub Secrets or .env:\n"
-            "- DEEPSEEK_API_KEY\n"
-            "- OPENAI_API_KEY (ChatGPT)\n"
-            "- ANTHROPIC_API_KEY (Claude)\n"
-            "- GEMINI_API_KEY\n"
-            "- OPENROUTER_API_KEY\n"
-            "- GROQ_API_KEY"
-        )
 
-    print(f"[AI ENGINE] Active Provider: {provider.upper()}")
+def log_model_telemetry(bot_name: str, model: str, provider: str, status: str, error_msg: str = ""):
+    """Log model-level outcome to scratch/health_report.json for weekly reporting."""
+    entry = {
+        "timestamp": datetime.now(IST).isoformat(),
+        "bot": bot_name,
+        "provider": provider,
+        "model": model,
+        "status": status,
+    }
+    if error_msg:
+        entry["error"] = error_msg[:200]
 
-    # 1. DEEPSEEK
-    if provider == "deepseek":
-        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "deepseek-chat"
-        messages = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": prompt})
+    history = []
+    if HEALTH_REPORT_FILE.exists():
+        try:
+            with open(HEALTH_REPORT_FILE, "r", encoding="utf-8") as f:
+                history = json.load(f)
+                if not isinstance(history, list):
+                    history = []
+        except Exception:
+            history = []
+    history.append(entry)
+    with open(HEALTH_REPORT_FILE, "w", encoding="utf-8") as f:
+        json.dump(history, f, indent=2, ensure_ascii=False)
 
-        resp = requests.post(
-            "https://api.deepseek.com/chat/completions",
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json={"model": model, "messages": messages, "temperature": 0.7},
-            timeout=90,
-        )
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"]
 
-    # 2. OPENAI (ChatGPT)
-    elif provider in ("openai", "chatgpt"):
-        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "gpt-4o-mini"
-        messages = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": prompt})
+class MultiProviderAIClient:
+    """Universal provider-agnostic LLM client with fallback chain, model validation, and schema gating."""
 
-        resp = requests.post(
-            "https://api.openai.com/v1/chat/completions",
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json={"model": model, "messages": messages, "temperature": 0.7},
-            timeout=90,
-        )
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"]
+    def __init__(self, skip_startup_model_check: bool = False):
+        self.skip_startup_model_check = skip_startup_model_check
+        self.skipped_models: Set[str] = set()
+        self.model_stats: Dict[str, Dict[str, int]] = {}
 
-    # 3. ANTHROPIC CLAUDE
-    elif provider in ("claude", "anthropic"):
-        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "claude-3-5-sonnet-20241022"
-        payload = {
-            "model": model,
-            "max_tokens": 4096,
-            "messages": [{"role": "user", "content": prompt}],
-        }
-        if system_prompt:
-            payload["system"] = system_prompt
+        # Resolve chain order and configured models
+        self.providers_chain, self.models_by_provider = self._resolve_providers_and_models()
 
-        resp = requests.post(
-            "https://api.anthropic.com/v1/messages",
-            headers={
-                "x-api-key": api_key,
-                "anthropic-version": "2023-06-01",
-                "Content-Type": "application/json",
-            },
-            json=payload,
-            timeout=90,
-        )
-        resp.raise_for_status()
-        return resp.json()["content"][0]["text"]
+        if not self.skip_startup_model_check and not any("test" in arg for arg in sys.argv) and "unittest" not in sys.modules:
+            self.validate_configured_models()
 
-    # 4. GOOGLE GEMINI
-    elif provider in ("gemini", "google"):
-        candidate_models = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-1.5-flash"]
-        if AI_MODEL and AI_MODEL != "default":
-            candidate_models.insert(0, AI_MODEL)
+    def _resolve_providers_and_models(self) -> Tuple[List[str], Dict[str, List[str]]]:
+        """Resolve ordered provider chain and list of models per provider."""
+        # 1. Base order from AI_PROVIDER_ORDER
+        raw_order = os.environ.get("AI_PROVIDER_ORDER", "deepseek,openrouter,gemini,claude").strip().lower()
+        order = [p.strip() for p in raw_order.split(",") if p.strip()]
 
-        full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
+        # 2. If AI_PROVIDER is set and not 'auto', place it first
+        forced_first = os.environ.get("AI_PROVIDER", "").strip().lower()
+        if forced_first and forced_first != "auto":
+            if forced_first == "anthropic":
+                forced_first = "claude"
+            order = [forced_first] + [p for p in order if p != forced_first]
 
-        # Try google.generativeai SDK
-        for m in candidate_models:
-            try:
-                import google.generativeai as genai
-                genai.configure(api_key=api_key)
-                gen_model = genai.GenerativeModel(m)
-                response = gen_model.generate_content(full_prompt)
-                if response and response.text:
-                    return response.text
-            except Exception as e:
-                print(f"[AI ENGINE] Gemini SDK ({m}) note: {e}")
-                err_str = str(e)
-                if "429" in err_str or "quota" in err_str.lower() or "resource_exhausted" in err_str.lower():
-                    print("[AI ENGINE] ⏳ Gemini rate limit reached. Pausing 10s before retry...")
-                    time.sleep(10)
-                    try:
-                        response = gen_model.generate_content(full_prompt)
-                        if response and response.text:
-                            return response.text
-                    except Exception as retry_err:
-                        print(f"[AI ENGINE] Gemini retry note: {retry_err}")
+        # 3. Filter providers that have a secret key configured
+        active_providers = []
+        for p in order:
+            key_name = PROVIDER_KEYS_ENV.get(p)
+            if not key_name:
+                continue
+            key_val = os.environ.get(key_name, "").strip()
+            # Also check fallback for claude (CLAUDE_API_KEY)
+            if p == "claude" and not key_val:
+                key_val = os.environ.get("CLAUDE_API_KEY", "").strip()
 
-        # REST Fallback
-        for m in candidate_models:
-            try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={api_key}"
-                payload = {"contents": [{"parts": [{"text": full_prompt}]}]}
-                resp = requests.post(url, json=payload, timeout=90)
-                if resp.status_code == 200:
-                    return resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-            except Exception as e:
-                print(f"[AI ENGINE] Gemini REST ({m}) note: {e}")
+            if key_val and len(key_val) > 4 and "your_" not in key_val.lower():
+                if p not in active_providers:
+                    active_providers.append(p)
 
-        raise RuntimeError("Google Gemini failed across all candidate models.")
+        # 4. Resolve configured models for each provider
+        models_by_provider: Dict[str, List[str]] = {}
 
-    # 5. OPENROUTER (DeepSeek, Claude, Llama, Mini/Nano via OpenRouter)
-    elif provider == "openrouter":
-        model = AI_MODEL if (AI_MODEL and AI_MODEL != "default") else "deepseek/deepseek-chat"
-        messages = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": prompt})
+        # DeepSeek
+        ds_model = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip()
+        models_by_provider["deepseek"] = [ds_model] if ds_model else ["deepseek-chat"]
 
-        headers = {
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-            "HTTP-Referer": "https://thehindu.club",
-            "X-Title": "The Hindu Club Automation",
-        }
+        # OpenRouter (comma-separated list tried in order, falling back to AI_MODEL)
+        or_model_env = os.environ.get("OPENROUTER_MODEL", "").strip()
+        if not or_model_env:
+            or_model_env = os.environ.get("AI_MODEL", "").strip()
+        if not or_model_env:
+            or_model_env = "deepseek/deepseek-chat"
 
-        resp = requests.post(
-            "https://openrouter.ai/api/v1/chat/completions",
-            headers=headers,
-            json={"model": model, "messages": messages},
-            timeout=90,
-        )
+        or_models = [m.strip() for m in or_model_env.split(",") if m.strip()]
+        models_by_provider["openrouter"] = or_models
 
-        if resp.status_code == 200:
+        # Gemini
+        gemini_model = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash").strip()
+        models_by_provider["gemini"] = [gemini_model] if gemini_model else ["gemini-1.5-flash"]
+
+        # Claude
+        claude_model = os.environ.get("CLAUDE_MODEL", "claude-3-5-haiku-20241022").strip()
+        models_by_provider["claude"] = [claude_model] if claude_model else ["claude-3-5-haiku-20241022"]
+
+        print(f"[AI ENGINE] Active Provider Chain: {active_providers}")
+        for p in active_providers:
+            print(f"  • {p.upper()}: {models_by_provider.get(p, [])}")
+
+        return active_providers, models_by_provider
+
+    def validate_configured_models(self):
+        """
+        Check each configured model against the provider's models list on startup.
+        Fails loudly naming any bad model ID.
+        """
+        print("[AI ENGINE] Validating configured models against provider models registries...")
+        for provider in self.providers_chain:
+            models = self.models_by_provider.get(provider, [])
+            if not models:
+                continue
+
+            if provider == "openrouter":
+                key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+                headers = {"Authorization": f"Bearer {key}"} if key else {}
+                try:
+                    res = requests.get("https://openrouter.ai/api/v1/models", headers=headers, timeout=20)
+                    if res.status_code == 200:
+                        data = res.json().get("data", [])
+                        valid_ids = {m.get("id") for m in data if m.get("id")}
+                        for m_id in models:
+                            if m_id not in valid_ids:
+                                err = f"Bad model ID '{m_id}' configured for OpenRouter. The model is not in the provider's models list."
+                                log_incident("ai_client_startup", err)
+                                raise RuntimeError(err)
+                        print(f"  ✅ OpenRouter models verified: {models}")
+                    else:
+                        print(f"  ⚠️ OpenRouter models list returned HTTP {res.status_code}, skipping online validation check.")
+                except requests.RequestException as e:
+                    print(f"  ⚠️ Network error checking OpenRouter models list ({e}), proceeding with caution.")
+
+            elif provider == "deepseek":
+                key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+                try:
+                    res = requests.get(
+                        "https://api.deepseek.com/models",
+                        headers={"Authorization": f"Bearer {key}"},
+                        timeout=20,
+                    )
+                    if res.status_code == 200:
+                        data = res.json().get("data", [])
+                        valid_ids = {m.get("id") for m in data if m.get("id")}
+                        for m_id in models:
+                            if m_id not in valid_ids:
+                                err = f"Bad model ID '{m_id}' configured for DeepSeek. The model is not in the provider's models list."
+                                log_incident("ai_client_startup", err)
+                                raise RuntimeError(err)
+                        print(f"  ✅ DeepSeek models verified: {models}")
+                    else:
+                        print(f"  ⚠️ DeepSeek models list returned HTTP {res.status_code}, skipping online validation check.")
+                except requests.RequestException as e:
+                    print(f"  ⚠️ Network error checking DeepSeek models list ({e}), proceeding with caution.")
+
+            elif provider == "gemini":
+                key = os.environ.get("GEMINI_API_KEY", "").strip()
+                try:
+                    res = requests.get(
+                        f"https://generativelanguage.googleapis.com/v1beta/models?key={key}",
+                        timeout=20,
+                    )
+                    if res.status_code == 200:
+                        data = res.json().get("models", [])
+                        valid_ids = set()
+                        for m in data:
+                            name = m.get("name", "")
+                            valid_ids.add(name)
+                            valid_ids.add(name.replace("models/", ""))
+                        for m_id in models:
+                            clean_id = m_id.replace("models/", "")
+                            if clean_id not in valid_ids and m_id not in valid_ids:
+                                err = f"Bad model ID '{m_id}' configured for Gemini. The model is not in the provider's models list."
+                                log_incident("ai_client_startup", err)
+                                raise RuntimeError(err)
+                        print(f"  ✅ Gemini models verified: {models}")
+                    else:
+                        print(f"  ⚠️ Gemini models list returned HTTP {res.status_code}, skipping online validation check.")
+                except requests.RequestException as e:
+                    print(f"  ⚠️ Network error checking Gemini models list ({e}), proceeding with caution.")
+
+            elif provider == "claude":
+                key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_API_KEY", "")
+                try:
+                    res = requests.get(
+                        "https://api.anthropic.com/v1/models",
+                        headers={"x-api-key": key.strip(), "anthropic-version": "2023-06-01"},
+                        timeout=20,
+                    )
+                    if res.status_code == 200:
+                        data = res.json().get("data", [])
+                        valid_ids = {m.get("id") for m in data if m.get("id")}
+                        for m_id in models:
+                            if m_id not in valid_ids:
+                                err = f"Bad model ID '{m_id}' configured for Anthropic Claude. The model is not in the provider's models list."
+                                log_incident("ai_client_startup", err)
+                                raise RuntimeError(err)
+                        print(f"  ✅ Claude models verified: {models}")
+                    else:
+                        print(f"  ⚠️ Anthropic models list returned HTTP {res.status_code}, skipping online validation check.")
+                except requests.RequestException as e:
+                    print(f"  ⚠️ Network error checking Claude models list ({e}), proceeding with caution.")
+
+    def get_candidate_chain(self) -> List[Tuple[str, str]]:
+        """Return flattened list of (provider, model) candidates in chain order."""
+        self.providers_chain, self.models_by_provider = self._resolve_providers_and_models()
+        candidates = []
+        for provider in self.providers_chain:
+            models = self.models_by_provider.get(provider, [])
+            for m in models:
+                candidates.append((provider, m))
+        return candidates
+
+    def _call_raw_provider(self, provider: str, model: str, prompt: str, system_prompt: str = "") -> str:
+        """Call underlying provider endpoint with timeout and return raw text."""
+        if provider == "deepseek":
+            key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+            messages = []
+            if system_prompt:
+                messages.append({"role": "system", "content": system_prompt})
+            messages.append({"role": "user", "content": prompt})
+            resp = requests.post(
+                "https://api.deepseek.com/chat/completions",
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                json={"model": model, "messages": messages, "temperature": 0.4},
+                timeout=45,
+            )
+            if resp.status_code == 429:
+                raise RuntimeError("HTTP 429: Rate limit exceeded")
+            if resp.status_code != 200:
+                raise RuntimeError(f"DeepSeek returned HTTP {resp.status_code}: {resp.text[:250]}")
             return resp.json()["choices"][0]["message"]["content"]
 
-        print(f"[AI ENGINE] ⚠️ OpenRouter returned {resp.status_code}: {resp.text}")
+        elif provider == "openrouter":
+            key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+            messages = []
+            if system_prompt:
+                messages.append({"role": "system", "content": system_prompt})
+            messages.append({"role": "user", "content": prompt})
+            resp = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {key}",
+                    "Content-Type": "application/json",
+                    "HTTP-Referer": "https://thehindu.club",
+                    "X-Title": "The Hindu Club Automation",
+                },
+                json={"model": model, "messages": messages, "temperature": 0.4},
+                timeout=45,
+            )
+            if resp.status_code == 429:
+                raise RuntimeError("HTTP 429: Rate limit exceeded")
+            if resp.status_code != 200:
+                raise RuntimeError(f"OpenRouter returned HTTP {resp.status_code}: {resp.text[:250]}")
+            return resp.json()["choices"][0]["message"]["content"]
 
-        # If OpenRouter returned 402 (Credits Needed) or 404, fallback to Gemini
-        if GEMINI_API_KEY:
-            print("[AI ENGINE] ⚡ OpenRouter requires account top-up. Seamlessly switching to Google Gemini...")
+        elif provider == "gemini":
+            key = os.environ.get("GEMINI_API_KEY", "").strip()
+            clean_m = model.replace("models/", "")
             full_prompt = f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
-            for m in ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-1.5-flash"]:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{clean_m}:generateContent?key={key}"
+            payload = {"contents": [{"parts": [{"text": full_prompt}]}]}
+            resp = requests.post(url, json=payload, timeout=45)
+            if resp.status_code == 429:
+                raise RuntimeError("HTTP 429: Rate limit exceeded")
+            if resp.status_code != 200:
+                raise RuntimeError(f"Gemini returned HTTP {resp.status_code}: {resp.text[:250]}")
+            candidates = resp.json().get("candidates", [])
+            if not candidates:
+                raise RuntimeError("Gemini returned empty candidates")
+            return candidates[0]["content"]["parts"][0]["text"]
+
+        elif provider == "claude":
+            key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_API_KEY", "")
+            payload = {
+                "model": model,
+                "max_tokens": 4096,
+                "messages": [{"role": "user", "content": prompt}],
+            }
+            if system_prompt:
+                payload["system"] = system_prompt
+            resp = requests.post(
+                "https://api.anthropic.com/v1/messages",
+                headers={
+                    "x-api-key": key.strip(),
+                    "anthropic-version": "2023-06-01",
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+                timeout=45,
+            )
+            if resp.status_code == 429:
+                raise RuntimeError("HTTP 429: Rate limit exceeded")
+            if resp.status_code != 200:
+                raise RuntimeError(f"Claude returned HTTP {resp.status_code}: {resp.text[:250]}")
+            blocks = resp.json().get("content", [])
+            return "".join([b.get("text", "") for b in blocks if b.get("type") == "text"])
+
+        raise ValueError(f"Unknown provider '{provider}'")
+
+    def validate_response(
+        self,
+        raw_text: str,
+        schema_type: Optional[str] = None,
+        allowed_gs: Optional[Set[str]] = None,
+        allowed_exams: Optional[Set[str]] = None,
+    ) -> Any:
+        """
+        Validate response against JSON schema and allowed tags.
+        Raises ValueError on any schema mismatch or disallowed tags.
+        """
+        allowed_gs = allowed_gs or VALID_GS_TAGS
+        allowed_exams = allowed_exams or VALID_EXAM_TAGS
+
+        # 1. Parse JSON from markdown fences or raw string
+        clean_text = raw_text.strip()
+        if "```json" in clean_text:
+            m = re.search(r"```json\s*(.*?)\s*```", clean_text, re.DOTALL)
+            if m:
+                clean_text = m.group(1).strip()
+        elif "```" in clean_text:
+            m = re.search(r"```\s*(.*?)\s*```", clean_text, re.DOTALL)
+            if m:
+                clean_text = m.group(1).strip()
+
+        try:
+            data = json.loads(clean_text)
+        except json.JSONDecodeError as err:
+            raise ValueError(f"Output is not valid JSON: {err}")
+
+        if schema_type == "headline_analysis":
+            # Must be a list of dicts with title/headline, gs_paper/gs_tag in allowed_gs, exam in allowed_exams
+            if not isinstance(data, list):
+                raise ValueError("Expected JSON array of headline items")
+            for idx, item in enumerate(data):
+                if not isinstance(item, dict):
+                    raise ValueError(f"Item #{idx} is not an object")
+                title = item.get("title") or item.get("headline")
+                if not title or not isinstance(title, str):
+                    raise ValueError(f"Item #{idx} missing title/headline")
+                gs_paper = item.get("gs_paper") or item.get("gs_tag")
+                if gs_paper not in allowed_gs:
+                    raise ValueError(f"Item #{idx} has invalid gs_paper '{gs_paper}'. Expected one of {allowed_gs}")
+                exams = item.get("exams") or item.get("exam") or item.get("exam_relevance")
+                if isinstance(exams, str):
+                    # Extract words like UPSC, UPPSC, BPSC, SSC
+                    exams_list = [e.strip() for e in re.split(r"[,/|;\s]+", exams) if e.strip()]
+                elif isinstance(exams, list):
+                    exams_list = exams
+                else:
+                    exams_list = []
+                if not any(e in allowed_exams for e in exams_list):
+                    raise ValueError(f"Item #{idx} has invalid exams '{exams}'. Expected at least one of {allowed_exams}")
+
+        elif schema_type == "state_psc_analysis":
+            # Must be a list of dicts with id, gs_tag in allowed_gs, exams with at least one in allowed_exams
+            if not isinstance(data, list):
+                raise ValueError("Expected JSON array of post analysis items")
+            for idx, item in enumerate(data):
+                if not isinstance(item, dict):
+                    raise ValueError(f"Item #{idx} is not an object")
+                pid = item.get("id")
+                if pid is None:
+                    raise ValueError(f"Item #{idx} missing post 'id'")
+                gs_tag = item.get("gs_tag") or item.get("gs_paper")
+                if gs_tag not in allowed_gs:
+                    raise ValueError(f"Item #{idx} has invalid gs_tag '{gs_tag}'. Expected one of {allowed_gs}")
+                exams = item.get("exams")
+                if not isinstance(exams, list) or not any(e in allowed_exams for e in exams):
+                    raise ValueError(f"Item #{idx} has invalid exams '{exams}'. Expected at least one of {allowed_exams}")
+
+        return data
+
+    def generate_json_with_fallback(
+        self,
+        prompt: str,
+        system_prompt: str = "",
+        schema_type: Optional[str] = None,
+        bot_name: str = "general_bot",
+        allowed_gs: Optional[Set[str]] = None,
+        allowed_exams: Optional[Set[str]] = None,
+    ) -> Tuple[Optional[Any], Optional[str], Optional[str]]:
+        """
+        Execute prompt against provider chain with validation, single retry on validation error,
+        blacklist on 429/validation failure, and logging.
+        Returns: (parsed_data, provider_name, model_name)
+        """
+        candidates = self.get_candidate_chain()
+        if not candidates:
+            err = "CLAUDE_API_KEY is missing or not configured in environment. No AI candidates available (all providers missing keys or chain empty)."
+            log_incident(bot_name, err)
+            raise RuntimeError(err)
+
+        for provider, model in candidates:
+            model_key = f"{provider}:{model}"
+            if model_key in self.skipped_models:
+                print(f"[AI ENGINE] ⏭️ Skipping {model_key} (previously skipped in this run)")
+                continue
+
+            print(f"[AI ENGINE] Calling {provider.upper()} (model: {model})...")
+
+            # Try execution with 1 retry on validation failure
+            success = False
+            last_err_msg = ""
+
+            for attempt in (1, 2):
                 try:
-                    import google.generativeai as genai
-                    genai.configure(api_key=GEMINI_API_KEY)
-                    gen_model = genai.GenerativeModel(m)
-                    res = gen_model.generate_content(full_prompt)
-                    if res and res.text:
-                        print(f"[AI ENGINE] ✅ Successfully generated content via Google Gemini ({m})!")
-                        return res.text
-                except Exception as err:
-                    print(f"[AI ENGINE] Gemini fallback attempt ({m}) failed: {err}")
+                    raw_text = self._call_raw_provider(provider, model, prompt, system_prompt)
+                    parsed_data = self.validate_response(
+                        raw_text,
+                        schema_type=schema_type,
+                        allowed_gs=allowed_gs,
+                        allowed_exams=allowed_exams,
+                    )
+                    # Success!
+                    success = True
+                    print(f"[AI ENGINE] ✅ Item successfully answered by model '{model}' ({provider.upper()})")
+                    log_model_telemetry(bot_name, model, provider, "PASS")
+                    return parsed_data, provider, model
 
-        # If Gemini fallback wasn't available, try OpenRouter free model
-        print("[AI ENGINE] ⚠️ Attempting zero-cost model on OpenRouter: google/gemma-4-31b-it:free...")
-        resp2 = requests.post(
-            "https://openrouter.ai/api/v1/chat/completions",
-            headers=headers,
-            json={"model": "google/gemma-4-31b-it:free", "messages": messages},
-            timeout=90,
-        )
-        if resp2.status_code == 200:
-            return resp2.json()["choices"][0]["message"]["content"]
+                except RuntimeError as re_err:
+                    err_str = str(re_err)
+                    last_err_msg = err_str
+                    if "429" in err_str or "rate limit" in err_str.lower():
+                        print(f"[AI ENGINE] ⏳ Rate limit hit on {model_key}. Skipping model for remainder of run.")
+                        self.skipped_models.add(model_key)
+                        log_model_telemetry(bot_name, model, provider, "FAIL", "HTTP 429 Rate Limit")
+                        break  # Do not retry 429, fall through to next model
+                    else:
+                        print(f"[AI ENGINE] ⚠️ API error on {model_key} (attempt {attempt}/2): {err_str[:160]}")
+                        if attempt == 2:
+                            log_model_telemetry(bot_name, model, provider, "FAIL", err_str)
+                            break
 
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"]
+                except ValueError as ve_err:
+                    # JSON / Tag validation failure
+                    err_str = str(ve_err)
+                    last_err_msg = err_str
+                    print(f"[AI ENGINE] ⚠️ Output validation failed on {model_key} (attempt {attempt}/2): {err_str}")
+                    if attempt == 1:
+                        print(f"[AI ENGINE] Retrying {model_key} once...")
+                        time.sleep(1)
+                    else:
+                        print(f"[AI ENGINE] ❌ Validation failed twice on {model_key}. Skipping model for remainder of run.")
+                        self.skipped_models.add(model_key)
+                        log_model_telemetry(bot_name, model, provider, "FAIL", f"Validation Error: {err_str}")
+                        break
 
-    # 6. GROQ (Ultra-fast Llama 3.3 / DeepSeek R1 Distill)
-    elif provider == "groq":
-        model = AI_MODEL or "llama-3.3-70b-versatile"
-        messages = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": prompt})
+                except Exception as ex:
+                    err_str = f"Unexpected error: {ex}"
+                    last_err_msg = err_str
+                    print(f"[AI ENGINE] ⚠️ Unexpected exception on {model_key}: {err_str}")
+                    if attempt == 2:
+                        log_model_telemetry(bot_name, model, provider, "FAIL", err_str)
+                        break
 
-        resp = requests.post(
-            "https://api.groq.com/openai/v1/chat/completions",
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json={"model": model, "messages": messages},
-            timeout=90,
-        )
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"]
+            # If this model failed, fall through to next model in chain
 
-    raise ValueError(f"Unsupported AI Provider: {provider}")
+        # If everything in the chain failed
+        fatal_msg = f"All configured AI models failed to provide usable output ({last_err_msg}). Skipping item; never writing guessed tags."
+        log_incident(bot_name, fatal_msg, attempt=2)
+        print(f"[AI ENGINE] 🛑 {fatal_msg}")
+        return None, None, None
+
+
+def get_ai_client(skip_startup_check: bool = False) -> MultiProviderAIClient:
+    return MultiProviderAIClient(skip_startup_model_check=skip_startup_check)

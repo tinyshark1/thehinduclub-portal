@@ -51,21 +51,28 @@ BLOG_URL = os.environ.get("BLOG_URL", "https://www.thehindu.club")
 BLOG_FEED_URL = f"{BLOG_URL}/feeds/posts/default"
 
 # ---------------------------------------------------------------------------
-# Multi-Model AI Engine Settings
+# Multi-Model AI Engine Settings (Provider-Agnostic)
 # ---------------------------------------------------------------------------
-AI_PROVIDER = os.environ.get("AI_PROVIDER", "auto").lower()  # auto, deepseek, openai, claude, gemini, openrouter, groq
-AI_MODEL = os.environ.get("AI_MODEL", "")
+AI_PROVIDER_ORDER = os.environ.get("AI_PROVIDER_ORDER", "deepseek,openrouter,gemini,claude").strip().lower()
+AI_PROVIDER = os.environ.get("AI_PROVIDER", "").strip().lower()
+AI_MODEL = os.environ.get("AI_MODEL", "").strip()
 
-# Autonomous Editorial Scanner Bot Model
+# Per-Provider Model Configurations
+DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip()
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash").strip()
+CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-3-5-haiku-20241022").strip()
+
+# Autonomous Editorial Scanner Bot Model (legacy alias)
 EDITORIAL_BOT_MODEL = os.environ.get("EDITORIAL_BOT_MODEL", "claude-haiku-5-5")
 
-# API Keys
-DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
-ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
+# API Keys (strictly from environment / GitHub Secrets)
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "").strip()
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+ANTHROPIC_API_KEY = (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_API_KEY", "")).strip()
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
 
 # Path to legacy OAuth2 credentials for Blogger (if used)
 CREDENTIALS_FILE = os.environ.get(

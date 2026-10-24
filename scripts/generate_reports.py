@@ -407,8 +407,47 @@ def build_weekly_report_markdown(
             lines.append(f"| `{ts}` | `{bot}` | `{st}` | {attempt} | {details_trunc} |")
         lines.append("")
 
+    # Section 3: Weekly Per-Model Success Rate
+    lines.append("## 3. Weekly Per-Model Success Rate")
+    lines.append("")
+
+    model_stats: Dict[str, Dict[str, Any]] = {}
+    for r in bot_runs:
+        model = r.get("model")
+        if not model:
+            continue
+        provider = r.get("provider", "unknown")
+        st = r.get("status", "").upper()
+        if model not in model_stats:
+            model_stats[model] = {
+                "model": model,
+                "provider": provider,
+                "total": 0,
+                "success": 0,
+                "fail": 0,
+            }
+        model_stats[model]["total"] += 1
+        if st in ("PASS", "OK", "SUCCESS"):
+            model_stats[model]["success"] += 1
+        else:
+            model_stats[model]["fail"] += 1
+
+    if model_stats:
+        lines.append("| AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |")
+        lines.append("| :--- | :--- | :--- | :--- | :--- | :--- | :--- |")
+        for m_name, s in sorted(model_stats.items()):
+            tot = s["total"]
+            succ = s["success"]
+            fail = s["fail"]
+            rate_pct = (succ / tot * 100.0) if tot > 0 else 0.0
+            status_badge = "🟢 Stable" if rate_pct >= 90.0 else ("🟡 Degraded" if rate_pct >= 60.0 else "🔴 High Failure")
+            lines.append(f"| `{m_name}` | `{s['provider']}` | {tot} | {succ} | {fail} | **{rate_pct:.1f}%** | {status_badge} |")
+    else:
+        lines.append("> ℹ️ *No per-model execution telemetry recorded in this reporting window.*")
+    lines.append("")
+
     # Open PRs
-    lines.append("## 3. Pull Request Review Queue")
+    lines.append("## 4. Pull Request Review Queue")
     lines.append("")
     if prs:
         lines.append("| PR # | Title | Branch | Author | Created |")

@@ -38,7 +38,7 @@ import traceback
 import argparse
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 
 import requests
 from bs4 import BeautifulSoup
@@ -66,6 +66,16 @@ except ImportError:
         from scripts.config import EDITORIAL_BOT_MODEL
     except ImportError:
         EDITORIAL_BOT_MODEL = os.environ.get("EDITORIAL_BOT_MODEL", "claude-haiku-5-5")
+
+try:
+    from ai_client import get_ai_client, VALID_GS_TAGS, VALID_EXAM_TAGS
+except ImportError:
+    try:
+        from scripts.ai_client import get_ai_client, VALID_GS_TAGS, VALID_EXAM_TAGS
+    except ImportError:
+        VALID_GS_TAGS = {"GS1", "GS2", "GS3", "GS4"}
+        VALID_EXAM_TAGS = {"UPSC", "UPPSC", "BPSC", "SSC"}
+        get_ai_client = None
 
 # IST Timezone (UTC + 5:30)
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -217,15 +227,14 @@ def fetch_public_editorial_headlines() -> List[Dict[str, str]]:
     return headlines
 
 
-def analyze_headlines_with_claude(headlines: List[Dict[str, str]]) -> List[Dict[str, Any]]:
-    """
-    Synthesize syllabus mapping for each headline using Claude API (model: claude-3-5-haiku-20241022).
-    Raises an error if API key is missing or call fails, ensuring retry logic triggers.
-    """
+def analyze_headlines_with_ai(headlines: List[Dict[str, str]]) -> Tuple[List[Dict[str, Any]], str]:
+    """Analyze editorial headlines using the multi-provider provider-agnostic AI client."""
     claude_key = os.environ.get("CLAUDE_API_KEY") or os.environ.get("ANTHROPIC_API_KEY", "")
     openrouter_key = os.environ.get("OPENROUTER_API_KEY", "")
+    deepseek_key = os.environ.get("DEEPSEEK_API_KEY", "")
+    gemini_key = os.environ.get("GEMINI_API_KEY", "")
 
-    if not claude_key and not openrouter_key:
+    if not any([claude_key, openrouter_key, deepseek_key, gemini_key]):
         raise RuntimeError("CLAUDE_API_KEY is missing or not configured in environment. Cannot synthesize editorial blueprint without AI engine.")
 
     headlines_text = "\n".join([f"- {h['title']}" for h in headlines])
@@ -245,69 +254,31 @@ def analyze_headlines_with_claude(headlines: List[Dict[str, str]]) -> List[Dict[
         "Respond ONLY with a valid JSON array of objects. Do not include markdown code block backticks if possible, or wrap cleanly in ```json."
     )
 
-    try:
-        if claude_key:
-            print(f"[AI] Calling Anthropic Claude API (model: {EDITORIAL_BOT_MODEL})...")
-            res = requests.post(
-                "https://api.anthropic.com/v1/messages",
-                headers={
-                    "x-api-key": claude_key,
-                    "anthropic-version": "2023-06-01",
-                    "content-type": "application/json",
-                },
-                json={
-                    "model": EDITORIAL_BOT_MODEL,
-                    "max_tokens": 2048,
-                    "messages": [
-                        {"role": "user", "content": prompt}
-                    ],
-                },
-                timeout=30,
-            )
-            if res.status_code != 200:
-                raise RuntimeError(f"Claude API returned HTTP {res.status_code}: {res.text[:300]}")
-            resp_json = res.json()
-            content_blocks = resp_json.get("content", [])
-            full_text = "".join([b.get("text", "") for b in content_blocks if b.get("type") == "text"])
-        else:
-            print(f"[AI] Calling OpenRouter Claude API (model: {EDITORIAL_BOT_MODEL})...")
-            res = requests.post(
-                "https://openrouter.ai/api/v1/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {openrouter_key}",
-                    "HTTP-Referer": "https://thehindu.club",
-                    "X-Title": "The Hindu Club",
-                    "Content-Type": "application/json",
-                },
-                json={
-                    "model": EDITORIAL_BOT_MODEL,
-                    "messages": [
-                        {"role": "user", "content": prompt}
-                    ],
-                },
-                timeout=45,
-            )
-            if res.status_code != 200:
-                raise RuntimeError(f"OpenRouter Claude API returned HTTP {res.status_code}: {res.text[:300]}")
-            resp_json = res.json()
-            choices = resp_json.get("choices", [])
-            full_text = choices[0].get("message", {}).get("content", "") if choices else ""
-        
-        # Clean JSON markdown fences
-        cleaned_text = re.sub(r"^```json\s*", "", full_text.strip(), flags=re.MULTILINE)
-        cleaned_text = re.sub(r"^```\s*", "", cleaned_text.strip(), flags=re.MULTILINE)
-        cleaned_text = cleaned_text.strip()
+    client = get_ai_client(skip_startup_check=True) if get_ai_client else None
+    if client:
+        data, provider, model = client.generate_json_with_fallback(
+            prompt=prompt,
+            schema_type="headline_analysis",
+            bot_name="editorial_scanner",
+            allowed_gs=VALID_GS_TAGS,
+            allowed_exams=VALID_EXAM_TAGS,
+        )
+        if not data or not isinstance(data, list) or len(data) == 0:
+            raise RuntimeError("AI client failed to provide usable analysis across all configured providers and models.")
+        print(f"[AI] Successfully analyzed {len(data)} headlines using model '{model}' ({provider}).")
+        return data, model or EDITORIAL_BOT_MODEL
 
-        parsed = json.loads(cleaned_text)
-        if not isinstance(parsed, list) or len(parsed) == 0:
-            raise ValueError(f"Claude API returned empty or non-list response: {cleaned_text[:100]}")
+    raise RuntimeError("Multi-provider AI client not available.")
 
-        print(f"[AI] Claude successfully synthesized {len(parsed)} syllabus analyses.")
-        return parsed
 
-    except Exception as e:
-        print(f"[AI] Claude API invocation error: {e}")
-        raise
+_LAST_MODEL_USED: str = ""
+
+def analyze_headlines_with_claude(headlines: List[Dict[str, str]]) -> List[Dict[str, Any]]:
+    """Legacy compatibility function for analyze_headlines_with_ai."""
+    global _LAST_MODEL_USED
+    data, model = analyze_headlines_with_ai(headlines)
+    _LAST_MODEL_USED = model
+    return data
 
 
 def build_editorial_post_html(date_str: str, analyzed_items: List[Dict[str, Any]]) -> str:
@@ -399,8 +370,9 @@ def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
     if not headlines:
         raise ValueError("Failed to retrieve any public editorial headlines.")
 
-    # 2. Analyze with Claude API
+    # 2. Analyze with Multi-Provider AI client
     analyzed = analyze_headlines_with_claude(headlines)
+    model_used = _LAST_MODEL_USED or EDITORIAL_BOT_MODEL
 
     # 3. Format structured metadata for UX-1b Hero & P2-1 State PSC
     read_items = []
@@ -408,20 +380,25 @@ def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
     state_psc_notes = []
 
     for item in analyzed:
+        item_title = item.get("headline") or item.get("title", "")
+        item["model"] = model_used
+        print(f"[AI ITEM] Model '{model_used}' answered item: '{item_title[:60]}' -> GS: {item.get('gs_tag') or item.get('gs_paper')} | Exam: {item.get('exam_relevance') or item.get('exams')}")
         rec = item.get("recommendation", "MUST_READ")
         if rec == "MUST_READ":
             read_items.append({
-                "title": item.get("headline", ""),
-                "paper": item.get("gs_tag", "GS2"),
+                "title": item_title,
+                "paper": item.get("gs_tag") or item.get("gs_paper", "GS2"),
                 "time": item.get("duration", "10m"),
                 "why": item.get("why_read", ""),
+                "model": model_used,
             })
             if item.get("state_psc_angle"):
                 state_psc_notes.append(item["state_psc_angle"])
         else:
             skip_items.append({
-                "title": item.get("headline", ""),
+                "title": item_title,
                 "reason": item.get("why_read", "Zero exam yield"),
+                "model": model_used,
             })
 
     post_meta = {
@@ -439,6 +416,7 @@ def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
         print(f"Meta thc_read_items count: {len(read_items)}")
         print(f"Meta thc_skip_items count: {len(skip_items)}")
         print(f"Meta state_psc_angle populated: {bool(state_psc_notes)}")
+        print(f"Model used: {model_used}")
         print("HTML length:", len(html_content))
         return {
             "status": "PREVIEW_OK",
@@ -446,6 +424,7 @@ def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
             "post_title": post_title,
             "post_id": None,
             "post_status": "draft",
+            "model_used": model_used,
         }
 
     # 5. Post to WordPress as Draft Post via REST API
@@ -486,6 +465,7 @@ def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
             "post_title": post_title,
             "post_id": post_id,
             "post_status": "draft",
+            "model_used": model_used,
         }
     except Exception as e:
         print(f"[WP] [FAIL] Failed to post draft to WordPress: {e}")
@@ -514,6 +494,8 @@ def run_with_retry(wait_seconds: int = 60, is_preview: bool = False, simulate_fa
                 raise ConnectionError("Simulated network failure on attempt 1 for test verification")
             
             res = execute_scan_and_publish(is_preview=is_preview)
+            model_name = res.get("model_used") or EDITORIAL_BOT_MODEL
+            print(f"[SCANNER] Answered by model: {model_name}")
             
             # Log successful run to health_report.json
             log_run_to_health_report({
@@ -521,7 +503,7 @@ def run_with_retry(wait_seconds: int = 60, is_preview: bool = False, simulate_fa
                 "bot": "editorial_scanner",
                 "status": "PASS",
                 "attempt": attempt,
-                "model": EDITORIAL_BOT_MODEL,
+                "model": model_name,
                 "headlines_analyzed": len(res.get("items", [])),
                 "post_title": res.get("post_title"),
                 "post_id": res.get("post_id"),

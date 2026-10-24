@@ -274,7 +274,18 @@ putenv('WP_RAZORPAY_SECRET=test_secret_999');
 assert_true(thehinduclub_get_razorpay_key() === 'rzp_test_testkey123', "Razorpay key loaded from WP_RAZORPAY_KEY env var without hardcoding");
 assert_true(thehinduclub_get_razorpay_secret() === 'test_secret_999', "Razorpay secret loaded from WP_RAZORPAY_SECRET env var without hardcoding");
 
-// 3. Verify Passages Free Tier (first 3 free, 4+ gated)
+// 3. Verify THC_STENO_PAYWALL Default Behavior (false -> every passage free)
+putenv('THC_STENO_PAYWALL=');
+assert_true(thehinduclub_steno_paywall_enabled() === false, "THC_STENO_PAYWALL defaults to false");
+$all_free_passages = thehinduclub_get_all_steno_passages();
+assert_true($all_free_passages[0]['is_free'] === true, "When paywall off, Passage 1 is free");
+assert_true($all_free_passages[3]['is_free'] === true, "When paywall off, Passage 4 is free");
+$sanitized_all_free = thehinduclub_sanitize_steno_passages($all_free_passages, false);
+assert_true($sanitized_all_free[3]['locked'] === false, "When paywall off, Passage 4 is unlocked for non-subscriber");
+
+// 4. Verify Paywall Enabled Mode (THC_STENO_PAYWALL=true)
+putenv('THC_STENO_PAYWALL=true');
+assert_true(thehinduclub_steno_paywall_enabled() === true, "THC_STENO_PAYWALL enabled via environment variable");
 $passages = thehinduclub_get_all_steno_passages();
 assert_true(count($passages) >= 5, "At least 5 steno passages available in system");
 assert_true($passages[0]['is_free'] === true, "Passage 1 is free tier");
