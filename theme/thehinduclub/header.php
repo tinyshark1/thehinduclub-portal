@@ -261,9 +261,21 @@
 
   <!-- Dynamic Technical SEO & Social Graph Meta Tags -->
   <?php
+    $current_uri_path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
+    $site_path = trim(parse_url(home_url(), PHP_URL_PATH) ?? '', '/');
+    if ($site_path && strpos($current_uri_path, $site_path) === 0) {
+        $current_uri_path = trim(substr($current_uri_path, strlen($site_path)), '/');
+    }
+
+    $tool_meta = function_exists('thehinduclub_tool_meta') ? thehinduclub_tool_meta() : array();
     $page_title = wp_get_document_title();
     $page_url = esc_url(get_permalink());
-    if (is_front_page()) {
+
+    if (isset($tool_meta[$current_uri_path])) {
+        $page_title = $tool_meta[$current_uri_path]['title'];
+        $page_desc  = $tool_meta[$current_uri_path]['desc'];
+        $page_url   = esc_url(home_url('/' . $current_uri_path . '/'));
+    } elseif (is_front_page()) {
         $page_url = esc_url(home_url('/'));
         $page_desc = "Free UPSC, SSC & Banking preparation portal. Daily The Hindu editorial analysis, 5-minute current affairs, job alerts, and zero-server-upload photo resizer & typing tools.";
     } elseif (is_single()) {

@@ -1,0 +1,241 @@
+"""
+Unit & Integration Test Suite for Editorial Scanner Bot (P2-2)
+==============================================================
+Tests:
+1. Public scraper extracts headlines from The Hindu public editorial page
+2. Scraper raises RuntimeError when < 3 headlines found (no fake backup headlines)
+3. Syllabus analyzer raises RuntimeError when CLAUDE_API_KEY missing (no keyword fallback)
+4. Syllabus analyzer correctly parses valid Claude JSON response
+5. HTML post builder escapes headlines and model text with html.escape()
+6. Missing WP credentials raises RuntimeError (ensures FAIL + incident logging)
+7. Kill switch immediate abort
+8. Kill switch re-check before retry halts attempt 2
+9. Retry logic & error logging to autonomous_incidents.json on fatal error
+"""
+
+import os
+import sys
+import json
+import html
+import unittest
+from unittest.mock import patch, MagicMock
+from pathlib import Path
+
+# Add project root and scripts/ to sys.path
+ROOT_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT_DIR / "scripts"))
+
+from editorial_scanner import (
+    check_kill_switch,
+    fetch_public_editorial_headlines,
+    analyze_headlines_with_claude,
+    build_editorial_post_html,
+    execute_scan_and_publish,
+    run_with_retry,
+    log_run_to_health_report,
+    log_autonomous_incident,
+    KILL_SWITCH_FILE,
+    HEALTH_REPORT_FILE,
+    INCIDENTS_FILE,
+)
+
+
+class TestEditorialScanner(unittest.TestCase):
+
+    def setUp(self):
+        # Ensure test scratch directory exists
+        KILL_SWITCH_FILE.parent.mkdir(parents=True, exist_ok=True)
+        if KILL_SWITCH_FILE.exists():
+            KILL_SWITCH_FILE.unlink()
+
+    def tearDown(self):
+        if KILL_SWITCH_FILE.exists():
+            KILL_SWITCH_FILE.unlink()
+
+    def test_kill_switch(self):
+        """Verify kill switch halts execution immediately."""
+        with open(KILL_SWITCH_FILE, "w", encoding="utf-8") as f:
+            f.write("STOP")
+        self.assertTrue(check_kill_switch())
+        res = run_with_retry(is_preview=True)
+        self.assertEqual(res.get("status"), "ABORTED_BY_KILL_SWITCH")
+
+    def test_kill_switch_before_retry(self):
+        """Verify kill switch re-check before attempt 2 halts retry."""
+        import editorial_scanner
+        original_scan = editorial_scanner.execute_scan_and_publish
+
+        try:
+            call_count = 0
+            def fail_and_arm_kill_switch(*args, **kwargs):
+                nonlocal call_count
+                call_count += 1
+                # Arm kill switch on attempt 1 failure
+                with open(KILL_SWITCH_FILE, "w", encoding="utf-8") as f:
+                    f.write("STOP")
+                raise ConnectionError("Attempt 1 failure to trigger retry check")
+
+            editorial_scanner.execute_scan_and_publish = fail_and_arm_kill_switch
+            res = run_with_retry(wait_seconds=0, is_preview=True)
+            self.assertEqual(res.get("status"), "ABORTED_BY_KILL_SWITCH")
+            self.assertEqual(call_count, 1)  # Did not run attempt 2
+        finally:
+            editorial_scanner.execute_scan_and_publish = original_scan
+
+    def test_fetch_public_editorial_headlines(self):
+        """Verify public scraper extracts valid headlines or raises if < 3."""
+        try:
+            headlines = fetch_public_editorial_headlines()
+            self.assertIsInstance(headlines, list)
+            self.assertGreaterEqual(len(headlines), 3)
+            for h in headlines:
+                self.assertIn("title", h)
+                self.assertIn("url", h)
+        except RuntimeError as e:
+            # If network is offline, must raise RuntimeError without fake backup headlines
+            self.assertIn("Insufficient public editorial headlines", str(e))
+
+    def test_insufficient_headlines_raises(self):
+        """Verify that when fewer than 3 headlines are found, RuntimeError is raised."""
+        with patch("requests.get") as mock_get:
+            mock_resp = MagicMock()
+            mock_resp.status_code = 200
+            mock_resp.text = "<html><body>No headlines here</body></html>"
+            mock_get.return_value = mock_resp
+
+            with self.assertRaises(RuntimeError) as ctx:
+                fetch_public_editorial_headlines()
+            self.assertIn("Insufficient public editorial headlines", str(ctx.exception))
+
+    def test_analyze_headlines_missing_key_raises(self):
+        """Verify that missing CLAUDE_API_KEY raises RuntimeError (no keyword fallback)."""
+        env_backup = os.environ.copy()
+        try:
+            os.environ.pop("CLAUDE_API_KEY", None)
+            os.environ.pop("ANTHROPIC_API_KEY", None)
+            with self.assertRaises(RuntimeError) as ctx:
+                analyze_headlines_with_claude([{"title": "Test Title", "url": "https://example.com"}])
+            self.assertIn("CLAUDE_API_KEY is missing", str(ctx.exception))
+        finally:
+            os.environ.clear()
+            os.environ.update(env_backup)
+
+    def test_analyze_headlines_with_claude_success(self):
+        """Verify Claude API analysis parsing."""
+        mock_response_data = [
+            {
+                "headline": "Fiscal Federalism and 16th Finance Commission",
+                "gs_tag": "GS3",
+                "exam_relevance": "UPSC / Banking",
+                "duration": "10m",
+                "why_read": "Article 270 tax devolution formula and interstate horizontal equity.",
+                "recommendation": "MUST_READ",
+                "state_psc_angle": "UPPSC Mains Paper 5: State fiscal capacity."
+            }
+        ]
+
+        with patch("requests.post") as mock_post:
+            mock_resp = MagicMock()
+            mock_resp.status_code = 200
+            mock_resp.json.return_value = {
+                "content": [{"type": "text", "text": "```json\n" + json.dumps(mock_response_data) + "\n```"}]
+            }
+            mock_post.return_value = mock_resp
+
+            with patch.dict(os.environ, {"CLAUDE_API_KEY": "test-key-123"}):
+                res = analyze_headlines_with_claude([{"title": "Fiscal Federalism", "url": "https://example.com"}])
+                self.assertEqual(len(res), 1)
+                self.assertEqual(res[0]["gs_tag"], "GS3")
+                self.assertEqual(res[0]["recommendation"], "MUST_READ")
+
+    def test_html_escaping(self):
+        """Verify headlines and model texts are properly html.escaped."""
+        analyzed = [
+            {
+                "headline": "Judiciary & Rights: 'Bail' <Directives> & Reforms",
+                "gs_tag": "GS2",
+                "exam_relevance": "UPSC & State PSC",
+                "duration": "10m",
+                "why_read": "Article 21 > Article 19 trade-offs & \"Liberty\" directives.",
+                "recommendation": "MUST_READ",
+                "state_psc_angle": "UPPSC & BPSC <Governance> analysis.",
+            },
+            {
+                "headline": "Celebrity <Scandal> & 'Mud-Slinging'",
+                "gs_tag": "GS2",
+                "exam_relevance": "Skip",
+                "duration": "0m",
+                "why_read": "Zero yield & \"partisan\" noise.",
+                "recommendation": "SKIP",
+                "state_psc_angle": "",
+            }
+        ]
+        html_out = build_editorial_post_html("24 October 2026", analyzed)
+        self.assertIn("&lt;Directives&gt;", html_out)
+        self.assertIn("&gt; Article 19", html_out)
+        self.assertIn("&lt;Scandal&gt;", html_out)
+        self.assertIn("&lt;Governance&gt;", html_out)
+        self.assertNotIn("<Directives>", html_out)
+        self.assertNotIn("<Scandal>", html_out)
+
+    def test_missing_wp_url_raises_error(self):
+        """Verify missing WP_URL raises RuntimeError."""
+        with patch.dict(os.environ, {"WP_URL": "", "WP_USERNAME": "admin", "WP_APP_PASSWORD": "password"}, clear=False):
+            with patch("editorial_scanner.fetch_public_editorial_headlines") as mock_scrape:
+                mock_scrape.return_value = [{"title": "Headline 1", "url": "http://1"}, {"title": "Headline 2", "url": "http://2"}, {"title": "Headline 3", "url": "http://3"}]
+                with patch("editorial_scanner.analyze_headlines_with_claude") as mock_ai:
+                    mock_ai.return_value = [{"headline": "Headline 1", "gs_tag": "GS2", "exam_relevance": "UPSC", "duration": "10m", "why_read": "Why", "recommendation": "MUST_READ", "state_psc_angle": ""}]
+                    with self.assertRaises(RuntimeError) as ctx:
+                        execute_scan_and_publish(is_preview=False)
+                    self.assertIn("WordPress URL missing", str(ctx.exception))
+
+    def test_missing_wp_credentials_raises_error(self):
+        """Verify missing WP login credentials raises RuntimeError."""
+        with patch.dict(os.environ, {"WP_URL": "https://thehindu.club", "WP_USERNAME": "", "WP_APP_PASSWORD": ""}):
+            with patch("editorial_scanner.fetch_public_editorial_headlines") as mock_scrape:
+                mock_scrape.return_value = [{"title": "Headline 1", "url": "http://1"}, {"title": "Headline 2", "url": "http://2"}, {"title": "Headline 3", "url": "http://3"}]
+                with patch("editorial_scanner.analyze_headlines_with_claude") as mock_ai:
+                    mock_ai.return_value = [{"headline": "Headline 1", "gs_tag": "GS2", "exam_relevance": "UPSC", "duration": "10m", "why_read": "Why", "recommendation": "MUST_READ", "state_psc_angle": ""}]
+                    with self.assertRaises(RuntimeError) as ctx:
+                        execute_scan_and_publish(is_preview=False)
+                    self.assertIn("WordPress authentication credentials missing", str(ctx.exception))
+
+    def test_retry_logic_and_incident_logging(self):
+        """Verify retry logic handles transient error and logs incident on fatal error."""
+        import editorial_scanner
+        original_scan = editorial_scanner.execute_scan_and_publish
+
+        try:
+            # 1. Transient error: attempt 1 fails, attempt 2 succeeds
+            attempt_count = 0
+            def transient_scan(*args, **kwargs):
+                nonlocal attempt_count
+                attempt_count += 1
+                if attempt_count == 1:
+                    raise ConnectionError("Transient network timeout on attempt 1")
+                return {"status": "PREVIEW_OK", "items": [], "post_title": "Test Title", "post_id": None}
+
+            editorial_scanner.execute_scan_and_publish = transient_scan
+            res = run_with_retry(wait_seconds=0, is_preview=True)
+            self.assertEqual(res.get("status"), "PREVIEW_OK")
+            self.assertEqual(attempt_count, 2)
+
+            # 2. Fatal error on both attempts: raises and logs incident
+            def broken_scan(*args, **kwargs):
+                raise RuntimeError("Persistent network outage across all attempts")
+
+            editorial_scanner.execute_scan_and_publish = broken_scan
+            with self.assertRaises(RuntimeError):
+                run_with_retry(wait_seconds=0, is_preview=True)
+
+            self.assertTrue(INCIDENTS_FILE.exists())
+            with open(INCIDENTS_FILE, "r", encoding="utf-8") as f:
+                incidents = json.load(f)
+            self.assertGreaterEqual(len(incidents), 1)
+            self.assertIn("Persistent network outage", incidents[-1]["error"])
+        finally:
+            editorial_scanner.execute_scan_and_publish = original_scan
+
+
+if __name__ == "__main__":
+    unittest.main()

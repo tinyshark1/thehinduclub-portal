@@ -103,6 +103,9 @@ def main():
     if action == "what_to_read":
         run_script("what_to_read_poster.py")
         return
+    elif action in ("editorial_scanner", "scanner"):
+        run_script("editorial_scanner.py")
+        return
     elif action == "editorial":
         run_script("editorial_analyzer.py")
         return

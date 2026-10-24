@@ -1,0 +1,556 @@
+"""
+TheHindu.Club — Autonomous Daily Editorial Scanner Bot (P2-2)
+=============================================================
+Autonomous scanner that:
+1. Verifies the emergency kill switch (`scratch/kill_switch.txt`).
+2. Fetches The Hindu editorial section public page (no login required).
+3. Uses Claude API (model: `claude-haiku-5-5`) to synthesize:
+   - GS paper tag (GS1 / GS2 / GS3 / GS4)
+   - Exam relevance (UPSC / UPPSC / BPSC / SSC / Banking)
+   - 2-line "why read" syllabus anchor note
+   - Read / skip recommendation (MUST_READ / SKIP)
+4. Posts result to WordPress via REST API as a DRAFT post:
+   - Post type: 'post'
+   - Category: 'what-to-read'
+   - Status: 'draft'
+   - Post meta: thc_read_items, thc_skip_items, state_psc_angle
+5. Robust retry logic: on failure, waits 60s and retries once (re-checking kill switch).
+6. Logs run results to `scratch/health_report.json` (appends, keeping last 30).
+7. Logs persistent errors to `scratch/autonomous_incidents.json`.
+
+Security:
+- All credentials read from environment variables: CLAUDE_API_KEY, WP_APP_PASSWORD, WP_USERNAME, WP_URL.
+- Zero hardcoded credentials or API tokens.
+
+Usage:
+  python scripts/editorial_scanner.py
+  python scripts/editorial_scanner.py --preview
+  python scripts/editorial_scanner.py --retry-wait 2
+"""
+
+import os
+import sys
+import time
+import json
+import re
+import html
+import traceback
+import argparse
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+from typing import List, Dict, Any, Optional
+
+import requests
+from bs4 import BeautifulSoup
+
+# Ensure Windows console handles UTF-8 gracefully without charmap exceptions
+if sys.platform == "win32":
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+# Paths
+ROOT_DIR = Path(__file__).resolve().parent.parent
+SCRATCH_DIR = ROOT_DIR / "scratch"
+KILL_SWITCH_FILE = SCRATCH_DIR / "kill_switch.txt"
+HEALTH_REPORT_FILE = SCRATCH_DIR / "health_report.json"
+INCIDENTS_FILE = SCRATCH_DIR / "autonomous_incidents.json"
+
+# IST Timezone (UTC + 5:30)
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def check_kill_switch() -> bool:
+    """
+    Check if the emergency kill switch is engaged.
+    If scratch/kill_switch.txt exists, halts all bot execution immediately.
+    """
+    if KILL_SWITCH_FILE.exists():
+        print(f"[KILL SWITCH] Active! '{KILL_SWITCH_FILE}' detected. Aborting execution.")
+        return True
+    return False
+
+
+def log_run_to_health_report(entry: Dict[str, Any]) -> None:
+    """
+    Append an execution entry to scratch/health_report.json, maintaining
+    a rolling window of the last 30 entries.
+    """
+    SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
+    history: List[Dict[str, Any]] = []
+
+    if HEALTH_REPORT_FILE.exists():
+        try:
+            with open(HEALTH_REPORT_FILE, "r", encoding="utf-8") as f:
+                content = json.load(f)
+                if isinstance(content, list):
+                    history = content
+        except Exception as e:
+            print(f"[HEALTH] Warning: Could not read existing health report: {e}")
+
+    history.append(entry)
+    # Maintain last 30 runs
+    trimmed = history[-30:]
+
+    try:
+        with open(HEALTH_REPORT_FILE, "w", encoding="utf-8") as f:
+            json.dump(trimmed, f, indent=2, ensure_ascii=False)
+        print(f"[HEALTH] Logged run to '{HEALTH_REPORT_FILE}' (history depth: {len(trimmed)})")
+    except Exception as e:
+        print(f"[HEALTH] Error saving health report: {e}")
+
+
+def log_autonomous_incident(incident: Dict[str, Any]) -> None:
+    """
+    Log an error incident with traceback to scratch/autonomous_incidents.json.
+    """
+    SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
+    incidents: List[Dict[str, Any]] = []
+
+    if INCIDENTS_FILE.exists():
+        try:
+            with open(INCIDENTS_FILE, "r", encoding="utf-8") as f:
+                content = json.load(f)
+                if isinstance(content, list):
+                    incidents = content
+        except Exception as e:
+            print(f"[INCIDENT] Warning: Could not read existing incidents log: {e}")
+
+    incidents.append(incident)
+    # Keep last 50 incidents
+    trimmed = incidents[-50:]
+
+    try:
+        with open(INCIDENTS_FILE, "w", encoding="utf-8") as f:
+            json.dump(trimmed, f, indent=2, ensure_ascii=False)
+        print(f"[INCIDENT] Fatal error logged to '{INCIDENTS_FILE}'")
+    except Exception as e:
+        print(f"[INCIDENT] Error saving incident log: {e}")
+
+
+def fetch_public_editorial_headlines() -> List[Dict[str, str]]:
+    """
+    Fetch editorial headlines from The Hindu public editorial section.
+    Requires no login — parses publicly accessible headlines and URLs.
+    If fewer than 3 headlines are found, raises an error so retry & incident logging kick in.
+    """
+    url = "https://www.thehindu.com/opinion/editorial/"
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/124.0.0.0 Safari/537.36 (TheHinduClub/2.2 Bot)"
+        ),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+
+    print(f"[SCRAPER] Fetching public editorial headlines from: {url}")
+    headlines: List[Dict[str, str]] = []
+
+    try:
+        resp = requests.get(url, headers=headers, timeout=20)
+        if resp.status_code == 200:
+            soup = BeautifulSoup(resp.text, "html.parser")
+
+            # Look for article headline blocks in opinion/editorial listing
+            candidate_links = soup.select(
+                "h3.title a, h2.title a, .element a.sub-title, div.story-card-news a, .editorial-card a, h1.title a"
+            )
+
+            seen_titles = set()
+            for link in candidate_links:
+                title = link.get_text(strip=True)
+                href = link.get("href", "")
+                if not href.startswith("http"):
+                    href = f"https://www.thehindu.com{href}"
+
+                # Filter editorial headlines: exclude generic navs, short text, or duplicates
+                if title and len(title) > 20 and title not in seen_titles:
+                    # Ignore section labels
+                    if any(x in title.lower() for x in ["editorial", "comment", "opinion", "read more", "letters"]):
+                        continue
+                    seen_titles.add(title)
+                    headlines.append({"title": title, "url": href})
+                    if len(headlines) >= 6:
+                        break
+
+            # Fallback CSS selectors if page structure altered
+            if len(headlines) < 3:
+                for a_tag in soup.find_all("a", href=True):
+                    href = a_tag["href"]
+                    if "/opinion/editorial/" in href and not href.endswith("/editorial/"):
+                        title = a_tag.get_text(strip=True)
+                        if title and len(title) > 20 and title not in seen_titles:
+                            seen_titles.add(title)
+                            full_url = href if href.startswith("http") else f"https://www.thehindu.com{href}"
+                            headlines.append({"title": title, "url": full_url})
+                            if len(headlines) >= 6:
+                                break
+                    if len(headlines) >= 6:
+                        break
+
+            print(f"[SCRAPER] Successfully extracted {len(headlines)} public editorial headlines.")
+        else:
+            print(f"[SCRAPER] Warning: Server responded with status {resp.status_code}.")
+    except Exception as e:
+        print(f"[SCRAPER] Network or parsing exception: {e}")
+
+    # If fewer than 3 headlines found, raise an error so retry and incident logging kick in.
+    if len(headlines) < 3:
+        raise RuntimeError(
+            f"Insufficient public editorial headlines scraped from The Hindu: found {len(headlines)}, expected >= 3. "
+            "Raising error to trigger automatic retry and incident logging."
+        )
+
+    return headlines
+
+
+def analyze_headlines_with_claude(headlines: List[Dict[str, str]]) -> List[Dict[str, Any]]:
+    """
+    Synthesize syllabus mapping for each headline using Claude API (model: claude-haiku-5-5).
+    Raises an error if API key is missing or call fails, ensuring retry logic triggers.
+    """
+    claude_key = os.environ.get("CLAUDE_API_KEY") or os.environ.get("ANTHROPIC_API_KEY", "")
+
+    if not claude_key:
+        raise RuntimeError("CLAUDE_API_KEY is missing or not configured in environment. Cannot synthesize editorial blueprint without AI engine.")
+
+    print("[AI] Calling Claude API (model: claude-haiku-5-5) for editorial synthesis...")
+    headlines_text = "\n".join([f"- {h['title']}" for h in headlines])
+    
+    prompt = (
+        "You are the senior editorial director for The Hindu Club (thehindu.club), an authoritative civil services preparation portal.\n"
+        "Analyze these daily editorial headlines from The Hindu:\n\n"
+        f"{headlines_text}\n\n"
+        "For each headline, generate a structured analysis with the following fields:\n"
+        "1. 'headline': Exact headline text\n"
+        "2. 'gs_tag': GS paper mapping ('GS1', 'GS2', 'GS3', or 'GS4')\n"
+        "3. 'exam_relevance': Key competitive examinations ('UPSC', 'UPPSC', 'BPSC', 'SSC', or 'Banking' - combine if multi-target)\n"
+        "4. 'duration': Estimated reading time ('8m', '10m', '12m')\n"
+        "5. 'why_read': Exactly 2 lines explaining core statutory acts, constitutional articles, or administrative dilemmas\n"
+        "6. 'recommendation': 'MUST_READ' for high-yield examination topics, or 'SKIP' for purely partisan politics, crime, sports, or entertainment\n"
+        "7. 'state_psc_angle': 1-2 lines on specific relevance to UPPSC / BPSC / MPPSC syllabus or state governance if applicable, else empty string\n\n"
+        "Respond ONLY with a valid JSON array of objects. Do not include markdown code block backticks if possible, or wrap cleanly in ```json."
+    )
+
+    try:
+        res = requests.post(
+            "https://api.anthropic.com/v1/messages",
+            headers={
+                "x-api-key": claude_key,
+                "anthropic-version": "2023-06-01",
+                "content-type": "application/json",
+            },
+            json={
+                "model": "claude-haiku-5-5",
+                "max_tokens": 2048,
+                "messages": [
+                    {"role": "user", "content": prompt}
+                ],
+            },
+            timeout=30,
+        )
+
+        if res.status_code != 200:
+            raise RuntimeError(f"Claude API returned HTTP {res.status_code}: {res.text[:200]}")
+
+        resp_json = res.json()
+        content_blocks = resp_json.get("content", [])
+        full_text = "".join([b.get("text", "") for b in content_blocks if b.get("type") == "text"])
+        
+        # Clean JSON markdown fences
+        cleaned_text = re.sub(r"^```json\s*", "", full_text.strip(), flags=re.MULTILINE)
+        cleaned_text = re.sub(r"^```\s*", "", cleaned_text.strip(), flags=re.MULTILINE)
+        cleaned_text = cleaned_text.strip()
+
+        parsed = json.loads(cleaned_text)
+        if not isinstance(parsed, list) or len(parsed) == 0:
+            raise ValueError(f"Claude API returned empty or non-list response: {cleaned_text[:100]}")
+
+        print(f"[AI] Claude successfully synthesized {len(parsed)} syllabus analyses.")
+        return parsed
+
+    except Exception as e:
+        print(f"[AI] Claude API invocation error: {e}")
+        raise
+
+
+def build_editorial_post_html(date_str: str, analyzed_items: List[Dict[str, Any]]) -> str:
+    """Build high-yield HTML content for the What to Read draft post with proper HTML escaping."""
+    must_reads = [x for x in analyzed_items if x.get("recommendation") == "MUST_READ"]
+    skips = [x for x in analyzed_items if x.get("recommendation") == "SKIP"]
+
+    html_parts = [
+        f'<div class="reading-plan-header" style="background:#f8fafc; border:1.5px solid #cbd5e1; border-left:5px solid #046A38; border-radius:10px; padding:16px 20px; margin-bottom:24px;">',
+        f'  <h2 style="margin:0 0 8px 0; color:#0A192F; font-family:Georgia, serif; font-size:18px;">🎯 Sovereign Daily Reading Blueprint — {html.escape(date_str)}</h2>',
+        f'  <p style="margin:0; color:#475569; font-size:13px; line-height:1.5;">',
+        f'    Automated syllabus triage for UPSC CSE, State PSC (UPPSC, BPSC), and competitive examinations. Synthesized daily at 07:00 AM IST.',
+        f'  </p>',
+        f'</div>',
+        f'',
+        f'<h3 style="color:#046A38; font-family:Georgia, serif; border-bottom:2px solid #046A38; padding-bottom:6px;">📖 What to Read Today ({len(must_reads)} High-Yield Analyses)</h3>',
+        f'<div style="overflow-x:auto; margin-bottom:24px;">',
+        f'  <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">',
+        f'    <thead>',
+        f'      <tr style="background:#0A192F; color:#ffffff;">',
+        f'        <th style="padding:10px; border:1px solid #1e293b;">Editorial Headline</th>',
+        f'        <th style="padding:10px; border:1px solid #1e293b; width:75px;">GS Paper</th>',
+        f'        <th style="padding:10px; border:1px solid #1e293b; width:130px;">Target Exam</th>',
+        f'        <th style="padding:10px; border:1px solid #1e293b;">Why Read (Syllabus Anchor)</th>',
+        f'      </tr>',
+        f'    </thead>',
+        f'    <tbody>',
+    ]
+
+    for item in must_reads:
+        h_headline = html.escape(str(item.get("headline", "")))
+        h_gs_tag = html.escape(str(item.get("gs_tag", "")))
+        h_exam = html.escape(str(item.get("exam_relevance", "")))
+        h_why = html.escape(str(item.get("why_read", "")))
+        html_parts.extend([
+            f'      <tr style="border-bottom:1px solid #e2e8f0;">',
+            f'        <td style="padding:10px; border:1px solid #e2e8f0; font-weight:bold; color:#0A192F;">{h_headline}</td>',
+            f'        <td style="padding:10px; border:1px solid #e2e8f0; font-family:monospace; color:#046A38; font-weight:bold;">{h_gs_tag}</td>',
+            f'        <td style="padding:10px; border:1px solid #e2e8f0; font-size:12px; color:#475569;">{h_exam}</td>',
+            f'        <td style="padding:10px; border:1px solid #e2e8f0; color:#334155; line-height:1.5;">{h_why}</td>',
+            f'      </tr>',
+        ])
+
+    html_parts.extend([
+        f'    </tbody>',
+        f'  </table>',
+        f'</div>',
+    ])
+
+    if skips:
+        html_parts.extend([
+            f'<h3 style="color:#991b1b; font-family:Georgia, serif; margin-top:28px; border-bottom:2px solid #ef4444; padding-bottom:6px;">🛑 Zero-Yield Filter: What to Skip Today</h3>',
+            f'<div style="background:#fff1f2; border:1px solid #fecdd3; border-radius:10px; padding:14px 18px; margin-bottom:24px;">',
+            f'  <ul style="margin:0; padding-left:20px; font-size:13px; color:#881337; line-height:1.6;">',
+        ])
+        for s in skips:
+            s_head = html.escape(str(s.get("headline", "")))
+            s_why = html.escape(str(s.get("why_read", "")))
+            html_parts.append(f'    <li><strong>{s_head}</strong> — {s_why}</li>')
+        html_parts.extend([
+            f'  </ul>',
+            f'</div>',
+        ])
+
+    state_angles = [html.escape(str(x["state_psc_angle"])) for x in must_reads if x.get("state_psc_angle")]
+    if state_angles:
+        html_parts.extend([
+            f'<div style="background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid #2563eb; border-radius:8px; padding:14px 18px; margin-top:20px;">',
+            f'  <h4 style="margin:0 0 6px 0; color:#1e40af; font-family:Georgia, serif; font-size:14px;">🏛️ State PSC Syllabus Cross-Reference (UPPSC / BPSC / MPPSC)</h4>',
+            f'  <p style="margin:0; font-size:13px; color:#1e3a8a; line-height:1.5;">{" ".join(state_angles)}</p>',
+            f'</div>',
+        ])
+
+    return "\n".join(html_parts)
+
+
+def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
+    """Execute scraping, Claude analysis, and WordPress REST API draft posting."""
+    today = datetime.now(IST)
+    date_str = today.strftime("%d %B %Y")
+    post_title = f"What to Read in The Hindu Today — {date_str}"
+
+    print(f"\n==================================================")
+    print(f"THE HINDU CLUB — DAILY EDITORIAL SCANNER ({date_str})")
+    print(f"==================================================")
+
+    # 1. Scrape public headlines
+    headlines = fetch_public_editorial_headlines()
+    if not headlines:
+        raise ValueError("Failed to retrieve any public editorial headlines.")
+
+    # 2. Analyze with Claude API
+    analyzed = analyze_headlines_with_claude(headlines)
+
+    # 3. Format structured metadata for UX-1b Hero & P2-1 State PSC
+    read_items = []
+    skip_items = []
+    state_psc_notes = []
+
+    for item in analyzed:
+        rec = item.get("recommendation", "MUST_READ")
+        if rec == "MUST_READ":
+            read_items.append({
+                "title": item.get("headline", ""),
+                "paper": item.get("gs_tag", "GS2"),
+                "time": item.get("duration", "10m"),
+                "why": item.get("why_read", ""),
+            })
+            if item.get("state_psc_angle"):
+                state_psc_notes.append(item["state_psc_angle"])
+        else:
+            skip_items.append({
+                "title": item.get("headline", ""),
+                "reason": item.get("why_read", "Zero exam yield"),
+            })
+
+    post_meta = {
+        "thc_read_items": json.dumps(read_items, ensure_ascii=False),
+        "thc_skip_items": json.dumps(skip_items, ensure_ascii=False),
+        "state_psc_angle": "\n\n".join(state_psc_notes),
+    }
+
+    # 4. Generate post HTML content
+    html_content = build_editorial_post_html(date_str, analyzed)
+
+    if is_preview:
+        print("\n--- [PREVIEW MODE] Draft Post Content ---")
+        print(f"Title: {post_title}")
+        print(f"Meta thc_read_items count: {len(read_items)}")
+        print(f"Meta thc_skip_items count: {len(skip_items)}")
+        print(f"Meta state_psc_angle populated: {bool(state_psc_notes)}")
+        print("HTML length:", len(html_content))
+        return {
+            "status": "PREVIEW_OK",
+            "items": analyzed,
+            "post_title": post_title,
+            "post_id": None,
+            "post_status": "draft",
+        }
+
+    # 5. Post to WordPress as Draft Post via REST API
+    wp_username = os.environ.get("WP_USERNAME", "")
+    wp_password = os.environ.get("WP_APP_PASSWORD", "")
+    wp_url = (os.environ.get("WP_URL") or "").rstrip("/")
+
+    if not wp_url:
+        msg = "WordPress URL missing: WP_URL must be configured in environment."
+        print(f"[WP] Error: {msg}")
+        raise RuntimeError(msg)
+
+    if not wp_username or not wp_password:
+        msg = "WordPress authentication credentials missing: WP_USERNAME and WP_APP_PASSWORD must be configured in environment."
+        print(f"[WP] Error: {msg}")
+        raise RuntimeError(msg)
+
+    # Import wp_publisher helper
+    sys.path.insert(0, str(ROOT_DIR / "scripts"))
+    try:
+        from wp_publisher import publish_post
+        result = publish_post(
+            title=post_title,
+            content=html_content,
+            categories=["what-to-read"],
+            tags=["Editorial Analysis", "UPSC", "State PSC", "What to Read"],
+            is_draft=True,  # Mandatory requirement: status='draft'
+            meta=post_meta,
+        )
+        post_id = result.get("id") if result else None
+        print(f"[WP] [OK] Successfully created draft post in WordPress! ID: {post_id}")
+        return {
+            "status": "PUBLISHED_DRAFT",
+            "items": analyzed,
+            "post_title": post_title,
+            "post_id": post_id,
+            "post_status": "draft",
+        }
+    except Exception as e:
+        print(f"[WP] [FAIL] Failed to post draft to WordPress: {e}")
+        raise
+
+
+def run_with_retry(wait_seconds: int = 60, is_preview: bool = False, simulate_failure: bool = False) -> Dict[str, Any]:
+    """
+    Orchestrate run with kill switch check, 1 automatic retry after wait_seconds,
+    logging to health_report.json, and incident logging on fatal error.
+    """
+    if check_kill_switch():
+        entry = {
+            "timestamp": datetime.now(IST).isoformat(),
+            "bot": "editorial_scanner",
+            "status": "ABORTED",
+            "reason": "kill_switch.txt present",
+        }
+        log_run_to_health_report(entry)
+        return {"status": "ABORTED_BY_KILL_SWITCH"}
+
+    for attempt in (1, 2):
+        print(f"\n[SCANNER] Starting run (Attempt {attempt} of 2)...")
+        try:
+            if simulate_failure and attempt == 1:
+                raise ConnectionError("Simulated network failure on attempt 1 for test verification")
+            
+            res = execute_scan_and_publish(is_preview=is_preview)
+            
+            # Log successful run to health_report.json
+            log_run_to_health_report({
+                "timestamp": datetime.now(IST).isoformat(),
+                "bot": "editorial_scanner",
+                "status": "PASS",
+                "attempt": attempt,
+                "model": "claude-haiku-5-5",
+                "headlines_analyzed": len(res.get("items", [])),
+                "post_title": res.get("post_title"),
+                "post_id": res.get("post_id"),
+                "post_status": res.get("post_status", "draft"),
+            })
+            return res
+
+        except Exception as e:
+            error_msg = str(e)
+            print(f"[SCANNER] Attempt {attempt} failed: {error_msg}")
+            
+            if attempt == 1:
+                print(f"[SCANNER] Waiting {wait_seconds}s before second attempt...")
+                time.sleep(wait_seconds)
+                # Re-check the kill switch before the retry (:544)
+                if check_kill_switch():
+                    print("[SCANNER] Kill switch detected before retry attempt. Aborting.")
+                    entry = {
+                        "timestamp": datetime.now(IST).isoformat(),
+                        "bot": "editorial_scanner",
+                        "status": "ABORTED",
+                        "reason": "kill_switch.txt present before retry",
+                    }
+                    log_run_to_health_report(entry)
+                    return {"status": "ABORTED_BY_KILL_SWITCH"}
+            else:
+                # Fatal failure on attempt 2: record in both health report and incidents file
+                log_run_to_health_report({
+                    "timestamp": datetime.now(IST).isoformat(),
+                    "bot": "editorial_scanner",
+                    "status": "FAIL",
+                    "attempt": attempt,
+                    "error": error_msg,
+                })
+                log_autonomous_incident({
+                    "timestamp": datetime.now(IST).isoformat(),
+                    "component": "editorial_scanner",
+                    "attempt": attempt,
+                    "error": error_msg,
+                    "traceback": traceback.format_exc(),
+                })
+                raise RuntimeError(f"Editorial scanner bot failed after {attempt} attempts: {error_msg}") from e
+
+    return {"status": "ERROR"}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="The Hindu Club Daily Editorial Scanner Bot")
+    parser.add_argument("--preview", action="store_true", help="Dry run without publishing to WordPress")
+    parser.add_argument("--retry-wait", type=int, default=60, help="Seconds to wait between retry attempts (default: 60)")
+    parser.add_argument("--simulate-failure", action="store_true", help="Simulate failure on attempt 1 for test verification")
+    args = parser.parse_args()
+
+    try:
+        result = run_with_retry(
+            wait_seconds=args.retry_wait,
+            is_preview=args.preview,
+            simulate_failure=args.simulate_failure,
+        )
+        print("\n[SCANNER] Execution result:", json.dumps(result, indent=2, default=str))
+    except Exception as e:
+        print(f"\n[SCANNER] Fatal execution error: {e}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
