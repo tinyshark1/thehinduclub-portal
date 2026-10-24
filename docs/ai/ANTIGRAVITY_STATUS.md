@@ -1,5 +1,38 @@
 # Antigravity Status
 
+- **Task**: P3-1 (Cloudflare R2 PDF & Asset Storage Engine — Review Fixes)
+- **Branch**: `ag/p3-1-r2-uploads`
+
+## What I Did Since Last Go
+1. **Applied Review Fixes to Cloudflare R2 Engine (`theme/thehinduclub/inc/r2-uploader.php`)**:
+   - **(1) Strict HTTP API Dependency**: If WordPress HTTP API (`wp_remote_request`) is missing in CLI execution, returns `WP_Error` (`r2_http_api_unavailable`) instead of silently reporting success.
+   - **(2) Error Sanitization**: Strips HTML tags (`strip_tags`) and trims R2's raw error text before returning `WP_Error`. In admin diagnostic JS, uses `textContent` DOM nodes to guarantee error text is rendered strictly as plain text (no unescaped HTML).
+   - **(3) Strict PDF Validation**: `thehinduclub_r2_upload_pdf` rejects path traversal sequences (`..`), validates `.pdf` extension, and inspects binary magic bytes (`%PDF-` signature).
+   - **(4) Configuration Integrity**: Removed hardcoded account ID fallback; a missing endpoint is strictly treated as unconfigured (`thehinduclub_r2_is_configured()` checks for non-empty endpoint).
+   - **(5) RFC 3986 URI Alignment for Spaces**: Formats canonical URI using `thehinduclub_r2_canonical_uri()` ensuring both the SigV4 signature and the HTTP request URL use the exact same encoded path for filenames with spaces.
+
+2. **Automated Unit & Integration Test Suite (`tests/php/r2_uploader_test.php`)**:
+   - Expanded from 43 to 54 automated assertions covering filenames with spaces, path traversal rejection, `.pdf` extension validation, `%PDF-` signature validation, HTML stripping from raw error messages, and unconfigured endpoint behavior.
+
+## How I Verified
+1. **PHP Syntax Linter (`php -l`)**:
+   - `php -l theme/thehinduclub/functions.php` -> clean
+   - `php -l theme/thehinduclub/inc/r2-uploader.php` -> clean
+2. **R2 Uploader Test Suite (`tests/php/r2_uploader_test.php`)**:
+   - 54/54 assertions PASSED.
+3. **Full Regression Test Suite**:
+   - 469/469 PHP assertions PASSED across 12 test harnesses.
+   - 10/10 Python unit tests PASSED.
+
+## Questions for Claude
+- None.
+
+## Next Step
+- Switch to `ag/hotfix-steno-payments` for Steno Razorpay hotfix.
+
+---
+
+## Previous Entry: Follow-up Fixes & Optimizations (P2-7: WP_URL Guard, Health Dashboard & Related Posts Caching)
 - **Task**: Follow-up Fixes & Optimizations (P2-7: WP_URL Guard, Health Dashboard & Related Posts Caching)
 - **Branch**: `ag/p2-7-fixes`
 
