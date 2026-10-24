@@ -16,6 +16,12 @@ require_once __DIR__ . '/inc/security.php';
 // P2-5: Stenographer Dictation Practice Tool (CPT, Web Speech TTS, Razorpay verification)
 require_once __DIR__ . '/inc/steno-tool.php';
 
+// P2-3: Profile Settings (Mode/Theme Deck & Avatar Picker relocated from home page)
+require_once __DIR__ . '/inc/profile-settings.php';
+
+// P2-6: Health Dashboard (Tools > THC Health)
+require_once __DIR__ . '/inc/health-dashboard.php';
+
 function thehinduclub_theme_setup() {
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
@@ -48,6 +54,111 @@ function thehinduclub_register_what_to_read_meta() {
     ));
 }
 add_action('init', 'thehinduclub_register_what_to_read_meta');
+
+/**
+ * P2-1: Register State PSC Angle custom meta field for Editorial posts
+ */
+function thehinduclub_register_state_psc_meta() {
+    $post_types = array('post', 'editorial');
+    foreach ($post_types as $pt) {
+        register_post_meta($pt, 'state_psc_angle', array(
+            'show_in_rest'      => true,
+            'single'            => true,
+            'type'              => 'string',
+            'description'       => 'State PSC Exam Syllabus Matrix (UPPSC / BPSC / MPPSC / RPSC / etc.)',
+            'sanitize_callback' => 'wp_kses_post',
+            'auth_callback'     => function() {
+                return current_user_can('edit_posts');
+            },
+        ));
+    }
+}
+add_action('init', 'thehinduclub_register_state_psc_meta');
+
+/**
+ * P2-1: State PSC Angle Meta Box for Editorial post editing
+ */
+function thehinduclub_state_psc_meta_box() {
+    $screens = array('post', 'editorial');
+    foreach ($screens as $screen) {
+        add_meta_box(
+            'thc_state_psc_angle_box',
+            __('🏛️ State PSC Angle (UPPSC / BPSC / MPPSC Syllabus Matrix)', 'thehinduclub'),
+            'thehinduclub_render_state_psc_meta_box',
+            $screen,
+            'normal',
+            'high'
+        );
+    }
+}
+add_action('add_meta_boxes', 'thehinduclub_state_psc_meta_box');
+
+function thehinduclub_render_state_psc_meta_box($post) {
+    wp_nonce_field('thehinduclub_state_psc_nonce', 'thehinduclub_state_psc_nonce_field');
+    $val = get_post_meta($post->ID, 'state_psc_angle', true);
+    ?>
+    <p class="description" style="margin-bottom: 8px; color: #475569;">
+        <?php _e('Provide state-level syllabus connections, previous year questions (PYQs), or governance applications for UPPSC, BPSC, MPPSC, RPSC, etc. If populated, a collapsible State PSC Angle box renders below the editorial content.', 'thehinduclub'); ?>
+    </p>
+    <textarea name="state_psc_angle" id="state_psc_angle" rows="6" style="width: 100%; font-family: monospace; font-size: 13px; line-height: 1.5; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;" placeholder="e.g. UPPSC Mains Paper 5/6: Direct relevance to Uttar Pradesh Fiscal Management Act..."><?php echo esc_textarea($val); ?></textarea>
+    <?php
+}
+
+function thehinduclub_save_state_psc_meta_box($post_id) {
+    if (!isset($_POST['thehinduclub_state_psc_nonce_field']) || !wp_verify_nonce($_POST['thehinduclub_state_psc_nonce_field'], 'thehinduclub_state_psc_nonce')) {
+        return;
+    }
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
+    if (!current_user_can('edit_post', $post_id)) {
+        return;
+    }
+    if (isset($_POST['state_psc_angle'])) {
+        $clean = wp_kses_post(wp_unslash(trim($_POST['state_psc_angle'])));
+        if (!empty($clean)) {
+            update_post_meta($post_id, 'state_psc_angle', $clean);
+        } else {
+            delete_post_meta($post_id, 'state_psc_angle');
+        }
+    }
+}
+add_action('save_post', 'thehinduclub_save_state_psc_meta_box');
+
+/**
+ * P2-4: Register GS Taxonomy for Internal Linking & UPSC GS Mapping
+ */
+function thehinduclub_register_gs_taxonomy() {
+    $labels = array(
+        'name'              => _x('GS Tags', 'taxonomy general name', 'thehinduclub'),
+        'singular_name'     => _x('GS Tag', 'taxonomy singular name', 'thehinduclub'),
+        'search_items'      => __('Search GS Tags', 'thehinduclub'),
+        'all_items'         => __('All GS Tags', 'thehinduclub'),
+        'parent_item'       => __('Parent GS Tag', 'thehinduclub'),
+        'parent_item_colon' => __('Parent GS Tag:', 'thehinduclub'),
+        'edit_item'         => __('Edit GS Tag', 'thehinduclub'),
+        'update_item'       => __('Update GS Tag', 'thehinduclub'),
+        'add_new_item'      => __('Add New GS Tag', 'thehinduclub'),
+        'new_item_name'     => __('New GS Tag Name', 'thehinduclub'),
+        'menu_name'         => __('GS Papers', 'thehinduclub'),
+    );
+
+    $args = array(
+        'hierarchical'      => true,
+        'labels'            => $labels,
+        'show_ui'           => true,
+        'show_admin_column' => true,
+        'query_var'         => true,
+        'rewrite'           => array('slug' => 'gs'),
+        'show_in_rest'      => true,
+    );
+
+    foreach (array('post', 'editorial') as $pt) {
+        register_taxonomy('gs_tag', $pt, $args);
+    }
+}
+add_action('init', 'thehinduclub_register_gs_taxonomy');
+
 
 /**
  * Disable WordPress native emoji transformation
@@ -224,37 +335,37 @@ function thehinduclub_seo_redirects() {
         exit;
     }
 
-    // Tools aliases & 301 preservation
+    // Tools aliases & 301 preservation (Direct to /tools/<slug>/ without intermediate hops)
     if (strpos($uri, '/tools/photo-resizer.html') !== false || strpos($uri, '/photo-resizer.html') !== false) {
-        wp_redirect(home_url('/photo-resizer/'), 301);
+        wp_redirect(home_url('/tools/photo-resizer/'), 301);
         exit;
     }
     if (strpos($uri, '/tools/typing-test.html') !== false || strpos($uri, '/typing-test.html') !== false) {
-        wp_redirect(home_url('/descriptive-typing/'), 301);
+        wp_redirect(home_url('/tools/typing-test/'), 301);
         exit;
     }
     if (strpos($uri, '/exam-typing/') !== false || strpos($uri, '/typing/') !== false || strpos($uri, '/descriptive-evaluator/') !== false || strpos($uri, '/ai-evaluator/') !== false) {
-        wp_redirect(home_url('/descriptive-typing/'), 301);
+        wp_redirect(home_url('/tools/typing-test/'), 301);
         exit;
     }
     if (strpos($uri, '/tools/rank-calculator.html') !== false || strpos($uri, '/rank-calculator.html') !== false || strpos($uri, '/score-calculator/') !== false || strpos($uri, '/score-calculator.html') !== false) {
-        wp_redirect(home_url('/rank-calculator/'), 301);
+        wp_redirect(home_url('/tools/rank-calculator/'), 301);
         exit;
     }
     if (strpos($uri, '/tools/computer-proficiency.html') !== false || strpos($uri, '/computer-proficiency.html') !== false || strpos($uri, '/cpt-test/') !== false || strpos($uri, '/cpt/') !== false || strpos($uri, '/cpt.html') !== false) {
-        wp_redirect(home_url('/computer-proficiency/'), 301);
+        wp_redirect(home_url('/tools/computer-proficiency/'), 301);
         exit;
     }
     if (strpos($uri, '/tools/mock-analyzer.html') !== false || strpos($uri, '/mock-analyzer.html') !== false || strpos($uri, '/mock-test-analyzer/') !== false) {
-        wp_redirect(home_url('/mock-analyzer/'), 301);
+        wp_redirect(home_url('/tools/mock-analyzer/'), 301);
         exit;
     }
     if (strpos($uri, '/tools/exam-pc-tester.html') !== false || strpos($uri, '/exam-pc-tester.html') !== false || strpos($uri, '/pc-tester/') !== false) {
-        wp_redirect(home_url('/exam-pc-tester/'), 301);
+        wp_redirect(home_url('/tools/exam-pc-tester/'), 301);
         exit;
     }
     if (strpos($uri, '/tools/age-calculator.html') !== false || strpos($uri, '/age-calculator.html') !== false) {
-        wp_redirect(home_url('/age-calculator/'), 301);
+        wp_redirect(home_url('/tools/age-calculator/'), 301);
         exit;
     }
     if (strpos($uri, '/tools/dictation.html') !== false || strpos($uri, '/dictation.html') !== false) {
@@ -514,18 +625,18 @@ function thehinduclub_early_page_router() {
         'job-radar'             => 'page-job-radar.php',
         'recruitment-radar'     => 'page-job-radar.php',
         'jobs'                  => 'page-job-radar.php',
-        'descriptive-typing'    => 'page-typing-tests.php',
-        'typing-test'           => 'page-typing-tests.php',
-        'typing-tests'          => 'page-typing-tests.php',
-        'photo-resizer'         => 'page-photo-resizer.php',
-        'rank-calculator'       => 'page-rank-calculator.php',
-        'computer-proficiency'  => 'page-computer-proficiency.php',
-        'mock-analyzer'         => 'page-mock-analyzer.php',
-        'exam-pc-tester'        => 'page-exam-pc-tester.php',
-        'age-calculator'        => 'page-age-calculator.php',
-        'dictation-practice'    => 'page-dictation.php',
-        'tools/dictation-practice' => 'page-dictation.php',
-        'tools'                 => 'page-tools.php',
+        'dictation-practice'          => 'page-dictation.php',
+        'tools/dictation-practice'    => 'page-dictation.php',
+        'tools/age-calculator'        => 'page-age-calculator.php',
+        'tools/typing-test'           => 'page-typing-tests.php',
+        'tools/typing-tests'          => 'page-typing-tests.php',
+        'tools/descriptive-typing'    => 'page-typing-tests.php',
+        'tools/photo-resizer'         => 'page-photo-resizer.php',
+        'tools/rank-calculator'       => 'page-rank-calculator.php',
+        'tools/computer-proficiency'  => 'page-computer-proficiency.php',
+        'tools/cpt-simulator'         => 'page-computer-proficiency.php',
+        'tools/mock-analyzer'         => 'page-mock-analyzer.php',
+        'tools/exam-pc-tester'        => 'page-exam-pc-tester.php',
         'upsc-exams'            => 'page-upsc-exams.php',
         'ssc-exams'             => 'page-ssc-exams.php',
         'banking-exams'         => 'page-banking-exams.php',
@@ -538,7 +649,27 @@ function thehinduclub_early_page_router() {
         'terms'                 => 'page-disclaimer.php',
         'terms-and-conditions'  => 'page-disclaimer.php',
         'contact'               => 'page-contact.php',
+        'profile'               => 'page-profile.php',
+        'my-account'            => 'page-profile.php',
     );
+
+    // 301 Permanent Redirects for legacy standalone tool slugs to /tools/<canonical-slug>/
+    $legacy_tool_redirects = array(
+        'age-calculator'        => '/tools/age-calculator/',
+        'photo-resizer'         => '/tools/photo-resizer/',
+        'descriptive-typing'    => '/tools/typing-test/',
+        'typing-test'           => '/tools/typing-test/',
+        'typing-tests'          => '/tools/typing-test/',
+        'rank-calculator'       => '/tools/rank-calculator/',
+        'computer-proficiency'  => '/tools/computer-proficiency/',
+        'cpt-simulator'         => '/tools/computer-proficiency/',
+        'mock-analyzer'         => '/tools/mock-analyzer/',
+        'exam-pc-tester'        => '/tools/exam-pc-tester/',
+    );
+    if (isset($legacy_tool_redirects[$path])) {
+        wp_redirect(home_url($legacy_tool_redirects[$path]), 301);
+        exit;
+    }
 
     if (isset($routes[$path])) {
         // Prevent core WordPress redirect_canonical from guessing 404
@@ -561,16 +692,101 @@ function thehinduclub_early_page_router() {
 add_action('template_redirect', 'thehinduclub_early_page_router', 0);
 
 /**
- * Filter to disable 404 guess redirect for virtual routes
+ * Filter to disable 404 guess redirect for virtual routes and tools
  */
 function thehinduclub_disable_canonical_guess($redirect_url) {
     $path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
-    if ($path === 'current-affairs' || $path === 'editorial-analysis' || $path === 'tools' || $path === 'tools/dictation-practice' || $path === 'dictation-practice') {
+    if ($path === 'current-affairs' || $path === 'editorial-analysis' || $path === 'tools' || strpos($path, 'tools/') === 0 || $path === 'profile' || $path === 'my-account' || $path === 'dictation-practice' || $path === 'tools/dictation-practice') {
         return false;
     }
     return $redirect_url;
 }
 add_filter('redirect_canonical', 'thehinduclub_disable_canonical_guess', 10, 1);
+
+/**
+ * Single Source of Truth for Tool Metadata (UX-1c)
+ * Used by pre_get_document_title filter and header.php SEO/OpenGraph tags.
+ */
+function thehinduclub_tool_meta() {
+    return array(
+        'tools' => array(
+            'title' => 'Digital Tools Hub & Aspirant Utilities Directory — The Hindu Club',
+            'desc'  => 'Official The Hindu Club digital platform directory. 100% free client-side tools: Photo Resizer, 22-Exam Typing Simulator, Age Reckoner, and CPT Drills.',
+        ),
+        'tools/age-calculator' => array(
+            'title' => 'Age Calculator for Government Exams (UPSC/SSC/Banking)',
+            'desc'  => 'Calculate your exact age and category relaxation (OBC/SC/ST/PwBD) for UPSC CSE, SSC CGL/CHSL, IBPS, and Railways notifications as on any cutoff date.',
+        ),
+        'tools/typing-test' => array(
+            'title' => 'Typing Test for SSC/Railway Exam (WPM Checker)',
+            'desc'  => 'Official TCS iON pattern typing test simulator for SSC CGL, CHSL, RRB NTPC, and Court exams. Check real-time WPM, key depressions (KDPH), and backspace accuracy.',
+        ),
+        'tools/photo-resizer' => array(
+            'title' => 'Passport Photo Resizer for UPSC/SSC Exam Forms',
+            'desc'  => 'Compress and resize passport photos (20–50 KB), signatures (10–20 KB), and thumb impressions for UPSC, SSC, IBPS, and State PSC forms. 100% offline client-side privacy.',
+        ),
+        'tools/computer-proficiency' => array(
+            'title' => 'Computer Proficiency Test (CPT) Simulator for SSC CGL',
+            'desc'  => '15-minute qualifying computer proficiency test (CPT) drill for SSC CGL Tier-II, CHSL, and High Court exams. Practice MS Office, Windows, and Networking questions with instant scoring.',
+        ),
+        'tools/rank-calculator' => array(
+            'title' => 'SSC Normalization & Rank Predictor (Official Formula)',
+            'desc'  => 'Calculate normalized marks, percentile score, and All India Rank (AIR) across exam shifts using official SSC Gazette normalization formulas.',
+        ),
+        'tools/mock-analyzer' => array(
+            'title' => 'Mock Test Score Analyzer & Percentile Predictor',
+            'desc'  => 'Analyze mock test performance, negative marking penalty, accuracy percentage, and weak subject areas for UPSC, SSC, and Banking aspirants.',
+        ),
+        'tools/exam-pc-tester' => array(
+            'title' => 'Exam PC & Browser Diagnostic Tester for CBT Exams',
+            'desc'  => 'Diagnose keyboard key functions, mouse click reliability, screen resolution, browser version, and internet latency for online CBT exam centers.',
+        ),
+    );
+}
+
+/**
+ * Filter document title for dedicated /tools/* and standalone tool pages (UX-1c)
+ */
+function thehinduclub_tools_document_title($title) {
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    $path = trim(parse_url($uri, PHP_URL_PATH) ?? '', '/');
+    $site_path = trim(parse_url(home_url(), PHP_URL_PATH) ?? '', '/');
+    if ($site_path && strpos($path, $site_path) === 0) {
+        $path = trim(substr($path, strlen($site_path)), '/');
+    }
+
+    $tool_meta = thehinduclub_tool_meta();
+    if (isset($tool_meta[$path]['title'])) {
+        return $tool_meta[$path]['title'];
+    }
+    return $title;
+}
+add_filter('pre_get_document_title', 'thehinduclub_tools_document_title', 20);
+
+/**
+ * Render AdSense Ad Slot (UX-1c)
+ * Renders nothing if $slot_id is empty.
+ * Real Publisher and Slot IDs can be supplied directly in wp-config.php by RB.
+ */
+function thehinduclub_ad_slot($slot_id = '') {
+    $slot_id = trim((string)$slot_id);
+    if (empty($slot_id)) {
+        return;
+    }
+    $client = defined('THC_ADSENSE_CLIENT') ? THC_ADSENSE_CLIENT : '';
+    if (empty($client)) {
+        return;
+    }
+    ?>
+    <ins class="adsbygoogle"
+         style="display:block; min-height:90px;"
+         data-ad-client="<?php echo esc_attr($client); ?>"
+         data-ad-slot="<?php echo esc_attr($slot_id); ?>"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    <?php
+}
 
 /**
  * Automatic Content Sanitizer for Legacy Blogger Posts
@@ -1781,5 +1997,6 @@ function thehinduclub_get_live_telemetry() {
     );
 }
 add_filter('the_content', 'thehinduclub_upgrade_testbook_in_content', 20);
+
 
 

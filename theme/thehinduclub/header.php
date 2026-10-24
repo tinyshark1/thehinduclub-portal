@@ -261,9 +261,21 @@
 
   <!-- Dynamic Technical SEO & Social Graph Meta Tags -->
   <?php
+    $current_uri_path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
+    $site_path = trim(parse_url(home_url(), PHP_URL_PATH) ?? '', '/');
+    if ($site_path && strpos($current_uri_path, $site_path) === 0) {
+        $current_uri_path = trim(substr($current_uri_path, strlen($site_path)), '/');
+    }
+
+    $tool_meta = function_exists('thehinduclub_tool_meta') ? thehinduclub_tool_meta() : array();
     $page_title = wp_get_document_title();
     $page_url = esc_url(get_permalink());
-    if (is_front_page()) {
+
+    if (isset($tool_meta[$current_uri_path])) {
+        $page_title = $tool_meta[$current_uri_path]['title'];
+        $page_desc  = $tool_meta[$current_uri_path]['desc'];
+        $page_url   = esc_url(home_url('/' . $current_uri_path . '/'));
+    } elseif (is_front_page()) {
         $page_url = esc_url(home_url('/'));
         $page_desc = "Free UPSC, SSC & Banking preparation portal. Daily The Hindu editorial analysis, 5-minute current affairs, job alerts, and zero-server-upload photo resizer & typing tools.";
     } elseif (is_single()) {
@@ -502,8 +514,12 @@
             </div>
 
             <div class="pt-1 space-y-0.5">
+              <a href="<?php echo esc_url(home_url('/profile/')); ?>" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center justify-between transition">
+                <span class="flex items-center gap-2"><span>⚙️</span> Study Desk &amp; Avatar</span>
+                <span class="text-[10px] text-sky-600 dark:text-sky-400 font-mono">/profile/ &rarr;</span>
+              </a>
               <button onclick="openProfileModal(true)" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center gap-2 transition">
-                <span>✏️</span> <span>Edit Profile & Avatar</span>
+                <span>✏️</span> <span>Edit Profile Modal</span>
               </button>
               <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" target="_blank" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center justify-between transition">
                 <span class="flex items-center gap-2"><span>📄</span> Monthly Digest</span>

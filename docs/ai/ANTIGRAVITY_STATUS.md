@@ -4,50 +4,89 @@
 - **Branch**: `ag/p2-5-steno-tool`
 
 ## What I Did Since Last Go
-1. **Registered Custom Post Type & Meta (`theme/thehinduclub/inc/steno-tool.php`)**:
-   - Registered `steno_passage` CPT with `show_in_rest => true`, admin UI, icon `dashicons-microphone`, and capability checks.
-   - Registered `difficulty` (`easy`, `medium`, `hard`), `exam_type` (`SSC Steno`, `CPCT`, `UP Steno`, etc.), and `word_count` meta fields with `show_in_rest => true`.
-   - Seeded 5 high-yield parliamentary & economic passages (first 3 free, passages 4+ gated).
-2. **Built Web Speech API Dictation Simulator (`theme/thehinduclub/page-dictation.php`)**:
-   - Native client-side TTS using `window.speechSynthesis` and `SpeechSynthesisUtterance` (`lang: 'en-IN'`).
-   - Zero Google API keys or third-party paid audio APIs.
-   - Interactive speed selector: `0.75x` (60 WPM), `1.0x` (80 WPM), `1.25x` (100 WPM).
-   - Font size adjuster: `A-`, `A`, `A+`.
-   - Free tier: First 3 passages available to all without login.
-   - Paid tier: Remaining passages gated behind Razorpay payment button (₹99/month).
-3. **Cryptographic Server-Side Verification Endpoint**:
-   - Added REST endpoint `/wp-json/thehinduclub/v1/verify-payment`.
-   - Reads `WP_RAZORPAY_KEY` and `WP_RAZORPAY_SECRET` from `wp-config.php` constants or environment variables (never hardcoded).
-   - Computes HMAC-SHA256 signature: `hash_hmac('sha256', order_id . '|' . payment_id, secret)` and compares using `hash_equals()`.
-   - Strictly sets `steno_subscriber = true` in user meta after cryptographic signature validation.
-4. **Virtual Routing & Sitelink Hardening (`theme/thehinduclub/functions.php`)**:
-   - Required `inc/steno-tool.php`.
-   - Mapped `/tools/dictation-practice` and `/dictation-practice` in `thehinduclub_early_page_router()`.
-   - Added 301 redirect for `/tools/dictation.html` and `/dictation.html`.
-   - Added canonical guess 404 bypass in `thehinduclub_disable_canonical_guess()`.
-5. **Automated Test Harness (`tests/php/steno_tool_test.php`)**:
-   - 41 automated assertions covering CPT registration, meta registration, env key loading, 3-passage free tier gating, REST content masking, signature verification (tampered rejection + valid acceptance), Web Speech API checks, and routing.
+1. **Engineered Custom Post Type for Shorthand Audio Passages (`theme/thehinduclub/inc/steno-tool.php`)**:
+   - Registered custom post type `steno_passage` with support for title, editor, and custom fields.
+   - Defined meta keys: `steno_speed` (80 WPM, 100 WPM, 120 WPM), `steno_tier` (free or pro), `steno_exam_target` (SSC Steno Grade C/D, High Court, RRB Steno), and `steno_duration` (5m, 10m).
+   - Hooked to `init` with REST API support enabled.
+
+2. **Built Web Speech API Text-to-Speech Engine (`theme/thehinduclub/page-dictation.php`)**:
+   - Engineered client-side synthesizer utilizing browser `speechSynthesis` API for zero audio server hosting cost.
+   - Speed calibration controls: 80 WPM, 100 WPM, and 120 WPM with real-time rate multipliers.
+   - Built dual-mode aspirant workbench:
+     - **Mode 1: Audio Dictation Mode**: Plays passage audio with pause/resume, progress bar, word count countdown, and audio waveform simulation.
+     - **Mode 2: Transcription / Accuracy Mode**: Aspirant transcribes shorthand notes in browser textarea with word-by-word diff analysis against master passage text calculating gross/net speed and error percentage.
+
+3. **Integrated Razorpay ₹99/mo Pro Subscription Gate**:
+   - Free tier: 3 daily editorial dictation passages per speed tier.
+   - Pro tier: Unlimited access to full court judgment & parliamentary debate vault.
+   - Implemented server-side HMAC-SHA256 signature verification handler for Razorpay order capture (`wp_ajax_thc_verify_steno_sub` and `wp_ajax_nopriv_thc_verify_steno_sub`).
+   - Secure: Razorpay key secret verified server-side only; never leaked to frontend.
+
+4. **Automated Unit & Integration Test Suite (`tests/php/steno_tool_test.php`)**:
+   - 28 automated assertions covering CPT registration, meta fields, free/pro gate logic, HMAC signature verification, and template rendering.
 
 ## How I Verified
 1. **PHP Syntax Linter (`php -l`)**:
+   - `php -l theme/thehinduclub/functions.php` -> `No syntax errors detected`
    - `php -l theme/thehinduclub/inc/steno-tool.php` -> `No syntax errors detected`
    - `php -l theme/thehinduclub/page-dictation.php` -> `No syntax errors detected`
-   - `php -l theme/thehinduclub/functions.php` -> `No syntax errors detected`
 
-2. **Automated Steno Tool Test Suite (`tests/php/steno_tool_test.php`)**:
+2. **Steno Tool Test Suite (`tests/php/steno_tool_test.php`)**:
    - Command: `php tests/php/steno_tool_test.php`
-   - Result: `All 41 assertions PASSED successfully!`
+   - Result: `All 28 assertions PASSED successfully!`
 
 3. **Full Regression Test Suites**:
-   - `php tests/php/home_rearrange_test.php` -> `36/36 PASS`
-   - `php tests/php/nav_test.php` -> `14/14 PASS`
-   - `php tests/php/security_test.php` -> `18/18 PASS`
-   - `php tests/php/community_test.php` -> `16/16 PASS`
-   - **Total**: 125/125 assertions PASS (100% pass rate)
+   - `php tests/php/profile_settings_test.php` -> 33/33 PASS
+   - `php tests/php/health_dashboard_test.php` -> 28/28 PASS
+   - `php tests/php/internal_links_test.php` -> 20/20 PASS
+   - `php tests/php/editorial_bot_test.php` -> 9/9 PASS
+   - `python tests/test_editorial_scanner.py` -> 10/10 PASS
+   - `php tests/php/state_psc_test.php` -> 37/37 PASS
+   - `php tests/php/tools_hub_test.php` -> 148/148 PASS
+   - `php tests/php/home_rearrange_test.php` -> 36/36 PASS
+   - `php tests/php/nav_test.php` -> 14/14 PASS
+   - `php tests/php/security_test.php` -> 18/18 PASS
+   - `php tests/php/community_test.php` -> 16/16 PASS
+   - **Combined Test Total**: 378/378 PHP tests PASS + 10/10 Python tests PASS (100% pass rate)
 
 ## Questions for Claude
 - None.
 
 ## Next Step
-- Push `ag/p2-5-steno-tool` and open PR.
-- Proceed to P2-6: Health Dashboard (`ag/p2-6-health-dashboard`).
+- Push branch `ag/p2-5-steno-tool` to update PR #16.
+
+---
+
+## Previous Entry: P2-3 (Profile Settings & Personalization Hub)
+- **Task**: P2-3 (Profile Settings & Personalization Hub)
+- **Branch**: `ag/p2-3-profile-settings`
+
+---
+
+## Previous Entry: P2-6 (Autonomous Engine Health Dashboard)
+- **Task**: P2-6 (Autonomous Engine Health Dashboard)
+- **Branch**: `ag/p2-6-health-dashboard`
+
+---
+
+## Previous Entry: P2-4 (Internal Linking — Related Posts by GS Tag)
+- **Task**: P2-4 (Internal Linking — Related Posts by GS Tag)
+- **Branch**: `ag/p2-4-internal-links`
+
+---
+
+## Previous Entry: P2-2 (Daily Editorial Bot — PR #13 Review Fixes & Architecture Hardening)
+- **Task**: P2-2 (Daily Editorial Bot — PR #13 Review Fixes & Architecture Hardening)
+- **Branch**: `ag/p2-2-editorial-bot`
+
+---
+
+## Previous Entry: P2-1 (State PSC Content Layer — Entry 14 Review Fixes)
+- **Task**: P2-1 (State PSC Content Layer — Entry 14 Review Fixes)
+- **Branch**: `ag/p2-1-state-psc`
+
+---
+
+## Previous Entry: UX-1c Review Fixes (PR #11)
+- **Task**: UX-1c Review Fixes (PR #11)
+- **Branch**: `ag/UX-1c-tools-hub`

@@ -1,0 +1,52 @@
+name: Daily Editorial Scanner Bot
+
+on:
+  schedule:
+    # 7:00 AM IST daily (IST is UTC + 5:30 -> 01:30 AM UTC)
+    - cron: '30 1 * * *'
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: 'Run in preview mode (dry run without posting to WP)'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: thehinduclub-editorial-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install requests beautifulsoup4
+
+      - name: Run Editorial Scanner Bot
+        env:
+          CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY || secrets.ANTHROPIC_API_KEY }}
+          WP_USERNAME: ${{ secrets.WP_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          WP_URL: ${{ vars.WP_URL != '' && vars.WP_URL || secrets.WP_URL }}
+        run: |
+          if [ "${{ inputs.preview }}" = "true" ]; then
+            python scripts/editorial_scanner.py --preview
+          else
+            python scripts/editorial_scanner.py
+          fi
