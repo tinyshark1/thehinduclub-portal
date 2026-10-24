@@ -435,11 +435,14 @@ def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
     sys.path.insert(0, str(ROOT_DIR / "scripts"))
     try:
         from wp_publisher import publish_post
+        gs_tags = [x.get("gs_tag") for x in analyzed if x.get("gs_tag")]
+        unique_gs = sorted(list(set(gs_tags)))
+        post_tags = ["Editorial Analysis", "UPSC", "State PSC", "What to Read"] + unique_gs
         result = publish_post(
             title=post_title,
             content=html_content,
             categories=["what-to-read"],
-            tags=["Editorial Analysis", "UPSC", "State PSC", "What to Read"],
+            tags=post_tags,
             is_draft=True,  # Mandatory requirement: status='draft'
             meta=post_meta,
         )

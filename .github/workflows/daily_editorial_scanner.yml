@@ -20,6 +20,9 @@ jobs:
   scan-and-publish:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -50,3 +53,44 @@ jobs:
           else
             python scripts/editorial_scanner.py
           fi
+
+      - name: Commit and push health report & incident logs
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add scratch/health_report.json scratch/autonomous_incidents.json 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "No changes in health report or incidents log."
+          else
+            git commit -m "chore(health): update health_report.json and incident log [skip ci]"
+            git push origin HEAD || echo "Warning: failed to push health log commit."
+          fi
+
+      - name: Upload health and incident artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: editorial-scanner-logs
+          path: |
+            scratch/health_report.json
+            scratch/autonomous_incidents.json
+          if-no-files-found: ignore
+
+      - name: Open Self-Healing Alert Issue on Failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          ISSUE_TITLE="[ALERT] Daily Editorial Scanner Failed Twice - $(date -u +'%Y-%m-%d')"
+          ISSUE_BODY="### Self-Healing Autonomous Alert: Editorial Scanner Failure
+
+The Daily Editorial Scanner Bot failed both execution attempts during workflow run:
+- **Run URL:** $RUN_URL
+- **Trigger:** ${{ github.event_name }}
+- **Timestamp:** $(date -u +'%Y-%m-%dT%H:%M:%SZ')
+
+Please inspect the workflow run logs and \`scratch/autonomous_incidents.json\` for root cause diagnostics."
+
+          gh issue create --title "$ISSUE_TITLE" --body "$ISSUE_BODY" || echo "Failed to create GitHub issue via gh CLI."
