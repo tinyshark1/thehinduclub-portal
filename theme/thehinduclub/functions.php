@@ -159,6 +159,14 @@ function thehinduclub_register_gs_taxonomy() {
 }
 add_action('init', 'thehinduclub_register_gs_taxonomy');
 
+/**
+ * Invalidate cached related posts transient on post save/update
+ */
+function thehinduclub_clear_related_posts_transient($post_id) {
+    delete_transient('thc_related_posts_' . $post_id);
+}
+add_action('save_post', 'thehinduclub_clear_related_posts_transient');
+
 
 /**
  * Disable WordPress native emoji transformation

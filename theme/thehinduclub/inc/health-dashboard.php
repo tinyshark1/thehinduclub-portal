@@ -148,13 +148,13 @@ function thehinduclub_render_health_admin_page() {
         if (strtotime($last_run_time)) {
             $last_run_time = date_i18n('d M Y, h:i:s A (T)', strtotime($last_run_time));
         }
-        $last_status  = strtoupper($latest_run['status'] ?? ($latest_run['wp_status'] ?? 'PASS'));
+        $last_status  = strtoupper($latest_run['status'] ?? ($latest_run['wp_status'] ?? 'UNKNOWN'));
         $last_bot     = $latest_run['bot'] ?? 'editorial_scanner';
         $last_model   = $latest_run['model'] ?? 'claude-haiku-5-5';
         $last_attempt = $latest_run['attempt'] ?? 1;
 
         if (isset($latest_run['headlines_analyzed'])) {
-            $last_details = "Analyzed {$latest_run['headlines_analyzed']} headlines &bull; Draft: " . esc_html($latest_run['post_title'] ?? '');
+            $last_details = "Analyzed " . intval($latest_run['headlines_analyzed']) . " headlines &bull; Draft: " . esc_html($latest_run['post_title'] ?? '');
         } elseif (isset($latest_run['issues']) && is_array($latest_run['issues'])) {
             $last_details = implode('; ', array_slice($latest_run['issues'], 0, 2));
         }
@@ -336,13 +336,13 @@ function thehinduclub_render_health_admin_page() {
                                 $r_time = date_i18n('d M Y, h:i A', strtotime($r_time));
                             }
                             $r_bot    = $run['bot'] ?? 'editorial_scanner';
-                            $r_status = strtoupper($run['status'] ?? ($run['wp_status'] ?? 'PASS'));
+                            $r_status = strtoupper($run['status'] ?? ($run['wp_status'] ?? 'UNKNOWN'));
                             $r_model  = $run['model'] ?? 'claude-haiku-5-5';
                             $r_pass   = in_array($r_status, array('PASS', 'OK', 'SUCCESS', 'REACHABLE'));
 
                             $summary = '';
                             if (isset($run['headlines_analyzed'])) {
-                                $summary = "Analyzed {$run['headlines_analyzed']} headlines &bull; Draft: " . esc_html($run['post_title'] ?? '');
+                                $summary = "Analyzed " . intval($run['headlines_analyzed']) . " headlines &bull; Draft: " . esc_html($run['post_title'] ?? '');
                             } elseif (isset($run['issues']) && is_array($run['issues'])) {
                                 $summary = esc_html(implode('; ', array_slice($run['issues'], 0, 2)));
                             } else {

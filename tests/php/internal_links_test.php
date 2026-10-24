@@ -49,6 +49,11 @@ assert_test(strpos($single_content, "'tax_query'") !== false, 'single.php uses t
 assert_test(strpos($single_content, "'taxonomy' => 'gs_tag'") !== false, 'tax_query filters on gs_tag taxonomy');
 assert_test(strpos($single_content, "'posts_per_page' => 4") !== false, 'single.php requests up to 4 posts');
 assert_test(strpos($single_content, "'post__not_in'   => array(\$current_post_id)") !== false, 'single.php excludes current post ID from query');
+assert_test(strpos($single_content, "'no_found_rows'  => true") !== false, 'single.php sets no_found_rows => true on queries');
+assert_test(strpos($single_content, "get_transient(\$cache_key)") !== false, 'single.php checks transient cache');
+assert_test(strpos($single_content, "set_transient(\$cache_key, \$related_posts, 12 * HOUR_IN_SECONDS)") !== false, 'single.php caches related posts for 12 hours');
+assert_test(strpos($functions_content, "thehinduclub_clear_related_posts_transient") !== false, 'functions.php defines thehinduclub_clear_related_posts_transient');
+assert_test(strpos($functions_content, "add_action('save_post', 'thehinduclub_clear_related_posts_transient')") !== false, 'functions.php clears transient on save_post');
 
 // 3. Skip Rule & Template Rendering
 assert_test(strpos($single_content, 'if (count($related_posts) >= 2)') !== false, 'single.php strictly skips section if fewer than 2 related posts found');

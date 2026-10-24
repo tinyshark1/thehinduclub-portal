@@ -259,44 +259,54 @@ get_header(); ?>
           <!-- P2-4: RELATED POSTS SECTION (INTERNAL LINKING BY GS TAG) -->
           <?php
           $current_post_id = get_the_ID();
-          $related_posts = array();
+          $cache_key = 'thc_related_posts_' . $current_post_id;
+          $related_posts = get_transient($cache_key);
 
-          // 1. Query by GS taxonomy (gs_tag)
-          $gs_terms = wp_get_post_terms($current_post_id, 'gs_tag', array('fields' => 'ids'));
-          if (!empty($gs_terms) && !is_wp_error($gs_terms)) {
-              $related_query = new WP_Query(array(
-                  'post_type'      => 'post',
-                  'posts_per_page' => 4,
-                  'post__not_in'   => array($current_post_id),
-                  'post_status'    => 'publish',
-                  'tax_query'      => array(
-                      array(
-                          'taxonomy' => 'gs_tag',
-                          'field'    => 'term_id',
-                          'terms'    => $gs_terms,
-                      ),
-                  ),
-              ));
-              if ($related_query->have_posts()) {
-                  $related_posts = $related_query->posts;
-              }
-          }
+          if (false === $related_posts) {
+              $related_posts = array();
 
-          // Fallback: If no gs_tag terms assigned, match by category
-          if (count($related_posts) < 2) {
-              $post_cats = wp_get_post_categories($current_post_id);
-              if (!empty($post_cats)) {
-                  $fallback_query = new WP_Query(array(
+              // 1. Query by GS taxonomy (gs_tag)
+              $gs_terms = wp_get_post_terms($current_post_id, 'gs_tag', array('fields' => 'ids'));
+              if (!empty($gs_terms) && !is_wp_error($gs_terms)) {
+                  $related_query = new WP_Query(array(
                       'post_type'      => 'post',
                       'posts_per_page' => 4,
                       'post__not_in'   => array($current_post_id),
                       'post_status'    => 'publish',
-                      'category__in'   => $post_cats,
+                      'no_found_rows'  => true,
+                      'tax_query'      => array(
+                          array(
+                              'taxonomy' => 'gs_tag',
+                              'field'    => 'term_id',
+                              'terms'    => $gs_terms,
+                          ),
+                      ),
                   ));
-                  if ($fallback_query->have_posts()) {
-                      $related_posts = $fallback_query->posts;
+                  if ($related_query->have_posts()) {
+                      $related_posts = $related_query->posts;
                   }
               }
+
+              // Fallback: If no gs_tag terms assigned, match by category
+              if (count($related_posts) < 2) {
+                  $post_cats = wp_get_post_categories($current_post_id);
+                  if (!empty($post_cats)) {
+                      $fallback_query = new WP_Query(array(
+                          'post_type'      => 'post',
+                          'posts_per_page' => 4,
+                          'post__not_in'   => array($current_post_id),
+                          'post_status'    => 'publish',
+                          'no_found_rows'  => true,
+                          'category__in'   => $post_cats,
+                      ));
+                      if ($fallback_query->have_posts()) {
+                          $related_posts = $fallback_query->posts;
+                      }
+                  }
+              }
+
+              // Cache for 12 hours
+              set_transient($cache_key, $related_posts, 12 * HOUR_IN_SECONDS);
           }
 
           // Rule: Skip if fewer than 2 related posts found
