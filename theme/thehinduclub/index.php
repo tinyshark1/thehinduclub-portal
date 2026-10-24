@@ -295,6 +295,7 @@ if (empty($skip_items)) {
         $card_idx = 0;
         while ($editorials_query->have_posts()): $editorials_query->the_post(); 
           $card_idx++;
+          $post_id = get_the_ID();
           $post_categories = get_the_category();
           $cat_slugs = !empty($post_categories) ? wp_list_pluck($post_categories, 'slug') : array();
           $cat_slugs_str = implode(' ', $cat_slugs);
@@ -320,13 +321,35 @@ if (empty($skip_items)) {
               $stream_tag = 'State PSC';
               $stream_attr = 'all state-psc upsc';
           }
+
+          // P2-1: Ensure State PSC stream includes posts tagged with state_psc term or with state_psc_angle meta
+          $state_psc_angle = get_post_meta($post_id, 'state_psc_angle', true);
+          $has_state_psc_tag = (function_exists('has_tag') && (has_tag('state_psc', $post_id) || has_tag('state-psc', $post_id)))
+              || (function_exists('has_term') && (has_term('state_psc', 'post_tag', $post_id) || has_term('state-psc', 'post_tag', $post_id)))
+              || (strpos($cat_slugs_str, 'state-psc') !== false || strpos($cat_slugs_str, 'uppsc') !== false || strpos($cat_slugs_str, 'bpsc') !== false);
+
+          if (!empty($state_psc_angle) || $has_state_psc_tag) {
+              if (strpos($stream_attr, 'state-psc') === false) {
+                  $stream_attr .= ' state-psc';
+              }
+              if (($has_state_psc_tag || !empty($state_psc_angle)) && $stream_tag === 'GS-II / GS-III') {
+                  $stream_tag = 'State PSC';
+              }
+          }
         ?>
           <article class="editorial-card p-4 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border hover:shadow-md transition flex flex-col justify-between" data-stream="<?php echo esc_attr($stream_attr); ?>">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="bg-ashoka-100 dark:bg-night-800 text-ashoka-800 dark:text-amber-400 text-[10px] font-mono px-2 py-0.5 rounded font-bold">
-                  <?php echo esc_html($stream_tag); ?>
-                </span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="bg-ashoka-100 dark:bg-night-800 text-ashoka-800 dark:text-amber-400 text-[10px] font-mono px-2 py-0.5 rounded font-bold">
+                    <?php echo esc_html($stream_tag); ?>
+                  </span>
+                  <?php if (!empty($state_psc_angle)): ?>
+                    <span class="text-[9px] font-mono font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-night-850 px-1.5 py-0.5 rounded border border-sky-200 dark:border-sky-800/60" title="Includes State PSC Analysis">
+                      🏛️ State PSC
+                    </span>
+                  <?php endif; ?>
+                </div>
                 <span class="text-[10px] text-slate-400 font-mono">
                   <?php echo esc_html(get_the_date('d M Y')); ?>
                 </span>
