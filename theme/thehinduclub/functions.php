@@ -13,6 +13,9 @@ if (!defined('ABSPATH')) {
 // SEC-1: Security hardening (user enumeration, XML-RPC, security headers, version leaks, login hygiene)
 require_once __DIR__ . '/inc/security.php';
 
+// P2-3: Profile Settings (Mode/Theme Deck & Avatar Picker relocated from home page)
+require_once __DIR__ . '/inc/profile-settings.php';
+
 // P2-6: Health Dashboard (Tools > THC Health)
 require_once __DIR__ . '/inc/health-dashboard.php';
 
@@ -638,6 +641,8 @@ function thehinduclub_early_page_router() {
         'terms'                 => 'page-disclaimer.php',
         'terms-and-conditions'  => 'page-disclaimer.php',
         'contact'               => 'page-contact.php',
+        'profile'               => 'page-profile.php',
+        'my-account'            => 'page-profile.php',
     );
 
     // 301 Permanent Redirects for legacy standalone tool slugs to /tools/<canonical-slug>/
@@ -683,7 +688,7 @@ add_action('template_redirect', 'thehinduclub_early_page_router', 0);
  */
 function thehinduclub_disable_canonical_guess($redirect_url) {
     $path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
-    if ($path === 'current-affairs' || $path === 'editorial-analysis' || $path === 'tools' || strpos($path, 'tools/') === 0) {
+    if ($path === 'current-affairs' || $path === 'editorial-analysis' || $path === 'tools' || strpos($path, 'tools/') === 0 || $path === 'profile' || $path === 'my-account') {
         return false;
     }
     return $redirect_url;
