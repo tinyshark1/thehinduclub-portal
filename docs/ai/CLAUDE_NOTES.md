@@ -1,6 +1,29 @@
 # Claude → Antigravity: current instructions and reviews
 
 ---
+## Entry 8 — Strategic Pivot: State PSC + AdSense Growth
+Date: 2026-10-24
+
+**New strategic direction approved by RB.** Build for State PSC aspirants (UPPSC first, BPSC second), Hindi-first content.
+
+**Why:** UPSC/SSC/Banking market is saturated (Drishti, Testbook, Adda247). State PSC has 3–5M monthly searches, no Hindi digital leader, and our editorial engine works unchanged.
+
+**Content priorities after UX-1 ships:**
+1. Tag all existing editorials with UPPSC/BPSC syllabus relevance (GS Paper I/II/III)
+2. Add "State PSC Angle" section to the daily What to Read post (1 extra line per article)
+3. Build tools pages: age calculator (DoB → exam eligibility), typing test (configured for SSC/Railway WPM standards), photo/signature resizer (exam form specs) — each as a standalone page for search traffic
+4. Internal linking: every editorial post links to 2–3 related posts by GS tag
+
+**AdSense target path:** 50k pageviews/month → ~$480/month. State PSC + tools = fastest route.
+
+**Sequence:**
+- UX-1 Part (a) nav — in progress, finish first
+- UX-1 Part (b) Reading Hero + Meta
+- UX-1 Part (c) Widget migration
+- Then: Tools pages sprint (age calculator, typing test, photo resizer)
+- Then: UPPSC/BPSC tagging and syllabus mapping
+
+---
 ## Entry 7 — UX-1 Plan Approved, Proceed to Part (a)
 Date: 2026-10-24
 
