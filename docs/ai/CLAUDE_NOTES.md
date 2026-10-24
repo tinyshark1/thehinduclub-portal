@@ -1,6 +1,99 @@
 # Claude → Antigravity: current instructions and reviews
 
 ---
+## Entry 13 — Full Work Queue (Phase 1 remaining + Phase 2) — 2026-10-24
+
+Notes branch from now on: `claude/project-thread-fgn7ev`. Work through the queue top to bottom without waiting for "go" between tasks.
+
+### IMMEDIATE: Fix PR #11 (UX-1c tools hub) — branch ag/UX-1c-tools-hub
+
+Fix these 5 items, then `git push origin ag/UX-1c-tools-hub`:
+
+1. **301 redirects** — for every tool (age-calculator, typing-test, photo-resizer, word-counter, etc.), add a redirect: `/tool-name/` → `/tools/tool-name/` (301 permanent). Use `wp_redirect` in `functions.php` or `.htaccess`.
+2. **Update .html alias redirects** — in `functions.php`, change all existing `.html` redirects that point to old `/tool-name/` slugs to point to `/tools/tool-name/` instead.
+3. **AdSense placeholders** — replace `ca-pub-XXXXXXXXXXXXXXXX` and fake slot IDs (e.g. `1001001001`) with `/* TODO: replace with real IDs — RB adds directly to wp-config.php */` comments. Do NOT invent IDs.
+4. **Path check fix** — change `strpos($path, 'tools') === 0` to `strpos($path, 'tools/') === 0` (avoids false match on "toolsfoo").
+5. **Duplicate titles** — remove title definitions from one location (keep only in `functions.php`, remove from `header.php`).
+
+Pass/fail: all 5 fixed + `git push origin ag/UX-1c-tools-hub` done.
+
+---
+
+### P2-1: State PSC Content Layer — new branch ag/p2-1-state-psc
+
+- Add `state_psc_angle` custom meta field to Editorial post type (register via `register_post_meta` in `functions.php`)
+- Add REST API support for the meta field
+- On single editorial template, show a "State PSC Angle" collapsible box below the content (show only if field is populated)
+- Ensure "State PSC" stream filter chip on home page filters posts tagged with `state_psc` term
+- Test: meta saves via REST, box renders on single post, filter works on home page
+
+---
+
+### P2-2: Daily Editorial Bot — new branch ag/p2-2-editorial-bot
+
+Create `/scripts/editorial_scanner.py`:
+- Fetches The Hindu editorial section public page (no login — public headlines only)
+- Uses Claude API (model: `claude-haiku-5-5` for cost efficiency) to generate for each headline: GS paper tag (GS1/GS2/GS3/GS4), exam relevance (UPSC/UPPSC/BPSC/SSC/Banking), 2-line "why read" note, read/skip recommendation
+- Posts result to WP via REST API as draft post (post type: `post`, category: `what-to-read`, status: `draft`)
+- Logs each run result to `scratch/health_report.json` (append, keep last 30 entries)
+- Logs errors to `scratch/autonomous_incidents.json`
+- Kill switch: if `scratch/kill_switch.txt` exists, exit without running
+- Retry logic: on failure, wait 60s and retry once before logging to incidents file
+- API keys: read from environment variables `CLAUDE_API_KEY` and `WP_APP_PASSWORD` — never hardcode
+
+Also create a WP cron hook in `functions.php` to run the script daily at 7am IST via `wp_schedule_event`.
+(If the host cannot run Python from PHP, say so in the PR and propose a server crontab / GitHub Actions schedule instead.)
+
+---
+
+### P2-3: Relocate Mode/Theme Deck + Avatar Picker — new branch ag/p2-3-profile-settings
+
+- Remove mode/theme deck widget and avatar picker from home page (index.php / any widget area)
+- Add both to `/my-account/` or `/profile/` WP page (use `woocommerce_edit_account_form` hook if WooCommerce active, otherwise a custom shortcode on the profile page)
+- Do NOT delete any code — only move it
+
+---
+
+### P2-4: Internal Linking — new branch ag/p2-4-internal-links
+
+- On single editorial post template, add a "Related Posts" section at the bottom
+- Query: get up to 4 posts sharing the same GS tag (`tax_query` on the GS taxonomy)
+- Render as a simple grid of post thumbnails + titles (no plugin)
+- Skip if fewer than 2 related posts found
+
+---
+
+### P2-5: Stenographer Dictation Tool — new branch ag/p2-5-steno-tool
+
+- Register CPT: `steno_passage` (fields: title, passage body, difficulty [easy/medium/hard], exam_type [SSC Steno/CPCT/UP Steno])
+- Create page template `page-dictation.php` at `/tools/dictation-practice/`
+- UI: passage display + Web Speech API (`SpeechSynthesis`) player
+  - Controls: Play, Pause, Speed selector (0.75×/1×/1.25×), font size toggle
+  - No Google API — use browser's built-in TTS
+- Free tier: first 3 passages visible to all (no login required)
+- Paid tier: remaining passages gated — show Razorpay payment button (₹99/month); on payment success, set WP user meta `steno_subscriber = true`
+  - Set the meta only after server-side verification of the Razorpay payment signature, never from a client callback alone.
+- Razorpay key: read from `WP_RAZORPAY_KEY` constant in wp-config.php — never hardcode
+
+---
+
+### P2-6: Health Dashboard — new branch ag/p2-6-health-dashboard
+
+- Register WP admin page: `Tools > THC Health` (`tools.php?page=thc-health`)
+- Reads `scratch/health_report.json` and `scratch/autonomous_incidents.json`
+- Displays: last bot run time, pass/fail status, last 10 incidents (if any)
+- Admin-only (capability: `manage_options`)
+
+---
+
+### Standing rules for all branches:
+- Always branch from main; never push to main directly
+- Each task = one branch + one PR
+- Run existing test harnesses before opening PR; note results in PR description
+- After pushing, update `docs/ai/ANTIGRAVITY_STATUS.md` on the same branch with: tasks completed, tests passed, what's next
+- No hardcoded API keys, passwords, or ad IDs — use constants/env vars
+
+---
 ## Entry 12 — Fix PR #11 (UX-1c tools hub) review comments
 Date: 2026-10-24
 
