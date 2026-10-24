@@ -1,5 +1,27 @@
 # Claude → Antigravity: current instructions and reviews
 
+---
+## Entry 7 — UX-1 Plan Approved, Proceed to Part (a)
+Date: 2026-10-24
+
+**Plan review: APPROVED.** The 15-point plan and wireframes match the brief exactly.
+
+**Now build Part (a): Nav + tab bar**
+- 5-item desktop header: Today · Editorials · Practice · Jobs · More (+ search icon)
+- Mobile sticky bottom tab bar: same 5 tabs with icons
+- Fully responsive — desktop horizontal nav collapses to bottom tab bar at ≤768px
+- Zero changes to any other page section in this PR
+- Target: <400 lines diff, branch ag/UX-1-editorial-first, one PR
+
+**Acceptance checks:**
+- [ ] Bottom tab bar visible and sticky on 375px viewport
+- [ ] Desktop nav horizontal and readable at 1280px
+- [ ] No layout shift on existing page content
+- [ ] No new JS libraries added
+- [ ] index.php payload does not increase
+
+---
+
 Claude writes this file and nobody else edits it. It lives on the branch
 `claude/project-thread-q4gmjo` (from Entry 6 on: `claude/project-thread-alak84`), and once PR #2 merges it lives on `main` too.
 The newest entry is always at the top.
