@@ -25,6 +25,9 @@ require_once __DIR__ . '/inc/health-dashboard.php';
 // P3-1: Cloudflare R2 PDF & Asset Storage (S3-compatible API, server-side SigV4 signing, cdn.thehindu.club)
 require_once __DIR__ . '/inc/r2-uploader.php';
 
+// P3-5: Tools Technical SEO, WebApplication & FAQ Schema, XML Sitemaps
+require_once __DIR__ . '/inc/tools-seo.php';
+
 function thehinduclub_theme_setup() {
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
@@ -719,10 +722,26 @@ add_filter('redirect_canonical', 'thehinduclub_disable_canonical_guess', 10, 1);
  * Used by pre_get_document_title filter and header.php SEO/OpenGraph tags.
  */
 function thehinduclub_tool_meta() {
+    if (function_exists('thehinduclub_get_tools_seo_registry')) {
+        $registry = thehinduclub_get_tools_seo_registry();
+        $meta = array();
+        foreach ($registry as $slug => $item) {
+            $meta[$slug] = array(
+                'title' => $item['name'] . ' — The Hindu Club',
+                'desc'  => $item['desc'],
+            );
+        }
+        return $meta;
+    }
+
     return array(
         'tools' => array(
             'title' => 'Digital Tools Hub & Aspirant Utilities Directory — The Hindu Club',
             'desc'  => 'Official The Hindu Club digital platform directory. 100% free client-side tools: Photo Resizer, 22-Exam Typing Simulator, Age Reckoner, and CPT Drills.',
+        ),
+        'tools/dictation-practice' => array(
+            'title' => 'Stenography Audio Dictation & Transcription Engine (80/100/120 WPM) — The Hindu Club',
+            'desc'  => 'Interactive English and Hindi stenography dictation simulator with variable speed controls (0.75x/1.0x/1.25x), legal/administrative passages, and font customization.',
         ),
         'tools/age-calculator' => array(
             'title' => 'Age Calculator for Government Exams (UPSC/SSC/Banking)',

@@ -247,6 +247,11 @@ $rest_nonce = wp_create_nonce('wp_rest');
       </div>
     </section>
 
+    <!-- FAQ Section -->
+    <?php if (function_exists('thehinduclub_render_tool_faq_accordion')) {
+      thehinduclub_render_tool_faq_accordion('tools/dictation-practice');
+    } ?>
+
   </div>
 </main>
 

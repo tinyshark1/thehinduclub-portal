@@ -466,6 +466,11 @@ get_header(); ?>
       } ?>
     </div>
 
+    <!-- FAQ Section -->
+    <?php if (function_exists('thehinduclub_render_tool_faq_accordion')) {
+      thehinduclub_render_tool_faq_accordion('tools/typing-test');
+    } ?>
+
   </div>
 
 </main>

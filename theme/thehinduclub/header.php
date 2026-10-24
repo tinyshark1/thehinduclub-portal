@@ -271,10 +271,15 @@
     $page_title = wp_get_document_title();
     $page_url = esc_url(get_permalink());
 
-    if (isset($tool_meta[$current_uri_path])) {
+    $active_tool_slug = function_exists('thehinduclub_get_current_tool_slug') ? thehinduclub_get_current_tool_slug() : false;
+    if ($active_tool_slug && isset($tool_meta[$active_tool_slug])) {
+        $page_title = $tool_meta[$active_tool_slug]['title'];
+        $page_desc  = $tool_meta[$active_tool_slug]['desc'];
+        $page_url   = esc_url(home_url('/' . trim($active_tool_slug, '/') . '/'));
+    } elseif (isset($tool_meta[$current_uri_path])) {
         $page_title = $tool_meta[$current_uri_path]['title'];
         $page_desc  = $tool_meta[$current_uri_path]['desc'];
-        $page_url   = esc_url(home_url('/' . $current_uri_path . '/'));
+        $page_url   = esc_url(home_url('/' . trim($current_uri_path, '/') . '/'));
     } elseif (is_front_page()) {
         $page_url = esc_url(home_url('/'));
         $page_desc = "Free UPSC, SSC & Banking preparation portal. Daily The Hindu editorial analysis, 5-minute current affairs, job alerts, and zero-server-upload photo resizer & typing tools.";
@@ -314,9 +319,9 @@
         "alternateName": ["TheHinduClub", "TheHindu.Club"],
         "description": "Daily UPSC Editorial Analysis, 5-Min Current Affairs & Civil Service Tools",
         "publisher": {
-          "@type": "Organization",
-          "name": "The Hindu Club",
-          "url": "<?php echo esc_url(home_url('/')); ?>"
+            "@type": "Organization",
+            "name": "The Hindu Club",
+            "url": "<?php echo esc_url(home_url('/')); ?>"
         },
         "potentialAction": {
           "@type": "SearchAction",
@@ -346,34 +351,14 @@
         }
       }
       <?php endif; ?>
-      <?php if (is_page('photo-resizer') || strpos($page_url, 'photo-resizer') !== false) : ?>
-      ,{
-        "@type": "SoftwareApplication",
-        "name": "SSC & UPSC Photo Resizer (20–50 KB)",
-        "operatingSystem": "All Web Browsers (Chrome, Safari, Edge, Firefox, Mobile)",
-        "applicationCategory": "UtilitiesApplication",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
-        "description": "Client-side image cropper and compressor for UPSC, SSC, IBPS with date stamp and KB compression."
-      }
-      <?php elseif (is_page('typing-test') || strpos($page_url, 'typing-test') !== false) : ?>
-      ,{
-        "@type": "SoftwareApplication",
-        "name": "SSC Typing Test & DEST Simulator (2000 KDPH)",
-        "operatingSystem": "All Web Browsers",
-        "applicationCategory": "EducationalApplication",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
-        "description": "15-minute SSC CGL and CHSL typing test simulator calculating WPM, accuracy, and key depressions."
-      }
-      <?php elseif (is_page('age-calculator') || strpos($page_url, 'age-calculator') !== false) : ?>
-      ,{
-        "@type": "SoftwareApplication",
-        "name": "Government Exam Age Eligibility Reckoner",
-        "operatingSystem": "All Web Browsers",
-        "applicationCategory": "UtilitiesApplication",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
-        "description": "Calculates candidate age and cutoff eligibility for UPSC CSE, SSC, and Banking notifications."
-      }
-      <?php endif; ?>
+      <?php
+      if ($active_tool_slug && function_exists('thehinduclub_get_tool_json_ld_schema')) :
+          $tool_schemas = thehinduclub_get_tool_json_ld_schema($active_tool_slug);
+          foreach ($tool_schemas as $ts) :
+              echo ",\n" . json_encode($ts, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+          endforeach;
+      endif;
+      ?>
     ]
   }
   </script>
