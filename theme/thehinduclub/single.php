@@ -193,6 +193,27 @@ get_header(); ?>
             <?php the_content(); ?>
           </div>
 
+          <?php
+          $state_psc_angle = get_post_meta(get_the_ID(), 'state_psc_angle', true);
+          if (!empty($state_psc_angle)) : ?>
+            <!-- P2-1: STATE PSC ANGLE COLLAPSIBLE BOX -->
+            <details class="state-psc-box my-6 rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/60 dark:bg-night-850 overflow-hidden shadow-sm group">
+              <summary class="flex items-center justify-between p-4 cursor-pointer font-bold text-sky-950 dark:text-sky-300 font-serif select-none hover:bg-sky-100/50 dark:hover:bg-night-800 transition">
+                <span class="flex items-center gap-2">
+                  <span class="text-lg">🏛️</span>
+                  <span>State PSC Angle (UPPSC / BPSC / MPPSC / RPSC Syllabus Matrix)</span>
+                </span>
+                <span class="text-xs font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 bg-sky-100 dark:bg-sky-950 px-2.5 py-1 rounded border border-sky-300 dark:border-sky-800 flex items-center gap-1.5 shrink-0">
+                  <span>State Specifics</span>
+                  <span class="text-[10px] group-open:rotate-180 transition-transform">▼</span>
+                </span>
+              </summary>
+              <div class="p-5 pt-3 border-t border-sky-200 dark:border-sky-900/50 text-sm leading-relaxed text-slate-800 dark:text-slate-200 font-sans space-y-3">
+                <?php echo wp_kses_post(wpautop($state_psc_angle)); ?>
+              </div>
+            </details>
+          <?php endif; ?>
+
           <!-- THE GAZETTED OFFICER'S ADMINISTRATIVE VERDICT -->
           <div class="my-6 p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-officer-green dark:border-emerald-500">
             <div class="flex items-center gap-2 mb-2 font-mono text-xs uppercase font-bold text-officer-green dark:text-emerald-400">
