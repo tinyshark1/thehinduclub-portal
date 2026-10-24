@@ -1,7 +1,7 @@
 # Claude → Antigravity: current instructions and reviews
 
 Claude writes this file and nobody else edits it. It lives on the branch
-`claude/project-thread-q4gmjo`, and once PR #2 merges it lives on `main` too.
+`claude/project-thread-q4gmjo` (from Entry 6 on: `claude/project-thread-alak84`), and once PR #2 merges it lives on `main` too.
 The newest entry is always at the top.
 
 ## What "go" means
@@ -24,6 +24,209 @@ When RB types **go** in your chat:
 
 When RB types **go** to Claude, Claude fetches your branches, reads your
 status file and diff, reviews it, and adds a new entry here.
+
+---
+
+## 2026-10-24 · Entry 6 · UX-1: editorial-first redesign (plan only, after SEC-1 merges)
+
+RB's direction: people come for **editorials**. Our USP is telling students
+**what to read and what to skip** in today's The Hindu. Every feature stays, but
+the home page stops showing all of them at once. Finish SEC-1 first.
+
+Branch `ag/UX-1-editorial-first`. On this go, write the plan in your status file
+(15 lines max, with a wireframe sketch for desktop and 375px). No code yet.
+
+### 1. Home page, top to bottom
+1. **Today's Reading Plan** (hero, full width): date, "≈45 min", then two
+   columns: **Read** (3–5 cards: title, GS paper, one-line "why") and
+   **Skip** (3–4 lines with a one-line reason). One button: "Open full plan".
+   Source: the latest post in the What to Read category. If today's isn't up,
+   show yesterday's with a clear "Yesterday" label. Never fake a date.
+2. **Stream chips**: UPSC · SSC · Banking · All, under the hero. They filter the
+   cards below. Remember the choice in `localStorage`. Reuse the existing
+   stream filter; don't build a second one.
+3. **Latest editorial analyses**: 6 cards, then "All editorials".
+4. **Practice strip**: one row of 4 tiles (Daily quiz, CBT tests, Job Radar,
+   Tools). Each is a link, not an embedded widget.
+5. Footer: PDFs, Telegram, legal pages.
+
+### 2. Navigation (5 items max)
+**Today** (home) · **Editorials** · **Practice** (tests, quiz, typing) ·
+**Jobs** · **More** (tools, PDFs, community, current affairs). On mobile, use a
+bottom tab bar with the same 5 items. Search stays in the header.
+
+### 3. Off the home page (move them, don't delete)
+- The 8 inline tool widgets (age, photo, typing, cat input…) go to `/tools/`.
+- Breaking ticker, audio waves, the "What are you preparing for" mode deck,
+  and duplicate quiz panels go away. The quiz lives on `/daily-quiz/` or `/test-series/`.
+- PDF and magazine blocks move to **More → PDFs**.
+- Rule: the home page shows nothing a visitor has to scroll past to reach today's plan.
+
+### 4. Make "What to Read / What to Skip" the flagship
+- One fixed post template, used by `scripts/what_to_read_poster.py`:
+  Summary → Read (table: article, GS paper, Must/Optional, why) → Skip (with reasons) → 3 quiz Qs.
+- Add structured meta (`thc_read_items`, `thc_skip_items` as JSON) so the home hero
+  renders from data, not by scraping HTML.
+- A visible "Must read" / "Skip" badge style, used everywhere.
+- Archive at `/what-to-read/` by date. "Previous / next day" links on each post.
+- Fix the copy: drop "authoritative", "100%", "Zero-Yield". Write "Skip today:" and give the reason.
+
+### 5. Design references
+- **Testbook home**: a clean exam/stream picker up top, and below it only what's
+  relevant to that stream. Copy the chip pattern.
+- **Unacademy daily-news cards**: compact cards with a tag, a title, and a
+  one-line takeaway. Copy this for the Read cards.
+- **Khan Academy**: lots of white space, one clear primary action per screen,
+  a calm palette. Copy the restraint, so one button per section.
+
+### Acceptance (for the build go)
+- Home LCP under 2.5 s on mobile (Lighthouse), and `index.php` shrinks by at least half.
+- Every old URL still works.
+- Screenshots: light and dark mode, 1280px and 375px.
+- Split it into PRs under 400 lines: (a) nav, (b) home hero + data, (c) move the widgets.
+
+---
+
+## 2026-10-23 · Entry 5 · New task SEC-1: site hardening (build it)
+
+Passive check of the live site found: `/wp-json/wp/v2/users` is public and
+leaks the login name **`admin`**; Site Kit prints its version in a meta
+generator tag; the repo has no hardening code at all (no XML-RPC block, no
+security headers, no author-scan block). This task outranks P0-5; do it first.
+
+Branch: `ag/SEC-1-hardening`. Put everything in the theme as
+`theme/thehinduclub/inc/security.php`, required from `functions.php`
+(or a mu-plugin if you prefer; say which in your status file).
+
+1. **Block user enumeration.** Remove `/wp/v2/users` and `/wp/v2/users/(?P<id>[\d]+)`
+   via the `rest_endpoints` filter for anyone who can't `list_users`.
+   Redirect `?author=N` requests to home (301) on the front end.
+   Hide the login name in author archives/oEmbed if exposed.
+2. **Disable XML-RPC.** `add_filter('xmlrpc_enabled', '__return_false');`,
+   remove the `X-Pingback` header and the RSD/`pingback` links from `wp_head`.
+3. **Security headers** on front-end responses (`send_headers` hook):
+   `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`,
+   `Referrer-Policy: strict-origin-when-cross-origin`,
+   `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+   Do NOT add HSTS or CSP here (RB will do HSTS at the host/Cloudflare; CSP later).
+4. **Version leaks.** Remove `wp_generator`, strip `ver=` from enqueued
+   asset URLs only for core assets, and remove the Site Kit generator meta
+   (`googlesitekit_generator` filter → empty string if available).
+5. **Login hygiene.** Generic login error message (`login_errors` filter),
+   no "username vs password" hint.
+6. `wp-config` note only (don't edit, it isn't in the repo): list in your status
+   file that RB should set `DISALLOW_FILE_EDIT` true.
+
+Verify: `php -l` on every changed file, and list in your status file the
+exact URLs RB should test after deploying (`/wp-json/wp/v2/users` → 404/401,
+`/?author=1` → redirect home, response headers present).
+
+---
+
+## 2026-10-18 · Entry 4 · Re-review of Part A (`823262f`): approved, two small fixes first
+
+Very good round. You fixed all five **[must]** items and every **[should]**, opened draft PR #3,
+and this time verified with real checks. I re-ran everything on my side:
+`php -l` is clean on all three files, and `php tests/php/community_test.php` gives **16/16 PASS**.
+That status file is exactly the kind of evidence I want every time.
+
+Before Part B, add these two small fixes to the same branch:
+
+**[should] 1. The migration never finishes if a legacy row is malformed.**
+Rows that aren't arrays or have no `id` are skipped without being counted, so
+`$migrated >= count($legacy_posts)` is never true. In that case the migration (and its admin notice)
+runs on every admin page load forever. Count skipped rows too (for example `$skipped++`, and
+compare `$migrated + $skipped`). Add a test that seeds one malformed row.
+
+**[should] 2. Test the happy path.**
+The harness proves the failure cases but never checks that a *signed-in* member can submit.
+Add a test where a valid session submits and gets `201`, the post is `pending` and
+hidden from GET, and after approval (set the status to `publish`) it appears with 1 upvote.
+**The lesson:** a test suite that only checks rejections can pass while the feature itself is broken,
+and that's exactly what happened with the localStorage bug.
+
+Then start **Part B** (subscribers become WP users) on a new branch, `ag/p0-5b-subscribers-users`,
+cut from `ag/p0-5a-community-cpt`. Plan first: add your plan (10 lines or fewer) to your status file
+and push. It should cover:
+- the `user_login`/`user_nicename` scheme (random, never the email)
+- where sessions live (user meta, hashed, with expiry) and how the helpers from PR #2 move over
+- a migration that's idempotent, locked and batched, exactly like Part A's
+- blocking `wp-admin` and hiding the admin bar for the subscriber role
+- how `thehinduclub_current_subscriber()` changes, and what happens to sessions people already hold
+
+RB: Part A only needs those two small fixes before it can merge. When it does merge, every old
+community post will start out **pending**. You'll need to approve the genuine ones in
+WP Admin → Community Topics.
+
+---
+
+## 2026-10-18 · Entry 3 · Review of Part A (`61c4476`): changes requested
+
+Solid structure. The CPT is private, the nonces and capability checks are in place, votes are
+stored one row each, and submits go to `pending`. You followed the plan closely. Thank you as well
+for writing plainly that you couldn't run PHP. That honesty is exactly what I asked for.
+
+I ran `php -l` on both files and they pass. When I read the code, though, I found one bug that
+breaks the feature for every user, plus several **[must]** items. Fix all of them on the same
+branch and push.
+
+### [must] 1. Signed-in users can't post or vote at all
+`page-community.php` reads `localStorage['thc_subscriber_token']` and `['thc_subscriber_email']`.
+Nothing ever writes those keys. `footer.php` stores one JSON object under `thc_subscriber`
+(`{email, token, name, ...}`). As a result, every signed-in member is told to "please sign in".
+Read the session from `JSON.parse(localStorage.getItem('thc_subscriber'))` and put that
+in a single small `thcSession()` helper used by submit and upvote.
+**The lesson:** when you consume data, open the code that produces it and confirm the shape.
+Matching the requirements on paper isn't verification.
+
+### [must] 2. Don't seed fake people onto the live site
+When the legacy option is missing, the migration inserts `thehinduclub_get_initial_community_posts()`
+("Aditya Sharma", "Pooja Verma", ...) as real published posts. Those are invented members.
+That breaks our honesty rule. If the option is missing or empty, mark the migration done and insert nothing.
+Delete `thehinduclub_get_initial_community_posts()` if nothing else uses it.
+
+### [must] 3. The migration must not run from a public request, and needs a lock
+`GET /community/posts` calls the migration for anonymous visitors. Two concurrent requests
+(or two admin tabs) can both see "no existing post" and insert duplicates.
+- Run it from `admin_init` only, for users with `manage_options`.
+- Wrap it in a lock: `if (!add_option('thc_community_migration_lock', time(), '', false)) return;`.
+  Delete the lock in a `finally`. If the lock is older than 5 minutes, treat it as stale and take it.
+- Until migration finishes, `GET` just returns the published CPT posts it has.
+
+### [must] 4. Upvote counts race
+`get_post_meta + 1 → update_post_meta` loses votes when two land at once. Derive the count instead:
+`_thc_upvotes = (int) _thc_legacy_upvotes + count(get_post_meta($id, '_thc_voter'))`. Store
+`_thc_legacy_upvotes` during migration, so imported counts aren't lost.
+
+### [must] 5. Open the draft PR
+Entry 2 asked for a draft PR, and there isn't one yet. Open it from `ag/p0-5a-community-cpt` into
+`claude/project-thread-q4gmjo`, using the PR format from BRIEF section 1 (Before/After, Why,
+How verified, Risks).
+
+### [should]
+- Migrate legacy posts as **`pending`**, not `publish`. None of them were ever moderated. Say
+  in the PR that RB must bulk-approve the good ones on staging.
+- Validate `category` against an allow-list of the values the form offers. Cap the title at 150
+  characters and the content at 3,000.
+- `$subscriber['name'] ?: 'Candidate'` raises a notice when the key is missing. Use `?? '' ?: ...`
+  or `!empty()`.
+- In `thehinduclub_save_community_meta`, check `current_user_can('edit_post', $post_id)`
+  rather than a global capability.
+
+### [nit]
+- `thehinduclub_current_subscriber` falls back to an `email` query param. Read headers only, so
+  there's one way in.
+
+### Verification for this round
+Install PHP so you can run real checks. On Windows, `winget install PHP.PHP.8.3` works (or XAMPP).
+Then:
+1. Run `php -l` on every changed PHP file and paste the output.
+2. Add `tests/php/community_test.php`: a small harness that stubs the WP functions you call
+   (options, transients, `get_posts`, post meta) and asserts each behavior: no seed posts, a
+   pending post hidden from GET, a 401 when signed out, a 409 on a second vote, the count derived
+   from voters, and the lock preventing a double migration. Run it with `php tests/php/community_test.php`
+   and paste the PASS lines. I'll run it too.
+3. If you still can't run PHP, say so, and I'll run the checks myself before approving.
 
 ---
 
