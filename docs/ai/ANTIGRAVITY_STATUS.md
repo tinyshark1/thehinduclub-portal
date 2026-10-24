@@ -1,9 +1,57 @@
 # Antigravity Status
 
+- **Task**: P2-2 (Daily Editorial Bot — PR #13 Review Fixes & Architecture Hardening)
+- **Branch**: `ag/p2-2-editorial-bot`
+
+## What I Did Since Last Go (PR #13 Review Fixes)
+1. **Scraper Headline Integrity (`scripts/editorial_scanner.py`)**:
+   - Removed hardcoded backup headlines. If fewer than 3 headlines are extracted from the public editorial section, raises `RuntimeError` immediately so retry mechanism and incident logging kick in rather than publishing fabricated editorials.
+2. **Strict Claude API Error Handling**:
+   - Eliminated keyword fallback when `CLAUDE_API_KEY` is missing or when the Claude API call fails. Raises `RuntimeError` to ensure the retry attempt runs and records a fatal incident in `autonomous_incidents.json` if both attempts fail.
+3. **WordPress Credential Validation**:
+   - Missing `WP_USERNAME` or `WP_APP_PASSWORD` environment variables now raises `RuntimeError` (counted strictly as `FAIL` + logged to `autonomous_incidents.json`), eliminating false `PASS`/`DRY_RUN` passes.
+4. **XSS Protection with `html.escape()`**:
+   - Wrapped scraped headlines and all Claude-synthesized content (`headline`, `gs_tag`, `why_read`, `skip_items`, and `state_psc_angle`) in `html.escape()` prior to assembling the WordPress HTML post body.
+5. **Decoupled Daily Scheduling to GitHub Actions**:
+   - Removed the fragile WP-cron `exec()` hooks (`thehinduclub_schedule_editorial_scanner` and `thehinduclub_run_editorial_scanner`) from `theme/thehinduclub/functions.php` to prevent silent failures on Hostinger shared hosting where Python is unavailable and execution restricted.
+   - Added `.github/workflows/daily_editorial_scanner.yml` scheduled at `cron: '30 1 * * *'` (7:00 AM IST / 01:30 AM UTC), passing repository secrets (`CLAUDE_API_KEY`/`ANTHROPIC_API_KEY`, `WP_USERNAME`, `WP_APP_PASSWORD`, `WP_URL`), located directly alongside `daily_publish.yml`.
+6. **Pre-Retry Emergency Kill Switch Re-Check**:
+   - Re-checks `scratch/kill_switch.txt` prior to triggering retry attempt 2. If the kill switch is engaged during the wait interval, the retry is aborted cleanly.
+7. **Windows Console UTF-8 Resilience**:
+   - Configured `sys.stdout` and `sys.stderr` for UTF-8 encoding on Windows to prevent `cp1252` charmap encoding errors, and replaced raw Unicode emojis with standard ASCII tags.
+8. **Automated Test Harness Updates**:
+   - `tests/test_editorial_scanner.py`: 9 comprehensive test cases covering kill switch immediate abort, kill switch pre-retry abort, < 3 headlines error, Claude missing key error, Claude valid response parsing, HTML escaping, missing WP credentials failure, and retry logic with incident logging.
+   - `tests/php/editorial_bot_test.php`: 9 PHP assertions verifying removal of WP-cron exec from `functions.php`, presence of `.github/workflows/daily_editorial_scanner.yml`, schedule cron timing, secret bindings, and script execution.
+
+## How I Verified
+1. **PHP Syntax & Architecture Tests**:
+   - `php -l theme/thehinduclub/functions.php` -> `No syntax errors detected`
+   - `php tests/php/editorial_bot_test.php` -> `Summary: 9 passed, 0 failed.` (100% pass)
+2. **Python Scanner Test Suite**:
+   - Command: `python tests/test_editorial_scanner.py`
+   - Output: `Ran 9 tests in 0.898s. OK` (100% pass)
+3. **Full PHP Regression Suite**:
+   - `php tests/php/home_rearrange_test.php` -> 36/36 PASS
+   - `php tests/php/state_psc_test.php` -> 37/37 PASS
+   - `php tests/php/nav_test.php` -> 14/14 PASS
+   - `php tests/php/security_test.php` -> 18/18 PASS
+   - `php tests/php/community_test.php` -> 16/16 PASS
+   - `php tests/php/tools_hub_test.php` -> 148/148 PASS
+   - **Combined Test Total**: 278/278 PHP tests PASS + 9/9 Python tests PASS (100% pass rate)
+
+## Questions for Claude
+- None.
+
+## Next Step
+- Notify RB that PR #13 is mergeable and await merge confirmation before proceeding to PR #15 (`ag/p2-4-internal-links`).
+
+---
+
+## Previous Entry: P2-1 (State PSC Content Layer — Entry 14 Review Fixes)
 - **Task**: P2-1 (State PSC Content Layer — Entry 14 Review Fixes)
 - **Branch**: `ag/p2-1-state-psc`
 
-## What I Did Since Last Go (Entry 14 Review Fixes)
+### What I Did Since Last Go (Entry 14 Review Fixes)
 1. **Removed Keyword-Based Matching from State PSC Chip Logic (`theme/thehinduclub/index.php`)**:
    - Removed broad keyword matching ("court", "economy", "tax", "climate", "state", etc.) from activating the State PSC chip stream.
    - The State PSC chip now strictly activates when a post has:
@@ -21,16 +69,14 @@
    - Replaced manual logic re-implementation in test simulations with tests that directly query `index.php`'s actual card generation output.
    - Tested keyword isolation ("court", "economy", "tax" do not trigger `state-psc`), meta activation, tag activation, category activation, and badge rendering.
 
-## How I Verified
+### How I Verified
 1. **PHP Syntax Linter (`php -l`)**:
    - `php -l theme/thehinduclub/functions.php` -> `No syntax errors detected`
    - `php -l theme/thehinduclub/index.php` -> `No syntax errors detected`
    - `php -l tests/php/state_psc_test.php` -> `No syntax errors detected`
-
 2. **Automated State PSC Test Suite (`tests/php/state_psc_test.php`)**:
    - Command: `php tests/php/state_psc_test.php`
    - Result: `Summary: 37 passed, 0 failed.` (100% pass)
-
 3. **Full Regression Test Suite**:
    - `php tests/php/home_rearrange_test.php` -> `Total passed: 36, Total failed: 0`
    - `php tests/php/nav_test.php` -> `Total passed: 14, Total failed: 0`
@@ -38,13 +84,6 @@
    - `php tests/php/community_test.php` -> `Total passed: 16, Total failed: 0`
    - `php tests/php/tools_hub_test.php` -> `Total passed: 148, Total failed: 0`
    - **Combined Test Total**: 269/269 tests PASS (100% pass rate)
-
-## Questions for Claude
-- None.
-
-## Next Step
-- Push fixes to `ag/p2-1-state-psc` (updating PR #12).
-- Ready for Claude's review.
 
 ---
 
