@@ -1,33 +1,46 @@
 # Antigravity Status
 
-- **Task**: STENO Payment Security Hotfix & PR #20 Blockers
+- **Task**: STENO Payment Security Hotfix & PR #20 Blockers Resolution
 - **Branch**: `ag/hotfix-steno-payments`
 
 ## What I Did Since Last Go
-1. **Strict Server-Side Secret Enforcement (`theme/thehinduclub/inc/steno-tool.php`)**:
-   - If `WP_RAZORPAY_SECRET` is missing, `thehinduclub_api_verify_razorpay_payment` handler fails immediately with HTTP 500.
-   - Removed `test_` and `pay_test_` bypass completely.
-   - Removed mock offline payment fallback in `theme/thehinduclub/page-dictation.php` (~L446).
+1. **Resolved PR #20 Blocker 1: Paid Passage Page Source Leak Prevention (`theme/thehinduclub/page-dictation.php` & `inc/steno-tool.php`)**:
+   - Implemented `thehinduclub_sanitize_steno_passages()` to redact full passage content server-side before injecting into `page-dictation.php` HTML/JS.
+   - For non-subscribers, paid passages (passages 4+) are strictly truncated to a 120-character preview teaser (`[Pro Subscription Required to Unlock Full Dictation]`) and flagged with `locked = true`.
+   - Full text of paid passages is completely absent from the initial page source, eliminating inspection/scraping bypasses.
+   - Upon successful payment verification on client, fetches full passages dynamically from authenticated REST route `/wp-json/thehinduclub/v1/steno/passages`.
 
-2. **Server-Side Order Creation (`/thehinduclub/v1/steno/create-order`)**:
-   - Registered authenticated endpoint that creates an official Razorpay order with server-side signing and credentials.
-   - Integrated with `page-dictation.php` to fetch server-generated order ID before presenting checkout.
+2. **Resolved PR #20 Blocker 2: CPT Privacy & REST Shielding (`theme/thehinduclub/inc/steno-tool.php`)**:
+   - `steno_passage` CPT updated to non-public and non-queryable:
+     - `'public' => false`
+     - `'publicly_queryable' => false`
+     - `'show_in_rest' => false`
+     - `'exclude_from_search' => true`
+     - `'query_var' => false`
+     - `'rewrite' => false`
+     - `'has_archive' => false`
+   - Custom post meta (`difficulty`, `exam_type`, `word_count`) updated to `'show_in_rest' => false`.
+   - Completely closes default `/wp/v2/steno_passage` REST exposure and single post URL querying.
 
-3. **User Authentication & Replay Prevention**:
-   - Restricted payment verification and user unlocking strictly to the logged-in user (`get_current_user_id()`). Request body `user_id` or `email` parameters are ignored to eliminate identity spoofing.
-   - Replay protection: records processed payment IDs in option `thc_used_payment_ids` and rejects duplicate submissions with HTTP 409 Conflict.
+3. **Resolved PR #20 Blocker 3: X-WP-Nonce Security Enforcement (`theme/thehinduclub/inc/steno-tool.php` & `theme/thehinduclub/page-dictation.php`)**:
+   - Added `thehinduclub_verify_steno_rest_nonce()` verifying `X-WP-Nonce` header against `'wp_rest'`.
+   - Both `/steno/create-order` and `/verify-payment` endpoints enforce `X-WP-Nonce` validation at both route `permission_callback` and callback handler levels (rejects with HTTP 403 on missing or invalid nonce).
+   - In `page-dictation.php`, generated `wp_create_nonce('wp_rest')`, declared `const WP_REST_NONCE`, and attached `'X-WP-Nonce': WP_REST_NONCE` to both order creation and payment verification fetch requests.
 
-4. **Passage Subscription Gating**:
-   - In `thehinduclub_api_get_steno_passages`, access is evaluated strictly for the authenticated logged-in user; `?email=` query parameters are ignored.
+4. **Merged `origin/main` into `ag/hotfix-steno-payments`**:
+   - Incorporated Cloudflare R2 engine changes and verified coexistence with all existing systems.
 
 ## How I Verified
 1. **PHP Syntax Linter (`php -l`)**:
    - `theme/thehinduclub/inc/steno-tool.php` -> clean
    - `theme/thehinduclub/page-dictation.php` -> clean
+   - `theme/thehinduclub/functions.php` -> clean
 2. **Steno Tool Test Harness (`tests/php/steno_tool_test.php`)**:
-   - 51/51 assertions PASSED.
+   - Expanded from 51 to 69 automated assertions covering CPT non-public attributes, REST absence, X-WP-Nonce enforcement on order/verify, and paid content leakage prevention in page source.
+   - 69/69 assertions PASSED.
 3. **Full Regression Suite**:
-   - All 11 PHP test suites and Python test suite PASSED.
+   - All PHP test suites PASSED.
+   - All Python unit tests PASSED.
 
 ---
 

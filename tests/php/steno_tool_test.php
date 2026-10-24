@@ -106,13 +106,29 @@ function register_rest_route($namespace, $route, $args = array()) {
     return true;
 }
 
+function wp_create_nonce($action = -1) {
+    return substr(hash('sha256', 'mock_salt_' . $action), 0, 10);
+}
+
+function wp_verify_nonce($nonce, $action = -1) {
+    if (empty($nonce)) return false;
+    $expected = substr(hash('sha256', 'mock_salt_' . $action), 0, 10);
+    return hash_equals($expected, (string)$nonce) ? 1 : false;
+}
+
 class WP_REST_Request {
     private $params = array();
     private $json_params = array();
+    private $headers = array();
 
-    public function __construct($params = array(), $json_params = array()) {
+    public function __construct($params = array(), $json_params = array(), $headers = array()) {
         $this->params = $params;
         $this->json_params = $json_params;
+        $this->headers = array();
+        foreach ($headers as $k => $v) {
+            $this->headers[strtolower(str_replace('-', '_', $k))] = $v;
+            $this->headers[strtolower($k)] = $v;
+        }
     }
 
     public function get_param($key) {
@@ -125,6 +141,11 @@ class WP_REST_Request {
 
     public function get_json_params() {
         return $this->json_params;
+    }
+
+    public function get_header($name) {
+        $normalized = strtolower(str_replace('-', '_', $name));
+        return $this->headers[$normalized] ?? ($this->headers[strtolower($name)] ?? null);
     }
 }
 
@@ -205,14 +226,19 @@ function assert_true($condition, $message) {
     echo "PASS: $message\n";
 }
 
-// 1. Verify CPT registration
+// 1. Verify CPT registration (steno_passage non-public and not in REST)
 thehinduclub_register_steno_cpt();
 assert_true(isset($GLOBALS['wp_post_types']['steno_passage']), "steno_passage post type is registered");
-assert_true($GLOBALS['wp_post_types']['steno_passage']['show_in_rest'] === true, "steno_passage has show_in_rest => true");
+assert_true($GLOBALS['wp_post_types']['steno_passage']['public'] === false, "steno_passage has public => false");
+assert_true($GLOBALS['wp_post_types']['steno_passage']['publicly_queryable'] === false, "steno_passage has publicly_queryable => false");
+assert_true($GLOBALS['wp_post_types']['steno_passage']['exclude_from_search'] === true, "steno_passage has exclude_from_search => true");
+assert_true($GLOBALS['wp_post_types']['steno_passage']['show_in_rest'] === false, "steno_passage has show_in_rest => false");
 assert_true(isset($GLOBALS['wp_post_meta_registry']['steno_passage']['difficulty']), "difficulty post meta is registered");
-assert_true($GLOBALS['wp_post_meta_registry']['steno_passage']['difficulty']['show_in_rest'] === true, "difficulty meta has show_in_rest => true");
+assert_true($GLOBALS['wp_post_meta_registry']['steno_passage']['difficulty']['show_in_rest'] === false, "difficulty meta has show_in_rest => false");
 assert_true(isset($GLOBALS['wp_post_meta_registry']['steno_passage']['exam_type']), "exam_type post meta is registered");
-assert_true($GLOBALS['wp_post_meta_registry']['steno_passage']['exam_type']['show_in_rest'] === true, "exam_type meta has show_in_rest => true");
+assert_true($GLOBALS['wp_post_meta_registry']['steno_passage']['exam_type']['show_in_rest'] === false, "exam_type meta has show_in_rest => false");
+assert_true(isset($GLOBALS['wp_post_meta_registry']['steno_passage']['word_count']), "word_count post meta is registered");
+assert_true($GLOBALS['wp_post_meta_registry']['steno_passage']['word_count']['show_in_rest'] === false, "word_count meta has show_in_rest => false");
 
 // 2. Verify Razorpay keys fallback and environment loading (never hardcoded)
 putenv('WP_RAZORPAY_KEY=rzp_test_testkey123');
@@ -240,74 +266,109 @@ assert_true($data_anon['passages'][2]['locked'] === false, "Passage 3 is not loc
 assert_true($data_anon['passages'][3]['locked'] === true, "Passage 4 is locked for anonymous user even with ?email=");
 assert_true(strpos($data_anon['passages'][3]['content'], 'Pro Subscription Required') !== false, "Passage 4 contains gating message");
 
-// 5. Verify Server-Side Order Creation
+// 5. Verify Server-Side Order Creation & X-WP-Nonce Enforcement
+$valid_nonce = wp_create_nonce('wp_rest');
+$invalid_nonce = 'bad_tampered_nonce';
+
 // Anonymous cannot create order (401)
 $resp_order_anon = thehinduclub_api_create_razorpay_order(new WP_REST_Request());
 assert_true($resp_order_anon->get_status() === 401, "Anonymous user cannot create order (HTTP 401)");
 
-// Logged-in user can create order (200)
+// Logged-in user without nonce fails with HTTP 403
 $GLOBALS['current_user_id'] = 42;
-$resp_order_user = thehinduclub_api_create_razorpay_order(new WP_REST_Request());
-assert_true($resp_order_user->get_status() === 200, "Logged-in user 42 can create order (HTTP 200)");
+$resp_order_no_nonce = thehinduclub_api_create_razorpay_order(new WP_REST_Request());
+assert_true($resp_order_no_nonce->get_status() === 403, "Order creation without X-WP-Nonce fails with HTTP 403");
+
+// Logged-in user with invalid nonce fails with HTTP 403
+$resp_order_bad_nonce = thehinduclub_api_create_razorpay_order(new WP_REST_Request(array(), array(), array('X-WP-Nonce' => $invalid_nonce)));
+assert_true($resp_order_bad_nonce->get_status() === 403, "Order creation with invalid X-WP-Nonce fails with HTTP 403");
+
+// Logged-in user with valid nonce can create order (200)
+$resp_order_user = thehinduclub_api_create_razorpay_order(new WP_REST_Request(array(), array(), array('X-WP-Nonce' => $valid_nonce)));
+assert_true($resp_order_user->get_status() === 200, "Logged-in user 42 with valid X-WP-Nonce can create order (HTTP 200)");
 $order_data = $resp_order_user->get_data();
 assert_true($order_data['success'] === true && !empty($order_data['order_id']), "Order creation returns valid order_id");
 
-// 6. Verify Cryptographic Signature Verification on Payment Callback
+// 6. Verify Cryptographic Signature Verification & X-WP-Nonce on Payment Callback
 $secret = 'test_secret_999';
 $order_id = 'order_thc_1001';
 $payment_id = 'pay_real_987654';
 $valid_signature = hash_hmac('sha256', $order_id . '|' . $payment_id, $secret);
 $invalid_signature = 'bogus_tampered_signature_hex';
 
-// Case A: Missing parameters returns 400
-$req_missing = new WP_REST_Request(array(), array('razorpay_payment_id' => ''));
-$resp_missing = thehinduclub_api_verify_razorpay_payment($req_missing);
-assert_true($resp_missing->get_status() === 400, "Missing payment details returns HTTP 400");
-
-// Case B: Anonymous user cannot verify payment (HTTP 401)
+// Case A: Anonymous user cannot verify payment (HTTP 401)
 $GLOBALS['current_user_id'] = 0;
 $req_anon_verify = new WP_REST_Request(array(), array(
     'razorpay_order_id'   => $order_id,
     'razorpay_payment_id' => $payment_id,
     'razorpay_signature'  => $valid_signature,
-));
+), array('X-WP-Nonce' => $valid_nonce));
 $resp_anon_verify = thehinduclub_api_verify_razorpay_payment($req_anon_verify);
 assert_true($resp_anon_verify->get_status() === 401, "Anonymous user cannot verify payment (HTTP 401)");
 
-// Case C: Missing WP_RAZORPAY_SECRET must fail with HTTP 500
 $GLOBALS['current_user_id'] = 42;
+
+// Case B: Missing X-WP-Nonce fails with HTTP 403
+$req_no_nonce = new WP_REST_Request(array(), array(
+    'razorpay_order_id'   => $order_id,
+    'razorpay_payment_id' => $payment_id,
+    'razorpay_signature'  => $valid_signature,
+));
+$resp_no_nonce = thehinduclub_api_verify_razorpay_payment($req_no_nonce);
+assert_true($resp_no_nonce->get_status() === 403, "Payment verification without X-WP-Nonce fails with HTTP 403");
+
+// Case C: Invalid X-WP-Nonce fails with HTTP 403
+$req_bad_nonce = new WP_REST_Request(array(), array(
+    'razorpay_order_id'   => $order_id,
+    'razorpay_payment_id' => $payment_id,
+    'razorpay_signature'  => $valid_signature,
+), array('X-WP-Nonce' => $invalid_nonce));
+$resp_bad_nonce = thehinduclub_api_verify_razorpay_payment($req_bad_nonce);
+assert_true($resp_bad_nonce->get_status() === 403, "Payment verification with invalid X-WP-Nonce fails with HTTP 403");
+
+// Case D: Missing parameters returns 400
+$req_missing = new WP_REST_Request(array(), array('razorpay_payment_id' => ''), array('X-WP-Nonce' => $valid_nonce));
+$resp_missing = thehinduclub_api_verify_razorpay_payment($req_missing);
+assert_true($resp_missing->get_status() === 400, "Missing payment details returns HTTP 400");
+
+// Case E: Missing WP_RAZORPAY_SECRET must fail with HTTP 500
 putenv('WP_RAZORPAY_SECRET=');
-$resp_no_secret = thehinduclub_api_verify_razorpay_payment($req_anon_verify);
+$req_verify_with_nonce = new WP_REST_Request(array(), array(
+    'razorpay_order_id'   => $order_id,
+    'razorpay_payment_id' => $payment_id,
+    'razorpay_signature'  => $valid_signature,
+), array('X-WP-Nonce' => $valid_nonce));
+$resp_no_secret = thehinduclub_api_verify_razorpay_payment($req_verify_with_nonce);
 assert_true($resp_no_secret->get_status() === 500, "Missing WP_RAZORPAY_SECRET causes verify handler to fail with HTTP 500");
 putenv('WP_RAZORPAY_SECRET=test_secret_999');
 
-// Case D: Removal of test_ / pay_test_ bypass: fake test tokens with invalid signature fail with 400
+// Case F: Removal of test_ / pay_test_ bypass: fake test tokens with invalid signature fail with 400
 $req_fake_test = new WP_REST_Request(array(), array(
     'razorpay_order_id'   => $order_id,
     'razorpay_payment_id' => 'pay_test_bypass_attempt',
     'razorpay_signature'  => 'fake_sig',
-));
+), array('X-WP-Nonce' => $valid_nonce));
 $resp_fake_test = thehinduclub_api_verify_razorpay_payment($req_fake_test);
 assert_true($resp_fake_test->get_status() === 400, "pay_test_ bypass is removed and rejected with HTTP 400");
 
-// Case E: Tampered / invalid signature returns 400 and does NOT grant subscriber status
+// Case G: Tampered / invalid signature returns 400 and does NOT grant subscriber status
 $req_tampered = new WP_REST_Request(array(), array(
     'razorpay_order_id'   => $order_id,
     'razorpay_payment_id' => $payment_id,
     'razorpay_signature'  => $invalid_signature,
-));
+), array('X-WP-Nonce' => $valid_nonce));
 $resp_tampered = thehinduclub_api_verify_razorpay_payment($req_tampered);
 assert_true($resp_tampered->get_status() === 400, "Tampered signature returns HTTP 400");
 assert_true(thehinduclub_user_is_steno_subscriber(42) === false, "User 42 is not granted subscription on invalid signature");
 
-// Case F: Request spoofing test: attacker passes user_id = 999; only logged-in user 42 is unlocked
+// Case H: Request spoofing test: attacker passes user_id = 999; only logged-in user 42 is unlocked
 $req_valid = new WP_REST_Request(array(), array(
     'razorpay_order_id'   => $order_id,
     'razorpay_payment_id' => $payment_id,
     'razorpay_signature'  => $valid_signature,
     'user_id'             => 999,
     'email'               => 'hacker@example.com',
-));
+), array('X-WP-Nonce' => $valid_nonce));
 $resp_valid = thehinduclub_api_verify_razorpay_payment($req_valid);
 assert_true($resp_valid->get_status() === 200, "Valid cryptographic signature returns HTTP 200");
 $resp_data = $resp_valid->get_data();
@@ -315,11 +376,11 @@ assert_true($resp_data['success'] === true && $resp_data['unlocked'] === true, "
 assert_true(thehinduclub_user_is_steno_subscriber(42) === true, "Logged-in user 42 meta steno_subscriber is true");
 assert_true(thehinduclub_user_is_steno_subscriber(999) === false, "Target user 999 from request body is strictly NOT unlocked");
 
-// Case G: Replay attack prevention: second attempt with exact same payment ID returns HTTP 409 Conflict
+// Case I: Replay attack prevention: second attempt with exact same payment ID returns HTTP 409 Conflict
 $resp_reuse = thehinduclub_api_verify_razorpay_payment($req_valid);
 assert_true($resp_reuse->get_status() === 409, "Reused payment ID is rejected with HTTP 409 Conflict");
 
-// Case H: Now that user 42 is subscriber, passages endpoint returns all passages unlocked for user 42
+// Case J: Now that user 42 is subscriber, passages endpoint returns all passages unlocked for user 42
 $req_sub = new WP_REST_Request();
 $resp_sub = thehinduclub_api_get_steno_passages($req_sub);
 $data_sub = $resp_sub->get_data();
@@ -327,7 +388,7 @@ assert_true($data_sub['is_subscriber'] === true, "Logged-in user 42 recognized a
 assert_true($data_sub['passages'][3]['locked'] === false, "Passage 4 is unlocked for subscriber");
 assert_true(strpos($data_sub['passages'][3]['content'], 'Pro Subscription Required') === false, "Passage 4 returns full content for subscriber");
 
-// 7. Template Inspection for page-dictation.php
+// 7. Template Inspection and Paid Content Leak Prevention
 $template_content = file_get_contents(__DIR__ . '/../../theme/thehinduclub/page-dictation.php');
 assert_true(strpos($template_content, 'window.speechSynthesis') !== false, "Template implements Web Speech API speechSynthesis");
 assert_true(strpos($template_content, 'SpeechSynthesisUtterance') !== false, "Template uses SpeechSynthesisUtterance");
@@ -340,6 +401,20 @@ assert_true(strpos($template_content, 'pay_test_') === false, "Mock pay_test_ fa
 assert_true(strpos($template_content, '/wp-json/thehinduclub/v1/steno/create-order') !== false, "Template initiates order creation on server");
 assert_true(strpos($template_content, '/wp-json/thehinduclub/v1/verify-payment') !== false, "Template calls server-side verify-payment endpoint");
 assert_true(strpos($template_content, '₹99') !== false, "Template displays ₹99/month pricing");
+assert_true(strpos($template_content, 'WP_REST_NONCE') !== false, "Template creates and assigns WP_REST_NONCE");
+assert_true(strpos($template_content, "'X-WP-Nonce': WP_REST_NONCE") !== false, "Template sends X-WP-Nonce header on REST calls");
+assert_true(strpos($template_content, 'thehinduclub_sanitize_steno_passages') !== false, "Template invokes server-side passage sanitization");
+
+// Verification that full text of paid passages is NOT leaked in page source for non-subscribers
+$paid_text_full_4 = "justice delayed does not equate to justice denied";
+$paid_text_full_5 = "international crude price fluctuations";
+$sanitized_guest = thehinduclub_sanitize_steno_passages($passages, false);
+assert_true(strpos($sanitized_guest[3]['content'], $paid_text_full_4) === false, "Full text of paid passage 4 is not in sanitized guest content");
+assert_true(strpos($sanitized_guest[4]['content'], $paid_text_full_5) === false, "Full text of paid passage 5 is not in sanitized guest content");
+assert_true($sanitized_guest[3]['locked'] === true, "Paid passage 4 is locked for non-subscriber");
+assert_true($sanitized_guest[4]['locked'] === true, "Paid passage 5 is locked for non-subscriber");
+assert_true(strpos($template_content, $paid_text_full_4) === false, "Full text of paid passage 4 is not present in template page source");
+assert_true(strpos($template_content, $paid_text_full_5) === false, "Full text of paid passage 5 is not present in template page source");
 
 // 8. Router and Functions.php inspection
 $functions_content = file_get_contents(__DIR__ . '/../../theme/thehinduclub/functions.php');
