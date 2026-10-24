@@ -1,21 +1,25 @@
 <?php
 /**
- * Test Harness for Daily Editorial Bot WP Cron Hook (P2-2)
+ * Test Harness for Daily Editorial Bot Dispatch & Scheduling Architecture (P2-2)
  *
  * Verifies:
- * 1. functions.php defines thehinduclub_schedule_editorial_scanner
- * 2. Schedule hook is bound to 'wp' action
- * 3. Event thehinduclub_editorial_scanner_daily is scheduled with daily recurrence
- * 4. IST 7:00 AM calculation (01:30 UTC) is correctly computed
- * 5. functions.php defines thehinduclub_run_editorial_scanner execution handler
- * 6. Handler checks file_exists for scripts/editorial_scanner.py
- * 7. Handler audits disabled_functions before attempting exec()
- * 8. Handler logs warning when exec() is disabled
+ * 1. functions.php does NOT contain WP-cron exec (removed for shared hosting reliability)
+ * 2. .github/workflows/daily_editorial_scanner.yml exists
+ * 3. Workflow defines schedule cron: '30 1 * * *' (7:00 AM IST / 01:30 UTC)
+ * 4. Workflow injects required repo secrets (CLAUDE_API_KEY / ANTHROPIC_API_KEY, WP_USERNAME, WP_APP_PASSWORD)
+ * 5. Workflow executes scripts/editorial_scanner.py
+ * 6. scripts/editorial_scanner.py file exists
  */
 
 $root_dir = dirname(__DIR__, 2);
 $functions_file = $root_dir . '/theme/thehinduclub/functions.php';
 $functions_content = file_get_contents($functions_file);
+
+$workflow_file = $root_dir . '/.github/workflows/daily_editorial_scanner.yml';
+$workflow_exists = file_exists($workflow_file);
+$workflow_content = $workflow_exists ? file_get_contents($workflow_file) : '';
+
+$script_file = $root_dir . '/scripts/editorial_scanner.py';
 
 $passed = 0;
 $failed = 0;
@@ -31,19 +35,22 @@ function assert_test($condition, $name) {
     }
 }
 
-echo "=== The Hindu Club Daily Editorial Bot WP Cron Tests (P2-2) ===\n\n";
+echo "=== The Hindu Club Daily Editorial Bot Architecture Tests (P2-2) ===\n\n";
 
-assert_test(strpos($functions_content, 'thehinduclub_schedule_editorial_scanner') !== false, 'functions.php defines thehinduclub_schedule_editorial_scanner');
-assert_test(strpos($functions_content, "add_action('wp', 'thehinduclub_schedule_editorial_scanner')") !== false, 'Schedule hook bound to wp action');
-assert_test(strpos($functions_content, 'thehinduclub_editorial_scanner_daily') !== false, 'Daily cron hook name registered');
-assert_test(strpos($functions_content, "wp_schedule_event(") !== false, 'Calls wp_schedule_event');
-assert_test(strpos($functions_content, "'daily'") !== false, "Scheduled with 'daily' recurrence");
-assert_test(strpos($functions_content, "'today 01:30:00'") !== false, 'Calculates 01:30 UTC (7:00 AM IST)');
-assert_test(strpos($functions_content, 'thehinduclub_run_editorial_scanner') !== false, 'Execution handler thehinduclub_run_editorial_scanner defined');
-assert_test(strpos($functions_content, "add_action('thehinduclub_editorial_scanner_daily', 'thehinduclub_run_editorial_scanner')") !== false, 'Handler bound to daily cron hook');
-assert_test(strpos($functions_content, 'scripts/editorial_scanner.py') !== false, 'Handler references scripts/editorial_scanner.py');
-assert_test(strpos($functions_content, 'disable_functions') !== false, 'Handler safely checks disable_functions');
-assert_test(strpos($functions_content, 'GitHub Actions workflow') !== false, 'Handler logs fallback recommendation if exec disabled');
+// functions.php cleanliness (no fragile WP-cron exec on shared hosting)
+assert_test(strpos($functions_content, 'thehinduclub_schedule_editorial_scanner') === false, 'functions.php does NOT contain thehinduclub_schedule_editorial_scanner');
+assert_test(strpos($functions_content, 'thehinduclub_run_editorial_scanner') === false, 'functions.php does NOT contain thehinduclub_run_editorial_scanner');
+
+// GitHub Actions Workflow scheduling & secrets
+assert_test($workflow_exists, '.github/workflows/daily_editorial_scanner.yml exists');
+assert_test(strpos($workflow_content, "'30 1 * * *'") !== false, "Workflow defines cron: '30 1 * * *' (7:00 AM IST / 01:30 UTC)");
+assert_test(strpos($workflow_content, 'CLAUDE_API_KEY') !== false, 'Workflow injects CLAUDE_API_KEY secret');
+assert_test(strpos($workflow_content, 'WP_USERNAME') !== false, 'Workflow injects WP_USERNAME secret');
+assert_test(strpos($workflow_content, 'WP_APP_PASSWORD') !== false, 'Workflow injects WP_APP_PASSWORD secret');
+assert_test(strpos($workflow_content, 'scripts/editorial_scanner.py') !== false, 'Workflow executes scripts/editorial_scanner.py');
+
+// Python scanner script existence
+assert_test(file_exists($script_file), 'scripts/editorial_scanner.py exists');
 
 echo "\nSummary: $passed passed, $failed failed.\n";
 if ($failed > 0) {
