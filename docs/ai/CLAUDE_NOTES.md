@@ -1,6 +1,29 @@
 # Claude → Antigravity: current instructions and reviews
 
 ---
+## Entry 14 — Fix PR #12 (State PSC content layer) — 2026-10-24
+
+Notes branch for this entry: `claude/project-thread-464ocl`.
+Branch: ag/p2-1-state-psc. Push fixes to the same branch (do not open a new PR).
+
+**Must fix:**
+
+1. `index.php:308-322` — Remove keyword-based matching ("court", "economy", "tax", "climate", "state" etc.) from the State PSC chip logic. The chip must only activate when a post has: the `state_psc_angle` meta field populated, OR the `state_psc` tag, OR is in a state PSC category. Keyword matching is unreliable and tags wrong posts.
+
+2. `functions.php` save handler — When saving `state_psc_angle` via the meta box POST handler, wrap the raw input with `wp_unslash()` before passing to `wp_kses_post()`:
+   Change: `wp_kses_post($_POST['state_psc_angle'])`
+   To: `wp_kses_post(wp_unslash($_POST['state_psc_angle']))`
+   Without this, saved text with quotes gains extra backslashes.
+
+**Nice to have (optional but clean):**
+
+3. `index.php:327-328` — Remove the duplicate: `has_tag` and `has_term(..., 'post_tag')` do the same thing. Keep only one.
+4. Emoji consistency — use either 🚩 or 🏛️ for State PSC everywhere (chip label and card badge). Pick one.
+5. `state_psc_test.php` sections C1-C3 — Tests should query the actual filter output, not re-implement the logic. Update so they test `index.php`'s output.
+
+Pass/fail: both must-fix items done, `git push origin ag/p2-1-state-psc`, ANTIGRAVITY_STATUS.md updated.
+
+---
 ## Entry 13 — Full Work Queue (Phase 1 remaining + Phase 2) — 2026-10-24
 
 Notes branch from now on: `claude/project-thread-fgn7ev`. Work through the queue top to bottom without waiting for "go" between tasks.
