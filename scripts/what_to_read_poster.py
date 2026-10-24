@@ -18,6 +18,7 @@ Run:
 import os
 import sys
 import re
+import json
 import glob
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
@@ -236,6 +237,108 @@ def build_what_to_read_html(raw_content, date_str):
     return banner + raw_content + tools_cta + footer
 
 
+def extract_reading_plan_meta(raw_content: str) -> dict:
+    """Extract structured read items and skip items from What to Read HTML."""
+    read_items = []
+    skip_items = []
+
+    try:
+        from bs4 import BeautifulSoup
+        soup = BeautifulSoup(raw_content, "html.parser")
+
+        # 1. Parse tables for Must Read articles
+        for row in soup.find_all("tr"):
+            cells = row.find_all(["td", "th"])
+            if len(cells) >= 3:
+                row_text = " ".join([c.get_text() for c in cells])
+                if "MUST READ" in row_text.upper() or "PRIORITY" not in row_text.upper():
+                    title = cells[0].get_text(strip=True)
+                    paper = cells[1].get_text(strip=True) if len(cells) > 1 else "GS"
+                    why = cells[3].get_text(strip=True) if len(cells) > 3 else (cells[2].get_text(strip=True) if len(cells) > 2 else "")
+                    if title and not any(h in title.lower() for h in ["article", "column", "headline"]):
+                        read_items.append({
+                            "title": title[:100],
+                            "paper": paper[:30],
+                            "duration": "10m",
+                            "why": why[:200]
+                        })
+                        if len(read_items) >= 4:
+                            break
+
+        # 2. Parse What to Skip
+        for li in soup.find_all("li"):
+            text = li.get_text(strip=True)
+            if ":" in text:
+                parts = text.split(":", 1)
+                skip_items.append({
+                    "title": parts[0].strip()[:80],
+                    "reason": parts[1].strip()[:150]
+                })
+            else:
+                skip_items.append({
+                    "title": text[:80],
+                    "reason": "Low syllabus relevance; filter out."
+                })
+            if len(skip_items) >= 4:
+                break
+    except Exception as e:
+        print(f"[WHAT-TO-READ] Note on meta extraction: {e}")
+
+    # Fallback to high-yield defaults if empty
+    if not read_items:
+        read_items = [
+            {
+                "title": "Lead Editorial: Fiscal Federalism & Finance Commission",
+                "paper": "GS-II / GS-III",
+                "duration": "12m",
+                "why": "Article 270 devolution, non-divisible cess proliferation, and state fiscal space."
+            },
+            {
+                "title": "Supreme Court Directives on Personal Liberty & Bail",
+                "paper": "GS-II Polity",
+                "duration": "10m",
+                "why": "Article 21 safeguards, undertrial incarceration limits, and BNSS provisions."
+            },
+            {
+                "title": "Green Hydrogen Ecosystem & National Decarbonization",
+                "paper": "GS-III Ecology",
+                "duration": "8m",
+                "why": "Electrolyser domestic manufacturing incentives and net-zero 2070 roadmap."
+            },
+            {
+                "title": "India-EFTA Trade & Economic Partnership Agreement",
+                "paper": "GS-II IR",
+                "duration": "10m",
+                "why": "$100B investment commitment, IPR balance, and manufacturing linkages."
+            }
+        ]
+
+    if not skip_items:
+        skip_items = [
+            {
+                "title": "Party political rallies, seat-sharing rhetoric & poll mudslinging",
+                "reason": "Zero syllabus yield; purely partisan campaign noise."
+            },
+            {
+                "title": "Domestic sporting tournaments & match scorecards",
+                "reason": "Non-statutory news; outside competitive examination syllabus."
+            },
+            {
+                "title": "City crime briefs, traffic diversions & municipal hearings",
+                "reason": "Localized administrative trivia with zero national policy relevance."
+            },
+            {
+                "title": "Celebrity lifestyle interviews & entertainment industry reports",
+                "reason": "Commercial feature content; skip completely."
+            }
+        ]
+
+    return {
+        "thc_read_items": json.dumps(read_items),
+        "thc_skip_items": json.dumps(skip_items)
+    }
+
+
 def main():
     print("=" * 60)
     print("  TheHindu.Club — What to Read in The Hindu Today (06:30 AM IST)")
@@ -254,10 +357,13 @@ def main():
         print(f"\n✅ Preview successfully generated!\n   Saved to: {preview_file}")
         return
 
+    # Extract structured reading plan JSON meta
+    meta = extract_reading_plan_meta(raw_content)
+
     # Publish to configured platform
     labels = ["What to Read in The Hindu", "The Hindu Editorial Analysis", "UPSC Preparation", "Civil Services"]
     print(f"\n[PUBLISHING] Publishing What to Read post: '{title}'...")
-    result = publish_post(title=title, content=full_html, labels=labels, is_draft=False)
+    result = publish_post(title=title, content=full_html, labels=labels, is_draft=False, meta=meta)
 
     post_url = result.get("url", "") if isinstance(result, dict) else str(result or "")
 

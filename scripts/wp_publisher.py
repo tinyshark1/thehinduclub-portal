@@ -158,6 +158,7 @@ def publish_post(
     tags: Optional[List[str]] = None,
     is_draft: bool = False,
     featured_media_id: Optional[int] = None,
+    meta: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Publish a post to WordPress using the REST API."""
     base_url = _clean_base_url()
@@ -192,6 +193,8 @@ def publish_post(
         payload["tags"] = tag_ids
     if featured_media_id:
         payload["featured_media"] = featured_media_id
+    if meta:
+        payload["meta"] = meta
 
     action_label = "Drafting" if is_draft else "Publishing"
     print(f"[WP] {action_label} post: '{title}'...")

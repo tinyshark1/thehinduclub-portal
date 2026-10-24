@@ -28,6 +28,25 @@ function thehinduclub_theme_setup() {
 add_action('after_setup_theme', 'thehinduclub_theme_setup');
 
 /**
+ * UX-1b: Register structured post meta for What to Read flagship posts
+ */
+function thehinduclub_register_what_to_read_meta() {
+    register_post_meta('post', 'thc_read_items', array(
+        'show_in_rest'  => true,
+        'single'        => true,
+        'type'          => 'string',
+        'auth_callback' => function() { return current_user_can('edit_posts'); }
+    ));
+    register_post_meta('post', 'thc_skip_items', array(
+        'show_in_rest'  => true,
+        'single'        => true,
+        'type'          => 'string',
+        'auth_callback' => function() { return current_user_can('edit_posts'); }
+    ));
+}
+add_action('init', 'thehinduclub_register_what_to_read_meta');
+
+/**
  * Disable WordPress native emoji transformation
  * Prevents s.w.org external scripts and prevents Unicode 📅 from being turned into 
  * the static 'JUL 17' image sticker across prints, PDFs, and modern mobile browsers.
