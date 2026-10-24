@@ -5,5 +5,12 @@
     "status": "FAIL",
     "attempt": 2,
     "error": "OpenRouter Claude API returned HTTP 404: {\"error\":{\"message\":\"anthropic/claude-3.5-haiku is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":404},\"user_id\""
+  },
+  {
+    "timestamp": "2026-10-25T02:25:31.475585+05:30",
+    "bot": "editorial_scanner",
+    "status": "FAIL",
+    "attempt": 2,
+    "error": "OpenRouter Claude API returned HTTP 404: {\"error\":{\"message\":\"0 endpoints out of 9 requested are available matching your guardrail restrictions and data policy. We removed them for the following reasons (an endpoint may have matched multiple"
   }
 ]
