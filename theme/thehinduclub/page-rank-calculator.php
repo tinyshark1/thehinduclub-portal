@@ -22,12 +22,18 @@ get_header(); ?>
       <span>🔝 Free Digital Platform: 100% Client-Side Score, Shift Normalizer & Rank Predictor</span>
     </div>
     <h1 class="text-3xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-      TheHindu Ranks — Score, Shift Normalizer & Rank Predictor
+      SSC Normalization & Rank Predictor (Official Formula)
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
       Accurately calculate your <strong>raw score, negative penalty, shift-normalized marks</strong> using the official SSC mathematical percentile formula, and estimate your <strong>All India Rank (AIR)</strong> and <strong>Category Rank</strong> (UR, EWS, OBC, SC, ST) with cutoff qualification probability. 100% free, zero ads, no login required.
     </p>
   </section>
+
+  <!-- AdSense Ad Slot (Above Tool) -->
+  <div class="adsense-slot-above my-4 flex justify-center text-center">
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
+  </div>
 
   <!-- 1. EXAM PRESET SELECTOR -->
   <div class="bg-white dark:bg-night-900 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-night-border shadow-sm space-y-4">
@@ -452,6 +458,28 @@ get_header(); ?>
       </div>
     </div>
   </section>
+
+  <!-- AdSense Ad Slot (After Tool) -->
+  <div class="adsense-slot-after my-6 flex justify-center text-center">
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
+  </div>
+
+  <!-- Editorial Cross-Link & Preparation Advisory -->
+  <div class="editorial-cross-link mt-6 p-4 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+    <div>
+      <span class="font-bold text-ashoka-900 dark:text-white block font-serif text-sm">📖 Check Today's Editorial Reading Plan</span>
+      <span class="text-slate-500 dark:text-slate-400">Save 90 minutes every morning with syllabus-mapped broadsheet analysis.</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="shrink-0 bg-officer-green hover:bg-officer-emerald text-white font-bold px-3.5 py-2 rounded-lg transition font-mono">
+        Read Editorials &rarr;
+      </a>
+      <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="shrink-0 bg-slate-200 dark:bg-night-800 hover:bg-slate-300 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 font-bold px-3.5 py-2 rounded-lg transition font-mono">
+        All Tools &rarr;
+      </a>
+    </div>
+  </div>
 
 </main>
 

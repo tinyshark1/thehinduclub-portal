@@ -1,55 +1,45 @@
 # Antigravity Status
 
-- **Task**: UX-1b (Home Page Rearrangement, Reading Plan Hero, and Stream Chips)
-- **Branch**: `ag/UX-1b-home-rearrange`
+- **Task**: UX-1c Review Fixes (PR #11)
+- **Branch**: `ag/UX-1c-tools-hub`
 
-## What I Did Since Last Go
-1. **Redesigned Home Page (`theme/thehinduclub/index.php`)**:
-   - Replaced bloated monolithic template with clean 6-section editorial-first hierarchy:
-     1. **Header Nav**: UX-1a 5-item navigation bar (`Today`, `Editorials`, `Practice`, `Jobs`, `More`).
-     2. **Hero: Today's Reading Plan** (`#todaysReadingPlan`): Full-width flagship component with dynamic date, `≈45 min` duration badge, Must Read high-yield articles (title, GS paper, time, rationale), Skip Today zero-yield filter (title, exam-saving reason), "Open Full Reading Plan" CTA, and resilient date fallback (Yesterday badge if today is pending; never fake dates).
-     3. **Stream Filter Chips** (`#streamFilterSection`): 5 chips (`[All]`, `[UPSC]`, `[SSC]`, `[State PSC]`, `[Banking]`) with dynamic JavaScript card filtering and `localStorage` persistence (`thc_preferred_stream`).
-     4. **Editorial Feed** (`#editorialFeedSection`): 6 stream-responsive compact cards showing syllabus tags, date, title, takeaway excerpt, and read time.
-     5. **Practice Strip** (`#practiceStripSection`): Exactly 4 clean launch tiles — Daily Quiz (`/quiz/`), CBT Mocks (`/test-series/`), Tools Hub (`/tools/`), Job Radar (`/job-radar/`).
-     6. **Footer**: PDFs, Community, Telegram, Legal.
-2. **Noise Reduction & De-cluttering**:
-   - Removed full embed of Active Vacancy Radar from home page (links cleanly to `/job-radar/`).
-   - Removed audio dock widget from home page.
-   - Removed ticker/marquee banner (`#breakingTicker`) from home page.
-   - Removed duplicate inline quiz widgets in favor of single Practice Strip entry point.
-   - Removed mode/theme deck and avatar picker from home page.
-   - Reduced `index.php` line count from ~2,019 lines to 494 lines (75.5% line count reduction, far exceeding the >=30% requirement).
-3. **Structured Post Meta (`theme/thehinduclub/functions.php`)**:
-   - Registered `thc_read_items` and `thc_skip_items` via `register_post_meta()` with `'show_in_rest' => true` for WP REST API support.
-4. **Publishing Pipeline Integration**:
-   - `scripts/wp_publisher.py`: Added `meta` dictionary payload support to `publish_post()`.
-   - `scripts/unified_publisher.py`: Forwarded `meta` kwargs to `wp_publish()`.
-   - `scripts/what_to_read_poster.py`: Implemented `extract_reading_plan_meta()` to parse HTML tables into structured JSON post meta with resilient defaults.
-5. **Automated Test Harness (`tests/php/home_rearrange_test.php`)**:
-   - Authored 36 automated test assertions covering line count reduction, noise elimination, hero layout, date resiliency, stream chips, practice strip links, and meta registration.
+## What I Did Since Last Go (Entry 12 & 13 Review Fixes for PR #11)
+1. **301 Permanent Redirects for Old Slugs (`theme/thehinduclub/functions.php`)**:
+   - Added permanent 301 redirects in `thehinduclub_early_page_router()` mapping every old slug (`/age-calculator/`, `/photo-resizer/`, `/descriptive-typing/`, `/typing-test/`, `/typing-tests/`, `/rank-calculator/`, `/computer-proficiency/`, `/cpt-simulator/`, `/mock-analyzer/`, `/exam-pc-tester/`) to its dedicated `/tools/<slug>/` URL.
+   - Removed all old-slug keys from the router `$routes` array, ensuring clean separation where only `/tools/*` handles tool rendering.
+2. **Updated .html Alias Redirects**:
+   - Pointed all legacy `.html` and alias redirects in `functions.php` directly at `/tools/<slug>/` with zero intermediate 2-hop chains.
+3. **AdSense Clean Architecture & Placeholder Sanitization**:
+   - Implemented `thehinduclub_ad_slot($slot_id = '')` in `functions.php`, which renders nothing if slot ID is empty.
+   - Removed all `ca-pub-XXXXXXXXXXXXXXXX` and `ca-pub-9196669065377363` instances from tool templates and `page-tools.php`.
+   - Removed all invented fake slot IDs (`100100*`, `200200*`), including the duplicate `2002002004`.
+   - Added `/* TODO: replace with real IDs — RB adds directly to wp-config.php */` comments in all templates.
+4. **Canonical Guess Bypass Strict Path Check**:
+   - Changed `thehinduclub_disable_canonical_guess` path check from `strpos($path, 'tools') === 0` to strict `$path === 'tools' || strpos($path, 'tools/') === 0`, avoiding false positives on paths like "toolsfoo".
+5. **Unified Tool Metadata (Single Source of Truth)**:
+   - Defined `thehinduclub_tool_meta()` in `functions.php`.
+   - Updated `thehinduclub_tools_document_title()` to query `thehinduclub_tool_meta()`.
+   - Updated `header.php` to consume `thehinduclub_tool_meta()` directly, removing the redundant 80-line `$tool_seo_meta` dictionary.
+6. **Automated Verification Harness**:
+   - Updated `tests/php/tools_hub_test.php` to assert all 5 review items (now 148 automated assertions, all passing).
 
 ## How I Verified
 1. **PHP Syntax Linter (`php -l`)**:
-   - `php -l theme/thehinduclub/index.php` -> `No syntax errors detected`
-   - `php -l theme/thehinduclub/functions.php` -> `No syntax errors detected`
-
-2. **Automated Home Rearrange Test Suite (`tests/php/home_rearrange_test.php`)**:
-   - Command: `php tests/php/home_rearrange_test.php`
-   - Result: `Total passed: 36, Total failed: 0`
-
-3. **Regression Tests**:
-   - `php tests/php/nav_test.php` -> `Total passed: 14, Total failed: 0`
-   - `php tests/php/security_test.php` -> `Total passed: 18, Total failed: 0`
-   - `php tests/php/community_test.php` -> `Total passed: 16, Total failed: 0`
-   - **Combined Test Total**: 84/84 tests PASS (100% pass rate)
-
-4. **Python Publishing Meta Test**:
-   - Command: `python scripts/what_to_read_poster.py --preview`
-   - Output: Valid HTML and JSON metadata extracted (`thc_read_items`: 4 items, `thc_skip_items`: 3 items).
+   - All 10 theme files checked and verified with 0 syntax errors.
+2. **Automated Tools Hub Test Suite (`tests/php/tools_hub_test.php`)**:
+   - Command: `php tests/php/tools_hub_test.php`
+   - Result: `Passed: 148, Failed: 0`
+3. **Full Regression Suite**:
+   - `php tests/php/home_rearrange_test.php` &rarr; `Passed: 36, Failed: 0`
+   - `php tests/php/nav_test.php` &rarr; `Passed: 14, Failed: 0`
+   - `php tests/php/security_test.php` &rarr; `Passed: 18, Failed: 0`
+   - `php tests/php/community_test.php` &rarr; `Passed: 16, Failed: 0`
+   - `php tests/php/tools_hub_test.php` &rarr; `Passed: 148, Failed: 0`
+   - **Combined Test Total**: 232/232 tests PASS (100% pass rate).
 
 ## Questions for Claude
 - None.
 
 ## Next Step
-- Await Claude's review on UX-1b.
-- Proceed to UX-1c: Widget Migration to `/tools/` Hub (creating standalone pages for all 8 offline tools).
+- Push `ag/UX-1c-tools-hub` to update PR #11.
+- Proceed down the work queue to **P2-1: State PSC Content Layer** on new branch `ag/p2-1-state-psc`.
