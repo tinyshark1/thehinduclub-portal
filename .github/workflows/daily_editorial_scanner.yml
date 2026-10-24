@@ -43,7 +43,7 @@ jobs:
           CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY || secrets.ANTHROPIC_API_KEY }}
           WP_USERNAME: ${{ secrets.WP_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
-          WP_URL: ${{ vars.WP_URL != '' && vars.WP_URL || secrets.WP_URL != '' && secrets.WP_URL || 'https://mediumturquoise-dog-510606.hostingersite.com' }}
+          WP_URL: ${{ vars.WP_URL != '' && vars.WP_URL || secrets.WP_URL }}
         run: |
           if [ "${{ inputs.preview }}" = "true" ]; then
             python scripts/editorial_scanner.py --preview

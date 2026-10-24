@@ -59,7 +59,7 @@ jobs:
     timeout-minutes: 10
     env:
       PUBLISH_PLATFORM: ${{ vars.PUBLISH_PLATFORM != '' && vars.PUBLISH_PLATFORM || secrets.PUBLISH_PLATFORM != '' && secrets.PUBLISH_PLATFORM || 'wordpress' }}
-      WP_URL: ${{ vars.WP_URL != '' && vars.WP_URL || secrets.WP_URL != '' && secrets.WP_URL || 'https://mediumturquoise-dog-510606.hostingersite.com' }}
+      WP_URL: ${{ vars.WP_URL != '' && vars.WP_URL || secrets.WP_URL }}
       WP_USERNAME: ${{ secrets.WP_USERNAME }}
       WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
       AI_PROVIDER: ${{ vars.AI_PROVIDER != '' && vars.AI_PROVIDER || 'auto' }}

@@ -178,9 +178,20 @@ class TestEditorialScanner(unittest.TestCase):
         self.assertNotIn("<Directives>", html_out)
         self.assertNotIn("<Scandal>", html_out)
 
+    def test_missing_wp_url_raises_error(self):
+        """Verify missing WP_URL raises RuntimeError."""
+        with patch.dict(os.environ, {"WP_URL": "", "WP_USERNAME": "admin", "WP_APP_PASSWORD": "password"}, clear=False):
+            with patch("editorial_scanner.fetch_public_editorial_headlines") as mock_scrape:
+                mock_scrape.return_value = [{"title": "Headline 1", "url": "http://1"}, {"title": "Headline 2", "url": "http://2"}, {"title": "Headline 3", "url": "http://3"}]
+                with patch("editorial_scanner.analyze_headlines_with_claude") as mock_ai:
+                    mock_ai.return_value = [{"headline": "Headline 1", "gs_tag": "GS2", "exam_relevance": "UPSC", "duration": "10m", "why_read": "Why", "recommendation": "MUST_READ", "state_psc_angle": ""}]
+                    with self.assertRaises(RuntimeError) as ctx:
+                        execute_scan_and_publish(is_preview=False)
+                    self.assertIn("WordPress URL missing", str(ctx.exception))
+
     def test_missing_wp_credentials_raises_error(self):
         """Verify missing WP login credentials raises RuntimeError."""
-        with patch.dict(os.environ, {"WP_USERNAME": "", "WP_APP_PASSWORD": ""}):
+        with patch.dict(os.environ, {"WP_URL": "https://thehindu.club", "WP_USERNAME": "", "WP_APP_PASSWORD": ""}):
             with patch("editorial_scanner.fetch_public_editorial_headlines") as mock_scrape:
                 mock_scrape.return_value = [{"title": "Headline 1", "url": "http://1"}, {"title": "Headline 2", "url": "http://2"}, {"title": "Headline 3", "url": "http://3"}]
                 with patch("editorial_scanner.analyze_headlines_with_claude") as mock_ai:

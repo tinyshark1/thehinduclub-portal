@@ -419,7 +419,12 @@ def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
     # 5. Post to WordPress as Draft Post via REST API
     wp_username = os.environ.get("WP_USERNAME", "")
     wp_password = os.environ.get("WP_APP_PASSWORD", "")
-    wp_url = os.environ.get("WP_URL") or "https://mediumturquoise-dog-510606.hostingersite.com"
+    wp_url = (os.environ.get("WP_URL") or "").rstrip("/")
+
+    if not wp_url:
+        msg = "WordPress URL missing: WP_URL must be configured in environment."
+        print(f"[WP] Error: {msg}")
+        raise RuntimeError(msg)
 
     if not wp_username or not wp_password:
         msg = "WordPress authentication credentials missing: WP_USERNAME and WP_APP_PASSWORD must be configured in environment."
