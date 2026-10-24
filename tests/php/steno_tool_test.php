@@ -78,6 +78,15 @@ function update_user_meta($user_id, $key, $value) {
     return true;
 }
 
+function update_post_meta($post_id, $key, $value) {
+    $GLOBALS['wp_post_meta'][$post_id][$key] = $value;
+    return true;
+}
+
+function get_post_meta($post_id, $key, $single = true) {
+    return $GLOBALS['wp_post_meta'][$post_id][$key] ?? '';
+}
+
 function get_option($option, $default = false) {
     return $GLOBALS['wp_options'][$option] ?? $default;
 }
@@ -129,6 +138,15 @@ class WP_REST_Request {
             $this->headers[strtolower(str_replace('-', '_', $k))] = $v;
             $this->headers[strtolower($k)] = $v;
         }
+    }
+
+    public function set_header($name, $val) {
+        $this->headers[strtolower(str_replace('-', '_', $name))] = $val;
+        $this->headers[strtolower($name)] = $val;
+    }
+
+    public function set_json_params($params) {
+        $this->json_params = $params;
     }
 
     public function get_param($key) {
@@ -432,7 +450,77 @@ $sanitized_hindi = thehinduclub_sanitize_steno_passages($hindi_test_passage, fal
 assert_true(mb_strlen(str_replace('... [Pro Subscription Required to Unlock Full Dictation]', '', $sanitized_hindi[0]['content']), 'UTF-8') === 120, "mb_substr cuts exactly 120 multi-byte UTF-8 characters for Hindi passage");
 assert_true(strpos($sanitized_hindi[0]['content'], 'समानता और दक्षता') === false, "Full Hindi content beyond 120 characters is properly withheld");
 
-// 8. Router and Functions.php inspection
+// 8. P3-2: 30-Day Expiry Engine & Days Left Calculations
+$test_user_id = 99;
+$GLOBALS['current_user_id'] = $test_user_id;
+
+// Case K: User with future expiry (15 days ahead) is subscriber
+$GLOBALS['wp_user_meta'][$test_user_id]['steno_subscription_expiry'] = time() + (15 * 86400);
+assert_true(thehinduclub_user_is_steno_subscriber($test_user_id) === true, "User with future expiry is recognized as subscriber");
+assert_true(thehinduclub_steno_get_subscription_days_left($test_user_id) === 15, "Days left accurately computes 15 days");
+
+// Case L: User with expired subscription (past timestamp) is NOT subscriber
+$GLOBALS['wp_user_meta'][$test_user_id]['steno_subscription_expiry'] = time() - 3600;
+assert_true(thehinduclub_user_is_steno_subscriber($test_user_id) === false, "User with expired timestamp is NOT recognized as subscriber");
+assert_true(thehinduclub_steno_get_subscription_days_left($test_user_id) === 0, "Days left for expired user returns 0");
+
+// Case M: Payment verification sets 30-day expiry date in user meta
+$GLOBALS['current_user_id'] = $test_user_id;
+$pay_id_new = 'pay_steno_30day_' . time();
+$order_id_new = 'order_steno_30day_' . time();
+$secret_m = thehinduclub_get_razorpay_secret();
+$sig_new = hash_hmac('sha256', $order_id_new . '|' . $pay_id_new, $secret_m);
+$valid_nonce_30d = wp_create_nonce('wp_rest');
+$req_30d = new WP_REST_Request('POST', array(
+    'razorpay_payment_id' => $pay_id_new,
+    'razorpay_order_id'   => $order_id_new,
+    'razorpay_signature'  => $sig_new,
+), array('X-WP-Nonce' => $valid_nonce_30d));
+$resp_30d = thehinduclub_api_verify_razorpay_payment($req_30d);
+assert_true($resp_30d->get_status() === 200, "Payment verification succeeds with HTTP 200");
+$data_30d = $resp_30d->get_data();
+assert_true($data_30d['days_left'] === 30, "Response returns exactly 30 days left for fresh payment");
+$saved_expiry = $GLOBALS['wp_user_meta'][$test_user_id]['steno_subscription_expiry'];
+assert_true($saved_expiry >= time() + (29 * 86400), "User meta steno_subscription_expiry is set to 30 days from now");
+
+// 9. P3-2: 13 Seed Passages (3 Free, 10 Paid - Hindi & English)
+$all_seeds = thehinduclub_get_all_steno_passages();
+assert_true(count($all_seeds) === 13, "Default seed contains exactly 13 passages");
+$free_count = 0;
+$paid_count = 0;
+$hindi_count = 0;
+$english_count = 0;
+foreach ($all_seeds as $s) {
+    if (!empty($s['is_free'])) { $free_count++; } else { $paid_count++; }
+    if (($s['language'] ?? '') === 'hindi') { $hindi_count++; } else { $english_count++; }
+}
+assert_true($free_count === 3, "Exactly 3 passages in free tier");
+assert_true($paid_count === 10, "Exactly 10 passages in paid tier");
+assert_true($hindi_count >= 4, "Includes multiple authentic Hindi (Devanagari) passages");
+assert_true($english_count >= 5, "Includes multiple authentic English passages");
+
+// 10. P3-2: CSV Importer for steno_passage
+assert_true(function_exists('thehinduclub_import_steno_passages_csv'), "thehinduclub_import_steno_passages_csv is defined");
+$sample_csv = "title,text,language,difficulty,exam\n" .
+              "\"Test Judicial Passage\",\"Mr. Speaker, this is a test passage for CSV import validation.\",english,easy,\"High Court\"\n" .
+              "\"परीक्षण हिंदी डिक्टेशन\",\"माननीय अध्यक्ष महोदय, यह एक परीक्षण हिंदी डिक्टेशन है।\",hindi,medium,\"SSC Steno\"";
+$import_res = thehinduclub_import_steno_passages_csv($sample_csv);
+assert_true($import_res['success'] === true, "CSV importer parses valid CSV text successfully");
+assert_true($import_res['imported'] === 2, "CSV importer created exactly 2 test passages");
+
+// Verify Seed CSV file exists and imports cleanly
+$seed_file_path = __DIR__ . '/../../theme/thehinduclub/data/steno_passages_seed.csv';
+assert_true(file_exists($seed_file_path), "steno_passages_seed.csv exists on filesystem");
+$file_import_res = thehinduclub_import_steno_passages_csv($seed_file_path);
+assert_true($file_import_res['success'] === true, "steno_passages_seed.csv imports successfully");
+assert_true($file_import_res['total'] >= 13, "steno_passages_seed.csv contains at least 13 valid rows");
+
+// Verify invalid CSV missing headers is rejected
+$bad_csv = "heading,body\n\"Bad Passage\",\"Bad text\"";
+$bad_res = thehinduclub_import_steno_passages_csv($bad_csv);
+assert_true($bad_res['success'] === false, "CSV missing required headers is rejected with error");
+
+// 11. Router and Functions.php inspection
 $functions_content = file_get_contents(__DIR__ . '/../../theme/thehinduclub/functions.php');
 assert_true(strpos($functions_content, 'inc/steno-tool.php') !== false, "functions.php requires inc/steno-tool.php");
 assert_true(preg_match("/'tools\/dictation-practice'\s*=>\s*'page-dictation\.php'/", $functions_content) === 1, "functions.php maps tools/dictation-practice to page-dictation.php");
@@ -440,3 +528,4 @@ assert_true(preg_match("/'dictation-practice'\s*=>\s*'page-dictation\.php'/", $f
 assert_true(strpos($functions_content, "\$path === 'tools/dictation-practice'") !== false, "functions.php canonical guess shield protects tools/dictation-practice");
 
 echo "\nAll $assertions assertions PASSED successfully!\n";
+

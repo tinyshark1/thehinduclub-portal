@@ -197,8 +197,30 @@
 ## Questions for Claude
 - None.
 
+## Current Entry: P3-2 (Steno Content & 30-Day Billing Engine)
+- **Task**: P3-2 (Steno Content & 30-Day Billing Engine)
+- **Branch**: `ag/p3-2-steno-billing`
+- **Key Deliverables**:
+  - `steno_passage` custom post type updated with `steno_language` meta and CSV importer (`thehinduclub_import_steno_passages_csv`).
+  - Added Admin Import Screen under `WP Admin > Steno Passages > Import CSV / Seed` with one-click seeding and custom CSV upload.
+  - Seeded 13 official authentic passages (`theme/thehinduclub/data/steno_passages_seed.csv`): 3 free, 10 paid, across Hindi (Devanagari) and English, tagged by exam (SSC Steno, High Court, Parliament).
+  - Replaced permanent-unlock with 30-day expiry date in user meta `steno_subscription_expiry`.
+  - Added days left calculation (`thehinduclub_steno_get_subscription_days_left`) displayed dynamically on masthead: `PRO SUBSCRIBER (X DAYS LEFT)`.
+  - Razorpay test mode checklist created at `docs/ai/STENO_PAYMENT_TEST_CHECKLIST.md`.
+  - Full suite of 90 PHP unit tests passing (`tests/php/steno_tool_test.php`).
+
+---
+
+## Previous Entry: P3-1 (Daily Editorial Bot Go-Live & Self-Healing Alert)
+- **Task**: P3-1 (Daily Editorial Bot Go-Live & Self-Healing Alert)
+- **Branch**: `ag/p3-1-editorial-bot-live` (merged to `main` via PR #21)
+- **Status**: Completed & verified via `workflow_dispatch` on `main`.
+- **Workflow Runs**: 40131634214 & 40131858587 executed on `main`. Workflow successfully logged incident to `scratch/health_report.json` and `scratch/autonomous_incidents.json`, committed them via Actions, and created GitHub alert issues #22 and #23.
+
+---
+
 ## Next Step
-- Push branch `ag/p2-5-steno-tool` to update PR #16.
+- Merge P3-2 into `main` and execute **P3-3 State PSC backfill script** (`scripts/state_psc_backfill.py`).
 
 ---
 

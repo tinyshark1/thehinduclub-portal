@@ -75,6 +75,15 @@ function thehinduclub_register_steno_cpt() {
         'auth_callback'     => function() { return current_user_can('edit_posts'); },
     ));
 
+    register_post_meta('steno_passage', 'steno_language', array(
+        'show_in_rest'      => false,
+        'single'            => true,
+        'type'              => 'string',
+        'description'       => 'Passage Language: english or hindi',
+        'sanitize_callback' => 'sanitize_text_field',
+        'auth_callback'     => function() { return current_user_can('edit_posts'); },
+    ));
+
     register_post_meta('steno_passage', 'word_count', array(
         'show_in_rest'      => false,
         'single'            => true,
@@ -116,7 +125,7 @@ function thehinduclub_get_razorpay_secret() {
 
 /**
  * Check if the user has an active Stenographer Pro subscription
- * Strictly checks the WordPress user meta (no email fallback).
+ * Checks 30-day subscription expiry timestamp in user meta 'steno_subscription_expiry'.
  */
 function thehinduclub_user_is_steno_subscriber($user_id = 0) {
     if (!$user_id && is_user_logged_in()) {
@@ -124,13 +133,48 @@ function thehinduclub_user_is_steno_subscriber($user_id = 0) {
     }
 
     if ($user_id) {
+        $expiry = (int) get_user_meta($user_id, 'steno_subscription_expiry', true);
+        if ($expiry > time()) {
+            return true;
+        }
+
+        // Backward compatibility for legacy permanent flag if expiry not set yet
         $is_sub = get_user_meta($user_id, 'steno_subscriber', true);
-        if ($is_sub === 'true' || $is_sub === true || $is_sub === '1' || $is_sub === 1) {
+        if (empty($expiry) && ($is_sub === 'true' || $is_sub === true || $is_sub === '1' || $is_sub === 1)) {
             return true;
         }
     }
 
     return false;
+}
+
+/**
+ * Get remaining days on user's Stenographer Pro subscription
+ *
+ * @param int $user_id
+ * @return int Days remaining (0 if expired or not subscribed)
+ */
+function thehinduclub_steno_get_subscription_days_left($user_id = 0) {
+    if (!$user_id && is_user_logged_in()) {
+        $user_id = get_current_user_id();
+    }
+
+    if (!$user_id) {
+        return 0;
+    }
+
+    $expiry = (int) get_user_meta($user_id, 'steno_subscription_expiry', true);
+    if ($expiry > time()) {
+        return (int) ceil(($expiry - time()) / 86400);
+    }
+
+    // Fallback for legacy subscribers without expiry set
+    $is_sub = get_user_meta($user_id, 'steno_subscriber', true);
+    if ($is_sub === 'true' || $is_sub === true || $is_sub === '1' || $is_sub === 1) {
+        return 30;
+    }
+
+    return 0;
 }
 
 /**
@@ -210,30 +254,37 @@ function thehinduclub_get_all_steno_passages() {
             $idx++;
             $pid = get_the_ID();
             $content = get_the_content();
+            $lang = get_post_meta($pid, 'steno_language', true) ?: 'english';
             $diff = get_post_meta($pid, 'difficulty', true) ?: 'medium';
             $exam = get_post_meta($pid, 'exam_type', true) ?: 'SSC Steno';
-            $wcount = get_post_meta($pid, 'word_count', true) ?: str_word_count(strip_tags($content));
+            $wcount = get_post_meta($pid, 'word_count', true);
+            if (!$wcount) {
+                $wcount = ($lang === 'hindi') ? count(preg_split('/\s+/u', trim(wp_strip_all_tags($content)))) : str_word_count(strip_tags($content));
+            }
 
             $passages[] = array(
                 'id'         => $pid,
                 'title'      => get_the_title(),
                 'content'    => wp_strip_all_tags($content),
+                'language'   => strtolower($lang),
                 'difficulty' => strtolower($diff),
                 'exam_type'  => $exam,
-                'word_count' => $wcount,
+                'word_count' => (int)$wcount,
                 'is_free'    => ($idx <= 3), // Free tier: first 3 passages visible to all
             );
         }
         wp_reset_postdata();
     }
 
-    // Default Seed Passages if none published yet in database
+    // Default Seed Passages if none published yet in database (3 Free, 10 Paid - Hindi & English)
     if (empty($passages)) {
         $passages = array(
+            // --- 3 FREE PASSAGES ---
             array(
                 'id'         => 1001,
                 'title'      => 'Parliamentary Procedure and Legislative Scrutiny in India',
                 'content'    => "Madam Speaker, parliamentary democracy in our country is founded on the foundational bedrock of deliberative discussion, scrutiny of the executive branch, and consensual lawmaking. The committees of Parliament serve as the veritable workshops where bills are examined dispassionately, away from partisan television cameras and rhetoric. In recent decades, statutory standing committees have contributed immensely toward harmonizing divergent stakeholder interests, improving regulatory drafting, and preserving the sovereign dignity of the Constitution. Every representative elected to this august House carries a solemn constitutional obligation to uphold accountability, debate legislation with analytical rigor, and serve the common welfare of every citizen across the Union.",
+                'language'   => 'english',
                 'difficulty' => 'easy',
                 'exam_type'  => 'SSC Steno',
                 'word_count' => 105,
@@ -241,38 +292,123 @@ function thehinduclub_get_all_steno_passages() {
             ),
             array(
                 'id'         => 1002,
+                'title'      => 'भारतीय संविधान एवं लोकतांत्रिक संस्थाओं की शुचिता',
+                'content'    => "माननीय अध्यक्ष महोदय, हमारी लोकतांत्रिक व्यवस्था का आधार स्तंभ भारतीय संविधान की प्रस्तावना में निहित संप्रभुता, समाजवाद, पंथनिरपेक्षता और बंधुत्व के शाश्वत आदर्श हैं। संसद केवल कानूनों के निर्माण का स्थान नहीं है, अपितु यह देश के करोड़ों नागरिकों की आशाओं और आकांक्षाओं का जीवंत प्रतीक है। जब विधायी संस्थाएं जनहित के मुद्दों पर गंभीरतापूर्वक विचार-विमर्श करती हैं, तो राष्ट्र का प्रत्येक वर्ग सशक्त अनुभव करता है। हमें यह सुनिश्चित करना होगा कि कार्यपालिका की जवाबदेही निरंतर बनी रहे और वित्तीय संसाधनों का आवंटन समाज के अंतिम पायदान पर खड़े व्यक्ति तक पहुंचे।",
+                'language'   => 'hindi',
+                'difficulty' => 'medium',
+                'exam_type'  => 'SSC Steno',
+                'word_count' => 84,
+                'is_free'    => true,
+            ),
+            array(
+                'id'         => 1003,
                 'title'      => 'Cooperative Federalism and Fiscal Devolution Mechanisms',
                 'content'    => "The Finance Commission constituted under Article 280 of our sovereign Constitution plays an indispensable role in maintaining macroeconomic stability and horizontal equity across our federation. Revenue sharing formulas must balance equity and efficiency by incentivizing demographic management, state fiscal discipline, and capital expenditure while providing unconditional grants to backward districts. In an era marked by shifting global trade patterns and the introduction of unified goods and services taxation, the institutional forum of the GST Council exemplifies cooperative governance in action. Both the Union and the States must strive collaboratively to expand the tax-to-GDP ratio, curb wasteful non-merit subsidies, and foster digital tax compliance through robust analytical architectures.",
+                'language'   => 'english',
                 'difficulty' => 'medium',
                 'exam_type'  => 'CPCT',
                 'word_count' => 110,
                 'is_free'    => true,
             ),
+            // --- 10 PAID PASSAGES (P3-2 Seed) ---
             array(
-                'id'         => 1003,
+                'id'         => 1004,
+                'title'      => 'न्यायिक प्रशासन एवं अधीनस्थ न्यायालयों में लंबित प्रकरण',
+                'content'    => "मुख्य न्यायाधीश महोदय, त्वरित एवं सुलभ न्याय प्राप्त करना संविधान के अनुच्छेद 21 के अंतर्गत जीवन के मौलिक अधिकार का एक अपरिहार्य अंग है। हमारे देश की अधीनस्थ न्यायपालिका कुल न्यायिक कार्यभार का अस्सी प्रतिशत से अधिक वहन करती है और सामान्य नागरिकों के विवादों के समाधान का प्राथमिक मंच है। न्यायालय परिसरों में आधारभूत संरचना की कमी, न्यायाधीशों के रिक्त पद और जटिल प्रक्रियात्मक नियम अनावश्यक विलंब का कारण बनते हैं। न्याय में विलंब वास्तव में न्याय से वंचित किए जाने के समान है। अतः ई-कोर्ट्स परियोजना, आभासी सुनवाई और राष्ट्रीय न्यायिक डेटा ग्रिड के माध्यम से न्याय व्यवस्था का आधुनिकीकरण अत्यंत आवश्यक है।",
+                'language'   => 'hindi',
+                'difficulty' => 'medium',
+                'exam_type'  => 'High Court Steno',
+                'word_count' => 96,
+                'is_free'    => false, // Paid Tier
+            ),
+            array(
+                'id'         => 1005,
                 'title'      => 'Technological Governance and Rural Public Service Delivery',
                 'content'    => "The democratization of broadband connectivity across gram panchayats has transformed last-mile delivery of statutory welfare entitlements. Direct benefit transfers powered by the unified public digital infrastructure have dismantled entrenched middlemen networks, plugged budgetary leakages, and empowered rural women. However, digital inclusion cannot remain confined to cash transfers; it must encompass telehealth consultations, crop insurance grievance settlement, and soil health advisory systems. Administrative district administrations must ensure that biometric verification failures do not deprive the elderly and landless laborers of their legally mandated food grains under the National Food Security Act.",
+                'language'   => 'english',
                 'difficulty' => 'easy',
                 'exam_type'  => 'UP Steno',
                 'word_count' => 97,
-                'is_free'    => true,
+                'is_free'    => false, // Paid Tier
             ),
             array(
-                'id'         => 1004,
+                'id'         => 1006,
+                'title'      => 'संसदीय समितियां एवं विधायी जवाबदेही का महत्व',
+                'content'    => "उपाध्यक्ष महोदय, संसदीय प्रवर और स्थायी समितियां संसद की सूक्ष्म प्रयोगशालाओं के समान कार्य करती हैं। जब किसी जटिल तकनीकी विधेयक को सदन में प्रस्तुत किया जाता है, तो समय के अभाव में उस पर बिंदुवार चर्चा संभव नहीं हो पाती। ऐसी स्थिति में स्थायी समितियां विषय विशेषज्ञों, नागरिक समाज के प्रतिनिधियों और विभागीय सचिवों को आमंत्रित कर कानून के प्रत्येक प्रावधान का विस्तृत विश्लेषण करती हैं। दलीय राजनीति से ऊपर उठकर सर्वसम्मति से प्रस्तुत की गई रिपोर्टें विधायी गुणवत्ता को समृद्ध बनाती हैं। लोकतांत्रिक प्रक्रिया को सुदृढ़ रखने हेतु विधेयकों को समितियों के पास भेजने की परंपरा का दृढ़तापूर्वक पालन होना चाहिए।",
+                'language'   => 'hindi',
+                'difficulty' => 'hard',
+                'exam_type'  => 'Parliamentary Reporter',
+                'word_count' => 97,
+                'is_free'    => false, // Paid Tier
+            ),
+            array(
+                'id'         => 1007,
                 'title'      => 'Judicial Administration and Subordinate Court Infrastructure',
                 'content'    => "Mr. Chief Justice, access to speedy and affordable justice is an inalienable component of the right to life enshrined under Article 21. The subordinate judiciary in our country bears more than eighty percent of the overall judicial workload and serves as the primary forum of dispute resolution for common citizens. Chronic infrastructure deficits, vacancy backlogs in district court complexes, and archaic procedural statutes create avoidable case pendency. The national rollout of virtual court hearings, digital filing repositories, and institutional alternative dispute resolution mechanisms must be expedited to ensure justice delayed does not equate to justice denied.",
+                'language'   => 'english',
                 'difficulty' => 'medium',
                 'exam_type'  => 'High Court Steno',
                 'word_count' => 99,
                 'is_free'    => false, // Paid Tier
             ),
             array(
-                'id'         => 1005,
+                'id'         => 1008,
+                'title'      => 'राजकोषीय नीति एवं मुद्रास्फीति प्रबंधन के आयाम',
+                'content'    => "रिजर्व बैंक के गवर्नर महोदय, मौद्रिक नीति समिति और राजकोषीय प्राधिकरणों के मध्य निरंतर सामंजस्य आर्थिक संवृद्धि का मूलाधार है। वैश्विक आपूर्ति श्रृंखला में अवरोधों और कच्चे तेल के मूल्यों में उतार-चढ़ाव के कारण जब मुद्रास्फीति बढ़ती है, तो इसका सबसे गंभीर प्रभाव मध्यम और निर्धन वर्ग पर पड़ता है। नीतिगत ब्याज दरों का निर्धारण करते समय विकास को गति देने और मूल्य स्थिरता बनाए रखने के दोहरे लक्ष्यों में संतुलन साधना एक संवेदनशील कार्य है। सरकार द्वारा किए जा रहे पूंजीगत व्यय और आधारभूत संरचना निवेश से दीर्घकालिक उत्पादकता में वृद्धि होगी, जिससे देश आत्मनिर्भरता की दिशा में अग्रसर होगा।",
+                'language'   => 'hindi',
+                'difficulty' => 'medium',
+                'exam_type'  => 'SSC Steno Grade C',
+                'word_count' => 94,
+                'is_free'    => false, // Paid Tier
+            ),
+            array(
+                'id'         => 1009,
                 'title'      => 'Green Hydrogen Mission and Net-Zero Industrial Transition',
                 'content'    => "The National Green Hydrogen Mission represents India's decisive commitment toward achieving carbon neutrality by the year 2070. The transition away from fossil feedstock requires localized manufacturing of electrolyser stacks, massive augmentation of solar and wind generation capacities, and the development of specialized coastal bunkering infrastructure for export to European and Asian markets. Statutory production linked incentives under the strategic interventions program will attract substantial private capital, create skilled engineering employment, and shield our developing economy against severe international crude price fluctuations.",
+                'language'   => 'english',
                 'difficulty' => 'hard',
                 'exam_type'  => 'SSC Steno Grade C',
                 'word_count' => 92,
+                'is_free'    => false, // Paid Tier
+            ),
+            array(
+                'id'         => 1010,
+                'title'      => 'डिजिटल सार्वजनिक अवसंरचना एवं समावेशी आर्थिक विकास',
+                'content'    => "आदरणीय सभापति महोदय, एकीकृत भुगतान इंटरफेस अर्थात यूपीआई ने वित्तीय लेन-देन की दुनिया में एक क्रांतिकारी परिवर्तन उत्पन्न किया है। रेहड़ी-पटरी विक्रेताओं से लेकर बड़े व्यापारिक प्रतिष्ठानों तक, डिजिटल भुगतान ने अर्थव्यवस्था में अभूतपूर्व पारदर्शिता और गतिशीलता प्रदान की है। जन-धन, आधार और मोबाइल की त्रिमूर्ति ने करोड़ों वंचित परिवारों को औपचारिक बैंकिंग प्रणाली से जोड़कर आर्थिक स्वावलंबन का मार्ग प्रशस्त किया है। अब हमारा लक्ष्य डिजिटल ऋण और सूक्ष्म बीमा योजनाओं को ग्रामीण क्षेत्रों में सुलभ कराना है, ताकि किसान और छोटे उद्यमी साहूकारों के चंगुल से मुक्त हो सकें।",
+                'language'   => 'hindi',
+                'difficulty' => 'easy',
+                'exam_type'  => 'State Steno',
+                'word_count' => 88,
+                'is_free'    => false, // Paid Tier
+            ),
+            array(
+                'id'         => 1011,
+                'title'      => 'Sovereign Space Exploration and Commercial Satellite Launch Capabilities',
+                'content'    => "The transformation of the national space sector through public-private partnerships has catapulted the domestic aerospace ecosystem into the premier league of satellite launch providers. Opening up orbital launch vehicles, satellite fabrication facilities, and deep-space telemetry ground stations to domestic space-tech startups accelerates technological indigenization and fosters high-skilled employment. From navigational constellations safeguarding territorial borders to geospatial disaster warning mechanisms empowering coastal fishermen, sovereign space applications remain tethered directly to socioeconomic empowerment and national technological sovereignty.",
+                'language'   => 'english',
+                'difficulty' => 'medium',
+                'exam_type'  => 'ISRO / SSC Steno',
+                'word_count' => 93,
+                'is_free'    => false, // Paid Tier
+            ),
+            array(
+                'id'         => 1012,
+                'title'      => 'जलवायु परिवर्तन एवं नवीकरणीय ऊर्जा संक्रमण की अनिवार्यता',
+                'content'    => "पर्यावरण मंत्री महोदय, ग्लोबल वार्मिंग और अप्रत्याशित मौसमी आपदाएं आज संपूर्ण मानव सभ्यता के समक्ष सबसे गंभीर संकट हैं। वनों का अंधाधुंध कटान, अनियंत्रित औद्योगिकीकरण और जीवाश्म ईंधनों का अत्यधिक दहन हमारी भावी पीढ़ियों के अस्तित्व को संकट में डाल रहा है। भारत ने सौर ऊर्जा और पवन ऊर्जा के विस्तार में विश्व स्तर पर अनुकरणीय नेतृत्व प्रस्तुत किया है। अंतरराष्ट्रीय सौर गठबंधन की स्थापना और कार्बन उत्सर्जन में कमी के संकल्प हमारे पर्यावरण संरक्षण के प्रति दृढ़ समर्पण को दर्शाते हैं। प्रत्येक नागरिक को पर्यावरण अनुकूल जीवनशैली अपनानी होगी।",
+                'language'   => 'hindi',
+                'difficulty' => 'hard',
+                'exam_type'  => 'UP Steno',
+                'word_count' => 86,
+                'is_free'    => false, // Paid Tier
+            ),
+            array(
+                'id'         => 1013,
+                'title'      => 'Strategic Semiconductor Manufacturing and Supply Chain Resilience',
+                'content'    => "The geopolitical contestation over advanced lithography, silicon fabrication, and wafer testing has demonstrated that technological self-reliance is inseparable from sovereign national security. Fabricating cutting-edge microchips domestically cushions telecommunications networks, defense avionics, and automotive supply chains against external trade embargoes and maritime choke-point disruptions. State-backed fiscal incentives coupled with specialized cleanroom infrastructure and world-class universities will nurture an elite cohort of VLSI design engineers, establishing the nation as a trusted node in global semiconductor value chains.",
+                'language'   => 'english',
+                'difficulty' => 'hard',
+                'exam_type'  => 'SSC Steno Grade C',
+                'word_count' => 91,
                 'is_free'    => false, // Paid Tier
             ),
         );
@@ -293,6 +429,7 @@ function thehinduclub_sanitize_steno_passages($passages, $is_subscriber = false)
             'id'         => $p['id'],
             'title'      => $p['title'],
             'content'    => $can_view ? $p['content'] : mb_substr($p['content'], 0, 120, 'UTF-8') . '... [Pro Subscription Required to Unlock Full Dictation]',
+            'language'   => $p['language'] ?? 'english',
             'difficulty' => $p['difficulty'],
             'exam_type'  => $p['exam_type'],
             'word_count' => $p['word_count'],
@@ -309,13 +446,16 @@ function thehinduclub_sanitize_steno_passages($passages, $is_subscriber = false)
  */
 function thehinduclub_api_get_steno_passages(WP_REST_Request $request) {
     // Decide paid access from the logged-in user only, not ?email=
-    $is_subscriber = is_user_logged_in() && thehinduclub_user_is_steno_subscriber(get_current_user_id());
+    $user_id       = is_user_logged_in() ? get_current_user_id() : 0;
+    $is_subscriber = thehinduclub_user_is_steno_subscriber($user_id);
+    $days_left     = thehinduclub_steno_get_subscription_days_left($user_id);
     $all_passages  = thehinduclub_get_all_steno_passages();
     $sanitized     = thehinduclub_sanitize_steno_passages($all_passages, $is_subscriber);
 
     return new WP_REST_Response(array(
         'success'       => true,
         'is_subscriber' => $is_subscriber,
+        'days_left'     => $days_left,
         'passages'      => $sanitized,
     ), 200);
 }
@@ -496,16 +636,301 @@ function thehinduclub_api_verify_razorpay_payment(WP_REST_Request $request) {
     );
     update_option('thc_used_payment_ids', $used_payments);
 
-    // Unlock ONLY the logged-in user (never a user_id or email from the request)
-    update_user_meta($user_id, 'steno_subscriber', true);
+    // Unlock ONLY the logged-in user with a 30-day subscription expiry date
+    $now = time();
+    $current_expiry = (int) get_user_meta($user_id, 'steno_subscription_expiry', true);
+    $duration = 30 * 86400; // 30 calendar days
+    $new_expiry = ($current_expiry > $now) ? ($current_expiry + $duration) : ($now + $duration);
+
+    update_user_meta($user_id, 'steno_subscription_expiry', $new_expiry);
+    update_user_meta($user_id, 'steno_subscriber', true); // Backward compatibility
     update_user_meta($user_id, 'steno_subscription_date', current_time('mysql'));
     update_user_meta($user_id, 'steno_payment_id', $payment_id);
     update_user_meta($user_id, 'steno_order_id', $order_id);
 
+    $days_left = (int) ceil(($new_expiry - $now) / 86400);
+
     return new WP_REST_Response(array(
-        'success'    => true,
-        'message'    => 'Payment verified successfully! Stenographer Pro Vault unlocked.',
-        'payment_id' => $payment_id,
-        'unlocked'   => true,
+        'success'     => true,
+        'message'     => 'Payment verified successfully! Stenographer Pro Vault unlocked for 30 days.',
+        'payment_id'  => $payment_id,
+        'unlocked'    => true,
+        'days_left'   => $days_left,
+        'expiry_date' => date('Y-m-d H:i:s', $new_expiry),
     ), 200);
 }
+
+/**
+ * CSV Importer for 'steno_passage' CPT (P3-2)
+ *
+ * Expected CSV columns (case-insensitive):
+ * title, text, language, difficulty, exam
+ *
+ * @param string $csv_input Raw CSV text string or absolute path to a CSV file.
+ * @return array Import summary with counts and any errors.
+ */
+function thehinduclub_import_steno_passages_csv($csv_input) {
+    $rows = array();
+
+    if (is_file($csv_input) && file_exists($csv_input)) {
+        $handle = fopen($csv_input, 'r');
+        if ($handle !== false) {
+            while (($data = fgetcsv($handle)) !== false) {
+                $rows[] = $data;
+            }
+            fclose($handle);
+        }
+    } else {
+        $lines = preg_split('/\r\n|\r|\n/', trim($csv_input));
+        foreach ($lines as $line) {
+            if (strlen(trim($line)) > 0) {
+                $rows[] = str_getcsv($line);
+            }
+        }
+    }
+
+    if (empty($rows)) {
+        return array('success' => false, 'error' => 'CSV input is empty or invalid.');
+    }
+
+    $header = array_shift($rows);
+    $header_map = array();
+    foreach ($header as $col_idx => $col_name) {
+        $normalized = strtolower(trim($col_name));
+        $header_map[$normalized] = $col_idx;
+    }
+
+    if (!isset($header_map['title']) || !isset($header_map['text'])) {
+        return array(
+            'success' => false,
+            'error'   => "Missing required CSV headers. Expected 'title' and 'text'. Found: " . implode(', ', $header),
+        );
+    }
+
+    $title_idx = $header_map['title'];
+    $text_idx  = $header_map['text'];
+    $lang_idx  = $header_map['language'] ?? null;
+    $diff_idx  = $header_map['difficulty'] ?? null;
+    $exam_idx  = $header_map['exam'] ?? null;
+
+    $imported = 0;
+    $updated  = 0;
+    $errors   = array();
+    $index    = 0;
+
+    foreach ($rows as $row) {
+        $index++;
+        if (empty($row) || !isset($row[$title_idx]) || trim($row[$title_idx]) === '') {
+            continue;
+        }
+
+        $title      = sanitize_text_field(trim($row[$title_idx]));
+        $text       = isset($row[$text_idx]) ? trim($row[$text_idx]) : '';
+        $language   = ($lang_idx !== null && isset($row[$lang_idx])) ? sanitize_text_field(strtolower(trim($row[$lang_idx]))) : 'english';
+        $difficulty = ($diff_idx !== null && isset($row[$diff_idx])) ? sanitize_text_field(strtolower(trim($row[$diff_idx]))) : 'medium';
+        $exam       = ($exam_idx !== null && isset($row[$exam_idx])) ? sanitize_text_field(trim($row[$exam_idx])) : 'SSC Steno';
+
+        if (empty($text)) {
+            $errors[] = "Row {$index} ('{$title}'): Text content cannot be empty.";
+            continue;
+        }
+
+        // Standardize language
+        if ($language !== 'hindi' && $language !== 'english') {
+            $language = 'english';
+        }
+
+        // Standardize difficulty
+        if (!in_array($difficulty, array('easy', 'medium', 'hard'), true)) {
+            $difficulty = 'medium';
+        }
+
+        // Calculate word count (Devanagari multi-byte whitespace split vs English words)
+        $word_count = ($language === 'hindi') ? count(preg_split('/\s+/u', trim($text))) : str_word_count(strip_tags($text));
+
+        // Check if passage exists by title
+        $existing_id = 0;
+        if (function_exists('get_page_by_title')) {
+            $page = get_page_by_title($title, OBJECT, 'steno_passage');
+            if ($page && !empty($page->ID)) {
+                $existing_id = $page->ID;
+            }
+        }
+
+        if (!$existing_id && class_exists('WP_Query')) {
+            $check_q = new WP_Query(array(
+                'post_type'              => 'steno_passage',
+                'title'                  => $title,
+                'post_status'            => 'any',
+                'posts_per_page'         => 1,
+                'fields'                 => 'ids',
+                'no_found_rows'          => true,
+                'update_post_meta_cache' => false,
+                'update_post_term_cache' => false,
+            ));
+            if (!empty($check_q->posts)) {
+                $existing_id = $check_q->posts[0];
+            }
+        }
+
+        $post_data = array(
+            'post_title'   => $title,
+            'post_content' => $text,
+            'post_status'  => 'publish',
+            'post_type'    => 'steno_passage',
+        );
+
+        if ($existing_id) {
+            $post_data['ID'] = $existing_id;
+            $res = function_exists('wp_update_post') ? wp_update_post($post_data) : true;
+            if (is_wp_error($res) || !$res) {
+                $errors[] = "Row {$index}: Failed to update post '{$title}'.";
+                continue;
+            }
+            $post_id = $existing_id;
+            $updated++;
+        } else {
+            $post_id = function_exists('wp_insert_post') ? wp_insert_post($post_data) : (1000 + $index);
+            if (is_wp_error($post_id) || !$post_id) {
+                $errors[] = "Row {$index}: Failed to insert post '{$title}'.";
+                continue;
+            }
+            $imported++;
+        }
+
+        update_post_meta($post_id, 'steno_language', $language);
+        update_post_meta($post_id, 'difficulty', $difficulty);
+        update_post_meta($post_id, 'exam_type', $exam);
+        update_post_meta($post_id, 'word_count', (int)$word_count);
+    }
+
+    return array(
+        'success'  => true,
+        'imported' => $imported,
+        'updated'  => $updated,
+        'total'    => ($imported + $updated),
+        'errors'   => $errors,
+    );
+}
+
+/**
+ * Register Admin Submenu for CSV Import under 'steno_passage'
+ */
+function thehinduclub_register_steno_admin_menu() {
+    add_submenu_page(
+        'edit.php?post_type=steno_passage',
+        __('Import Steno CSV', 'thehinduclub'),
+        __('Import CSV / Seed', 'thehinduclub'),
+        'manage_options',
+        'steno-csv-import',
+        'thehinduclub_render_steno_csv_import_page'
+    );
+}
+add_action('admin_menu', 'thehinduclub_register_steno_admin_menu');
+
+/**
+ * Render Admin CSV Import and Seeding Page
+ */
+function thehinduclub_render_steno_csv_import_page() {
+    if (!current_user_can('manage_options')) {
+        wp_die(__('Unauthorized access.', 'thehinduclub'));
+    }
+
+    $message = '';
+    $error   = '';
+
+    // Handle Seed Button
+    if (isset($_POST['thc_steno_seed_action']) && check_admin_referer('thc_steno_seed_verify')) {
+        $seed_file = get_template_directory() . '/data/steno_passages_seed.csv';
+        if (file_exists($seed_file)) {
+            $res = thehinduclub_import_steno_passages_csv($seed_file);
+            if ($res['success']) {
+                $message = "Successfully seeded {$res['total']} official passages ({$res['imported']} new, {$res['updated']} updated) across Hindi and English.";
+            } else {
+                $error = $res['error'] ?? 'Seed operation failed.';
+            }
+        } else {
+            $error = "Seed CSV file not found at " . esc_html($seed_file);
+        }
+    }
+
+    // Handle File Upload
+    if (isset($_FILES['steno_csv_file']) && check_admin_referer('thc_steno_upload_verify')) {
+        $uploaded = $_FILES['steno_csv_file'];
+        if (!empty($uploaded['tmp_name']) && is_uploaded_file($uploaded['tmp_name'])) {
+            $ext = strtolower(pathinfo($uploaded['name'], PATHINFO_EXTENSION));
+            if ($ext !== 'csv') {
+                $error = "Uploaded file must be a valid .csv file.";
+            } else {
+                $res = thehinduclub_import_steno_passages_csv($uploaded['tmp_name']);
+                if ($res['success']) {
+                    $message = "CSV imported successfully! {$res['imported']} new passages created, {$res['updated']} updated.";
+                    if (!empty($res['errors'])) {
+                        $message .= " (" . count($res['errors']) . " row notices).";
+                    }
+                } else {
+                    $error = $res['error'] ?? 'CSV parsing failed.';
+                }
+            }
+        } else {
+            $error = "No CSV file selected for upload.";
+        }
+    }
+
+    ?>
+    <div class="wrap">
+        <h1 style="display:flex; align-items:center; gap:8px;">
+            <span class="dashicons dashicons-microphone" style="font-size:30px; width:30px; height:30px;"></span>
+            Stenographer Passage CSV Importer &amp; Seeder (P3-2)
+        </h1>
+        <p style="color:#64748b; font-size:14px;">
+            Import competitive exam dictation passages into the <code>steno_passage</code> repository. Requires columns: <code>title, text, language, difficulty, exam</code>.
+        </p>
+
+        <?php if (!empty($message)): ?>
+            <div class="notice notice-success is-dismissible" style="border-left-color:#046A38;"><p><strong><?php echo esc_html($message); ?></strong></p></div>
+        <?php endif; ?>
+
+        <?php if (!empty($error)): ?>
+            <div class="notice notice-error is-dismissible"><p><strong><?php echo esc_html($error); ?></strong></p></div>
+        <?php endif; ?>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:1100px; margin-top:20px;">
+            <!-- Box 1: One-Click Official Seed -->
+            <div style="background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <h3 style="margin-top:0; color:#0A192F;">🌟 Seed Official 13 Passages (Hindi &amp; English)</h3>
+                <p style="color:#475569; font-size:13px; line-height:1.5;">
+                    Populates the database with the pre-bundled 3 free and 10 paid examination passages from <code>data/steno_passages_seed.csv</code>.
+                </p>
+                <form method="post">
+                    <?php wp_nonce_field('thc_steno_seed_verify'); ?>
+                    <input type="hidden" name="thc_steno_seed_action" value="1">
+                    <button type="submit" class="button button-primary" style="background:#046A38; border-color:#046A38;">
+                        Seed Official Passages
+                    </button>
+                </form>
+            </div>
+
+            <!-- Box 2: Custom CSV Upload -->
+            <div style="background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <h3 style="margin-top:0; color:#0A192F;">📤 Upload Custom CSV File</h3>
+                <p style="color:#475569; font-size:13px; line-height:1.5;">
+                    Format: <code>title, text, language, difficulty, exam</code> (comma separated, text enclosed in quotes).
+                </p>
+                <form method="post" enctype="multipart/form-data">
+                    <?php wp_nonce_field('thc_steno_upload_verify'); ?>
+                    <p>
+                        <input type="file" name="steno_csv_file" accept=".csv" required>
+                    </p>
+                    <p>
+                        <button type="submit" class="button button-secondary">
+                            Upload and Import CSV
+                        </button>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+    <?php
+}
+
