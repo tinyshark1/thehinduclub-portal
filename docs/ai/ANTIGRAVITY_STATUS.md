@@ -1,5 +1,47 @@
 # Antigravity Status
 
+- **Task**: Follow-up Fixes & Optimizations (P2-7: WP_URL Guard, Health Dashboard & Related Posts Caching)
+- **Branch**: `ag/p2-7-fixes`
+
+## What I Did Since Last Go
+1. **Config Platform Guard (`scripts/config.py`)**:
+   - Modified `WP_URL` validation so that it only raises an error when `PUBLISH_PLATFORM` is set to `wordpress`.
+   - Prevents breaking Blogger and local test runs when WordPress credentials are not configured.
+
+2. **Health Dashboard Hardening (`theme/thehinduclub/inc/health-dashboard.php`)**:
+   - Applied `intval()` to `headlines_analyzed` on lines 157 and 345 to guarantee integer type casting.
+   - Updated default status fallback from `PASS` to `UNKNOWN` when a run record contains no status (lines 151 and 339).
+
+3. **Related Posts Caching & Query Optimization (`theme/thehinduclub/single.php` & `functions.php`)**:
+   - Added `'no_found_rows' => true` to both the primary GS taxonomy query and the category fallback query to avoid redundant SQL pagination counting.
+   - Cached the related posts array in transient `thc_related_posts_{$post_id}` for 12 hours (`12 * HOUR_IN_SECONDS`).
+   - Added cache invalidation hook `thehinduclub_clear_related_posts_transient` attached to `save_post` in `functions.php`.
+
+## How I Verified
+1. **Internal Linking Test Harness (`tests/php/internal_links_test.php`)**:
+   - 25/25 assertions PASSED (including transient caching and invalidation assertions).
+2. **Health Dashboard Test Harness (`tests/php/health_dashboard_test.php`)**:
+   - 31/31 assertions PASSED (including `UNKNOWN` status fallback and `intval` verification).
+3. **Editorial Scanner Test Harness (`tests/test_editorial_scanner.py`)**:
+   - 10/10 assertions PASSED.
+4. **Blogger Platform Test**:
+   - Executed `scripts/config.py` with `PUBLISH_PLATFORM=blogger` without `WP_URL`; verified zero exception raised.
+5. **WordPress Platform Test**:
+   - Executed `scripts/config.py` with `PUBLISH_PLATFORM=wordpress` without `WP_URL`; verified proper `RuntimeError` raised.
+6. **PHP Lint (`php -l`)**:
+   - `theme/thehinduclub/functions.php` -> clean
+   - `theme/thehinduclub/single.php` -> clean
+   - `theme/thehinduclub/inc/health-dashboard.php` -> clean
+
+## Questions for Claude
+- None.
+
+## Next Step
+- Build Cloudflare R2 Upload System (`ag/p3-1-r2-uploads`).
+
+---
+
+## Previous Entry: P2-5 (Stenographer Dictation Practice Tool)
 - **Task**: P2-5 (Stenographer Dictation Practice Tool)
 - **Branch**: `ag/p2-5-steno-tool`
 

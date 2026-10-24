@@ -40,8 +40,8 @@ PUBLISH_PLATFORM = os.environ.get("PUBLISH_PLATFORM", "wordpress").lower()
 
 # WordPress REST API Settings
 WP_URL = (os.environ.get("WP_URL") or "").rstrip("/")
-if not WP_URL:
-    raise RuntimeError("Missing required environment variable: WP_URL must be configured.")
+if PUBLISH_PLATFORM == "wordpress" and not WP_URL:
+    raise RuntimeError("Missing required environment variable: WP_URL must be configured when PUBLISH_PLATFORM is 'wordpress'.")
 WP_USERNAME = os.environ.get("WP_USERNAME", "")
 WP_APP_PASSWORD = os.environ.get("WP_APP_PASSWORD", "")
 

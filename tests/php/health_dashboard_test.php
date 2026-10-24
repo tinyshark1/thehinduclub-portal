@@ -161,8 +161,13 @@ thehinduclub_render_health_admin_page();
 $output_without_kill = ob_get_clean();
 assert_true(strpos($output_without_kill, 'Engine Active') !== false, "Dashboard displays Engine Active notice when kill switch is absent");
 
-// 7. Verify functions.php Integration
+// 7. Verify functions.php Integration & Hardening
 $functions_code = file_get_contents(__DIR__ . '/../../theme/thehinduclub/functions.php');
 assert_true(strpos($functions_code, 'inc/health-dashboard.php') !== false, "functions.php requires inc/health-dashboard.php");
+
+$dashboard_code = file_get_contents(__DIR__ . '/../../theme/thehinduclub/inc/health-dashboard.php');
+assert_true(strpos($dashboard_code, "'UNKNOWN'") !== false, "health-dashboard.php defaults missing status to UNKNOWN");
+assert_true(strpos($dashboard_code, "intval(\$latest_run['headlines_analyzed'])") !== false, "health-dashboard.php uses intval() on latest headlines_analyzed");
+assert_true(strpos($dashboard_code, "intval(\$run['headlines_analyzed'])") !== false, "health-dashboard.php uses intval() on run headlines_analyzed");
 
 echo "\nAll $assertions assertions PASSED successfully!\n";
