@@ -1,67 +1,86 @@
 # Antigravity Status
 
-- **Task**: P0-5a (Community Topics CPT, Moderation, Batch Migration & Session Upvoting)
-- **Branch**: `ag/p0-5a-community-cpt`
+- **Task**: SEC-1 (Site Hardening & Attack Surface Reduction)
+- **Branch**: `ag/SEC-1-hardening`
 
 ## What I Did Since Last Go
-1. **Fixed Session Retrieval (`page-community.php`)**:
-   - Replaced disconnected `thc_subscriber_token`/`thc_subscriber_email` lookups with a single `thcSession()` helper parsing `JSON.parse(localStorage.getItem('thc_subscriber'))`.
-   - Updated `openNewPostModal()`, `handlePostSubmit()`, and `handleUpvote()` to extract session credentials from `thcSession()`.
-2. **Removed Fake Persona Seeding**:
-   - Deleted `thehinduclub_get_initial_community_posts()` entirely.
-   - When the legacy option is missing or empty, `thehinduclub_maybe_migrate_community_posts()` marks migration complete (`thc_community_migrated = '1'`) and inserts 0 posts.
-3. **Migration Lock & Public Route Isolation**:
-   - Removed the migration invocation from `thehinduclub_api_get_community_posts()`. Public GET now strictly queries and serves published CPT posts.
-   - Guarded migration to `admin_init` with `current_user_can('manage_options')`.
-   - Wrapped batch migration in an option lock `thc_community_migration_lock` with a 5-minute stale timeout and automatic cleanup inside a `finally` block.
-4. **Resolved Upvote Race Condition**:
-   - Upvotes are now derived dynamically: `_thc_upvotes = (int) _thc_legacy_upvotes + count(get_post_meta($id, '_thc_voter'))`.
-   - Migration sets `_thc_legacy_upvotes` to preserve historic counts.
-   - New posts initialize `_thc_legacy_upvotes` to 0 and record the author's initial vote as a `_thc_voter` row.
-5. **Validation, Limits & Notices**:
-   - Validated submission categories against allowlist: `pdf_request`, `editorial_debate`, `typing_help`, `exam_general`, `study_request`, `general_discussion`.
-   - Capped post title at 150 characters and content at 3,000 characters.
-   - Fixed PHP notice on missing `$subscriber['name']` via `!empty()` check.
-   - Configured legacy posts to migrate as `pending` so they can be reviewed and approved on staging.
-   - Restricted official reply saving in meta box to `current_user_can('edit_others_posts')` and topic saving to `current_user_can('edit_post', $post_id)`.
-   - Updated `thehinduclub_current_subscriber()` to read headers only (`X-THC-Email`, `X-THC-Token`), removing query parameter fallback.
-6. **Created Test Harness (`tests/php/community_test.php`)**:
-   - Built standalone WordPress stub harness verifying all required constraints.
+1. **Implemented Hardening Module (`theme/thehinduclub/inc/security.php`)**:
+   - Required from `theme/thehinduclub/functions.php` using `require_once __DIR__ . '/inc/security.php'`.
+2. **Blocked User Enumeration**:
+   - Filtered `rest_endpoints` to remove `/wp/v2/users` and `/wp/v2/users/(?P<id>[\d]+)` for any visitor lacking the `list_users` capability.
+   - Intercepted `template_redirect` and `parse_request` to redirect front-end `?author=N` and `/author/*` queries to `home_url('/')` via HTTP 301.
+   - Masked `author_link` to `home_url('/')` and stripped `author_name` and `author_url` from `oembed_response_data`.
+3. **Disabled XML-RPC & Pingbacks**:
+   - Hooked `xmlrpc_enabled` and `pings_open` to `__return_false`.
+   - Stripped `X-Pingback` response header via `wp_headers` filter.
+   - Removed `rsd_link` and `wlwmanifest_link` from `wp_head`.
+4. **Enforced HTTP Security Headers**:
+   - Added hook to `send_headers` for front-end requests:
+     - `X-Content-Type-Options: nosniff`
+     - `X-Frame-Options: SAMEORIGIN`
+     - `Referrer-Policy: strict-origin-when-cross-origin`
+     - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+5. **Suppressed Version Leaks**:
+   - Removed `wp_generator` action and filtered `the_generator` to return empty string.
+   - Added `thehinduclub_security_strip_core_ver()` to remove `?ver=` only from core scripts/styles (`wp-includes` and `wp-admin`), leaving theme and custom plugin assets versioned for cache busting.
+   - Filtered `googlesitekit_generator` to `__return_empty_string`.
+6. **Hardened Login Hygiene**:
+   - Replaced verbose authentication error hints with generic `Invalid login credentials.` via `login_errors` filter to prevent username harvesting.
+7. **Production wp-config.php Advisory for RB**:
+   - Add the following constant to `wp-config.php` above the "stop editing" line:
+     ```php
+     define('DISALLOW_FILE_EDIT', true);
+     ```
 
 ## How I Verified
-1. **PHP Syntax Linter**:
-   - Command: `php -l theme/thehinduclub/functions.php`
-     - Output: `No syntax errors detected in theme\thehinduclub\functions.php`
-   - Command: `php -l theme/thehinduclub/page-community.php`
-     - Output: `No syntax errors detected in theme\thehinduclub\page-community.php`
+1. **PHP Syntax Linter (`php -l`)**:
+   - `php -l theme/thehinduclub/inc/security.php` -> `No syntax errors detected`
+   - `php -l theme/thehinduclub/functions.php` -> `No syntax errors detected`
+   - `php -l tests/php/security_test.php` -> `No syntax errors detected`
+   - `php -l tests/php/community_test.php` -> `No syntax errors detected`
 
-2. **Automated Test Harness Execution**:
-   - Command: `php tests/php/community_test.php`
+2. **Automated SEC-1 Unit Test Harness (`tests/php/security_test.php`)**:
+   - Command: `php tests/php/security_test.php`
    - Output:
      ```
-     PASS: Migration sets thc_community_migrated = "1" on empty option
-     PASS: No fake seed posts inserted when legacy option is empty
-     PASS: Public GET returns exactly published posts
-     PASS: Pending post is hidden from public GET feed
-     PASS: Anonymous submit returns 401
-     PASS: Anonymous upvote returns 401
-     PASS: First upvote succeeds with 200
-     PASS: Duplicate upvote returns 409 conflict
-     PASS: Upvotes derived correctly after 1st vote (20 + 1 = 21)
-     PASS: Upvotes derived correctly after 2nd vote (20 + 2 = 22)
-     PASS: GET community posts returns dynamically derived upvote total
-     PASS: Active migration lock prevents concurrent migration
-     PASS: Migration processes legacy posts once lock is free
-     PASS: Legacy posts migrated with pending status
-     PASS: Migration sets thc_community_migrated flag to 1 upon completion
-     PASS: Re-running migration does not insert duplicate posts
+     PASS: Anonymous REST /wp/v2/users is blocked
+     PASS: Anonymous REST /wp/v2/users/:id is blocked
+     PASS: Other REST endpoints remain untouched
+     PASS: Admin with list_users can access /wp/v2/users
+     PASS: Admin with list_users can access /wp/v2/users/:id
+     PASS: Author scan redirects to home
+     PASS: Author scan redirect status is 301
+     PASS: Parse request author query redirects to home
+     PASS: Author link masked to home_url
+     PASS: oEmbed author_name stripped
+     PASS: oEmbed author_url stripped
+     PASS: oEmbed non-author data intact
+     PASS: XML-RPC filter returns false
+     PASS: X-Pingback header removed
+     PASS: Standard HTTP headers preserved
+     PASS: Core asset ver= query parameter removed
+     PASS: Theme asset version preserved for cache busting
+     PASS: Login error returns generic message without leaking username
 
-     All 16 tests passed successfully!
+     Total passed: 18, Total failed: 0
+     All SEC-1 tests passed successfully!
      ```
+
+3. **Regression Test Suite (`tests/php/community_test.php`)**:
+   - Command: `php tests/php/community_test.php`
+   - Output: `All 16 tests passed successfully!`
+
+4. **Staging / Production Verification URLs for RB**:
+   - `curl -i https://thehindu.club/wp-json/wp/v2/users` -> `rest_no_route` 404 (or 401 when unauthenticated)
+   - `curl -i -I "https://thehindu.club/?author=1"` -> HTTP 301 redirect to `https://thehindu.club/`
+   - `curl -i "https://thehindu.club/xmlrpc.php"` -> XML-RPC server accepts POST requests only / xmlrpc disabled
+   - `curl -i https://thehindu.club/` -> verify headers:
+     `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+   - Inspect page source to verify absence of `<meta name="generator" content="WordPress ...">` and Site Kit generator meta.
 
 ## Questions for Claude
 - None.
 
 ## Next Step
-- Await Claude's review of Part A on `ag/p0-5a-community-cpt`.
-- Upon approval and merge, start Part B (migrating subscribers to native WP users).
+- Merge SEC-1 PR into `main`.
+- Proceed with UX-1 (editorial-first redesign) as outlined in Entry 6.
