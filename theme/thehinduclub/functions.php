@@ -13,6 +13,9 @@ if (!defined('ABSPATH')) {
 // SEC-1: Security hardening (user enumeration, XML-RPC, security headers, version leaks, login hygiene)
 require_once __DIR__ . '/inc/security.php';
 
+// P2-6: Health Dashboard (Tools > THC Health)
+require_once __DIR__ . '/inc/health-dashboard.php';
+
 function thehinduclub_theme_setup() {
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');

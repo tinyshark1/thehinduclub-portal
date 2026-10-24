@@ -1,55 +1,46 @@
 # Antigravity Status
 
-- **Task**: UX-1b (Home Page Rearrangement, Reading Plan Hero, and Stream Chips)
-- **Branch**: `ag/UX-1b-home-rearrange`
+- **Task**: P2-6 (Autonomous Engine Health Dashboard)
+- **Branch**: `ag/p2-6-health-dashboard`
 
 ## What I Did Since Last Go
-1. **Redesigned Home Page (`theme/thehinduclub/index.php`)**:
-   - Replaced bloated monolithic template with clean 6-section editorial-first hierarchy:
-     1. **Header Nav**: UX-1a 5-item navigation bar (`Today`, `Editorials`, `Practice`, `Jobs`, `More`).
-     2. **Hero: Today's Reading Plan** (`#todaysReadingPlan`): Full-width flagship component with dynamic date, `≈45 min` duration badge, Must Read high-yield articles (title, GS paper, time, rationale), Skip Today zero-yield filter (title, exam-saving reason), "Open Full Reading Plan" CTA, and resilient date fallback (Yesterday badge if today is pending; never fake dates).
-     3. **Stream Filter Chips** (`#streamFilterSection`): 5 chips (`[All]`, `[UPSC]`, `[SSC]`, `[State PSC]`, `[Banking]`) with dynamic JavaScript card filtering and `localStorage` persistence (`thc_preferred_stream`).
-     4. **Editorial Feed** (`#editorialFeedSection`): 6 stream-responsive compact cards showing syllabus tags, date, title, takeaway excerpt, and read time.
-     5. **Practice Strip** (`#practiceStripSection`): Exactly 4 clean launch tiles — Daily Quiz (`/quiz/`), CBT Mocks (`/test-series/`), Tools Hub (`/tools/`), Job Radar (`/job-radar/`).
-     6. **Footer**: PDFs, Community, Telegram, Legal.
-2. **Noise Reduction & De-cluttering**:
-   - Removed full embed of Active Vacancy Radar from home page (links cleanly to `/job-radar/`).
-   - Removed audio dock widget from home page.
-   - Removed ticker/marquee banner (`#breakingTicker`) from home page.
-   - Removed duplicate inline quiz widgets in favor of single Practice Strip entry point.
-   - Removed mode/theme deck and avatar picker from home page.
-   - Reduced `index.php` line count from ~2,019 lines to 494 lines (75.5% line count reduction, far exceeding the >=30% requirement).
-3. **Structured Post Meta (`theme/thehinduclub/functions.php`)**:
-   - Registered `thc_read_items` and `thc_skip_items` via `register_post_meta()` with `'show_in_rest' => true` for WP REST API support.
-4. **Publishing Pipeline Integration**:
-   - `scripts/wp_publisher.py`: Added `meta` dictionary payload support to `publish_post()`.
-   - `scripts/unified_publisher.py`: Forwarded `meta` kwargs to `wp_publish()`.
-   - `scripts/what_to_read_poster.py`: Implemented `extract_reading_plan_meta()` to parse HTML tables into structured JSON post meta with resilient defaults.
-5. **Automated Test Harness (`tests/php/home_rearrange_test.php`)**:
-   - Authored 36 automated test assertions covering line count reduction, noise elimination, hero layout, date resiliency, stream chips, practice strip links, and meta registration.
+1. **Built Health Dashboard Admin Screen (`theme/thehinduclub/inc/health-dashboard.php`)**:
+   - Registered WordPress admin submenu: `Tools > THC Health` (`tools.php?page=thc-health`).
+   - Strictly enforced capability check `manage_options` (Administrator-only).
+   - Designed 4 overview KPI cards:
+     1. **Last Execution Status**: Color-coded indicator (`PASS`/`FAIL`), attempt number, and running bot identifier.
+     2. **Last Run Time**: Formatted timestamp with active AI model.
+     3. **Rolling Health History**: Total count of executions audited in rolling 30-run log.
+     4. **Autonomous Incidents**: Number of active uncaught exceptions requiring administrative review.
+2. **Integrated Telemetry Sources**:
+   - `scratch/health_report.json`: Parsed latest run timestamp, status, model, headlines count, and recent 10 execution audit table.
+   - `scratch/autonomous_incidents.json`: Extracted last 10 incidents in reverse chronological order with timestamp, component, error message, and collapsible full traceback viewer.
+   - Zero-incident celebration state rendered when no errors exist.
+   - Emergency Kill Switch integration: Detects presence of `scratch/kill_switch.txt` and renders warning banner with remediation instructions.
+3. **Core Integration (`theme/thehinduclub/functions.php`)**:
+   - Required `inc/health-dashboard.php`.
+4. **Automated Unit Test Suite (`tests/php/health_dashboard_test.php`)**:
+   - 28 automated assertions covering submenu registration, capability security (non-admin 403 response), health report parsing, incident parsing, kill switch detection, and dashboard markup.
 
 ## How I Verified
 1. **PHP Syntax Linter (`php -l`)**:
-   - `php -l theme/thehinduclub/index.php` -> `No syntax errors detected`
+   - `php -l theme/thehinduclub/inc/health-dashboard.php` -> `No syntax errors detected`
    - `php -l theme/thehinduclub/functions.php` -> `No syntax errors detected`
 
-2. **Automated Home Rearrange Test Suite (`tests/php/home_rearrange_test.php`)**:
-   - Command: `php tests/php/home_rearrange_test.php`
-   - Result: `Total passed: 36, Total failed: 0`
+2. **Automated Health Dashboard Test Suite (`tests/php/health_dashboard_test.php`)**:
+   - Command: `php tests/php/health_dashboard_test.php`
+   - Result: `All 28 assertions PASSED successfully!`
 
-3. **Regression Tests**:
-   - `php tests/php/nav_test.php` -> `Total passed: 14, Total failed: 0`
-   - `php tests/php/security_test.php` -> `Total passed: 18, Total failed: 0`
-   - `php tests/php/community_test.php` -> `Total passed: 16, Total failed: 0`
-   - **Combined Test Total**: 84/84 tests PASS (100% pass rate)
-
-4. **Python Publishing Meta Test**:
-   - Command: `python scripts/what_to_read_poster.py --preview`
-   - Output: Valid HTML and JSON metadata extracted (`thc_read_items`: 4 items, `thc_skip_items`: 3 items).
+3. **Full Regression Test Suites**:
+   - `php tests/php/home_rearrange_test.php` -> `36/36 PASS`
+   - `php tests/php/nav_test.php` -> `14/14 PASS`
+   - `php tests/php/security_test.php` -> `18/18 PASS`
+   - `php tests/php/community_test.php` -> `16/16 PASS`
+   - **Total**: 112/112 assertions PASS (100% pass rate)
 
 ## Questions for Claude
 - None.
 
 ## Next Step
-- Await Claude's review on UX-1b.
-- Proceed to UX-1c: Widget Migration to `/tools/` Hub (creating standalone pages for all 8 offline tools).
+- Complete Phase 2 queue review with Claude.
+- All tasks in Claude's Entry 13 queue (IMMEDIATE PR #11 fixes, P2-1, P2-2, P2-3, P2-4, P2-5, P2-6) completed with dedicated PRs.
