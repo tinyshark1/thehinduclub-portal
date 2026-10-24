@@ -114,6 +114,9 @@ function wp_remote_request($url, $args = array()) {
         'url'  => $url,
         'args' => $args,
     );
+    if (!empty($GLOBALS['mock_remote_response'])) {
+        return $GLOBALS['mock_remote_response'];
+    }
     return array(
         'response' => array('code' => 200, 'message' => 'OK'),
         'body'     => '',
@@ -203,14 +206,51 @@ assert_test($upload_res === 'https://cdn.thehindu.club/pdfs/upsc/gs1-editorial.p
 assert_test(count($GLOBALS['remote_requests']) === 1, 'Upload makes exactly 1 HTTP request');
 assert_test($GLOBALS['remote_requests'][0]['args']['method'] === 'PUT', 'Upload uses HTTP PUT method');
 
+// Filename with spaces: signs and calls the exact same RFC 3986 canonical URL
+$GLOBALS['remote_requests'] = array();
+$upload_spaces = thehinduclub_r2_upload_pdf('%PDF-1.4 test space', 'pdfs/upsc/daily editorial 2026.pdf');
+assert_test(!is_wp_error($upload_spaces), 'Upload handles filenames with spaces');
+assert_test(strpos($GLOBALS['remote_requests'][0]['url'], 'daily%20editorial%202026.pdf') !== false, 'Upload URL encodes spaces as %20 matching SigV4 canonical path');
+
+// PDF Validation Rules
 $empty_res = thehinduclub_r2_upload_pdf('', 'pdfs/empty.pdf');
 assert_test(is_wp_error($empty_res), 'thehinduclub_r2_upload_pdf rejects empty file');
 
+$traversal_res = thehinduclub_r2_upload_pdf('%PDF-1.4 valid data', '../secret.pdf');
+assert_test(is_wp_error($traversal_res), 'thehinduclub_r2_upload_pdf rejects path traversal (..)');
+
+$traversal_res2 = thehinduclub_r2_upload_pdf('%PDF-1.4 valid data', 'pdfs/../../secret.pdf');
+assert_test(is_wp_error($traversal_res2), 'thehinduclub_r2_upload_pdf rejects nested path traversal');
+
+$ext_res = thehinduclub_r2_upload_pdf('%PDF-1.4 valid data', 'pdfs/malicious.exe');
+assert_test(is_wp_error($ext_res), 'thehinduclub_r2_upload_pdf rejects non-pdf extension');
+
+$sig_res = thehinduclub_r2_upload_pdf('<html>Not a real PDF document</html>', 'pdfs/fake.pdf');
+assert_test(is_wp_error($sig_res), 'thehinduclub_r2_upload_pdf rejects files lacking %PDF- magic signature');
+
+// Delete helper
 $GLOBALS['remote_requests'] = array();
 $del_res = thehinduclub_r2_delete_object('pdfs/upsc/gs1-editorial.pdf');
 assert_test($del_res === true, 'thehinduclub_r2_delete_object succeeds');
 assert_test(count($GLOBALS['remote_requests']) === 1, 'Delete makes exactly 1 HTTP request');
 assert_test($GLOBALS['remote_requests'][0]['args']['method'] === 'DELETE', 'Delete uses HTTP DELETE method');
+
+// Delete with spaces
+$GLOBALS['remote_requests'] = array();
+$del_spaces = thehinduclub_r2_delete_object('pdfs/upsc/daily editorial 2026.pdf');
+assert_test($del_spaces === true, 'Delete handles filenames with spaces');
+assert_test(strpos($GLOBALS['remote_requests'][0]['url'], 'daily%20editorial%202026.pdf') !== false, 'Delete URL encodes spaces as %20 matching SigV4 canonical path');
+
+// Error sanitization check (raw error text trimmed and stripped of HTML)
+$GLOBALS['mock_remote_response'] = array(
+    'response' => array('code' => 403, 'message' => 'Forbidden'),
+    'body'     => "   <html><body>AccessDenied: InvalidSignatureException\n</body></html>   \n",
+);
+$fail_res = thehinduclub_r2_put_object('pdfs/test-fail.pdf', 'dummy', 'application/pdf');
+assert_test(is_wp_error($fail_res), 'R2 error response returns WP_Error');
+assert_test(strpos($fail_res->get_error_message(), '<html>') === false, 'R2 raw error message strips HTML tags');
+assert_test(strpos($fail_res->get_error_message(), 'AccessDenied: InvalidSignatureException') !== false, 'R2 raw error message retains trimmed plain text');
+$GLOBALS['mock_remote_response'] = null;
 
 // 6. Admin Screen Registration
 thehinduclub_r2_register_admin_page();

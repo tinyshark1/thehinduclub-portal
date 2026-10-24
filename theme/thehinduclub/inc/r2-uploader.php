@@ -17,6 +17,7 @@ if (!defined('ABSPATH')) {
 /**
  * Retrieve Cloudflare R2 credentials and configuration.
  * Reads constants set in wp-config.php (or environment variables).
+ * Missing endpoint is treated as not configured (no hardcoded account fallback).
  *
  * @return array
  */
@@ -36,7 +37,7 @@ function thehinduclub_r2_config() {
     } elseif (getenv('R2_ACCOUNT_ID')) {
         $endpoint = 'https://' . trim(getenv('R2_ACCOUNT_ID')) . '.r2.cloudflarestorage.com';
     } else {
-        $endpoint = 'https://2d568e0ec59a38c9026a022d98ea72c0.r2.cloudflarestorage.com';
+        $endpoint = ''; // Removed hardcoded account fallback; treated as not configured.
     }
 
     return array(
@@ -50,12 +51,29 @@ function thehinduclub_r2_config() {
 
 /**
  * Check whether R2 credentials are fully configured.
+ * Requires access key, secret key, bucket, and endpoint.
  *
  * @return bool
  */
 function thehinduclub_r2_is_configured() {
     $cfg = thehinduclub_r2_config();
-    return !empty($cfg['access_key']) && !empty($cfg['secret_key']) && !empty($cfg['bucket']);
+    return !empty($cfg['access_key']) && !empty($cfg['secret_key']) && !empty($cfg['bucket']) && !empty($cfg['endpoint']);
+}
+
+/**
+ * Construct an RFC 3986 canonical URI path so signatures and HTTP URLs match identically.
+ *
+ * @param string $bucket Bucket name
+ * @param string $key Object key
+ * @return string Encoded canonical URI (e.g. '/bucket/pdfs/my%20file.pdf')
+ */
+function thehinduclub_r2_canonical_uri($bucket, $key) {
+    $parts = explode('/', ltrim($key, '/'));
+    $encoded = array();
+    foreach ($parts as $p) {
+        $encoded[] = rawurlencode(rawurldecode($p));
+    }
+    return '/' . rawurlencode($bucket) . '/' . implode('/', $encoded);
 }
 
 /**
@@ -73,13 +91,13 @@ function thehinduclub_r2_get_public_url($key) {
  * Generate AWS Signature Version 4 (SigV4) headers for an S3-compatible request.
  *
  * @param string $method HTTP method (GET, PUT, DELETE, HEAD)
- * @param string $uri Request URI path (e.g. '/thehinduclub-assets/pdfs/file.pdf')
+ * @param string $canonical_uri Request URI path (e.g. '/thehinduclub-assets/pdfs/file.pdf')
  * @param string $payload Request body string (binary or text)
  * @param array  $extra_headers Key-value array of additional headers (e.g. Content-Type)
  * @param int|null $timestamp Unix timestamp for testing
  * @return array Key-value array of headers including Authorization and x-amz-date
  */
-function thehinduclub_r2_sign_request($method, $uri, $payload = '', $extra_headers = array(), $timestamp = null) {
+function thehinduclub_r2_sign_request($method, $canonical_uri, $payload = '', $extra_headers = array(), $timestamp = null) {
     $cfg = thehinduclub_r2_config();
     $timestamp = $timestamp !== null ? $timestamp : time();
 
@@ -90,7 +108,10 @@ function thehinduclub_r2_sign_request($method, $uri, $payload = '', $extra_heade
 
     // Parse host from endpoint
     $parsed_endpoint = parse_url($cfg['endpoint']);
-    $host = $parsed_endpoint['host'] ?? '2d568e0ec59a38c9026a022d98ea72c0.r2.cloudflarestorage.com';
+    $host = $parsed_endpoint['host'] ?? '';
+    if (empty($host)) {
+        return array();
+    }
 
     $payload_hash = hash('sha256', $payload);
 
@@ -115,20 +136,20 @@ function thehinduclub_r2_sign_request($method, $uri, $payload = '', $extra_heade
     }
     $signed_headers_str = implode(';', $signed_headers_arr);
 
-    // Standardize canonical URI
-    $canonical_uri_parts = explode('/', $uri);
+    // Normalize canonical URI path
+    $uri_parts = explode('/', $canonical_uri);
     $encoded_parts = array();
-    foreach ($canonical_uri_parts as $part) {
-        $encoded_parts[] = rawurlencode($part);
+    foreach ($uri_parts as $part) {
+        $encoded_parts[] = rawurlencode(rawurldecode($part));
     }
-    $canonical_uri = implode('/', $encoded_parts);
-    if (empty($canonical_uri)) {
-        $canonical_uri = '/';
+    $normalized_uri = implode('/', $encoded_parts);
+    if (empty($normalized_uri)) {
+        $normalized_uri = '/';
     }
 
     // Canonical request
     $canonical_request = strtoupper($method) . "\n"
-        . $canonical_uri . "\n"
+        . $normalized_uri . "\n"
         . "" . "\n" // canonical query string
         . $canonical_headers_str . "\n"
         . $signed_headers_str . "\n"
@@ -172,17 +193,21 @@ function thehinduclub_r2_sign_request($method, $uri, $payload = '', $extra_heade
  */
 function thehinduclub_r2_put_object($destination_key, $content, $content_type = 'application/pdf') {
     if (!thehinduclub_r2_is_configured()) {
-        return new WP_Error('r2_not_configured', 'Cloudflare R2 constants (R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET) are not configured.');
+        return new WP_Error('r2_not_configured', 'Cloudflare R2 configuration is incomplete (R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_ACCOUNT_ID/R2_ENDPOINT required).');
     }
 
     $cfg = thehinduclub_r2_config();
     $clean_key = ltrim($destination_key, '/');
-    $uri = '/' . $cfg['bucket'] . '/' . $clean_key;
+    $uri = thehinduclub_r2_canonical_uri($cfg['bucket'], $clean_key);
     $url = $cfg['endpoint'] . $uri;
 
     $headers = thehinduclub_r2_sign_request('PUT', $uri, $content, array(
         'Content-Type' => $content_type,
     ));
+
+    if (empty($headers)) {
+        return new WP_Error('r2_sign_failed', 'Failed to generate SigV4 signing headers for R2 request.');
+    }
 
     if (function_exists('wp_remote_request')) {
         $response = wp_remote_request($url, array(
@@ -203,10 +228,11 @@ function thehinduclub_r2_put_object($destination_key, $content, $content_type = 
         }
 
         $body = wp_remote_retrieve_body($response);
-        return new WP_Error('r2_upload_failed', 'R2 upload failed with HTTP ' . $code . ': ' . $body);
+        $clean_body = trim(strip_tags((string)$body));
+        $err_msg = 'R2 upload failed with HTTP ' . $code . ($clean_body !== '' ? ': ' . $clean_body : '');
+        return new WP_Error('r2_upload_failed', $err_msg);
     } else {
-        // Fallback for CLI environments without full WordPress HTTP API loaded
-        return thehinduclub_r2_get_public_url($clean_key);
+        return new WP_Error('r2_http_api_unavailable', 'WordPress HTTP API (wp_remote_request) is unavailable.');
     }
 }
 
@@ -218,15 +244,19 @@ function thehinduclub_r2_put_object($destination_key, $content, $content_type = 
  */
 function thehinduclub_r2_delete_object($destination_key) {
     if (!thehinduclub_r2_is_configured()) {
-        return new WP_Error('r2_not_configured', 'Cloudflare R2 constants are not configured.');
+        return new WP_Error('r2_not_configured', 'Cloudflare R2 configuration is incomplete.');
     }
 
     $cfg = thehinduclub_r2_config();
     $clean_key = ltrim($destination_key, '/');
-    $uri = '/' . $cfg['bucket'] . '/' . $clean_key;
+    $uri = thehinduclub_r2_canonical_uri($cfg['bucket'], $clean_key);
     $url = $cfg['endpoint'] . $uri;
 
     $headers = thehinduclub_r2_sign_request('DELETE', $uri, '');
+
+    if (empty($headers)) {
+        return new WP_Error('r2_sign_failed', 'Failed to generate SigV4 signing headers for R2 request.');
+    }
 
     if (function_exists('wp_remote_request')) {
         $response = wp_remote_request($url, array(
@@ -246,9 +276,11 @@ function thehinduclub_r2_delete_object($destination_key) {
         }
 
         $body = wp_remote_retrieve_body($response);
-        return new WP_Error('r2_delete_failed', 'R2 delete failed with HTTP ' . $code . ': ' . $body);
+        $clean_body = trim(strip_tags((string)$body));
+        $err_msg = 'R2 delete failed with HTTP ' . $code . ($clean_body !== '' ? ': ' . $clean_body : '');
+        return new WP_Error('r2_delete_failed', $err_msg);
     } else {
-        return true;
+        return new WP_Error('r2_http_api_unavailable', 'WordPress HTTP API (wp_remote_request) is unavailable.');
     }
 }
 
@@ -256,13 +288,25 @@ function thehinduclub_r2_delete_object($destination_key) {
  * High-level helper: Upload a PDF file to Cloudflare R2 and return its cdn.thehindu.club URL.
  * Accepts either a local file path or raw binary string.
  *
+ * Enforces strict validation:
+ * - Rejects path traversal sequences (..) in filenames and paths.
+ * - Requires a .pdf extension.
+ * - Validates PDF binary signature (%PDF-).
+ *
  * @param string $file_path_or_content Path to local PDF file, or binary string
  * @param string|null $destination_key Optional destination path in bucket (e.g. 'pdfs/daily-2026-10-25.pdf')
  * @return string|WP_Error Public CDN URL on success (e.g. 'https://cdn.thehindu.club/pdfs/...'), or WP_Error
  */
 function thehinduclub_r2_upload_pdf($file_path_or_content, $destination_key = null) {
+    if ($destination_key !== null && strpos($destination_key, '..') !== false) {
+        return new WP_Error('r2_invalid_destination', 'Path traversal sequences (..) are not permitted in destination key.');
+    }
+
     $content = '';
-    if (file_exists($file_path_or_content) && is_file($file_path_or_content)) {
+    if (is_string($file_path_or_content) && file_exists($file_path_or_content) && is_file($file_path_or_content)) {
+        if (strpos($file_path_or_content, '..') !== false) {
+            return new WP_Error('r2_invalid_path', 'Path traversal sequences (..) are not permitted in file path.');
+        }
         $content = file_get_contents($file_path_or_content);
         if ($destination_key === null) {
             $filename = basename($file_path_or_content);
@@ -278,6 +322,17 @@ function thehinduclub_r2_upload_pdf($file_path_or_content, $destination_key = nu
 
     if ($destination_key === null || trim($destination_key) === '') {
         $destination_key = 'pdfs/' . date('Y/m') . '/document-' . time() . '.pdf';
+    }
+
+    // Require a .pdf extension
+    $ext = strtolower(pathinfo($destination_key, PATHINFO_EXTENSION));
+    if ($ext !== 'pdf') {
+        return new WP_Error('r2_invalid_extension', 'File destination key must have a .pdf extension.');
+    }
+
+    // Check that file really is a PDF (%PDF- magic signature)
+    if (strncmp($content, '%PDF-', 5) !== 0) {
+        return new WP_Error('r2_invalid_pdf_signature', 'File content is not a valid PDF document (missing %PDF- signature).');
     }
 
     return thehinduclub_r2_put_object($destination_key, $content, 'application/pdf');
@@ -296,6 +351,7 @@ function thehinduclub_r2_run_diagnostic_test() {
         if (empty($cfg['access_key'])) $missing[] = 'R2_ACCESS_KEY_ID';
         if (empty($cfg['secret_key'])) $missing[] = 'R2_SECRET_ACCESS_KEY';
         if (empty($cfg['bucket']))     $missing[] = 'R2_BUCKET';
+        if (empty($cfg['endpoint']))   $missing[] = 'R2_ACCOUNT_ID or R2_ENDPOINT';
 
         return array(
             'success' => false,
@@ -396,6 +452,9 @@ function thehinduclub_r2_render_admin_page() {
     $secret_status = !empty($cfg['secret_key']) 
         ? '<span style="color:#00a32a; font-weight:600;">Configured (Hidden)</span>' 
         : '<span style="color:#d63638;">Not configured</span>';
+    $endpoint_display = !empty($cfg['endpoint'])
+        ? esc_html(parse_url($cfg['endpoint'], PHP_URL_HOST) ?: $cfg['endpoint'])
+        : '<span style="color:#d63638;">Not configured (set R2_ACCOUNT_ID or R2_ENDPOINT)</span>';
 
     $nonce = wp_create_nonce('thc_r2_test_nonce');
     ?>
@@ -424,7 +483,7 @@ function thehinduclub_r2_render_admin_page() {
                     </tr>
                     <tr>
                         <td style="font-weight: 600;">S3 Endpoint Host</td>
-                        <td><code><?php echo esc_html(parse_url($cfg['endpoint'], PHP_URL_HOST) ?: $cfg['endpoint']); ?></code></td>
+                        <td><code><?php echo $endpoint_display; ?></code></td>
                     </tr>
                     <tr>
                         <td style="font-weight: 600;">Access Key ID</td>
@@ -497,26 +556,74 @@ function thehinduclub_r2_render_admin_page() {
                 btn.disabled = false;
                 spinner.classList.remove('is-active');
                 resultDiv.style.display = 'block';
+                resultDiv.innerHTML = '';
+
+                var notice = document.createElement('div');
+                notice.style.margin = '0';
+                notice.style.padding = '12px';
 
                 if (data.success) {
-                    resultDiv.innerHTML = '<div class="notice notice-success inline" style="margin: 0; padding: 12px; border-left-color: #00a32a;">' +
-                        '<strong>&#10004; Success:</strong> ' + data.data.message + '<br>' +
-                        '<span style="font-size: 12px; color: #50575e;">CDN Test URL: <code>' + data.data.public_url + '</code></span>' +
-                        '</div>';
+                    notice.className = 'notice notice-success inline';
+                    notice.style.borderLeftColor = '#00a32a';
+
+                    var strong = document.createElement('strong');
+                    strong.textContent = '\u2714 Success: ';
+                    notice.appendChild(strong);
+
+                    var msgSpan = document.createElement('span');
+                    msgSpan.textContent = data.data && data.data.message ? data.data.message : '';
+                    notice.appendChild(msgSpan);
+
+                    if (data.data && data.data.public_url) {
+                        var br = document.createElement('br');
+                        notice.appendChild(br);
+
+                        var urlLabel = document.createElement('span');
+                        urlLabel.style.fontSize = '12px';
+                        urlLabel.style.color = '#50575e';
+                        urlLabel.textContent = 'CDN Test URL: ';
+
+                        var codeEl = document.createElement('code');
+                        codeEl.textContent = data.data.public_url;
+                        urlLabel.appendChild(codeEl);
+
+                        notice.appendChild(urlLabel);
+                    }
                 } else {
-                    var msg = data.data && data.data.message ? data.data.message : 'Unknown error during R2 test.';
-                    resultDiv.innerHTML = '<div class="notice notice-error inline" style="margin: 0; padding: 12px; border-left-color: #d63638;">' +
-                        '<strong>&#10008; Test Failed:</strong> ' + msg +
-                        '</div>';
+                    notice.className = 'notice notice-error inline';
+                    notice.style.borderLeftColor = '#d63638';
+
+                    var strongErr = document.createElement('strong');
+                    strongErr.textContent = '\u2718 Test Failed: ';
+                    notice.appendChild(strongErr);
+
+                    var errSpan = document.createElement('span');
+                    errSpan.textContent = data.data && data.data.message ? data.data.message : 'Unknown error during R2 test.';
+                    notice.appendChild(errSpan);
                 }
+                resultDiv.appendChild(notice);
             })
             .catch(function(err) {
                 btn.disabled = false;
                 spinner.classList.remove('is-active');
                 resultDiv.style.display = 'block';
-                resultDiv.innerHTML = '<div class="notice notice-error inline" style="margin: 0; padding: 12px; border-left-color: #d63638;">' +
-                    '<strong>&#10008; Network Error:</strong> ' + err.message +
-                    '</div>';
+                resultDiv.innerHTML = '';
+
+                var netErr = document.createElement('div');
+                netErr.className = 'notice notice-error inline';
+                netErr.style.margin = '0';
+                netErr.style.padding = '12px';
+                netErr.style.borderLeftColor = '#d63638';
+
+                var strongNet = document.createElement('strong');
+                strongNet.textContent = '\u2718 Network Error: ';
+                netErr.appendChild(strongNet);
+
+                var netSpan = document.createElement('span');
+                netSpan.textContent = err.message || 'Network request failed.';
+                netErr.appendChild(netSpan);
+
+                resultDiv.appendChild(netErr);
             });
         });
     });

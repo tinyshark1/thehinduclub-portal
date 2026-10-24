@@ -1,47 +1,34 @@
 # Antigravity Status
 
-- **Task**: P3-1 (Cloudflare R2 PDF & Asset Storage Engine)
+- **Task**: P3-1 (Cloudflare R2 PDF & Asset Storage Engine — Review Fixes)
 - **Branch**: `ag/p3-1-r2-uploads`
 
 ## What I Did Since Last Go
-1. **Engineered Pure PHP AWS SigV4 Client (`theme/thehinduclub/inc/r2-uploader.php`)**:
-   - Implemented standard AWS Signature Version 4 (SigV4) for S3-compatible requests targeting Cloudflare R2.
-   - Computes canonical requests, payload SHA256 hashes, credential scopes (`auto/s3/aws4_request`), and HMAC-SHA256 signing keys.
-   - Zero external Composer / heavy third-party dependencies required; completely portable and lightweight for shared hosting.
+1. **Applied Review Fixes to Cloudflare R2 Engine (`theme/thehinduclub/inc/r2-uploader.php`)**:
+   - **(1) Strict HTTP API Dependency**: If WordPress HTTP API (`wp_remote_request`) is missing in CLI execution, returns `WP_Error` (`r2_http_api_unavailable`) instead of silently reporting success.
+   - **(2) Error Sanitization**: Strips HTML tags (`strip_tags`) and trims R2's raw error text before returning `WP_Error`. In admin diagnostic JS, uses `textContent` DOM nodes to guarantee error text is rendered strictly as plain text (no unescaped HTML).
+   - **(3) Strict PDF Validation**: `thehinduclub_r2_upload_pdf` rejects path traversal sequences (`..`), validates `.pdf` extension, and inspects binary magic bytes (`%PDF-` signature).
+   - **(4) Configuration Integrity**: Removed hardcoded account ID fallback; a missing endpoint is strictly treated as unconfigured (`thehinduclub_r2_is_configured()` checks for non-empty endpoint).
+   - **(5) RFC 3986 URI Alignment for Spaces**: Formats canonical URI using `thehinduclub_r2_canonical_uri()` ensuring both the SigV4 signature and the HTTP request URL use the exact same encoded path for filenames with spaces.
 
-2. **Secure Constant Resolution & Zero Key Exposure**:
-   - Reads `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, and `R2_PUBLIC_URL` from `wp-config.php` constants.
-   - Derives endpoint host automatically from `R2_ACCOUNT_ID` or `R2_ENDPOINT` with fallback to Cloudflare R2 default endpoint.
-   - Never exposes secret keys to the browser, JavaScript variables, or rendered HTML attributes (access key is masked, secret key is completely hidden).
-
-3. **Public CDN Delivery & PDF Upload API**:
-   - Formats and delivers all storage URLs via `https://cdn.thehindu.club/<path>` with zero egress bandwidth charges.
-   - High-level API `thehinduclub_r2_upload_pdf($file_or_content, $key)` for daily notes, study material, and editorial PDFs.
-   - S3-compatible `thehinduclub_r2_put_object` and `thehinduclub_r2_delete_object` operations.
-
-4. **WP Admin Diagnostic Tester (`Tools > THC R2 Storage`)**:
-   - Registered admin menu `tools.php?page=thc-r2-storage` protected by `manage_options` capability check (HTTP 403 on unauthorized).
-   - Added interactive "Test R2 Connection (Upload & Delete)" admin button with live nonced AJAX endpoint (`thehinduclub_r2_test_connection`).
-   - Executes an end-to-end diagnostic test: uploads a temporary test object to R2, validates canonical CDN delivery URL, and immediately deletes it.
-
-5. **Automated Unit & Integration Test Suite (`tests/php/r2_uploader_test.php`)**:
-   - 43 automated assertions verifying constant resolution, SigV4 headers, CDN URL formatting, upload & delete lifecycle, admin capability gating, and security key concealment.
+2. **Automated Unit & Integration Test Suite (`tests/php/r2_uploader_test.php`)**:
+   - Expanded from 43 to 54 automated assertions covering filenames with spaces, path traversal rejection, `.pdf` extension validation, `%PDF-` signature validation, HTML stripping from raw error messages, and unconfigured endpoint behavior.
 
 ## How I Verified
 1. **PHP Syntax Linter (`php -l`)**:
    - `php -l theme/thehinduclub/functions.php` -> clean
    - `php -l theme/thehinduclub/inc/r2-uploader.php` -> clean
 2. **R2 Uploader Test Suite (`tests/php/r2_uploader_test.php`)**:
-   - 43/43 assertions PASSED.
+   - 54/54 assertions PASSED.
 3. **Full Regression Test Suite**:
-   - 458/458 PHP assertions PASSED across 12 test harnesses.
+   - 469/469 PHP assertions PASSED across 12 test harnesses.
    - 10/10 Python unit tests PASSED.
 
 ## Questions for Claude
 - None.
 
 ## Next Step
-- Push branch `ag/p3-1-r2-uploads` and open PR.
+- Switch to `ag/hotfix-steno-payments` for Steno Razorpay hotfix.
 
 ---
 
