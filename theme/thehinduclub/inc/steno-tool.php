@@ -124,6 +124,23 @@ function thehinduclub_get_razorpay_secret() {
 }
 
 /**
+ * Check if the Stenographer Pro Paywall is enabled.
+ * Controlled by flag THC_STENO_PAYWALL (default: false).
+ * When false, every passage is 100% free and no payment UI shows.
+ * Payment backend code remains intact.
+ */
+function thehinduclub_steno_paywall_enabled() {
+    if (defined('THC_STENO_PAYWALL')) {
+        return (bool) THC_STENO_PAYWALL;
+    }
+    $env = getenv('THC_STENO_PAYWALL');
+    if ($env !== false && $env !== '') {
+        return in_array(strtolower((string)$env), array('1', 'true', 'yes', 'on'), true);
+    }
+    return (bool) get_option('thc_steno_paywall', false);
+}
+
+/**
  * Check if the user has an active Stenographer Pro subscription
  * Strictly enforces 30-day subscription expiry timestamp in user meta 'steno_subscription_expiry'.
  * If an existing subscriber has a legacy unlock flag without an expiry timestamp, automatically
@@ -303,6 +320,7 @@ function thehinduclub_get_all_steno_passages() {
 
             $is_free_meta = get_post_meta($pid, 'is_free', true);
             $is_free = in_array(strtolower((string)$is_free_meta), array('1', 'true', 'yes', 'free'), true);
+            $paywall_on = thehinduclub_steno_paywall_enabled();
 
             $passages[] = array(
                 'id'         => $pid,
@@ -312,7 +330,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => strtolower($diff),
                 'exam_type'  => $exam,
                 'word_count' => (int)$wcount,
-                'is_free'    => $is_free, // Strictly based on explicit flag, never order or index
+                'is_free'    => (!$paywall_on) ? true : $is_free, // When paywall off: all free. When paywall on: strictly explicit flag
             );
         }
         wp_reset_postdata();
@@ -455,18 +473,27 @@ function thehinduclub_get_all_steno_passages() {
             ),
         );
     }
+ 
+    if (!thehinduclub_steno_paywall_enabled()) {
+        foreach ($passages as &$p) {
+            $p['is_free'] = true;
+        }
+        unset($p);
+    }
 
     return $passages;
 }
 
 /**
  * Sanitize steno passages for public/unprivileged view
- * Redacts full content for paid passages if the user is not an active subscriber.
+ * Redacts full content for paid passages if the user is not an active subscriber and paywall is enabled.
  */
 function thehinduclub_sanitize_steno_passages($passages, $is_subscriber = false) {
+    $paywall_on = thehinduclub_steno_paywall_enabled();
     $sanitized = array();
     foreach ($passages as $p) {
-        $can_view = !empty($p['is_free']) || $is_subscriber;
+        $is_free = (!$paywall_on) ? true : !empty($p['is_free']);
+        $can_view = $is_free || $is_subscriber;
         $sanitized[] = array(
             'id'         => $p['id'],
             'title'      => $p['title'],
@@ -475,7 +502,7 @@ function thehinduclub_sanitize_steno_passages($passages, $is_subscriber = false)
             'difficulty' => $p['difficulty'],
             'exam_type'  => $p['exam_type'],
             'word_count' => $p['word_count'],
-            'is_free'    => !empty($p['is_free']),
+            'is_free'    => $is_free,
             'locked'     => !$can_view,
         );
     }

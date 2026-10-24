@@ -17,6 +17,7 @@
 
 get_header();
 
+$paywall_enabled = thehinduclub_steno_paywall_enabled();
 $razorpay_key = thehinduclub_get_razorpay_key();
 $is_subscriber = thehinduclub_user_is_steno_subscriber();
 $days_left = thehinduclub_steno_get_subscription_days_left();
@@ -51,14 +52,20 @@ $rest_nonce = wp_create_nonce('wp_rest');
 
     <!-- Subscriber Status Badge -->
     <div class="shrink-0">
-      <?php if ($is_subscriber): ?>
-        <div class="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-mono font-bold flex items-center gap-2">
-          <span>👑</span> <span>PRO SUBSCRIBER (<?php echo esc_html($days_left); ?> DAYS LEFT)</span>
-        </div>
+      <?php if ($paywall_enabled): ?>
+        <?php if ($is_subscriber): ?>
+          <div class="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-mono font-bold flex items-center gap-2">
+            <span>👑</span> <span>PRO SUBSCRIBER (<?php echo esc_html($days_left); ?> DAYS LEFT)</span>
+          </div>
+        <?php else: ?>
+          <button type="button" onclick="openRazorpayCheckout()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-4 py-2 rounded-xl text-xs font-mono font-bold shadow-md transition flex items-center gap-2">
+            <span>⚡</span> <span>UNLOCK ALL PASSAGES (₹99 / 30 DAYS)</span>
+          </button>
+        <?php endif; ?>
       <?php else: ?>
-        <button type="button" onclick="openRazorpayCheckout()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-4 py-2 rounded-xl text-xs font-mono font-bold shadow-md transition flex items-center gap-2">
-          <span>⚡</span> <span>UNLOCK ALL PASSAGES (₹99 / 30 DAYS)</span>
-        </button>
+        <div class="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-mono font-bold flex items-center gap-2">
+          <span>✨</span> <span>100% FREE ACCESS</span>
+        </div>
       <?php endif; ?>
     </div>
   </div>
@@ -75,13 +82,21 @@ $rest_nonce = wp_create_nonce('wp_rest');
             <span>Dictation Passages (<?php echo count($passages); ?>)</span>
           </h2>
           <span class="text-[10px] font-mono text-officer-green dark:text-emerald-400 font-bold">
-            <?php echo $is_subscriber ? ($days_left . ' Days Left') : '3 Free Included'; ?>
+            <?php 
+            if (!$paywall_enabled) {
+              echo '100% Free Access';
+            } elseif ($is_subscriber) {
+              echo esc_html($days_left) . ' Days Left';
+            } else {
+              echo 'Free Passages Included';
+            }
+            ?>
           </span>
         </div>
 
         <div class="space-y-2 max-h-[580px] overflow-y-auto pr-1" id="passageList">
           <?php foreach ($passages as $idx => $p): 
-            $is_locked = !$p['is_free'] && !$is_subscriber;
+            $is_locked = $paywall_enabled && !$p['is_free'] && !$is_subscriber;
             $diff_colors = array(
               'easy'   => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border-emerald-300',
               'medium' => 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border-amber-300',
@@ -105,7 +120,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
                   </span>
                 </div>
                 <div class="flex items-center gap-1">
-                  <?php if ($p['is_free']): ?>
+                  <?php if (!$paywall_enabled || $p['is_free']): ?>
                     <span class="text-[10px] font-mono font-bold text-officer-green dark:text-emerald-400">FREE</span>
                   <?php else: ?>
                     <span class="text-[10px] font-mono font-bold <?php echo $is_subscriber ? 'text-emerald-400' : 'text-amber-500'; ?>">
@@ -212,6 +227,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
           </div>
 
           <!-- LOCKED GATE OVERLAY (Displayed when non-subscriber selects passage 4+) -->
+          <?php if ($paywall_enabled): ?>
           <div id="lockedGateOverlay" class="hidden absolute inset-0 bg-white/85 dark:bg-night-900/90 backdrop-blur-xs rounded-xl flex flex-col items-center justify-center p-6 text-center space-y-4 border-2 border-amber-400/40">
             <div class="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-950 flex items-center justify-center text-3xl shadow-sm border border-amber-300">
               🔒
@@ -231,6 +247,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
               </button>
             </div>
           </div>
+          <?php endif; ?>
         </div>
 
         <!-- Instructions Strip -->
@@ -258,6 +275,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
 <!-- Client-side TTS & Razorpay Integration Logic -->
 <script>
 (function() {
+  const PAYWALL_ENABLED = <?php echo $paywall_enabled ? 'true' : 'false'; ?>;
   let PASSAGES = <?php echo json_encode($passages); ?>;
   const RAZORPAY_KEY = "<?php echo esc_js($razorpay_key); ?>";
   const IS_LOGGED_IN = <?php echo is_user_logged_in() ? 'true' : 'false'; ?>;
@@ -294,22 +312,28 @@ $rest_nonce = wp_create_nonce('wp_rest');
     document.getElementById('currentExamType').innerText = p.exam_type + ' • ' + p.difficulty.toUpperCase();
     document.getElementById('currentWordCount').innerText = p.word_count + ' Words';
 
-    const isLocked = !p.is_free && !isSubscriber;
+    const isLocked = PAYWALL_ENABLED && !p.is_free && !isSubscriber;
     const overlay = document.getElementById('lockedGateOverlay');
     const textContainer = document.getElementById('passageTextContent');
 
     if (isLocked) {
-      overlay.classList.remove('hidden');
+      if (overlay) overlay.classList.remove('hidden');
       textContainer.innerText = p.content;
       document.getElementById('btnPlay').disabled = true;
       document.getElementById('btnPlay').classList.add('opacity-50', 'cursor-not-allowed');
     } else {
-      overlay.classList.add('hidden');
+      if (overlay) overlay.classList.add('hidden');
       textContainer.innerText = p.content;
       document.getElementById('btnPlay').disabled = false;
       document.getElementById('btnPlay').classList.remove('opacity-50', 'cursor-not-allowed');
     }
   };
+
+  function pCanPlay() {
+    if (!PAYWALL_ENABLED) return true;
+    if (!currentPassage) return false;
+    return currentPassage.is_free || isSubscriber;
+  }
 
   // TTS Controls
   window.handleTTSPlay = function() {

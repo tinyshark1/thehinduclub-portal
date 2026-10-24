@@ -171,6 +171,33 @@ def log_to_health_report(entry: Dict[str, Any]) -> None:
         print(f"[HEALTH] Error saving health report: {e}")
 
 
+def log_backfill_incident(error_msg: str, post_id: Optional[int] = None) -> None:
+    """Log skipped post or unusable AI output to scratch/autonomous_incidents.json."""
+    SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
+    history: List[Dict[str, Any]] = []
+    if INCIDENTS_FILE.exists():
+        try:
+            with open(INCIDENTS_FILE, "r", encoding="utf-8") as f:
+                content = json.load(f)
+                if isinstance(content, list):
+                    history = content
+        except Exception:
+            history = []
+
+    history.append({
+        "timestamp": datetime.now(IST).isoformat(),
+        "component": "state_psc_backfill",
+        "post_id": post_id,
+        "error": error_msg,
+    })
+    try:
+        with open(INCIDENTS_FILE, "w", encoding="utf-8") as f:
+            json.dump(history[-50:], f, indent=2, ensure_ascii=False)
+        print(f"[INCIDENT] 📝 Logged backfill incident: {error_msg}")
+    except Exception as e:
+        print(f"[INCIDENT] Error writing to incidents file: {e}")
+
+
 # ---------------------------------------------------------------------------
 # WordPress REST API Communication
 # ---------------------------------------------------------------------------
@@ -373,85 +400,41 @@ def analyze_batch_with_claude(
     output_tokens = len(batch_posts) * 60
     last_error = None
 
-    # Try Anthropic Claude API
-    if claude_key:
-        try:
-            print(f"[AI] Calling Anthropic Claude API for batch of {len(batch_posts)} posts...")
-            res = requests.post(
-                "https://api.anthropic.com/v1/messages",
-                headers={
-                    "x-api-key": claude_key,
-                    "anthropic-version": "2023-06-01",
-                    "content-type": "application/json",
-                },
-                json={
-                    "model": os.environ.get("CLAUDE_MODEL", "claude-3-5-haiku-20241022"),
-                    "max_tokens": 2048,
-                    "messages": [{"role": "user", "content": prompt}],
-                },
-                timeout=45,
-            )
-            if res.status_code == 200:
-                data = res.json()
-                usage = data.get("usage", {})
-                in_tok = usage.get("input_tokens", input_tokens)
-                out_tok = usage.get("output_tokens", output_tokens)
-                text = "".join([b.get("text", "") for b in data.get("content", []) if b.get("type") == "text"])
-                parsed = _parse_ai_json(text)
-                if parsed:
-                    return parsed, in_tok, out_tok
-                else:
-                    last_error = f"Unusable non-JSON or invalid response: {text[:100]}"
-            else:
-                last_error = f"Anthropic HTTP {res.status_code}: {res.text[:200]}"
-                print(f"[AI] Anthropic API error: {last_error}")
-        except Exception as e:
-            last_error = str(e)
-            print(f"[AI] Anthropic API exception: {e}")
-
-    # Fallback to OpenRouter Claude
-    if openrouter_key:
-        try:
-            model = os.environ.get("OPENROUTER_CLAUDE_MODEL", "anthropic/claude-haiku-5.5")
-            print(f"[AI] Calling OpenRouter Claude ({model}) for batch of {len(batch_posts)} posts...")
-            res = requests.post(
-                "https://openrouter.ai/api/v1/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {openrouter_key}",
-                    "HTTP-Referer": "https://thehindu.club",
-                    "X-Title": "The Hindu Club State PSC Backfill",
-                    "Content-Type": "application/json",
-                },
-                json={
-                    "model": model,
-                    "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.2,
-                },
-                timeout=45,
-            )
-            if res.status_code == 200:
-                data = res.json()
-                usage = data.get("usage", {})
-                in_tok = usage.get("prompt_tokens", input_tokens)
-                out_tok = usage.get("completion_tokens", output_tokens)
-                text = data["choices"][0]["message"]["content"]
-                parsed = _parse_ai_json(text)
-                if parsed:
-                    return parsed, in_tok, out_tok
-                else:
-                    last_error = f"Unusable non-JSON or invalid response: {text[:100]}"
-            else:
-                last_error = f"OpenRouter HTTP {res.status_code}: {res.text[:200]}"
-                print(f"[AI] OpenRouter error: {last_error}")
-        except Exception as e:
-            last_error = str(e)
-            print(f"[AI] OpenRouter exception: {e}")
-
     if mock_claude:
         return _generate_mock_claude_analysis(batch_posts), 500, 150
 
-    print(f"[AI] AI call failed or returned unusable output ({last_error}). Skipping batch; never writing fallback or guessed tags.")
-    return [], 0, 0
+    try:
+        from ai_client import get_ai_client
+    except ImportError:
+        try:
+            from scripts.ai_client import get_ai_client
+        except ImportError:
+            get_ai_client = None
+
+    if not get_ai_client:
+        print("[AI] AI client not initialized. Skipping batch; never writing fallback or guessed tags.")
+        return [], 0, 0
+
+    client = get_ai_client(skip_startup_check=True)
+    data, provider, model = client.generate_json_with_fallback(
+        prompt=prompt,
+        schema_type="state_psc_analysis",
+        bot_name="state_psc_backfill",
+        allowed_gs=VALID_GS_TAGS,
+        allowed_exams=VALID_EXAM_TAGS,
+    )
+
+    if not data or not isinstance(data, list):
+        print("[AI] AI call failed or returned unusable output. Skipping batch; never writing fallback or guessed tags.")
+        return [], 0, 0
+
+    for item in data:
+        if isinstance(item, dict):
+            item["model"] = model
+            item["provider"] = provider
+
+    print(f"[AI] Successfully analyzed batch of {len(data)} posts using model '{model}' ({provider}).")
+    return data, input_tokens, output_tokens
 
 
 def _parse_ai_json(raw_text: str) -> Optional[List[Dict[str, Any]]]:
@@ -522,6 +505,8 @@ def _generate_mock_claude_analysis(batch_posts: List[Dict[str, Any]]) -> List[Di
             "gs_tag": gs,
             "exams": exams,
             "state_psc_angle": angle,
+            "model": "mock-claude",
+            "provider": "mock",
         })
     return results
 
@@ -670,24 +655,32 @@ def run_state_psc_backfill(
 
             analysis = results_by_id.get(pid_str)
             if not analysis:
-                print(f"  ⚠️ [SKIP] Post #{pid} ('{title_str[:30]}...'): No AI analysis returned. Skipping post; never writing fallback or guessed tags.")
+                msg = f"Post #{pid} ('{title_str[:30]}...'): No AI analysis returned. Skipping post; never writing fallback or guessed tags."
+                print(f"  ⚠️ [SKIP] {msg}")
+                log_backfill_incident(msg, post_id=pid)
                 skipped_posts.append({"id": pid, "title": title_str, "reason": "NO_AI_RESULT"})
                 continue
 
             gs_tag = analysis.get("gs_tag")
             if not gs_tag or gs_tag not in VALID_GS_TAGS:
-                print(f"  ⚠️ [SKIP] Post #{pid} ('{title_str[:30]}...'): Unusable GS tag '{gs_tag}' from AI. Expected one of {VALID_GS_TAGS}. Skipping post; never writing fallback or guessed tags.")
+                msg = f"Post #{pid} ('{title_str[:30]}...'): Unusable GS tag '{gs_tag}' from AI. Expected one of {VALID_GS_TAGS}. Skipping post; never writing fallback or guessed tags."
+                print(f"  ⚠️ [SKIP] {msg}")
+                log_backfill_incident(msg, post_id=pid)
                 skipped_posts.append({"id": pid, "title": title_str, "reason": "UNUSABLE_GS_TAG", "gs_tag": gs_tag})
                 continue
 
             raw_exams = analysis.get("exams")
             if not isinstance(raw_exams, list) or not any(e in VALID_EXAM_TAGS for e in raw_exams):
-                print(f"  ⚠️ [SKIP] Post #{pid} ('{title_str[:30]}...'): Unusable exams '{raw_exams}' from AI. Expected at least one of {VALID_EXAM_TAGS}. Skipping post; never writing fallback or guessed tags.")
+                msg = f"Post #{pid} ('{title_str[:30]}...'): Unusable exams '{raw_exams}' from AI. Expected at least one of {VALID_EXAM_TAGS}. Skipping post; never writing fallback or guessed tags."
+                print(f"  ⚠️ [SKIP] {msg}")
+                log_backfill_incident(msg, post_id=pid)
                 skipped_posts.append({"id": pid, "title": title_str, "reason": "UNUSABLE_EXAMS", "exams": raw_exams})
                 continue
 
+            answering_model = analysis.get("model", "unknown")
             exams = [e for e in raw_exams if e in VALID_EXAM_TAGS]
             state_psc_angle = (analysis.get("state_psc_angle") or "").strip()
+            print(f"  [AI ITEM] Model '{answering_model}' answered post #{pid}: '{title_str[:40]}...' -> [{gs_tag}] [{', '.join(exams)}]")
 
             # Compile tags to attach
             tags_to_apply = [gs_tag] + exams
@@ -723,6 +716,7 @@ def run_state_psc_backfill(
                 "exams": exams,
                 "has_state_psc_angle": bool(state_psc_angle),
                 "state_psc_angle": state_psc_angle,
+                "model": answering_model,
                 "updated_wp": success,
                 "processed_at": datetime.now(IST).isoformat(),
             }
