@@ -30,13 +30,8 @@ get_header(); ?>
 
   <!-- TOP ADSENSE SLOT (ABOVE FOLD) -->
   <div class="adsense-slot-above w-full text-center my-4 overflow-hidden rounded-xl border border-dashed border-slate-200 dark:border-night-border bg-slate-50/50 dark:bg-night-800/30 p-2">
-    <ins class="adsbygoogle"
-         style="display:block"
-         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-         data-ad-slot="1001001000"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
   </div>
 
   <!-- 9 PRIMARY THEHINDU DIGITAL PLATFORMS GRID -->
@@ -316,13 +311,8 @@ get_header(); ?>
 
   <!-- POST-TOOL ADSENSE SLOT -->
   <div class="adsense-slot-after w-full text-center my-6 overflow-hidden rounded-xl border border-dashed border-slate-200 dark:border-night-border bg-slate-50/50 dark:bg-night-800/30 p-2">
-    <ins class="adsbygoogle"
-         style="display:block"
-         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
-         data-ad-slot="2002002009"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
   </div>
 
   <!-- EDITORIAL CROSS-LINK BANNER -->

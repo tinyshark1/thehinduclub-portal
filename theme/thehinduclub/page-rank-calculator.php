@@ -31,8 +31,8 @@ get_header(); ?>
 
   <!-- AdSense Ad Slot (Above Tool) -->
   <div class="adsense-slot-above my-4 flex justify-center text-center">
-    <ins class="adsbygoogle" style="display:block; min-height:90px;" data-ad-client="ca-pub-9196669065377363" data-ad-slot="1001001007" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
   </div>
 
   <!-- 1. EXAM PRESET SELECTOR -->
@@ -461,8 +461,8 @@ get_header(); ?>
 
   <!-- AdSense Ad Slot (After Tool) -->
   <div class="adsense-slot-after my-6 flex justify-center text-center">
-    <ins class="adsbygoogle" style="display:block; min-height:90px;" data-ad-client="ca-pub-9196669065377363" data-ad-slot="2002002008" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
   </div>
 
   <!-- Editorial Cross-Link & Preparation Advisory -->
