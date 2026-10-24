@@ -193,6 +193,27 @@ get_header(); ?>
             <?php the_content(); ?>
           </div>
 
+          <?php
+          $state_psc_angle = get_post_meta(get_the_ID(), 'state_psc_angle', true);
+          if (!empty($state_psc_angle)) : ?>
+            <!-- P2-1: STATE PSC ANGLE COLLAPSIBLE BOX -->
+            <details class="state-psc-box my-6 rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/60 dark:bg-night-850 overflow-hidden shadow-sm group">
+              <summary class="flex items-center justify-between p-4 cursor-pointer font-bold text-sky-950 dark:text-sky-300 font-serif select-none hover:bg-sky-100/50 dark:hover:bg-night-800 transition">
+                <span class="flex items-center gap-2">
+                  <span class="text-lg">🏛️</span>
+                  <span>State PSC Angle (UPPSC / BPSC / MPPSC / RPSC Syllabus Matrix)</span>
+                </span>
+                <span class="text-xs font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 bg-sky-100 dark:bg-sky-950 px-2.5 py-1 rounded border border-sky-300 dark:border-sky-800 flex items-center gap-1.5 shrink-0">
+                  <span>State Specifics</span>
+                  <span class="text-[10px] group-open:rotate-180 transition-transform">▼</span>
+                </span>
+              </summary>
+              <div class="p-5 pt-3 border-t border-sky-200 dark:border-sky-900/50 text-sm leading-relaxed text-slate-800 dark:text-slate-200 font-sans space-y-3">
+                <?php echo wp_kses_post(wpautop($state_psc_angle)); ?>
+              </div>
+            </details>
+          <?php endif; ?>
+
           <!-- THE GAZETTED OFFICER'S ADMINISTRATIVE VERDICT -->
           <div class="my-6 p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-officer-green dark:border-emerald-500">
             <div class="flex items-center gap-2 mb-2 font-mono text-xs uppercase font-bold text-officer-green dark:text-emerald-400">
@@ -234,6 +255,89 @@ get_header(); ?>
             </div>
             <div class="quick-drill-explanation hidden text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border"></div>
           </div>
+
+          <!-- P2-4: RELATED POSTS SECTION (INTERNAL LINKING BY GS TAG) -->
+          <?php
+          $current_post_id = get_the_ID();
+          $related_posts = array();
+
+          // 1. Query by GS taxonomy (gs_tag)
+          $gs_terms = wp_get_post_terms($current_post_id, 'gs_tag', array('fields' => 'ids'));
+          if (!empty($gs_terms) && !is_wp_error($gs_terms)) {
+              $related_query = new WP_Query(array(
+                  'post_type'      => 'post',
+                  'posts_per_page' => 4,
+                  'post__not_in'   => array($current_post_id),
+                  'post_status'    => 'publish',
+                  'tax_query'      => array(
+                      array(
+                          'taxonomy' => 'gs_tag',
+                          'field'    => 'term_id',
+                          'terms'    => $gs_terms,
+                      ),
+                  ),
+              ));
+              if ($related_query->have_posts()) {
+                  $related_posts = $related_query->posts;
+              }
+          }
+
+          // Fallback: If no gs_tag terms assigned, match by category
+          if (count($related_posts) < 2) {
+              $post_cats = wp_get_post_categories($current_post_id);
+              if (!empty($post_cats)) {
+                  $fallback_query = new WP_Query(array(
+                      'post_type'      => 'post',
+                      'posts_per_page' => 4,
+                      'post__not_in'   => array($current_post_id),
+                      'post_status'    => 'publish',
+                      'category__in'   => $post_cats,
+                  ));
+                  if ($fallback_query->have_posts()) {
+                      $related_posts = $fallback_query->posts;
+                  }
+              }
+          }
+
+          // Rule: Skip if fewer than 2 related posts found
+          if (count($related_posts) >= 2) : ?>
+            <section class="related-posts-section my-8 pt-6 border-t-2 border-slate-200 dark:border-night-border" id="relatedPostsSection">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold font-serif text-slate-900 dark:text-white flex items-center gap-2">
+                  <span>📚</span>
+                  <span>Related Editorial Analyses &amp; GS Syllabus Breakdown</span>
+                </h3>
+                <span class="text-[11px] font-mono text-officer-green dark:text-emerald-400 font-bold uppercase">Connected Concepts</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="relatedPostsGrid">
+                <?php foreach ($related_posts as $rel_post) : ?>
+                  <article class="p-3.5 rounded-xl bg-slate-50 dark:bg-night-850 border border-slate-200 dark:border-night-border hover:border-ashoka-600 dark:hover:border-amber-400 transition flex gap-3 group">
+                    <?php if (has_post_thumbnail($rel_post->ID)) : ?>
+                      <div class="w-16 h-16 rounded-lg overflow-hidden shrink-0 border border-slate-200 dark:border-night-border">
+                        <?php echo get_the_post_thumbnail($rel_post->ID, 'thumbnail', array('class' => 'w-full h-full object-cover group-hover:scale-105 transition-transform')); ?>
+                      </div>
+                    <?php else : ?>
+                      <div class="w-16 h-16 rounded-lg bg-ashoka-100 dark:bg-night-800 text-ashoka-800 dark:text-amber-400 flex items-center justify-center text-xl shrink-0 border border-slate-200 dark:border-night-border font-bold">
+                        📰
+                      </div>
+                    <?php endif; ?>
+                    <div class="min-w-0 flex-1 flex flex-col justify-between">
+                      <h4 class="text-xs font-bold text-slate-900 dark:text-white line-clamp-2 group-hover:text-ashoka-700 dark:group-hover:text-amber-400 transition leading-snug">
+                        <a href="<?php echo esc_url(get_permalink($rel_post->ID)); ?>">
+                          <?php echo esc_html(get_the_title($rel_post->ID)); ?>
+                        </a>
+                      </h4>
+                      <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono mt-1 pt-1 border-t border-slate-100 dark:border-night-borderSubtle">
+                        <span><?php echo esc_html(get_the_date('d M Y', $rel_post->ID)); ?></span>
+                        <span class="text-ashoka-700 dark:text-sky-400 font-bold">Read &rarr;</span>
+                      </div>
+                    </div>
+                  </article>
+                <?php endforeach; ?>
+              </div>
+            </section>
+          <?php endif; ?>
 
           <!-- EDITORIAL ACTION STRIP (PRINT & TELEGRAM) -->
           <div class="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-night-border text-xs no-print">
