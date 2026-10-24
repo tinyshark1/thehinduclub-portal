@@ -1,20 +1,20 @@
 # Weekly Operations Summary — 2026-W41 (18 Oct 2026 – 25 Oct 2026)
-**Generated:** `2026-10-25 04:10:04 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+**Generated:** `2026-10-25 04:13:26 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
 | **Content Output** | 2 articles | >= 7 per week | 🟡 Below Target |
-| **Bot Reliability** | 0.0% pass rate | >= 90.0% | 🔴 Degraded |
-| **Total Incidents** | 2 logged | <= 3 per week | 🟢 Nominal |
+| **Bot Reliability** | 40.0% pass rate | >= 90.0% | 🔴 Degraded |
+| **Total Incidents** | 3 logged | <= 3 per week | 🟢 Nominal |
 | **Backlogged PRs** | 2 open | <= 5 open | 🟢 Clean |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 2
-- **Successful Executions:** 0
-- **Failed / Retried Executions:** 2
+- **Total Bot Executions in Window:** 5
+- **Successful Executions:** 2
+- **Failed / Retried Executions:** 3
 
 ### Recent Run Breakdown
 
@@ -22,10 +22,15 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `2026-10-25 02:22:30` | `editorial_scanner` | `FAIL` | 2 | OpenRouter Claude API returned HTTP 404: {"error":{"message":"ant |
 | `2026-10-25 02:25:31` | `editorial_scanner` | `FAIL` | 2 | OpenRouter Claude API returned HTTP 404: {"error":{"message":"0 e |
+| `2026-10-25 03:24:27` | `editorial_scanner` | `FAIL` | 2 | OpenRouter Claude API returned HTTP 400: {"error":{"message":"cla |
+| `2026-10-25 04:12:20` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
+| `2026-10-25 04:12:37` | `editorial_scanner` | `PASS` | 1 | Headlines: 6 |
 
 ## 3. Weekly Per-Model Success Rate
 
-> ℹ️ *No per-model execution telemetry recorded in this reporting window.*
+| AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `poolside/laguna-s-2.1:free` | `openrouter` | 2 | 2 | 0 | **100.0%** | 🟢 Stable |
 
 ## 4. Pull Request Review Queue
 
