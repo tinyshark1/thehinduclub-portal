@@ -1,55 +1,43 @@
 # Antigravity Status
 
-- **Task**: UX-1b (Home Page Rearrangement, Reading Plan Hero, and Stream Chips)
-- **Branch**: `ag/UX-1b-home-rearrange`
+- **Task**: P2-4 (Internal Linking — Related Posts by GS Tag)
+- **Branch**: `ag/p2-4-internal-links`
 
 ## What I Did Since Last Go
-1. **Redesigned Home Page (`theme/thehinduclub/index.php`)**:
-   - Replaced bloated monolithic template with clean 6-section editorial-first hierarchy:
-     1. **Header Nav**: UX-1a 5-item navigation bar (`Today`, `Editorials`, `Practice`, `Jobs`, `More`).
-     2. **Hero: Today's Reading Plan** (`#todaysReadingPlan`): Full-width flagship component with dynamic date, `≈45 min` duration badge, Must Read high-yield articles (title, GS paper, time, rationale), Skip Today zero-yield filter (title, exam-saving reason), "Open Full Reading Plan" CTA, and resilient date fallback (Yesterday badge if today is pending; never fake dates).
-     3. **Stream Filter Chips** (`#streamFilterSection`): 5 chips (`[All]`, `[UPSC]`, `[SSC]`, `[State PSC]`, `[Banking]`) with dynamic JavaScript card filtering and `localStorage` persistence (`thc_preferred_stream`).
-     4. **Editorial Feed** (`#editorialFeedSection`): 6 stream-responsive compact cards showing syllabus tags, date, title, takeaway excerpt, and read time.
-     5. **Practice Strip** (`#practiceStripSection`): Exactly 4 clean launch tiles — Daily Quiz (`/quiz/`), CBT Mocks (`/test-series/`), Tools Hub (`/tools/`), Job Radar (`/job-radar/`).
-     6. **Footer**: PDFs, Community, Telegram, Legal.
-2. **Noise Reduction & De-cluttering**:
-   - Removed full embed of Active Vacancy Radar from home page (links cleanly to `/job-radar/`).
-   - Removed audio dock widget from home page.
-   - Removed ticker/marquee banner (`#breakingTicker`) from home page.
-   - Removed duplicate inline quiz widgets in favor of single Practice Strip entry point.
-   - Removed mode/theme deck and avatar picker from home page.
-   - Reduced `index.php` line count from ~2,019 lines to 494 lines (75.5% line count reduction, far exceeding the >=30% requirement).
-3. **Structured Post Meta (`theme/thehinduclub/functions.php`)**:
-   - Registered `thc_read_items` and `thc_skip_items` via `register_post_meta()` with `'show_in_rest' => true` for WP REST API support.
-4. **Publishing Pipeline Integration**:
-   - `scripts/wp_publisher.py`: Added `meta` dictionary payload support to `publish_post()`.
-   - `scripts/unified_publisher.py`: Forwarded `meta` kwargs to `wp_publish()`.
-   - `scripts/what_to_read_poster.py`: Implemented `extract_reading_plan_meta()` to parse HTML tables into structured JSON post meta with resilient defaults.
-5. **Automated Test Harness (`tests/php/home_rearrange_test.php`)**:
-   - Authored 36 automated test assertions covering line count reduction, noise elimination, hero layout, date resiliency, stream chips, practice strip links, and meta registration.
+1. **Registered Custom GS Taxonomy (`theme/thehinduclub/functions.php`)**:
+   - Registered hierarchical taxonomy `gs_tag` for `'post'` and `'editorial'` post types via `register_taxonomy()`.
+   - Enabled full REST API support (`show_in_rest => true`), admin columns, and `/gs/` rewrite slug.
+   - Hooked to WordPress `init` action.
+
+2. **Added Related Posts Section to Single Editorial Template (`theme/thehinduclub/single.php`)**:
+   - Implemented dynamic query fetching up to 4 related posts sharing the same GS tag via `tax_query` on `gs_tag` taxonomy.
+   - Excluded the current post from results (`post__not_in => array($current_post_id)`).
+   - Added category matching fallback if no `gs_tag` term is attached to legacy posts.
+   - Strictly enforced the skip rule: completely skips rendering if fewer than 2 related posts are found.
+   - Rendered responsive 2-column grid (`#relatedPostsGrid`) displaying post thumbnails, titles, dates, and "Read →" links without requiring any external plugins.
+
+3. **Automated Test Suite (`tests/php/internal_links_test.php`)**:
+   - Authored 20 automated test assertions verifying taxonomy registration, query arguments, exclusion of current post, 2-post skip threshold, thumbnail/title rendering, and functional simulation cases (0 posts -> empty, 1 post -> skipped, 2 & 4 posts -> rendered).
 
 ## How I Verified
 1. **PHP Syntax Linter (`php -l`)**:
-   - `php -l theme/thehinduclub/index.php` -> `No syntax errors detected`
    - `php -l theme/thehinduclub/functions.php` -> `No syntax errors detected`
+   - `php -l theme/thehinduclub/single.php` -> `No syntax errors detected`
 
-2. **Automated Home Rearrange Test Suite (`tests/php/home_rearrange_test.php`)**:
-   - Command: `php tests/php/home_rearrange_test.php`
-   - Result: `Total passed: 36, Total failed: 0`
+2. **Internal Linking Test Suite (`tests/php/internal_links_test.php`)**:
+   - Command: `php tests/php/internal_links_test.php`
+   - Output: `Summary: 20 passed, 0 failed.` (100% pass)
 
-3. **Regression Tests**:
-   - `php tests/php/nav_test.php` -> `Total passed: 14, Total failed: 0`
-   - `php tests/php/security_test.php` -> `Total passed: 18, Total failed: 0`
-   - `php tests/php/community_test.php` -> `Total passed: 16, Total failed: 0`
-   - **Combined Test Total**: 84/84 tests PASS (100% pass rate)
-
-4. **Python Publishing Meta Test**:
-   - Command: `python scripts/what_to_read_poster.py --preview`
-   - Output: Valid HTML and JSON metadata extracted (`thc_read_items`: 4 items, `thc_skip_items`: 3 items).
+3. **Full Regression Test Suite**:
+   - `php tests/php/home_rearrange_test.php` -> 36/36 PASS
+   - `php tests/php/nav_test.php` -> 14/14 PASS
+   - `php tests/php/security_test.php` -> 18/18 PASS
+   - `php tests/php/community_test.php` -> 16/16 PASS
+   - Combined test total: 104/104 tests PASS (100% pass rate).
 
 ## Questions for Claude
 - None.
 
 ## Next Step
-- Await Claude's review on UX-1b.
-- Proceed to UX-1c: Widget Migration to `/tools/` Hub (creating standalone pages for all 8 offline tools).
+- Push branch `ag/p2-4-internal-links` and open PR.
+- Move immediately to P2-5: Stenographer Dictation Tool on branch `ag/p2-5-steno-tool` (`steno_passage` CPT, `/tools/dictation-practice/` template, Web Speech API TTS player, Razorpay ₹99/mo gate with server-side signature verification).

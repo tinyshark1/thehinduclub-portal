@@ -47,6 +47,41 @@ function thehinduclub_register_what_to_read_meta() {
 add_action('init', 'thehinduclub_register_what_to_read_meta');
 
 /**
+ * P2-4: Register GS Taxonomy for Internal Linking & UPSC GS Mapping
+ */
+function thehinduclub_register_gs_taxonomy() {
+    $labels = array(
+        'name'              => _x('GS Tags', 'taxonomy general name', 'thehinduclub'),
+        'singular_name'     => _x('GS Tag', 'taxonomy singular name', 'thehinduclub'),
+        'search_items'      => __('Search GS Tags', 'thehinduclub'),
+        'all_items'         => __('All GS Tags', 'thehinduclub'),
+        'parent_item'       => __('Parent GS Tag', 'thehinduclub'),
+        'parent_item_colon' => __('Parent GS Tag:', 'thehinduclub'),
+        'edit_item'         => __('Edit GS Tag', 'thehinduclub'),
+        'update_item'       => __('Update GS Tag', 'thehinduclub'),
+        'add_new_item'      => __('Add New GS Tag', 'thehinduclub'),
+        'new_item_name'     => __('New GS Tag Name', 'thehinduclub'),
+        'menu_name'         => __('GS Papers', 'thehinduclub'),
+    );
+
+    $args = array(
+        'hierarchical'      => true,
+        'labels'            => $labels,
+        'show_ui'           => true,
+        'show_admin_column' => true,
+        'query_var'         => true,
+        'rewrite'           => array('slug' => 'gs'),
+        'show_in_rest'      => true,
+    );
+
+    foreach (array('post', 'editorial') as $pt) {
+        register_taxonomy('gs_tag', $pt, $args);
+    }
+}
+add_action('init', 'thehinduclub_register_gs_taxonomy');
+
+
+/**
  * Disable WordPress native emoji transformation
  * Prevents s.w.org external scripts and prevents Unicode 📅 from being turned into 
  * the static 'JUL 17' image sticker across prints, PDFs, and modern mobile browsers.
