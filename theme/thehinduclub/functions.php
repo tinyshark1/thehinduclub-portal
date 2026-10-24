@@ -13,6 +13,9 @@ if (!defined('ABSPATH')) {
 // SEC-1: Security hardening (user enumeration, XML-RPC, security headers, version leaks, login hygiene)
 require_once __DIR__ . '/inc/security.php';
 
+// P2-5: Stenographer Dictation Practice Tool (CPT, Web Speech TTS, Razorpay verification)
+require_once __DIR__ . '/inc/steno-tool.php';
+
 function thehinduclub_theme_setup() {
     add_theme_support('title-tag');
     add_theme_support('post-thumbnails');
@@ -252,6 +255,10 @@ function thehinduclub_seo_redirects() {
     }
     if (strpos($uri, '/tools/age-calculator.html') !== false || strpos($uri, '/age-calculator.html') !== false) {
         wp_redirect(home_url('/age-calculator/'), 301);
+        exit;
+    }
+    if (strpos($uri, '/tools/dictation.html') !== false || strpos($uri, '/dictation.html') !== false) {
+        wp_redirect(home_url('/tools/dictation-practice/'), 301);
         exit;
     }
     if (strpos($uri, '/tools/index.html') !== false || strpos($uri, '/tools.html') !== false || strpos($uri, '/aspirant_command_deck.html') !== false) {
@@ -516,6 +523,8 @@ function thehinduclub_early_page_router() {
         'mock-analyzer'         => 'page-mock-analyzer.php',
         'exam-pc-tester'        => 'page-exam-pc-tester.php',
         'age-calculator'        => 'page-age-calculator.php',
+        'dictation-practice'    => 'page-dictation.php',
+        'tools/dictation-practice' => 'page-dictation.php',
         'tools'                 => 'page-tools.php',
         'upsc-exams'            => 'page-upsc-exams.php',
         'ssc-exams'             => 'page-ssc-exams.php',
@@ -556,7 +565,7 @@ add_action('template_redirect', 'thehinduclub_early_page_router', 0);
  */
 function thehinduclub_disable_canonical_guess($redirect_url) {
     $path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
-    if ($path === 'current-affairs' || $path === 'editorial-analysis' || $path === 'tools') {
+    if ($path === 'current-affairs' || $path === 'editorial-analysis' || $path === 'tools' || $path === 'tools/dictation-practice' || $path === 'dictation-practice') {
         return false;
     }
     return $redirect_url;
