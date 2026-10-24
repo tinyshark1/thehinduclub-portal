@@ -110,6 +110,16 @@ function get_user_by($field, $value) {
     return false;
 }
 
+function get_users($args = array()) {
+    $matched = array();
+    foreach (($GLOBALS['wp_user_meta'] ?? array()) as $uid => $meta) {
+        if (!empty($meta['steno_subscriber']) || !empty($meta['thehinduclub_steno_unlocked'])) {
+            $matched[] = $uid;
+        }
+    }
+    return $matched;
+}
+
 function register_rest_route($namespace, $route, $args = array()) {
     $GLOBALS['wp_rest_routes'][$namespace . $route] = $args;
     return true;
@@ -482,6 +492,52 @@ $data_30d = $resp_30d->get_data();
 assert_true($data_30d['days_left'] === 30, "Response returns exactly 30 days left for fresh payment");
 $saved_expiry = $GLOBALS['wp_user_meta'][$test_user_id]['steno_subscription_expiry'];
 assert_true($saved_expiry >= time() + (29 * 86400), "User meta steno_subscription_expiry is set to 30 days from now");
+
+// Case N: Legacy Subscriber without expiry is automatically migrated on access check to 30 days from today
+$legacy_user_id = 77;
+$GLOBALS['wp_user_meta'][$legacy_user_id] = array('steno_subscriber' => 'true'); // No steno_subscription_expiry
+assert_true(thehinduclub_user_is_steno_subscriber($legacy_user_id) === true, "Legacy subscriber is recognized upon access check");
+$migrated_expiry = $GLOBALS['wp_user_meta'][$legacy_user_id]['steno_subscription_expiry'] ?? 0;
+assert_true($migrated_expiry >= time() + (29 * 86400), "Legacy subscriber gets 30-day expiry timestamp added automatically");
+
+// Case O: Expired subscriber is blocked even if legacy flag was true
+$GLOBALS['wp_user_meta'][$legacy_user_id]['steno_subscription_expiry'] = time() - 100; // Past expiry
+assert_true(thehinduclub_user_is_steno_subscriber($legacy_user_id) === false, "Expired legacy subscriber is blocked on access check");
+
+// Case P: Free passages are strictly the ones explicitly flagged free, not first N by order
+$custom_passages = array(
+    array(
+        'id'         => 8001,
+        'title'      => 'First Passage but Paid',
+        'content'    => 'This is the first passage by index/order but marked is_free false.',
+        'language'   => 'english',
+        'difficulty' => 'easy',
+        'exam_type'  => 'SSC',
+        'word_count' => 12,
+        'is_free'    => false, // Explicitly paid despite being first (#0)
+    ),
+    array(
+        'id'         => 8002,
+        'title'      => 'Second Passage but Free',
+        'content'    => 'This is the second passage by index/order but marked is_free true.',
+        'language'   => 'english',
+        'difficulty' => 'easy',
+        'exam_type'  => 'SSC',
+        'word_count' => 12,
+        'is_free'    => true, // Explicitly free
+    ),
+);
+$guest_custom_sanitized = thehinduclub_sanitize_steno_passages($custom_passages, false);
+assert_true($guest_custom_sanitized[0]['locked'] === true, "Passage at index 0 with is_free=false is locked for non-subscriber");
+assert_true($guest_custom_sanitized[1]['locked'] === false, "Passage at index 1 with is_free=true is free/unlocked for non-subscriber");
+
+// Case Q: Batch migration of all existing subscribers via thehinduclub_migrate_existing_steno_subscribers()
+$unmigrated_sub_id = 88;
+$GLOBALS['wp_user_meta'][$unmigrated_sub_id] = array('thehinduclub_steno_unlocked' => '1'); // No expiry
+$GLOBALS['wp_options']['thc_steno_existing_subscribers_migrated'] = false; // Reset migration flag
+thehinduclub_migrate_existing_steno_subscribers();
+$batch_migrated_expiry = $GLOBALS['wp_user_meta'][$unmigrated_sub_id]['steno_subscription_expiry'] ?? 0;
+assert_true($batch_migrated_expiry >= time() + (29 * 86400), "Batch migration adds 30-day expiry to existing subscribers");
 
 // 9. P3-2: 13 Seed Passages (3 Free, 10 Paid - Hindi & English)
 $all_seeds = thehinduclub_get_all_steno_passages();

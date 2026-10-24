@@ -58,6 +58,15 @@ KILL_SWITCH_FILE = SCRATCH_DIR / "kill_switch.txt"
 HEALTH_REPORT_FILE = SCRATCH_DIR / "health_report.json"
 INCIDENTS_FILE = SCRATCH_DIR / "autonomous_incidents.json"
 
+# Import bot model constant from config
+try:
+    from config import EDITORIAL_BOT_MODEL
+except ImportError:
+    try:
+        from scripts.config import EDITORIAL_BOT_MODEL
+    except ImportError:
+        EDITORIAL_BOT_MODEL = os.environ.get("EDITORIAL_BOT_MODEL", "claude-haiku-5-5")
+
 # IST Timezone (UTC + 5:30)
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -238,7 +247,7 @@ def analyze_headlines_with_claude(headlines: List[Dict[str, str]]) -> List[Dict[
 
     try:
         if claude_key:
-            print("[AI] Calling Anthropic Claude API (model: claude-3-5-haiku-20241022)...")
+            print(f"[AI] Calling Anthropic Claude API (model: {EDITORIAL_BOT_MODEL})...")
             res = requests.post(
                 "https://api.anthropic.com/v1/messages",
                 headers={
@@ -247,7 +256,7 @@ def analyze_headlines_with_claude(headlines: List[Dict[str, str]]) -> List[Dict[
                     "content-type": "application/json",
                 },
                 json={
-                    "model": os.environ.get("CLAUDE_MODEL", "claude-3-5-haiku-20241022"),
+                    "model": EDITORIAL_BOT_MODEL,
                     "max_tokens": 2048,
                     "messages": [
                         {"role": "user", "content": prompt}
@@ -256,13 +265,12 @@ def analyze_headlines_with_claude(headlines: List[Dict[str, str]]) -> List[Dict[
                 timeout=30,
             )
             if res.status_code != 200:
-                raise RuntimeError(f"Claude API returned HTTP {res.status_code}: {res.text[:200]}")
+                raise RuntimeError(f"Claude API returned HTTP {res.status_code}: {res.text[:300]}")
             resp_json = res.json()
             content_blocks = resp_json.get("content", [])
             full_text = "".join([b.get("text", "") for b in content_blocks if b.get("type") == "text"])
         else:
-            model_name = os.environ.get("OPENROUTER_CLAUDE_MODEL", "anthropic/claude-haiku-5.5")
-            print(f"[AI] Calling OpenRouter Claude API (model: {model_name})...")
+            print(f"[AI] Calling OpenRouter Claude API (model: {EDITORIAL_BOT_MODEL})...")
             res = requests.post(
                 "https://openrouter.ai/api/v1/chat/completions",
                 headers={
@@ -272,34 +280,15 @@ def analyze_headlines_with_claude(headlines: List[Dict[str, str]]) -> List[Dict[
                     "Content-Type": "application/json",
                 },
                 json={
-                    "model": model_name,
+                    "model": EDITORIAL_BOT_MODEL,
                     "messages": [
                         {"role": "user", "content": prompt}
                     ],
                 },
                 timeout=45,
             )
-            if res.status_code == 404:
-                # Fallback to latest tag if version-pinned name not found
-                print("[AI] Falling back to ~anthropic/claude-haiku-latest...")
-                res = requests.post(
-                    "https://openrouter.ai/api/v1/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {openrouter_key}",
-                        "HTTP-Referer": "https://thehindu.club",
-                        "X-Title": "The Hindu Club",
-                        "Content-Type": "application/json",
-                    },
-                    json={
-                        "model": "~anthropic/claude-haiku-latest",
-                        "messages": [
-                            {"role": "user", "content": prompt}
-                        ],
-                    },
-                    timeout=45,
-                )
             if res.status_code != 200:
-                raise RuntimeError(f"OpenRouter Claude API returned HTTP {res.status_code}: {res.text[:200]}")
+                raise RuntimeError(f"OpenRouter Claude API returned HTTP {res.status_code}: {res.text[:300]}")
             resp_json = res.json()
             choices = resp_json.get("choices", [])
             full_text = choices[0].get("message", {}).get("content", "") if choices else ""
@@ -532,7 +521,7 @@ def run_with_retry(wait_seconds: int = 60, is_preview: bool = False, simulate_fa
                 "bot": "editorial_scanner",
                 "status": "PASS",
                 "attempt": attempt,
-                "model": "claude-haiku-5-5",
+                "model": EDITORIAL_BOT_MODEL,
                 "headlines_analyzed": len(res.get("items", [])),
                 "post_title": res.get("post_title"),
                 "post_id": res.get("post_id"),

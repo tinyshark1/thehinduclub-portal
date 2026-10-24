@@ -159,7 +159,7 @@ class TestStatePSCBackfill(unittest.TestCase):
             limit=10,
             batch_size=5,
             max_daily_cost=1.00,
-            dry_run=True,
+            dry_run=False,
             mock_claude=True,
             mock_wp=True,
         )
@@ -177,12 +177,44 @@ class TestStatePSCBackfill(unittest.TestCase):
             limit=10,
             batch_size=5,
             max_daily_cost=1.00,
-            dry_run=True,
+            dry_run=False,
             mock_claude=True,
             mock_wp=True,
         )
         self.assertEqual(res2["status"], "SUCCESS")
         self.assertEqual(res2["posts_processed"], 0)
+
+    def test_dry_run_mode_does_not_save_checkpoint(self):
+        """Verify dry-run processes posts and prints without saving to checkpoint."""
+        res = run_state_psc_backfill(
+            limit=5,
+            batch_size=5,
+            dry_run=True,
+            mock_claude=True,
+            mock_wp=True,
+        )
+        self.assertEqual(res["status"], "PASS")
+        self.assertEqual(res["posts_processed"], 5)
+        # Checkpoint must remain empty
+        state = load_backfill_state()
+        self.assertEqual(len(state.get("processed_posts", {})), 0)
+
+    def test_skip_post_on_unusable_ai_output(self):
+        """Verify posts are skipped when AI output is unusable (never writes fallback/guessed tags)."""
+        bad_ai_output = [
+            {"id": 1001, "gs_tag": "INVALID_TAG", "exams": ["UPSC"]},  # bad gs_tag
+            {"id": 1002, "gs_tag": "GS2", "exams": "NOT_A_LIST"},      # bad exams
+        ]
+        with patch("state_psc_backfill.analyze_batch_with_claude", return_value=(bad_ai_output, 100, 50)):
+            res = run_state_psc_backfill(
+                limit=2,
+                batch_size=2,
+                dry_run=False,
+                mock_wp=True,
+            )
+            # Both posts must be skipped
+            self.assertEqual(res["posts_processed"], 0)
+            self.assertEqual(res["posts_tagged"], 0)
 
     def test_cost_cap_halts_run_cleanly(self):
         """Verify run halts gracefully when daily cost cap is exceeded mid-cycle."""

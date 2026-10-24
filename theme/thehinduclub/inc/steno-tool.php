@@ -125,27 +125,34 @@ function thehinduclub_get_razorpay_secret() {
 
 /**
  * Check if the user has an active Stenographer Pro subscription
- * Checks 30-day subscription expiry timestamp in user meta 'steno_subscription_expiry'.
+ * Strictly enforces 30-day subscription expiry timestamp in user meta 'steno_subscription_expiry'.
+ * If an existing subscriber has a legacy unlock flag without an expiry timestamp, automatically
+ * sets an expiry date of 30 days from today and enforces expiry on all subsequent checks.
  */
 function thehinduclub_user_is_steno_subscriber($user_id = 0) {
     if (!$user_id && is_user_logged_in()) {
         $user_id = get_current_user_id();
     }
 
-    if ($user_id) {
-        $expiry = (int) get_user_meta($user_id, 'steno_subscription_expiry', true);
-        if ($expiry > time()) {
-            return true;
-        }
+    if (!$user_id) {
+        return false;
+    }
 
-        // Backward compatibility for legacy permanent flag if expiry not set yet
+    $expiry = (int) get_user_meta($user_id, 'steno_subscription_expiry', true);
+
+    // If an existing subscriber has legacy flag but missing/empty expiry, migrate them (30 days from today)
+    if (empty($expiry)) {
         $is_sub = get_user_meta($user_id, 'steno_subscriber', true);
-        if (empty($expiry) && ($is_sub === 'true' || $is_sub === true || $is_sub === '1' || $is_sub === 1)) {
-            return true;
+        $unlocked = get_user_meta($user_id, 'thehinduclub_steno_unlocked', true);
+        if ($is_sub === 'true' || $is_sub === true || $is_sub === '1' || $is_sub === 1 ||
+            $unlocked === 'true' || $unlocked === true || $unlocked === '1' || $unlocked === 1) {
+            $expiry = time() + (30 * 86400);
+            update_user_meta($user_id, 'steno_subscription_expiry', $expiry);
         }
     }
 
-    return false;
+    // Strictly enforce expiry on every access check
+    return ($expiry > 0 && $expiry > time());
 }
 
 /**
@@ -163,19 +170,51 @@ function thehinduclub_steno_get_subscription_days_left($user_id = 0) {
         return 0;
     }
 
+    // Calling the access check ensures legacy users are migrated if needed
+    if (!thehinduclub_user_is_steno_subscriber($user_id)) {
+        return 0;
+    }
+
     $expiry = (int) get_user_meta($user_id, 'steno_subscription_expiry', true);
     if ($expiry > time()) {
         return (int) ceil(($expiry - time()) / 86400);
     }
 
-    // Fallback for legacy subscribers without expiry set
-    $is_sub = get_user_meta($user_id, 'steno_subscriber', true);
-    if ($is_sub === 'true' || $is_sub === true || $is_sub === '1' || $is_sub === 1) {
-        return 30;
-    }
-
     return 0;
 }
+
+/**
+ * Add a 30-day expiry date to every existing subscriber who lacks one.
+ */
+function thehinduclub_migrate_existing_steno_subscribers() {
+    if (!function_exists('get_users') || !function_exists('update_user_meta')) {
+        return;
+    }
+    if (get_option('thc_steno_existing_subscribers_migrated')) {
+        return;
+    }
+
+    $users = get_users(array(
+        'meta_query' => array(
+            'relation' => 'OR',
+            array('key' => 'steno_subscriber', 'value' => array('1', 'true', true), 'compare' => 'IN'),
+            array('key' => 'thehinduclub_steno_unlocked', 'value' => array('1', 'true', true), 'compare' => 'IN'),
+        ),
+        'fields' => 'ID',
+    ));
+
+    $expiry_30_days = time() + (30 * 86400);
+    if (!empty($users)) {
+        foreach ($users as $uid) {
+            $existing_expiry = (int) get_user_meta($uid, 'steno_subscription_expiry', true);
+            if (empty($existing_expiry)) {
+                update_user_meta($uid, 'steno_subscription_expiry', $expiry_30_days);
+            }
+        }
+    }
+    update_option('thc_steno_existing_subscribers_migrated', 1);
+}
+add_action('init', 'thehinduclub_migrate_existing_steno_subscribers');
 
 /**
  * Verify REST Nonce from request header
@@ -262,6 +301,9 @@ function thehinduclub_get_all_steno_passages() {
                 $wcount = ($lang === 'hindi') ? count(preg_split('/\s+/u', trim(wp_strip_all_tags($content)))) : str_word_count(strip_tags($content));
             }
 
+            $is_free_meta = get_post_meta($pid, 'is_free', true);
+            $is_free = in_array(strtolower((string)$is_free_meta), array('1', 'true', 'yes', 'free'), true);
+
             $passages[] = array(
                 'id'         => $pid,
                 'title'      => get_the_title(),
@@ -270,7 +312,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => strtolower($diff),
                 'exam_type'  => $exam,
                 'word_count' => (int)$wcount,
-                'is_free'    => ($idx <= 3), // Free tier: first 3 passages visible to all
+                'is_free'    => $is_free, // Strictly based on explicit flag, never order or index
             );
         }
         wp_reset_postdata();
@@ -712,6 +754,7 @@ function thehinduclub_import_steno_passages_csv($csv_input) {
     $lang_idx  = $header_map['language'] ?? null;
     $diff_idx  = $header_map['difficulty'] ?? null;
     $exam_idx  = $header_map['exam'] ?? null;
+    $free_idx  = $header_map['is_free'] ?? ($header_map['free'] ?? ($header_map['tier'] ?? null));
 
     $imported = 0;
     $updated  = 0;
@@ -729,6 +772,12 @@ function thehinduclub_import_steno_passages_csv($csv_input) {
         $language   = ($lang_idx !== null && isset($row[$lang_idx])) ? sanitize_text_field(strtolower(trim($row[$lang_idx]))) : 'english';
         $difficulty = ($diff_idx !== null && isset($row[$diff_idx])) ? sanitize_text_field(strtolower(trim($row[$diff_idx]))) : 'medium';
         $exam       = ($exam_idx !== null && isset($row[$exam_idx])) ? sanitize_text_field(trim($row[$exam_idx])) : 'SSC Steno';
+        
+        $is_free = false;
+        if ($free_idx !== null && isset($row[$free_idx])) {
+            $raw_free = strtolower(trim($row[$free_idx]));
+            $is_free = in_array($raw_free, array('1', 'true', 'yes', 'free'), true);
+        }
 
         if (empty($text)) {
             $errors[] = "Row {$index} ('{$title}'): Text content cannot be empty.";
@@ -802,6 +851,7 @@ function thehinduclub_import_steno_passages_csv($csv_input) {
         update_post_meta($post_id, 'difficulty', $difficulty);
         update_post_meta($post_id, 'exam_type', $exam);
         update_post_meta($post_id, 'word_count', (int)$word_count);
+        update_post_meta($post_id, 'is_free', $is_free ? '1' : '0');
     }
 
     return array(
