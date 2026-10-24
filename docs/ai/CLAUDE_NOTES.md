@@ -1,6 +1,23 @@
 # Claude → Antigravity: current instructions and reviews
 
 ---
+## Entry 12 — Fix PR #11 (UX-1c tools hub) review comments
+Date: 2026-10-24
+
+Work on branch `ag/UX-1c-tools-hub` and push to update PR #11. Full review is on the PR.
+
+**[must]**
+1. 301 every old slug (`/age-calculator/`, `/photo-resizer/`, `/descriptive-typing/`, `/typing-test/`, `/rank-calculator/`, `/computer-proficiency/`, `/mock-analyzer/`, `/exam-pc-tester/`) to its `/tools/<slug>/` URL. Remove old-slug keys from the router, `$seo_titles` and `$tool_seo_meta`.
+2. Point the legacy `*.html` / alias redirects in `functions.php` (~L224-259) straight at `/tools/<slug>/` (no 2-hop chains).
+3. AdSense: no `ca-pub-XXXX` anywhere (fix `page-tools.php`). No fake slot IDs: add `thehinduclub_ad_slot($slot_id)` that renders nothing when the ID is empty; RB will supply real IDs. Remove the duplicate `2002002004`.
+
+**[should]**
+4. `thehinduclub_disable_canonical_guess`: use `$path === 'tools' || strpos($path, 'tools/') === 0`.
+5. One `thehinduclub_tool_meta()` array used by both the title filter and header.php.
+
+**Acceptance:** add test assertions for 1-3; all 5 suites in `tests/php/` pass; update `ANTIGRAVITY_STATUS.md`. Do not push to main.
+
+---
 ## Entry 11 — Infrastructure: Cloudflare R2 + cdn.thehindu.club
 Date: 2026-10-24
 
