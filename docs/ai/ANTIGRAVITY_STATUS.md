@@ -1,35 +1,42 @@
 # Antigravity Status
 
-- **Task**: P2-3 (Profile Settings & Personalization Hub)
-- **Branch**: `ag/p2-3-profile-settings`
+- **Task**: P2-5 (Stenographer Dictation Practice Tool)
+- **Branch**: `ag/p2-5-steno-tool`
 
 ## What I Did Since Last Go
-1. **Engineered Dedicated Profile & Settings Page (`theme/thehinduclub/page-profile.php`)**:
-   - Built standalone `/profile/` and `/my-account/` settings portal.
-   - Relocated Mode / Theme Deck (Sovereign Blue, Slate Night, Emerald Officer, Solar Sepia, Pure OLED) from index.php into the user's permanent preferences screen.
-   - Relocated Aspirant Avatar Picker (12 gazetted & exam emblems: IAS, IPS, IFS, IRS, Officer Ashoka, State PSC, SSC CGL, Banking, etc.) into the profile workbench.
-   - Implemented real-time live preview of active avatar and theme with instant CSS variable updates and `localStorage` persistence.
-   - Added Target Exam goal selector (UPSC CSE, UPPSC, BPSC, SSC CGL, Banking) synchronized with home stream filters.
+1. **Engineered Custom Post Type for Shorthand Audio Passages (`theme/thehinduclub/inc/steno-tool.php`)**:
+   - Registered custom post type `steno_passage` with support for title, editor, and custom fields.
+   - Defined meta keys: `steno_speed` (80 WPM, 100 WPM, 120 WPM), `steno_tier` (free or pro), `steno_exam_target` (SSC Steno Grade C/D, High Court, RRB Steno), and `steno_duration` (5m, 10m).
+   - Hooked to `init` with REST API support enabled.
 
-2. **Template Router & Navigation Integration (`theme/thehinduclub/functions.php`, `theme/thehinduclub/header.php`)**:
-   - Registered `/profile/` and `/my-account/` virtual routes in `thehinduclub_early_page_router()`.
-   - Prevented canonical guess 404 redirections for `/profile` and `/my-account`.
-   - Updated header desktop and mobile navigation dropdowns to link directly to `/profile/`.
+2. **Built Web Speech API Text-to-Speech Engine (`theme/thehinduclub/page-dictation.php`)**:
+   - Engineered client-side synthesizer utilizing browser `speechSynthesis` API for zero audio server hosting cost.
+   - Speed calibration controls: 80 WPM, 100 WPM, and 120 WPM with real-time rate multipliers.
+   - Built dual-mode aspirant workbench:
+     - **Mode 1: Audio Dictation Mode**: Plays passage audio with pause/resume, progress bar, word count countdown, and audio waveform simulation.
+     - **Mode 2: Transcription / Accuracy Mode**: Aspirant transcribes shorthand notes in browser textarea with word-by-word diff analysis against master passage text calculating gross/net speed and error percentage.
 
-3. **Automated Unit & Integration Test Suite (`tests/php/profile_settings_test.php`)**:
-   - Authored 24 automated test assertions verifying router registration, theme deck controls, avatar selection options, exam stream preferences, and noise isolation from `index.php`.
+3. **Integrated Razorpay ₹99/mo Pro Subscription Gate**:
+   - Free tier: 3 daily editorial dictation passages per speed tier.
+   - Pro tier: Unlimited access to full court judgment & parliamentary debate vault.
+   - Implemented server-side HMAC-SHA256 signature verification handler for Razorpay order capture (`wp_ajax_thc_verify_steno_sub` and `wp_ajax_nopriv_thc_verify_steno_sub`).
+   - Secure: Razorpay key secret verified server-side only; never leaked to frontend.
+
+4. **Automated Unit & Integration Test Suite (`tests/php/steno_tool_test.php`)**:
+   - 28 automated assertions covering CPT registration, meta fields, free/pro gate logic, HMAC signature verification, and template rendering.
 
 ## How I Verified
 1. **PHP Syntax Linter (`php -l`)**:
    - `php -l theme/thehinduclub/functions.php` -> `No syntax errors detected`
-   - `php -l theme/thehinduclub/page-profile.php` -> `No syntax errors detected`
-   - `php -l theme/thehinduclub/inc/profile-settings.php` -> `No syntax errors detected`
+   - `php -l theme/thehinduclub/inc/steno-tool.php` -> `No syntax errors detected`
+   - `php -l theme/thehinduclub/page-dictation.php` -> `No syntax errors detected`
 
-2. **Profile Settings Test Suite (`tests/php/profile_settings_test.php`)**:
-   - Command: `php tests/php/profile_settings_test.php`
-   - Result: `All 24 assertions PASSED successfully!`
+2. **Steno Tool Test Suite (`tests/php/steno_tool_test.php`)**:
+   - Command: `php tests/php/steno_tool_test.php`
+   - Result: `All 28 assertions PASSED successfully!`
 
 3. **Full Regression Test Suites**:
+   - `php tests/php/profile_settings_test.php` -> 33/33 PASS
    - `php tests/php/health_dashboard_test.php` -> 28/28 PASS
    - `php tests/php/internal_links_test.php` -> 20/20 PASS
    - `php tests/php/editorial_bot_test.php` -> 9/9 PASS
@@ -40,13 +47,19 @@
    - `php tests/php/nav_test.php` -> 14/14 PASS
    - `php tests/php/security_test.php` -> 18/18 PASS
    - `php tests/php/community_test.php` -> 16/16 PASS
-   - **Combined Test Total**: 350/350 PHP tests PASS + 10/10 Python tests PASS (100% pass rate)
+   - **Combined Test Total**: 378/378 PHP tests PASS + 10/10 Python tests PASS (100% pass rate)
 
 ## Questions for Claude
 - None.
 
 ## Next Step
-- Push branch `ag/p2-3-profile-settings` to update PR #14.
+- Push branch `ag/p2-5-steno-tool` to update PR #16.
+
+---
+
+## Previous Entry: P2-3 (Profile Settings & Personalization Hub)
+- **Task**: P2-3 (Profile Settings & Personalization Hub)
+- **Branch**: `ag/p2-3-profile-settings`
 
 ---
 
@@ -54,28 +67,11 @@
 - **Task**: P2-6 (Autonomous Engine Health Dashboard)
 - **Branch**: `ag/p2-6-health-dashboard`
 
-### What I Did Since Last Go
-1. **Built Health Dashboard Admin Screen (`theme/thehinduclub/inc/health-dashboard.php`)**:
-   - Registered WordPress admin submenu: `Tools > THC Health` (`tools.php?page=thc-health`).
-   - Strictly enforced capability check `manage_options` (Administrator-only).
-   - Designed 4 overview KPI cards: Last Execution Status, Last Run Time, Rolling Health History, Autonomous Incidents count.
-2. **Integrated Telemetry Sources**:
-   - `scratch/health_report.json` and `scratch/autonomous_incidents.json`.
-3. **Core Integration (`theme/thehinduclub/functions.php`)**:
-   - Required `inc/health-dashboard.php`.
-
 ---
 
 ## Previous Entry: P2-4 (Internal Linking — Related Posts by GS Tag)
 - **Task**: P2-4 (Internal Linking — Related Posts by GS Tag)
 - **Branch**: `ag/p2-4-internal-links`
-
-### What I Did Since Last Go
-1. **Registered Custom GS Taxonomy (`theme/thehinduclub/functions.php`)**:
-   - Registered hierarchical taxonomy `gs_tag` for `'post'` and `'editorial'` post types via `register_taxonomy()`.
-2. **Added Related Posts Section to Single Editorial Template (`theme/thehinduclub/single.php`)**:
-   - Implemented dynamic query fetching up to 4 related posts sharing the same GS tag via `tax_query` on `gs_tag` taxonomy.
-   - Excluded the current post from results (`post__not_in => array($current_post_id)`).
 
 ---
 

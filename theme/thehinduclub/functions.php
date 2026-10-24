@@ -13,6 +13,9 @@ if (!defined('ABSPATH')) {
 // SEC-1: Security hardening (user enumeration, XML-RPC, security headers, version leaks, login hygiene)
 require_once __DIR__ . '/inc/security.php';
 
+// P2-5: Stenographer Dictation Practice Tool (CPT, Web Speech TTS, Razorpay verification)
+require_once __DIR__ . '/inc/steno-tool.php';
+
 // P2-3: Profile Settings (Mode/Theme Deck & Avatar Picker relocated from home page)
 require_once __DIR__ . '/inc/profile-settings.php';
 
@@ -365,6 +368,10 @@ function thehinduclub_seo_redirects() {
         wp_redirect(home_url('/tools/age-calculator/'), 301);
         exit;
     }
+    if (strpos($uri, '/tools/dictation.html') !== false || strpos($uri, '/dictation.html') !== false) {
+        wp_redirect(home_url('/tools/dictation-practice/'), 301);
+        exit;
+    }
     if (strpos($uri, '/tools/index.html') !== false || strpos($uri, '/tools.html') !== false || strpos($uri, '/aspirant_command_deck.html') !== false) {
         wp_redirect(home_url('/tools/'), 301);
         exit;
@@ -618,7 +625,8 @@ function thehinduclub_early_page_router() {
         'job-radar'             => 'page-job-radar.php',
         'recruitment-radar'     => 'page-job-radar.php',
         'jobs'                  => 'page-job-radar.php',
-        'tools'                 => 'page-tools.php',
+        'dictation-practice'          => 'page-dictation.php',
+        'tools/dictation-practice'    => 'page-dictation.php',
         'tools/age-calculator'        => 'page-age-calculator.php',
         'tools/typing-test'           => 'page-typing-tests.php',
         'tools/typing-tests'          => 'page-typing-tests.php',
@@ -688,7 +696,7 @@ add_action('template_redirect', 'thehinduclub_early_page_router', 0);
  */
 function thehinduclub_disable_canonical_guess($redirect_url) {
     $path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
-    if ($path === 'current-affairs' || $path === 'editorial-analysis' || $path === 'tools' || strpos($path, 'tools/') === 0 || $path === 'profile' || $path === 'my-account') {
+    if ($path === 'current-affairs' || $path === 'editorial-analysis' || $path === 'tools' || strpos($path, 'tools/') === 0 || $path === 'profile' || $path === 'my-account' || $path === 'dictation-practice' || $path === 'tools/dictation-practice') {
         return false;
     }
     return $redirect_url;
