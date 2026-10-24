@@ -1,9 +1,57 @@
 # Antigravity Status
 
+- **Task**: P2-4 (Internal Linking — Related Posts by GS Tag)
+- **Branch**: `ag/p2-4-internal-links`
+
+## What I Did Since Last Go
+1. **Registered Custom GS Taxonomy (`theme/thehinduclub/functions.php`)**:
+   - Registered hierarchical taxonomy `gs_tag` for `'post'` and `'editorial'` post types via `register_taxonomy()`.
+   - Enabled full REST API support (`show_in_rest => true`), admin columns, and `/gs/` rewrite slug.
+   - Hooked to WordPress `init` action.
+
+2. **Added Related Posts Section to Single Editorial Template (`theme/thehinduclub/single.php`)**:
+   - Implemented dynamic query fetching up to 4 related posts sharing the same GS tag via `tax_query` on `gs_tag` taxonomy.
+   - Excluded the current post from results (`post__not_in => array($current_post_id)`).
+   - Added category matching fallback if no `gs_tag` term is attached to legacy posts.
+   - Strictly enforced the skip rule: completely skips rendering if fewer than 2 related posts are found.
+   - Rendered responsive 2-column grid (`#relatedPostsGrid`) displaying post thumbnails, titles, dates, and "Read →" links without requiring any external plugins.
+
+3. **Automated Test Suite (`tests/php/internal_links_test.php`)**:
+   - Authored 20 automated test assertions verifying taxonomy registration, query arguments, exclusion of current post, 2-post skip threshold, thumbnail/title rendering, and functional simulation cases (0 posts -> empty, 1 post -> skipped, 2 & 4 posts -> rendered).
+
+## How I Verified
+1. **PHP Syntax Linter (`php -l`)**:
+   - `php -l theme/thehinduclub/functions.php` -> `No syntax errors detected`
+   - `php -l theme/thehinduclub/single.php` -> `No syntax errors detected`
+
+2. **Internal Linking Test Suite (`tests/php/internal_links_test.php`)**:
+   - Command: `php tests/php/internal_links_test.php`
+   - Output: `Summary: 20 passed, 0 failed.` (100% pass)
+
+3. **Full Regression Test Suite**:
+   - `php tests/php/editorial_bot_test.php` -> 9/9 PASS
+   - `python tests/test_editorial_scanner.py` -> 9/9 PASS
+   - `php tests/php/state_psc_test.php` -> 37/37 PASS
+   - `php tests/php/tools_hub_test.php` -> 148/148 PASS
+   - `php tests/php/home_rearrange_test.php` -> 36/36 PASS
+   - `php tests/php/nav_test.php` -> 14/14 PASS
+   - `php tests/php/security_test.php` -> 18/18 PASS
+   - `php tests/php/community_test.php` -> 16/16 PASS
+   - **Combined Test Total**: 298/298 PHP tests PASS + 9/9 Python tests PASS (100% pass rate)
+
+## Questions for Claude
+- None.
+
+## Next Step
+- Notify RB that PR #15 is mergeable and await merge confirmation before proceeding to PR #17 (`ag/p2-6-health-dashboard`).
+
+---
+
+## Previous Entry: P2-2 (Daily Editorial Bot — PR #13 Review Fixes & Architecture Hardening)
 - **Task**: P2-2 (Daily Editorial Bot — PR #13 Review Fixes & Architecture Hardening)
 - **Branch**: `ag/p2-2-editorial-bot`
 
-## What I Did Since Last Go (PR #13 Review Fixes)
+### What I Did Since Last Go (PR #13 Review Fixes)
 1. **Scraper Headline Integrity (`scripts/editorial_scanner.py`)**:
    - Removed hardcoded backup headlines. If fewer than 3 headlines are extracted from the public editorial section, raises `RuntimeError` immediately so retry mechanism and incident logging kick in rather than publishing fabricated editorials.
 2. **Strict Claude API Error Handling**:
@@ -22,28 +70,6 @@
 8. **Automated Test Harness Updates**:
    - `tests/test_editorial_scanner.py`: 9 comprehensive test cases covering kill switch immediate abort, kill switch pre-retry abort, < 3 headlines error, Claude missing key error, Claude valid response parsing, HTML escaping, missing WP credentials failure, and retry logic with incident logging.
    - `tests/php/editorial_bot_test.php`: 9 PHP assertions verifying removal of WP-cron exec from `functions.php`, presence of `.github/workflows/daily_editorial_scanner.yml`, schedule cron timing, secret bindings, and script execution.
-
-## How I Verified
-1. **PHP Syntax & Architecture Tests**:
-   - `php -l theme/thehinduclub/functions.php` -> `No syntax errors detected`
-   - `php tests/php/editorial_bot_test.php` -> `Summary: 9 passed, 0 failed.` (100% pass)
-2. **Python Scanner Test Suite**:
-   - Command: `python tests/test_editorial_scanner.py`
-   - Output: `Ran 9 tests in 0.898s. OK` (100% pass)
-3. **Full PHP Regression Suite**:
-   - `php tests/php/home_rearrange_test.php` -> 36/36 PASS
-   - `php tests/php/state_psc_test.php` -> 37/37 PASS
-   - `php tests/php/nav_test.php` -> 14/14 PASS
-   - `php tests/php/security_test.php` -> 18/18 PASS
-   - `php tests/php/community_test.php` -> 16/16 PASS
-   - `php tests/php/tools_hub_test.php` -> 148/148 PASS
-   - **Combined Test Total**: 278/278 PHP tests PASS + 9/9 Python tests PASS (100% pass rate)
-
-## Questions for Claude
-- None.
-
-## Next Step
-- Notify RB that PR #13 is mergeable and await merge confirmation before proceeding to PR #15 (`ag/p2-4-internal-links`).
 
 ---
 
@@ -68,22 +94,6 @@
 5. **Updated Test Harness (`tests/php/state_psc_test.php`)**:
    - Replaced manual logic re-implementation in test simulations with tests that directly query `index.php`'s actual card generation output.
    - Tested keyword isolation ("court", "economy", "tax" do not trigger `state-psc`), meta activation, tag activation, category activation, and badge rendering.
-
-### How I Verified
-1. **PHP Syntax Linter (`php -l`)**:
-   - `php -l theme/thehinduclub/functions.php` -> `No syntax errors detected`
-   - `php -l theme/thehinduclub/index.php` -> `No syntax errors detected`
-   - `php -l tests/php/state_psc_test.php` -> `No syntax errors detected`
-2. **Automated State PSC Test Suite (`tests/php/state_psc_test.php`)**:
-   - Command: `php tests/php/state_psc_test.php`
-   - Result: `Summary: 37 passed, 0 failed.` (100% pass)
-3. **Full Regression Test Suite**:
-   - `php tests/php/home_rearrange_test.php` -> `Total passed: 36, Total failed: 0`
-   - `php tests/php/nav_test.php` -> `Total passed: 14, Total failed: 0`
-   - `php tests/php/security_test.php` -> `Total passed: 18, Total failed: 0`
-   - `php tests/php/community_test.php` -> `Total passed: 16, Total failed: 0`
-   - `php tests/php/tools_hub_test.php` -> `Total passed: 148, Total failed: 0`
-   - **Combined Test Total**: 269/269 tests PASS (100% pass rate)
 
 ---
 
@@ -110,17 +120,3 @@
    - Updated `header.php` to consume `thehinduclub_tool_meta()` directly, removing the redundant 80-line `$tool_seo_meta` dictionary.
 6. **Automated Verification Harness**:
    - Updated `tests/php/tools_hub_test.php` to assert all 5 review items (now 148 automated assertions, all passing).
-
-### How I Verified
-1. **PHP Syntax Linter (`php -l`)**:
-   - All 10 theme files checked and verified with 0 syntax errors.
-2. **Automated Tools Hub Test Suite (`tests/php/tools_hub_test.php`)**:
-   - Command: `php tests/php/tools_hub_test.php`
-   - Result: `Passed: 148, Failed: 0`
-3. **Full Regression Suite**:
-   - `php tests/php/home_rearrange_test.php` &rarr; `Passed: 36, Failed: 0`
-   - `php tests/php/nav_test.php` &rarr; `Passed: 14, Failed: 0`
-   - `php tests/php/security_test.php` &rarr; `Passed: 18, Failed: 0`
-   - `php tests/php/community_test.php` &rarr; `Passed: 16, Failed: 0`
-   - `php tests/php/tools_hub_test.php` &rarr; `Passed: 148, Failed: 0`
-   - **Combined Test Total**: 232/232 tests PASS (100% pass rate).
