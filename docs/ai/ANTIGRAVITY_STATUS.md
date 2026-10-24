@@ -91,9 +91,9 @@
 ```
 
 ## What I Did Since Last Go
-- Cut branch `ag/UX-1-editorial-first` following completion and PR submission of `SEC-1-hardening` (PR #7).
+- Cut branch `ag/UX-1-editorial-first` directly on top of `main` following RB's merge of SEC-1 (PR #7, commit `949b758`).
 - Authored the 15-line architectural plan and dual-breakpoint responsive wireframe specs per Entry 6 directives.
-- Zero functional code modified (plan-only phase).
+- Zero functional code modified (plan-only phase per Entry 6 instructions).
 
 ## How I Verified
 - Verified wireframe layout across 1280px desktop and 375px mobile viewports against constraints.
