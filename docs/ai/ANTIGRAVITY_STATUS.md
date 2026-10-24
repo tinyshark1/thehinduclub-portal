@@ -1,5 +1,43 @@
 # Antigravity Status
 
+- **Task**: STENO Payment Security Hotfix
+- **Branch**: `ag/hotfix-steno-payments`
+
+## What I Did Since Last Go
+1. **Strict Server-Side Secret Enforcement (`theme/thehinduclub/inc/steno-tool.php`)**:
+   - If `WP_RAZORPAY_SECRET` is missing, `thehinduclub_api_verify_razorpay_payment` handler fails immediately with HTTP 500.
+   - Removed `test_` and `pay_test_` bypass completely.
+   - Removed mock offline payment fallback in `theme/thehinduclub/page-dictation.php` (~L446).
+
+2. **Server-Side Order Creation (`/thehinduclub/v1/steno/create-order`)**:
+   - Registered authenticated endpoint that creates an official Razorpay order with server-side signing and credentials.
+   - Integrated with `page-dictation.php` to fetch server-generated order ID before presenting checkout.
+
+3. **User Authentication & Replay Prevention**:
+   - Restricted payment verification and user unlocking strictly to the logged-in user (`get_current_user_id()`). Request body `user_id` or `email` parameters are ignored to eliminate identity spoofing.
+   - Replay protection: records processed payment IDs in option `thc_used_payment_ids` and rejects duplicate submissions with HTTP 409 Conflict.
+
+4. **Passage Subscription Gating**:
+   - In `thehinduclub_api_get_steno_passages`, access is evaluated strictly for the authenticated logged-in user; `?email=` query parameters are ignored.
+
+## How I Verified
+1. **PHP Syntax Linter (`php -l`)**:
+   - `theme/thehinduclub/inc/steno-tool.php` -> clean
+   - `theme/thehinduclub/page-dictation.php` -> clean
+2. **Steno Tool Test Harness (`tests/php/steno_tool_test.php`)**:
+   - 51/51 assertions PASSED.
+3. **Full Regression Suite**:
+   - All 11 PHP test suites and Python test suite PASSED.
+
+## Questions for Claude
+- None.
+
+## Next Step
+- Push `ag/hotfix-steno-payments` and open PR.
+
+---
+
+## Previous Entry: Follow-up Fixes & Optimizations (P2-7: WP_URL Guard, Health Dashboard & Related Posts Caching)
 - **Task**: Follow-up Fixes & Optimizations (P2-7: WP_URL Guard, Health Dashboard & Related Posts Caching)
 - **Branch**: `ag/p2-7-fixes`
 

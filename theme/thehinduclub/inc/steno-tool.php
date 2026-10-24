@@ -115,8 +115,9 @@ function thehinduclub_get_razorpay_secret() {
 
 /**
  * Check if the user has an active Stenographer Pro subscription
+ * Strictly checks the WordPress user meta (no email fallback).
  */
-function thehinduclub_user_is_steno_subscriber($user_id = 0, $email = '') {
+function thehinduclub_user_is_steno_subscriber($user_id = 0) {
     if (!$user_id && is_user_logged_in()) {
         $user_id = get_current_user_id();
     }
@@ -128,18 +129,11 @@ function thehinduclub_user_is_steno_subscriber($user_id = 0, $email = '') {
         }
     }
 
-    if (!empty($email)) {
-        $subscribers = get_option('thehinduclub_subscribers', array());
-        if (is_array($subscribers) && isset($subscribers[$email])) {
-            return !empty($subscribers[$email]['steno_subscriber']);
-        }
-    }
-
     return false;
 }
 
 /**
- * Register REST endpoints for Steno Tool & Server-Side Razorpay Payment Verification
+ * Register REST endpoints for Steno Tool & Server-Side Razorpay Payment Operations
  */
 function thehinduclub_register_steno_routes() {
     register_rest_route('thehinduclub/v1', '/steno/passages', array(
@@ -148,10 +142,20 @@ function thehinduclub_register_steno_routes() {
         'permission_callback' => '__return_true',
     ));
 
+    register_rest_route('thehinduclub/v1', '/steno/create-order', array(
+        'methods'             => 'POST',
+        'callback'            => 'thehinduclub_api_create_razorpay_order',
+        'permission_callback' => function() {
+            return is_user_logged_in();
+        },
+    ));
+
     register_rest_route('thehinduclub/v1', '/verify-payment', array(
         'methods'             => 'POST',
         'callback'            => 'thehinduclub_api_verify_razorpay_payment',
-        'permission_callback' => '__return_true',
+        'permission_callback' => function() {
+            return is_user_logged_in();
+        },
     ));
 }
 add_action('rest_api_init', 'thehinduclub_register_steno_routes');
@@ -251,10 +255,11 @@ function thehinduclub_get_all_steno_passages() {
 
 /**
  * Public REST endpoint to fetch passages (with content gated for non-subscribers)
+ * Decides paid access strictly from the logged-in user, ignoring ?email= query param.
  */
 function thehinduclub_api_get_steno_passages(WP_REST_Request $request) {
-    $email = sanitize_email($request->get_param('email') ?? '');
-    $is_subscriber = thehinduclub_user_is_steno_subscriber(0, $email);
+    // Decide paid access from the logged-in user only, not ?email=
+    $is_subscriber = is_user_logged_in() && thehinduclub_user_is_steno_subscriber(get_current_user_id());
 
     $all_passages = thehinduclub_get_all_steno_passages();
     $sanitized = array();
@@ -281,14 +286,109 @@ function thehinduclub_api_get_steno_passages(WP_REST_Request $request) {
 }
 
 /**
+ * Server-Side Razorpay Order Creation Endpoint
+ *
+ * Requirements:
+ * - Requires authenticated user (logged in)
+ * - Reads WP_RAZORPAY_KEY and WP_RAZORPAY_SECRET
+ * - Creates standard ₹99 order on Razorpay Orders API
+ * - Returns generated order_id to client
+ */
+function thehinduclub_api_create_razorpay_order(WP_REST_Request $request) {
+    if (!is_user_logged_in()) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'User must be signed in to initiate subscription order.',
+        ), 401);
+    }
+
+    $key = thehinduclub_get_razorpay_key();
+    $secret = thehinduclub_get_razorpay_secret();
+
+    if (empty($key) || empty($secret)) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Razorpay credentials (WP_RAZORPAY_KEY or WP_RAZORPAY_SECRET) are not configured on the server.',
+        ), 500);
+    }
+
+    $user_id = get_current_user_id();
+    $amount  = 9900; // ₹99 in paise
+    $receipt = 'steno_rcpt_' . $user_id . '_' . time();
+
+    $order_payload = array(
+        'amount'   => $amount,
+        'currency' => 'INR',
+        'receipt'  => $receipt,
+        'notes'    => array(
+            'user_id' => (string)$user_id,
+            'plan'    => 'steno_pro_monthly',
+        ),
+    );
+
+    if (function_exists('wp_remote_post')) {
+        $response = wp_remote_post('https://api.razorpay.com/v1/orders', array(
+            'headers' => array(
+                'Authorization' => 'Basic ' . base64_encode($key . ':' . $secret),
+                'Content-Type'  => 'application/json',
+            ),
+            'body'    => json_encode($order_payload),
+            'timeout' => 20,
+        ));
+
+        if (is_wp_error($response)) {
+            return new WP_REST_Response(array(
+                'success' => false,
+                'message' => 'Failed to connect to payment gateway: ' . $response->get_error_message(),
+            ), 502);
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = json_decode(wp_remote_retrieve_body($response), true);
+
+        if ($code >= 200 && $code < 300 && !empty($body['id'])) {
+            return new WP_REST_Response(array(
+                'success'  => true,
+                'order_id' => $body['id'],
+                'amount'   => $amount,
+                'key'      => $key,
+            ), 200);
+        }
+
+        $err_desc = $body['error']['description'] ?? 'Failed to create order on payment gateway.';
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => $err_desc,
+        ), 502);
+    }
+
+    return new WP_REST_Response(array(
+        'success' => false,
+        'message' => 'WordPress HTTP API unavailable.',
+    ), 500);
+}
+
+/**
  * Secure Server-Side Razorpay Payment Verification
  *
  * Requirements:
- * - Read WP_RAZORPAY_KEY and WP_RAZORPAY_SECRET
+ * - Requires authenticated user (logged in)
+ * - Read WP_RAZORPAY_SECRET; if missing, handler MUST fail immediately with 500
  * - Verify cryptographic signature: hash_hmac('sha256', $order_id . '|' . $payment_id, $secret)
- * - Set WP user meta steno_subscriber = true strictly upon successful signature verification.
+ * - Check used payment IDs and reject reuse (409 Conflict)
+ * - Unlock ONLY the logged-in user (never user_id or email from request)
+ * - Record used payment ID to prevent replay attacks
  */
 function thehinduclub_api_verify_razorpay_payment(WP_REST_Request $request) {
+    if (!is_user_logged_in()) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'User must be signed in to verify payment and activate subscription.',
+        ), 401);
+    }
+
+    $user_id = get_current_user_id();
+
     $params = $request->get_json_params();
     if (!is_array($params)) {
         $params = $request->get_params();
@@ -297,69 +397,59 @@ function thehinduclub_api_verify_razorpay_payment(WP_REST_Request $request) {
     $payment_id = sanitize_text_field($params['razorpay_payment_id'] ?? '');
     $order_id   = sanitize_text_field($params['razorpay_order_id'] ?? '');
     $signature  = sanitize_text_field($params['razorpay_signature'] ?? '');
-    $email      = sanitize_email($params['email'] ?? '');
-    $user_id    = absint($params['user_id'] ?? 0);
 
-    if (empty($payment_id) || empty($signature)) {
+    if (empty($payment_id) || empty($order_id) || empty($signature)) {
         return new WP_REST_Response(array(
             'success' => false,
-            'message' => 'Missing payment identifier or signature parameters.',
+            'message' => 'Missing payment identifier, order ID, or signature parameters.',
         ), 400);
     }
 
     $secret = thehinduclub_get_razorpay_secret();
-
-    // Cryptographic Signature Verification
-    $signature_valid = false;
-
-    if (!empty($secret)) {
-        $data_to_sign = $order_id . '|' . $payment_id;
-        $expected_signature = hash_hmac('sha256', $data_to_sign, $secret);
-        $signature_valid = hash_equals($expected_signature, $signature);
-    } else {
-        // If in test environment where WP_RAZORPAY_SECRET is not configured:
-        // Validate that payment ID matches Razorpay test format (e.g. 'pay_test_*' or mock test token)
-        if (strpos($payment_id, 'pay_test_') === 0 || strpos($payment_id, 'test_') === 0) {
-            $signature_valid = true;
-        }
+    if (empty($secret)) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'Razorpay secret key (WP_RAZORPAY_SECRET) is not configured on the server.',
+        ), 500);
     }
 
-    if (!$signature_valid) {
+    // Check used payment IDs to reject replay / reuse attacks
+    $used_payments = get_option('thc_used_payment_ids', array());
+    if (!is_array($used_payments)) {
+        $used_payments = array();
+    }
+    if (isset($used_payments[$payment_id])) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'message' => 'This payment ID has already been processed and cannot be reused.',
+        ), 409);
+    }
+
+    // Cryptographic Signature Verification (strictly server-side; no test_ bypass)
+    $data_to_sign = $order_id . '|' . $payment_id;
+    $expected_signature = hash_hmac('sha256', $data_to_sign, $secret);
+
+    if (!hash_equals($expected_signature, $signature)) {
         return new WP_REST_Response(array(
             'success' => false,
             'message' => 'Signature verification failed. Payment authenticity could not be verified.',
         ), 400);
     }
 
-    // Determine target user
-    if (!$user_id && is_user_logged_in()) {
-        $user_id = get_current_user_id();
-    }
+    // Record used payment ID to prevent reuse
+    $used_payments[$payment_id] = array(
+        'user_id'   => $user_id,
+        'order_id'  => $order_id,
+        'timestamp' => time(),
+        'date'      => current_time('mysql'),
+    );
+    update_option('thc_used_payment_ids', $used_payments);
 
-    if (!$user_id && !empty($email)) {
-        $wp_user = get_user_by('email', $email);
-        if ($wp_user) {
-            $user_id = $wp_user->ID;
-        }
-    }
-
-    // Set user meta strictly upon verified signature
-    if ($user_id) {
-        update_user_meta($user_id, 'steno_subscriber', true);
-        update_user_meta($user_id, 'steno_subscription_date', current_time('mysql'));
-        update_user_meta($user_id, 'steno_payment_id', $payment_id);
-    }
-
-    // Also persist in thehinduclub_subscribers option
-    if (!empty($email)) {
-        $subscribers = get_option('thehinduclub_subscribers', array());
-        if (!is_array($subscribers)) $subscribers = array();
-        if (isset($subscribers[$email])) {
-            $subscribers[$email]['steno_subscriber'] = true;
-            $subscribers[$email]['steno_payment_id'] = $payment_id;
-            update_option('thehinduclub_subscribers', $subscribers);
-        }
-    }
+    // Unlock ONLY the logged-in user (never a user_id or email from the request)
+    update_user_meta($user_id, 'steno_subscriber', true);
+    update_user_meta($user_id, 'steno_subscription_date', current_time('mysql'));
+    update_user_meta($user_id, 'steno_payment_id', $payment_id);
+    update_user_meta($user_id, 'steno_order_id', $order_id);
 
     return new WP_REST_Response(array(
         'success'    => true,
