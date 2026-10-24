@@ -43,7 +43,9 @@ jobs:
 
       - name: Run Editorial Scanner Bot
         env:
-          CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY || secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           WP_USERNAME: ${{ secrets.WP_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
           WP_URL: ${{ vars.WP_URL != '' && vars.WP_URL || secrets.WP_URL }}
@@ -84,13 +86,16 @@ jobs:
         run: |
           RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           ISSUE_TITLE="[ALERT] Daily Editorial Scanner Failed Twice - $(date -u +'%Y-%m-%d')"
-          ISSUE_BODY="### Self-Healing Autonomous Alert: Editorial Scanner Failure
+          cat << 'EOF' > /tmp/alert_body.md
+          ### Self-Healing Autonomous Alert: Editorial Scanner Failure
 
-The Daily Editorial Scanner Bot failed both execution attempts during workflow run:
-- **Run URL:** $RUN_URL
-- **Trigger:** ${{ github.event_name }}
-- **Timestamp:** $(date -u +'%Y-%m-%dT%H:%M:%SZ')
+          The Daily Editorial Scanner Bot failed both execution attempts during workflow run:
+          - **Run URL:** RUN_URL_PLACEHOLDER
+          - **Trigger:** ${{ github.event_name }}
+          - **Timestamp:** RUN_TIME_PLACEHOLDER
 
-Please inspect the workflow run logs and \`scratch/autonomous_incidents.json\` for root cause diagnostics."
-
-          gh issue create --title "$ISSUE_TITLE" --body "$ISSUE_BODY" || echo "Failed to create GitHub issue via gh CLI."
+          Please inspect the workflow run logs and `scratch/autonomous_incidents.json` for root cause diagnostics.
+          EOF
+          sed -i "s|RUN_URL_PLACEHOLDER|$RUN_URL|g" /tmp/alert_body.md
+          sed -i "s|RUN_TIME_PLACEHOLDER|$(date -u +'%Y-%m-%dT%H:%M:%SZ')|g" /tmp/alert_body.md
+          gh issue create --title "$ISSUE_TITLE" --body-file /tmp/alert_body.md || echo "Failed to create GitHub issue via gh CLI."

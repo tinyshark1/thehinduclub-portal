@@ -210,15 +210,15 @@ def fetch_public_editorial_headlines() -> List[Dict[str, str]]:
 
 def analyze_headlines_with_claude(headlines: List[Dict[str, str]]) -> List[Dict[str, Any]]:
     """
-    Synthesize syllabus mapping for each headline using Claude API (model: claude-haiku-5-5).
+    Synthesize syllabus mapping for each headline using Claude API (model: claude-3-5-haiku-20241022).
     Raises an error if API key is missing or call fails, ensuring retry logic triggers.
     """
     claude_key = os.environ.get("CLAUDE_API_KEY") or os.environ.get("ANTHROPIC_API_KEY", "")
+    openrouter_key = os.environ.get("OPENROUTER_API_KEY", "")
 
-    if not claude_key:
+    if not claude_key and not openrouter_key:
         raise RuntimeError("CLAUDE_API_KEY is missing or not configured in environment. Cannot synthesize editorial blueprint without AI engine.")
 
-    print("[AI] Calling Claude API (model: claude-haiku-5-5) for editorial synthesis...")
     headlines_text = "\n".join([f"- {h['title']}" for h in headlines])
     
     prompt = (
@@ -237,29 +237,52 @@ def analyze_headlines_with_claude(headlines: List[Dict[str, str]]) -> List[Dict[
     )
 
     try:
-        res = requests.post(
-            "https://api.anthropic.com/v1/messages",
-            headers={
-                "x-api-key": claude_key,
-                "anthropic-version": "2023-06-01",
-                "content-type": "application/json",
-            },
-            json={
-                "model": "claude-haiku-5-5",
-                "max_tokens": 2048,
-                "messages": [
-                    {"role": "user", "content": prompt}
-                ],
-            },
-            timeout=30,
-        )
-
-        if res.status_code != 200:
-            raise RuntimeError(f"Claude API returned HTTP {res.status_code}: {res.text[:200]}")
-
-        resp_json = res.json()
-        content_blocks = resp_json.get("content", [])
-        full_text = "".join([b.get("text", "") for b in content_blocks if b.get("type") == "text"])
+        if claude_key:
+            print("[AI] Calling Anthropic Claude API (model: claude-3-5-haiku-20241022)...")
+            res = requests.post(
+                "https://api.anthropic.com/v1/messages",
+                headers={
+                    "x-api-key": claude_key,
+                    "anthropic-version": "2023-06-01",
+                    "content-type": "application/json",
+                },
+                json={
+                    "model": os.environ.get("CLAUDE_MODEL", "claude-3-5-haiku-20241022"),
+                    "max_tokens": 2048,
+                    "messages": [
+                        {"role": "user", "content": prompt}
+                    ],
+                },
+                timeout=30,
+            )
+            if res.status_code != 200:
+                raise RuntimeError(f"Claude API returned HTTP {res.status_code}: {res.text[:200]}")
+            resp_json = res.json()
+            content_blocks = resp_json.get("content", [])
+            full_text = "".join([b.get("text", "") for b in content_blocks if b.get("type") == "text"])
+        else:
+            print("[AI] Calling OpenRouter Claude API (model: anthropic/claude-3.5-haiku)...")
+            res = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {openrouter_key}",
+                    "HTTP-Referer": "https://thehindu.club",
+                    "X-Title": "The Hindu Club",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": "anthropic/claude-3.5-haiku",
+                    "messages": [
+                        {"role": "user", "content": prompt}
+                    ],
+                },
+                timeout=30,
+            )
+            if res.status_code != 200:
+                raise RuntimeError(f"OpenRouter Claude API returned HTTP {res.status_code}: {res.text[:200]}")
+            resp_json = res.json()
+            choices = resp_json.get("choices", [])
+            full_text = choices[0].get("message", {}).get("content", "") if choices else ""
         
         # Clean JSON markdown fences
         cleaned_text = re.sub(r"^```json\s*", "", full_text.strip(), flags=re.MULTILINE)
