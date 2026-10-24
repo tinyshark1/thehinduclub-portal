@@ -197,9 +197,20 @@
 ## Questions for Claude
 - None.
 
-## Current Entry: P3-3 (State PSC Backfill & Syllabus Engine)
+## Current Entry: P3-4 (Scheduled Daily & Weekly Operational Reports)
+- **Task**: P3-4 (Scheduled Daily & Weekly Operational Reports)
+- **Branch**: `ag/p3-4-reports`
+- **Key Deliverables**:
+  - Implemented `scripts/generate_reports.py` aggregating published/drafted posts, bot runs pass/fail telemetry from `scratch/health_report.json`, error incidents from `scratch/autonomous_incidents.json`, and open GitHub pull requests via `gh` CLI.
+  - Created scheduled GitHub Actions workflow `.github/workflows/generate_reports.yml` (daily at 00:00 IST and weekly Mondays at 06:00 IST) that auto-commits generated reports with `[skip ci]`.
+  - Outputs persistent reports to `docs/reports/` with quick-access mirrors (`LATEST_DAILY.md` and `LATEST_WEEKLY.md`) and archive index `docs/reports/README.md`.
+  - Added test suite `tests/test_generate_reports.py` verifying daily and weekly report generation, scorecard metrics, pass rate calculations, and mirror updates.
+
+---
+
+## Previous Entry: P3-3 (State PSC Backfill & Syllabus Engine)
 - **Task**: P3-3 (State PSC Backfill & Syllabus Engine)
-- **Branch**: `ag/p3-3-state-psc-backfill`
+- **Branch**: `ag/p3-3-state-psc-backfill` (merged to `main` via PR #25)
 - **Key Deliverables**:
   - Implemented `scripts/state_psc_backfill.py` with batching (`--batch-size 10`), resumable state checkpointing (`scratch/state_psc_backfill_state.json`), and daily API cost capping (default $1.00 USD).
   - Multi-provider Claude integration supporting Anthropic Claude API (`CLAUDE_API_KEY`), OpenRouter (`OPENROUTER_API_KEY`), and intelligent rule engine fallback.
@@ -209,30 +220,8 @@
 
 ---
 
-## Previous Entry: P3-2 (Steno Content & 30-Day Billing Engine)
-- **Task**: P3-2 (Steno Content & 30-Day Billing Engine)
-- **Branch**: `ag/p3-2-steno-billing` (merged to `main` via PR #24)
-- **Key Deliverables**:
-  - `steno_passage` custom post type updated with `steno_language` meta and CSV importer (`thehinduclub_import_steno_passages_csv`).
-  - Added Admin Import Screen under `WP Admin > Steno Passages > Import CSV / Seed` with one-click seeding and custom CSV upload.
-  - Seeded 13 official authentic passages (`theme/thehinduclub/data/steno_passages_seed.csv`): 3 free, 10 paid, across Hindi (Devanagari) and English, tagged by exam (SSC Steno, High Court, Parliament).
-  - Replaced permanent-unlock with 30-day expiry date in user meta `steno_subscription_expiry`.
-  - Added days left calculation (`thehinduclub_steno_get_subscription_days_left`) displayed dynamically on masthead: `PRO SUBSCRIBER (X DAYS LEFT)`.
-  - Razorpay test mode checklist created at `docs/ai/STENO_PAYMENT_TEST_CHECKLIST.md`.
-  - Full suite of 90 PHP unit tests passing (`tests/php/steno_tool_test.php`).
-
----
-
-## Previous Entry: P3-1 (Daily Editorial Bot Go-Live & Self-Healing Alert)
-- **Task**: P3-1 (Daily Editorial Bot Go-Live & Self-Healing Alert)
-- **Branch**: `ag/p3-1-editorial-bot-live` (merged to `main` via PR #21)
-- **Status**: Completed & verified via `workflow_dispatch` on `main`.
-- **Workflow Runs**: 40131634214 & 40131858587 executed on `main`. Workflow successfully logged incident to `scratch/health_report.json` and `scratch/autonomous_incidents.json`, committed them via Actions, and created GitHub alert issues #22 and #23.
-
----
-
 ## Next Step
-- Merge P3-3 into `main` and execute **P3-4 Reports Workflow** (scheduled daily and weekly reports in `docs/reports/`).
+- Merge P3-4 into `main` and execute **P3-5 SEO for Tools** (WebApplication & FAQPage schema, sitemap, canonical tags, ads.txt).
 
 ---
 

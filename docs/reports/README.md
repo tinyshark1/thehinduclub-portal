@@ -1,0 +1,20 @@
+# The Hindu Club — Operational Reports Hub
+
+Automated operational reports generated on schedule for RB and Claude to monitor platform health, publishing velocity, bot execution pass/fail ratios, and pending pull requests.
+
+## Quick Links
+- 📄 **Latest Daily Report:** [`LATEST_DAILY.md`](./LATEST_DAILY.md)
+- 📊 **Latest Weekly Summary:** [`LATEST_WEEKLY.md`](./LATEST_WEEKLY.md)
+
+## Daily Reports Archive
+
+| Date | Report File | Size |
+| :--- | :--- | :--- |
+| `2026-10-25` | [daily_2026-10-25.md](./daily_2026-10-25.md) | 2.7 KB |
+
+## Weekly Summaries Archive
+
+| Week | Summary File | Size |
+| :--- | :--- | :--- |
+| `2026_w42` | [weekly_2026_w42.md](./weekly_2026_w42.md) | 2.4 KB |
+

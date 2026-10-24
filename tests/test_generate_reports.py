@@ -1,0 +1,146 @@
+"""
+Unit & Integration Test Suite for Operational Reports Generator (P3-4)
+========================================================================
+Tests:
+1. Daily report generation and formatting
+2. Weekly report generation and scorecard calculation
+3. Latest mirror file creation (LATEST_DAILY.md & LATEST_WEEKLY.md)
+4. Reports archive README.md indexing
+5. Accurate telemetry aggregation for bot runs, incidents, and PRs
+6. Graceful rendering for empty / zero-event reporting periods
+"""
+
+import os
+import sys
+import json
+import unittest
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+
+# Add scripts directory to path
+ROOT_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT_DIR / "scripts"))
+
+from generate_reports import (
+    build_daily_report_markdown,
+    build_weekly_report_markdown,
+    generate_reports,
+    update_reports_index,
+    write_report_file,
+    REPORTS_DIR,
+    IST,
+)
+
+
+class TestGenerateReports(unittest.TestCase):
+
+    def setUp(self):
+        REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    def test_build_daily_report_markdown(self):
+        """Verify daily report contains executive summary, posts, runs, incidents, and PRs."""
+        today = datetime.now(IST)
+        mock_posts = [{
+            "id": 101,
+            "title": {"rendered": "Bail Jurisprudence Under Article 21"},
+            "status": "publish",
+            "link": "https://thehindu.club/post-101",
+            "meta": {"state_psc_angle": "UPPSC Paper 5 Relevance"},
+        }]
+        mock_runs = [{
+            "timestamp": today.isoformat(),
+            "bot": "editorial_scanner",
+            "status": "PASS",
+            "attempt": 1,
+            "headlines_analyzed": 6,
+        }]
+        mock_incidents = [{
+            "timestamp": today.isoformat(),
+            "component": "editorial_scanner",
+            "attempt": 2,
+            "error": "Sample transient timeout",
+        }]
+        mock_prs = [{
+            "number": 42,
+            "title": "feat: test pull request",
+            "headRefName": "test-branch",
+            "author": {"login": "rajkverma"},
+            "createdAt": "2026-10-25T01:00:00Z",
+            "url": "https://github.com/tinyshark1/thehinduclub-portal/pull/42",
+        }]
+
+        md = build_daily_report_markdown(
+            report_date=today,
+            posts=mock_posts,
+            bot_runs=mock_runs,
+            gh_runs=[],
+            incidents=mock_incidents,
+            prs=mock_prs,
+        )
+
+        self.assertIn("Daily Operations Report", md)
+        self.assertIn("Bail Jurisprudence Under Article 21", md)
+        self.assertIn("editorial_scanner", md)
+        self.assertIn("Sample transient timeout", md)
+        self.assertIn("#42", md)
+        self.assertIn("UPPSC Paper 5 Relevance", md)
+
+    def test_build_weekly_report_markdown(self):
+        """Verify weekly report calculates scorecard, pass rates, and PR queue."""
+        now = datetime.now(IST)
+        week_start = now - timedelta(days=7)
+        mock_runs = [
+            {"status": "PASS", "bot": "editorial_scanner", "timestamp": now.isoformat()},
+            {"status": "PASS", "bot": "state_psc_backfill", "timestamp": now.isoformat()},
+            {"status": "FAIL", "bot": "editorial_scanner", "timestamp": now.isoformat()},
+        ]
+
+        md = build_weekly_report_markdown(
+            week_start=week_start,
+            week_end=now,
+            posts=[],
+            bot_runs=mock_runs,
+            incidents=[],
+            prs=[],
+        )
+
+        self.assertIn("Weekly Operations Summary", md)
+        self.assertIn("Weekly Performance Scorecard", md)
+        self.assertIn("66.7% pass rate", md)
+        self.assertIn("All pull requests merged or closed", md)
+
+    def test_generate_reports_end_to_end(self):
+        """Verify generate_reports produces physical files and mirrors to LATEST."""
+        results = generate_reports(report_type="both", mock=True)
+
+        self.assertIn("daily", results)
+        self.assertIn("weekly", results)
+
+        daily_path = Path(results["daily"])
+        weekly_path = Path(results["weekly"])
+        latest_daily = REPORTS_DIR / "LATEST_DAILY.md"
+        latest_weekly = REPORTS_DIR / "LATEST_WEEKLY.md"
+        index_file = REPORTS_DIR / "README.md"
+
+        self.assertTrue(daily_path.exists())
+        self.assertTrue(weekly_path.exists())
+        self.assertTrue(latest_daily.exists())
+        self.assertTrue(latest_weekly.exists())
+        self.assertTrue(index_file.exists())
+
+        # Check content in LATEST mirrors
+        with open(latest_daily, "r", encoding="utf-8") as f:
+            daily_content = f.read()
+            self.assertIn("Daily Operations Report", daily_content)
+
+        with open(latest_weekly, "r", encoding="utf-8") as f:
+            weekly_content = f.read()
+            self.assertIn("Weekly Operations Summary", weekly_content)
+
+        with open(index_file, "r", encoding="utf-8") as f:
+            index_content = f.read()
+            self.assertIn("Operational Reports Hub", index_content)
+
+
+if __name__ == "__main__":
+    unittest.main()
