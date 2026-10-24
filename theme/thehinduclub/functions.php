@@ -47,6 +47,77 @@ function thehinduclub_register_what_to_read_meta() {
 add_action('init', 'thehinduclub_register_what_to_read_meta');
 
 /**
+ * P2-1: Register State PSC Angle custom meta field for Editorial posts
+ */
+function thehinduclub_register_state_psc_meta() {
+    $post_types = array('post', 'editorial');
+    foreach ($post_types as $pt) {
+        register_post_meta($pt, 'state_psc_angle', array(
+            'show_in_rest'      => true,
+            'single'            => true,
+            'type'              => 'string',
+            'description'       => 'State PSC Exam Syllabus Matrix (UPPSC / BPSC / MPPSC / RPSC / etc.)',
+            'sanitize_callback' => 'wp_kses_post',
+            'auth_callback'     => function() {
+                return current_user_can('edit_posts');
+            },
+        ));
+    }
+}
+add_action('init', 'thehinduclub_register_state_psc_meta');
+
+/**
+ * P2-1: State PSC Angle Meta Box for Editorial post editing
+ */
+function thehinduclub_state_psc_meta_box() {
+    $screens = array('post', 'editorial');
+    foreach ($screens as $screen) {
+        add_meta_box(
+            'thc_state_psc_angle_box',
+            __('🏛️ State PSC Angle (UPPSC / BPSC / MPPSC Syllabus Matrix)', 'thehinduclub'),
+            'thehinduclub_render_state_psc_meta_box',
+            $screen,
+            'normal',
+            'high'
+        );
+    }
+}
+add_action('add_meta_boxes', 'thehinduclub_state_psc_meta_box');
+
+function thehinduclub_render_state_psc_meta_box($post) {
+    wp_nonce_field('thehinduclub_state_psc_nonce', 'thehinduclub_state_psc_nonce_field');
+    $val = get_post_meta($post->ID, 'state_psc_angle', true);
+    ?>
+    <p class="description" style="margin-bottom: 8px; color: #475569;">
+        <?php _e('Provide state-level syllabus connections, previous year questions (PYQs), or governance applications for UPPSC, BPSC, MPPSC, RPSC, etc. If populated, a collapsible State PSC Angle box renders below the editorial content.', 'thehinduclub'); ?>
+    </p>
+    <textarea name="state_psc_angle" id="state_psc_angle" rows="6" style="width: 100%; font-family: monospace; font-size: 13px; line-height: 1.5; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;" placeholder="e.g. UPPSC Mains Paper 5/6: Direct relevance to Uttar Pradesh Fiscal Management Act..."><?php echo esc_textarea($val); ?></textarea>
+    <?php
+}
+
+function thehinduclub_save_state_psc_meta_box($post_id) {
+    if (!isset($_POST['thehinduclub_state_psc_nonce_field']) || !wp_verify_nonce($_POST['thehinduclub_state_psc_nonce_field'], 'thehinduclub_state_psc_nonce')) {
+        return;
+    }
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
+    if (!current_user_can('edit_post', $post_id)) {
+        return;
+    }
+    if (isset($_POST['state_psc_angle'])) {
+        $clean = wp_kses_post(wp_unslash(trim($_POST['state_psc_angle'])));
+        if (!empty($clean)) {
+            update_post_meta($post_id, 'state_psc_angle', $clean);
+        } else {
+            delete_post_meta($post_id, 'state_psc_angle');
+        }
+    }
+}
+add_action('save_post', 'thehinduclub_save_state_psc_meta_box');
+
+
+/**
  * Disable WordPress native emoji transformation
  * Prevents s.w.org external scripts and prevents Unicode 📅 from being turned into 
  * the static 'JUL 17' image sticker across prints, PDFs, and modern mobile browsers.
