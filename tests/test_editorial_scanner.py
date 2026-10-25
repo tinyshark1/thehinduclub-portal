@@ -526,7 +526,7 @@ class TestEditorialScanner(unittest.TestCase):
         mock_resp.status_code = 200
         mock_resp.content = sample_rss.encode("utf-8")
 
-        with patch("editorial_scanner.requests.get", return_value=mock_resp):
+        with patch("hindi_feeds.requests.get", return_value=mock_resp):
             items = fetch_hindi_editorial_articles()
             self.assertTrue(len(items) >= 1)
             first = items[0]
@@ -537,9 +537,82 @@ class TestEditorialScanner(unittest.TestCase):
         # 2. When feed fails (e.g. HTTP 500), skips without inventing items
         mock_fail = MagicMock()
         mock_fail.status_code = 500
-        with patch("editorial_scanner.requests.get", return_value=mock_fail):
+        with patch("hindi_feeds.requests.get", return_value=mock_fail):
             items = fetch_hindi_editorial_articles()
             self.assertEqual(len(items), 0)
+
+    def test_hindi_url_validation_rejects_javascript_and_foreign_hosts(self):
+        """Verify that only https links from amarujala.com and bhaskar.com are accepted."""
+        from hindi_feeds import is_valid_hindi_article_url
+
+        # Valid https URLs
+        self.assertTrue(is_valid_hindi_article_url("https://www.amarujala.com/columns/opinion/article-1"))
+        self.assertTrue(is_valid_hindi_article_url("https://amarujala.com/editorial/article-2"))
+        self.assertTrue(is_valid_hindi_article_url("https://www.bhaskar.com/national/editorial-3"))
+        self.assertTrue(is_valid_hindi_article_url("https://epaper.bhaskar.com/article-4"))
+
+        # Rejection: javascript: pseudo-protocols
+        self.assertFalse(is_valid_hindi_article_url("javascript:alert(document.domain)"))
+        self.assertFalse(is_valid_hindi_article_url("javascript:void(0)"))
+
+        # Rejection: foreign / untrusted hosts
+        self.assertFalse(is_valid_hindi_article_url("https://foreign-spam-host.com/article"))
+        self.assertFalse(is_valid_hindi_article_url("https://evilbhaskar.com/opinion"))
+        self.assertFalse(is_valid_hindi_article_url("https://fakeamarujala.com/opinion"))
+        self.assertFalse(is_valid_hindi_article_url("https://google.com"))
+
+        # Rejection: non-https schemes
+        self.assertFalse(is_valid_hindi_article_url("http://www.amarujala.com/opinion"))
+        self.assertFalse(is_valid_hindi_article_url("http://www.bhaskar.com/opinion"))
+        self.assertFalse(is_valid_hindi_article_url("ftp://www.amarujala.com/feed"))
+
+        # Rejection: malformed, empty, None
+        self.assertFalse(is_valid_hindi_article_url(""))
+        self.assertFalse(is_valid_hindi_article_url(None))
+
+    def test_hindi_feed_fetcher_rejects_malicious_items(self):
+        """Ensure feed fetcher drops items with javascript: links or foreign hosts from RSS feeds."""
+        from hindi_feeds import fetch_hindi_editorial_articles
+
+        malicious_rss = """<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0">
+          <channel>
+            <title>Editorial Feed with Injected Links</title>
+            <item>
+              <title>संपादकीय: दुर्भावनापूर्ण जावास्क्रिप्ट लिंक परीक्षण</title>
+              <link>javascript:alert(1)</link>
+              <description>खतरनाक लिंक</description>
+            </item>
+            <item>
+              <title>संपादकीय: विदेशी स्पैम डोमेन लिंक परीक्षण</title>
+              <link>https://foreign-spam-site.com/exploit</link>
+              <description>विदेशी डोमेन</description>
+            </item>
+            <item>
+              <title>संपादकीय: गैर-एचटीटीपीएस असुरक्षित लिंक</title>
+              <link>http://www.amarujala.com/unencrypted</link>
+              <description>असुरक्षित प्रोटोकॉल</description>
+            </item>
+            <item>
+              <title>संपादकीय: वैध अमर उजाला आलेख लिंक</title>
+              <link>https://www.amarujala.com/columns/opinion/valid-editorial-2026</link>
+              <description>वैध विश्लेषण</description>
+            </item>
+          </channel>
+        </rss>"""
+
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.content = malicious_rss.encode("utf-8")
+
+        with patch("hindi_feeds.requests.get", return_value=mock_resp):
+            items = fetch_hindi_editorial_articles()
+            # 1 valid https item per feed (Amar Ujala + Dainik Bhaskar) = 2 items total
+            self.assertEqual(len(items), 2)
+            for item in items:
+                self.assertEqual(item["url"], "https://www.amarujala.com/columns/opinion/valid-editorial-2026")
+                self.assertNotIn("javascript", item["url"])
+                self.assertNotIn("foreign", item["url"])
 
     def test_editorial_html_renders_source_name_and_link(self):
         """Verify that HTML builder renders source name and clickable link."""
