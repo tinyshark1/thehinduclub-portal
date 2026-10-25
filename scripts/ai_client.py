@@ -368,7 +368,13 @@ class MultiProviderAIClient:
             if resp.status_code != 200:
                 clean_err = sanitize_error_message(resp.text[:250])
                 raise RuntimeError(f"DeepSeek returned HTTP {resp.status_code}: {clean_err}")
-            return resp.json()["choices"][0]["message"]["content"]
+            choices = resp.json().get("choices", [])
+            if not choices:
+                raise ValueError("DeepSeek returned empty choices")
+            content = choices[0].get("message", {}).get("content", "")
+            if not content or not content.strip():
+                raise ValueError("DeepSeek returned empty or whitespace output")
+            return content.strip()
 
         elif provider == "openrouter":
             key = os.environ.get("OPENROUTER_API_KEY", "").strip()
@@ -392,7 +398,13 @@ class MultiProviderAIClient:
             if resp.status_code != 200:
                 clean_err = sanitize_error_message(resp.text[:250])
                 raise RuntimeError(f"OpenRouter returned HTTP {resp.status_code}: {clean_err}")
-            return resp.json()["choices"][0]["message"]["content"]
+            choices = resp.json().get("choices", [])
+            if not choices:
+                raise ValueError("OpenRouter returned empty choices")
+            content = choices[0].get("message", {}).get("content", "")
+            if not content or not content.strip():
+                raise ValueError("OpenRouter returned empty or whitespace output")
+            return content.strip()
 
         elif provider == "gemini":
             key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -413,8 +425,14 @@ class MultiProviderAIClient:
                 raise RuntimeError(f"Gemini returned HTTP {resp.status_code}: {clean_err}")
             candidates = resp.json().get("candidates", [])
             if not candidates:
-                raise RuntimeError("Gemini returned empty candidates")
-            return candidates[0]["content"]["parts"][0]["text"]
+                raise ValueError("Gemini returned empty candidates")
+            parts = candidates[0].get("content", {}).get("parts", [])
+            if not parts:
+                raise ValueError("Gemini returned empty parts")
+            content = parts[0].get("text", "")
+            if not content or not content.strip():
+                raise ValueError("Gemini returned empty or whitespace output")
+            return content.strip()
 
         elif provider == "claude":
             key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_API_KEY", "")
@@ -441,7 +459,10 @@ class MultiProviderAIClient:
                 clean_err = sanitize_error_message(resp.text[:250])
                 raise RuntimeError(f"Claude returned HTTP {resp.status_code}: {clean_err}")
             blocks = resp.json().get("content", [])
-            return "".join([b.get("text", "") for b in blocks if b.get("type") == "text"])
+            content = "".join([b.get("text", "") for b in blocks if b.get("type") == "text"])
+            if not content or not content.strip():
+                raise ValueError("Claude returned empty or whitespace output")
+            return content.strip()
 
         raise ValueError(f"Unknown provider '{provider}'")
 
@@ -552,8 +573,8 @@ class MultiProviderAIClient:
         allowed_exams: Optional[Set[str]] = None,
     ) -> Tuple[Optional[Any], Optional[str], Optional[str]]:
         """
-        Execute prompt against provider chain with validation, single retry on validation error,
-        blacklist on 429/validation failure, and logging.
+        Execute prompt against provider chain with validation, single retry on any failure,
+        blacklists failing models for remainder of run, and logs which model answered each item.
         Returns: (parsed_data, provider_name, model_name)
         """
         candidates = self.get_candidate_chain()
@@ -580,12 +601,12 @@ class MultiProviderAIClient:
 
             print(f"[AI ENGINE] Calling {provider.upper()} (model: {model})...")
 
-            # Try execution with 1 retry on validation failure
-            success = False
-
             for attempt in (1, 2):
                 try:
                     raw_text = self._call_raw_provider(provider, model, prompt, system_prompt)
+                    if not raw_text or not raw_text.strip():
+                        raise ValueError(f"Empty or whitespace output from {model_key}")
+
                     parsed_data = self.validate_response(
                         raw_text,
                         schema_type=schema_type,
@@ -593,48 +614,22 @@ class MultiProviderAIClient:
                         allowed_exams=allowed_exams,
                     )
                     # Success!
-                    success = True
-                    print(f"[AI ENGINE] ✅ Item successfully answered by model '{model}' ({provider.upper()})")
+                    print(f"[AI ENGINE] ✅ Item answered by model: '{model}' ({provider.upper()})")
                     log_model_telemetry(bot_name, model, provider, "PASS")
                     return parsed_data, provider, model
 
-                except RuntimeError as re_err:
-                    err_str = sanitize_error_message(str(re_err))
+                except Exception as ex:
+                    err_str = sanitize_error_message(str(ex))
                     last_err_msg = err_str
-                    if "429" in err_str or "rate limit" in err_str.lower():
-                        print(f"[AI ENGINE] ⏳ Rate limit hit on {model_key}. Skipping model for remainder of run.")
-                        self.skipped_models.add(model_key)
-                        log_model_telemetry(bot_name, model, provider, "FAIL", "HTTP 429 Rate Limit")
-                        break  # Do not retry 429, fall through to next model
-                    else:
-                        print(f"[AI ENGINE] ⚠️ API error on {model_key} (attempt {attempt}/2): {err_str[:160]}")
-                        if attempt == 2:
-                            log_model_telemetry(bot_name, model, provider, "FAIL", err_str)
-                            break
-
-                except ValueError as ve_err:
-                    # JSON / Tag validation failure
-                    err_str = sanitize_error_message(str(ve_err))
-                    last_err_msg = err_str
-                    print(f"[AI ENGINE] ⚠️ Output validation failed on {model_key} (attempt {attempt}/2): {err_str}")
+                    print(f"[AI ENGINE] ⚠️ Failure on {model_key} (attempt {attempt}/2): {err_str[:160]}")
                     if attempt == 1:
                         print(f"[AI ENGINE] Retrying {model_key} once...")
                         time.sleep(1)
                     else:
-                        print(f"[AI ENGINE] ❌ Validation failed twice on {model_key}. Skipping model for remainder of run.")
+                        print(f"[AI ENGINE] ❌ {model_key} failed after retry. Skipping model for remainder of run.")
                         self.skipped_models.add(model_key)
-                        log_model_telemetry(bot_name, model, provider, "FAIL", f"Validation Error: {err_str}")
-                        break
-
-                except Exception as ex:
-                    err_str = sanitize_error_message(f"Unexpected error: {ex}")
-                    last_err_msg = err_str
-                    print(f"[AI ENGINE] ⚠️ Unexpected exception on {model_key}: {err_str}")
-                    if attempt == 2:
                         log_model_telemetry(bot_name, model, provider, "FAIL", err_str)
                         break
-
-            # If this model failed, fall through to next model in chain
 
         # If everything in the chain failed
         clean_last_err = sanitize_error_message(last_err_msg)
@@ -643,24 +638,90 @@ class MultiProviderAIClient:
         print(f"[AI ENGINE] 🛑 {fatal_msg}")
         return None, None, None
 
+    def generate_text_with_fallback(
+        self,
+        prompt: str,
+        system_prompt: str = "",
+        bot_name: str = "general_bot",
+    ) -> Tuple[Optional[str], Optional[str], Optional[str]]:
+        """
+        Execute text prompt against provider chain with 1 retry per model,
+        skips a failing model for the remainder of the run, and logs which model answered.
+        Returns: (text_content, provider_name, model_name)
+        If all models fail: logs incident, returns (None, None, None).
+        """
+        candidates = self.get_candidate_chain()
+        if not candidates:
+            err = "No AI candidates available (all providers missing keys or chain empty)."
+            log_incident(bot_name, err)
+            print(f"[AI ENGINE] 🛑 {err}")
+            return None, None, None
 
-def get_ai_client(skip_startup_check: bool = False, max_calls_per_run: Optional[int] = None) -> MultiProviderAIClient:
-    return MultiProviderAIClient(skip_startup_model_check=skip_startup_check, max_calls_per_run=max_calls_per_run)
+        # Check if all models in chain have already been skipped
+        active_candidates = [c for c in candidates if f"{c[0]}:{c[1]}" not in self.skipped_models]
+        if not active_candidates:
+            fatal_msg = "All configured AI models have been skipped due to prior failures in this run. Skipping item; never writing guessed content."
+            log_incident(bot_name, fatal_msg, attempt=1)
+            print(f"[AI ENGINE] 🛑 {fatal_msg}")
+            return None, None, None
+
+        last_err_msg = "all candidate models failed or skipped"
+
+        for provider, model in candidates:
+            model_key = f"{provider}:{model}"
+            if model_key in self.skipped_models:
+                print(f"[AI ENGINE] ⏭️ Skipping {model_key} (previously skipped in this run)")
+                continue
+
+            print(f"[AI ENGINE] Calling {provider.upper()} (model: {model})...")
+
+            for attempt in (1, 2):
+                try:
+                    raw_text = self._call_raw_provider(provider, model, prompt, system_prompt)
+                    if not raw_text or not raw_text.strip():
+                        raise ValueError(f"Empty or whitespace output from {model_key}")
+
+                    clean_text = raw_text.strip()
+                    print(f"[AI ENGINE] ✅ Item answered by model: '{model}' ({provider.upper()})")
+                    log_model_telemetry(bot_name, model, provider, "PASS")
+                    return clean_text, provider, model
+
+                except Exception as ex:
+                    err_str = sanitize_error_message(str(ex))
+                    last_err_msg = err_str
+                    print(f"[AI ENGINE] ⚠️ Failure on {model_key} (attempt {attempt}/2): {err_str[:160]}")
+                    if attempt == 1:
+                        print(f"[AI ENGINE] Retrying {model_key} once...")
+                        time.sleep(1)
+                    else:
+                        print(f"[AI ENGINE] ❌ {model_key} failed after retry. Skipping model for remainder of run.")
+                        self.skipped_models.add(model_key)
+                        log_model_telemetry(bot_name, model, provider, "FAIL", err_str)
+                        break
+
+        # If everything in the chain failed
+        clean_last_err = sanitize_error_message(last_err_msg)
+        fatal_msg = f"All configured AI models failed to generate usable text ({clean_last_err}). Skipping item; never writing guessed content."
+        log_incident(bot_name, fatal_msg, attempt=2)
+        print(f"[AI ENGINE] 🛑 {fatal_msg}")
+        return None, None, None
 
 
-def generate_text(prompt: str, system_prompt: str = "") -> str:
+_GLOBAL_AI_CLIENT: Optional[MultiProviderAIClient] = None
+
+
+def get_ai_client(skip_startup_check: bool = False, max_calls_per_run: Optional[int] = None, force_new: bool = False) -> MultiProviderAIClient:
+    """Return shared MultiProviderAIClient singleton for the run (or fresh instance if force_new=True)."""
+    global _GLOBAL_AI_CLIENT
+    if force_new or _GLOBAL_AI_CLIENT is None:
+        _GLOBAL_AI_CLIENT = MultiProviderAIClient(skip_startup_model_check=skip_startup_check, max_calls_per_run=max_calls_per_run)
+    return _GLOBAL_AI_CLIENT
+
+
+def generate_text(prompt: str, system_prompt: str = "", bot_name: str = "general_bot") -> str:
     """Convenience helper to generate text across the multi-provider chain."""
     client = get_ai_client()
-    candidates = client.get_candidate_chain()
-    if not candidates:
-        raise RuntimeError("No configured AI providers available.")
-    for provider, model in candidates:
-        model_key = f"{provider}:{model}"
-        if model_key in client.skipped_models:
-            continue
-        try:
-            return client._call_raw_provider(provider, model, prompt, system_prompt)
-        except Exception:
-            client.skipped_models.add(model_key)
-            continue
-    raise RuntimeError("All configured AI models failed to generate text.")
+    text, provider, model = client.generate_text_with_fallback(prompt, system_prompt=system_prompt, bot_name=bot_name)
+    if not text:
+        return ""
+    return text

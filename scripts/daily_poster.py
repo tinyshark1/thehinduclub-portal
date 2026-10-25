@@ -90,7 +90,10 @@ IMPORTANT: Do NOT include any fake or made-up news. Focus on general topics that
     print(f"[AI ENGINE] Generating current affairs for {date_str}...")
 
     try:
-        content = generate_text(prompt)
+        content = generate_text(prompt, bot_name="daily_poster")
+        if not content or not content.strip():
+            print(f"[DAILY-POSTER] 🛑 All AI models failed. Skipping current affairs post for {date_str} (zero guessed content).")
+            sys.exit(0)
         # Strip potential markdown code blocks like ```html ... ```
         content = re.sub(r"^```(?:html)?\s*", "", content.strip())
         content = re.sub(r"\s*```$", "", content.strip())
@@ -99,7 +102,7 @@ IMPORTANT: Do NOT include any fake or made-up news. Focus on general topics that
     except Exception as e:
         # Never publish canned sample content as today's digest
         print(f"[AI ENGINE] ❌ Generation error: {e}. No current affairs post will be created.")
-        sys.exit(1)
+        sys.exit(0)
 
 
 def inject_affiliate_links(html_content):

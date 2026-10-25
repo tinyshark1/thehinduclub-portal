@@ -367,7 +367,10 @@ TONE: Decisive, disciplined, authoritative gazetted officer mentor."""
 
     print(f"[AI ENGINE] Synthesizing What to Read roadmap from verified feeds for {date_str}...")
     try:
-        content = generate_text(prompt)
+        content = generate_text(prompt, bot_name="what_to_read")
+        if not content or not content.strip():
+            print(f"[WHAT-TO-READ] 🛑 All AI models failed. Skipping What to Read post for {date_str} (zero guessed content).")
+            sys.exit(0)
         content = re.sub(r"^```(?:html)?\s*", "", content.strip())
         content = re.sub(r"\s*```$", "", content.strip())
         
@@ -380,7 +383,7 @@ TONE: Decisive, disciplined, authoritative gazetted officer mentor."""
         return filtered_content, date_str, all_fetched
     except Exception as e:
         print(f"[AI ENGINE] ❌ Error generating What to Read: {sanitize_error_message(str(e))}")
-        sys.exit(1)
+        sys.exit(0)
 
 
 def sanitize_and_filter_generated_content(
