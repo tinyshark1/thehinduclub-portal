@@ -136,8 +136,10 @@ class TestEditorialScanner(unittest.TestCase):
             {
                 "headline": "Fiscal Federalism and 16th Finance Commission",
                 "gs_tag": "GS3",
-                "exam_relevance": "UPSC / Banking",
+                "exam_relevance": "UPSC / UPPSC",
                 "duration": "10m",
+                "notes_hi": "16वें वित्त आयोग और अंतर-राज्यीय राजकोषीय समता पर विश्लेषण।",
+                "notes_en": "Article 270 tax devolution formula and interstate horizontal equity.",
                 "why_read": "Article 270 tax devolution formula and interstate horizontal equity.",
                 "recommendation": "MUST_READ",
                 "state_psc_angle": "UPPSC Mains Paper 5: State fiscal capacity."
@@ -303,7 +305,9 @@ class TestEditorialScanner(unittest.TestCase):
                 "headline": "Quantum Tech",
                 "gs_tag": "GS3",
                 "exams": [],
-                "why_read": "Notes",
+                "notes_hi": "क्वांटम कंप्यूटिंग प्रौद्योगिकी।",
+                "notes_en": "Quantum computing technology notes.",
+                "recommendation": "MUST_READ",
             }
         ])
         parsed = client.validate_response(valid_empty, schema_type="headline_analysis")
@@ -315,23 +319,190 @@ class TestEditorialScanner(unittest.TestCase):
                 "headline": "Fiscal Federalism",
                 "gs_tag": "GS2",
                 "exams": ["UPSC", "UPPSC"],
-                "why_read": "Notes",
+                "notes_hi": "राजकोषीय संघवाद और आयोग।",
+                "notes_en": "Fiscal federalism and commission.",
+                "recommendation": "MUST_READ",
             }
         ])
         parsed2 = client.validate_response(valid_exams, schema_type="headline_analysis")
         self.assertEqual(parsed2[0]["exams"], ["UPSC", "UPPSC"])
 
-        # 3. Invalid exam must be rejected with ValueError
+        # 3. Invalid exam in list must be rejected with ValueError
         invalid_exams = json.dumps([
             {
                 "headline": "Fiscal Federalism",
                 "gs_tag": "GS2",
                 "exams": ["INVALID_EXAM_NAME"],
-                "why_read": "Notes",
+                "notes_hi": "राजकोषीय संघवाद।",
+                "notes_en": "Fiscal federalism.",
+                "recommendation": "MUST_READ",
             }
         ])
         with self.assertRaises(ValueError) as ctx:
             client.validate_response(invalid_exams, schema_type="headline_analysis")
+        self.assertIn("invalid exam", str(ctx.exception).lower())
+
+    def test_bot_v2_must_read_notes_devanagari_and_english_enforced(self):
+        """Rule 1.a: validate_response: every MUST_READ item needs notes_hi containing Devanagari and non-empty notes_en, else raise ValueError."""
+        from ai_client import MultiProviderAIClient
+        client = MultiProviderAIClient(skip_startup_model_check=True)
+
+        # 1. Missing notes_hi raises ValueError
+        missing_notes_hi = json.dumps([
+            {
+                "headline": "Electoral Reforms",
+                "gs_tag": "GS2",
+                "exams": ["UPSC"],
+                "notes_en": "Electoral reforms notes in English.",
+                "recommendation": "MUST_READ",
+            }
+        ])
+        with self.assertRaises(ValueError) as ctx:
+            client.validate_response(missing_notes_hi, schema_type="headline_analysis")
+        self.assertIn("missing required 'notes_hi'", str(ctx.exception))
+
+        # 2. notes_hi without Devanagari raises ValueError (no silent English-only post)
+        english_only_notes_hi = json.dumps([
+            {
+                "headline": "Electoral Reforms",
+                "gs_tag": "GS2",
+                "exams": ["UPSC"],
+                "notes_hi": "This is purely English notes masquerading as Hindi.",
+                "notes_en": "Valid English notes.",
+                "recommendation": "MUST_READ",
+            }
+        ])
+        with self.assertRaises(ValueError) as ctx:
+            client.validate_response(english_only_notes_hi, schema_type="headline_analysis")
+        self.assertIn("must contain Devanagari Hindi text", str(ctx.exception))
+
+        # 3. Missing or empty notes_en raises ValueError
+        empty_notes_en = json.dumps([
+            {
+                "headline": "Electoral Reforms",
+                "gs_tag": "GS2",
+                "exams": ["UPSC"],
+                "notes_hi": "चुनावी सुधार और जनप्रतिनिधित्व अधिनियम।",
+                "notes_en": "   ",
+                "recommendation": "MUST_READ",
+            }
+        ])
+        with self.assertRaises(ValueError) as ctx:
+            client.validate_response(empty_notes_en, schema_type="headline_analysis")
+        self.assertIn("missing required non-empty 'notes_en'", str(ctx.exception))
+
+        # 4. Valid Devanagari notes_hi and non-empty notes_en succeeds
+        valid_notes = json.dumps([
+            {
+                "headline": "Electoral Reforms",
+                "gs_tag": "GS2",
+                "exams": ["UPSC"],
+                "notes_hi": "चुनाव आयोग की शक्तियां और अनुच्छेद 324।",
+                "notes_en": "Powers of Election Commission under Article 324.",
+                "recommendation": "MUST_READ",
+            }
+        ])
+        parsed = client.validate_response(valid_notes, schema_type="headline_analysis")
+        self.assertEqual(len(parsed), 1)
+        self.assertIn("अनुच्छेद 324", parsed[0]["notes_hi"])
+
+        # 5. Recommendation SKIP does not require notes_hi / notes_en
+        skip_item = json.dumps([
+            {
+                "headline": "Local Sports Match",
+                "gs_tag": "GS1",
+                "exams": [],
+                "recommendation": "SKIP",
+            }
+        ])
+        parsed_skip = client.validate_response(skip_item, schema_type="headline_analysis")
+        self.assertEqual(len(parsed_skip), 1)
+        self.assertEqual(parsed_skip[0]["recommendation"], "SKIP")
+
+    def test_bot_v2_string_exam_tags_validation(self):
+        """Rule 1.b: String exam tags follow the same rule as lists: every tag must be in allowed exams, empty is OK."""
+        from ai_client import MultiProviderAIClient
+        client = MultiProviderAIClient(skip_startup_model_check=True)
+
+        # 1. String with valid exams (comma/slash separated)
+        valid_str = json.dumps([
+            {
+                "headline": "Monetary Policy",
+                "gs_tag": "GS3",
+                "exams": "UPSC, UPPSC",
+                "notes_hi": "मौद्रिक नीति समिति और मुद्रास्फीति लक्ष्यीकरण।",
+                "notes_en": "Monetary Policy Committee and inflation targeting framework.",
+                "recommendation": "MUST_READ",
+            }
+        ])
+        parsed = client.validate_response(valid_str, schema_type="headline_analysis")
+        self.assertEqual(parsed[0]["exams"], "UPSC, UPPSC")
+
+        # 2. String with slash separator
+        valid_str_slash = json.dumps([
+            {
+                "headline": "Monetary Policy",
+                "gs_tag": "GS3",
+                "exams": "UPSC / BPSC",
+                "notes_hi": "मौद्रिक नीति।",
+                "notes_en": "Monetary policy notes.",
+                "recommendation": "MUST_READ",
+            }
+        ])
+        parsed2 = client.validate_response(valid_str_slash, schema_type="headline_analysis")
+        self.assertEqual(parsed2[0]["exams"], "UPSC / BPSC")
+
+        # 3. Empty string or empty brackets string is OK
+        valid_empty_str = json.dumps([
+            {
+                "headline": "Cultural Heritage",
+                "gs_tag": "GS1",
+                "exams": "",
+                "notes_hi": "सांस्कृतिक विरासत।",
+                "notes_en": "Cultural heritage notes.",
+                "recommendation": "MUST_READ",
+            },
+            {
+                "headline": "Art Architecture",
+                "gs_tag": "GS1",
+                "exams": "[]",
+                "notes_hi": "कला और स्थापत्य कला।",
+                "notes_en": "Art and architecture.",
+                "recommendation": "MUST_READ",
+            }
+        ])
+        parsed_empty = client.validate_response(valid_empty_str, schema_type="headline_analysis")
+        self.assertEqual(len(parsed_empty), 2)
+
+        # 4. String with invalid exam tag raises ValueError
+        invalid_str = json.dumps([
+            {
+                "headline": "Banking Regulations",
+                "gs_tag": "GS3",
+                "exams": "UPSC, Banking",
+                "notes_hi": "बैंकिंग विनियमन।",
+                "notes_en": "Banking regulation notes.",
+                "recommendation": "MUST_READ",
+            }
+        ])
+        with self.assertRaises(ValueError) as ctx:
+            client.validate_response(invalid_str, schema_type="headline_analysis")
+        self.assertIn("invalid exam", str(ctx.exception).lower())
+        self.assertIn("banking", str(ctx.exception).lower())
+
+        # 5. String with multi-word invalid exam tag raises ValueError
+        invalid_str_psc = json.dumps([
+            {
+                "headline": "State Governance",
+                "gs_tag": "GS2",
+                "exams": "State PSC",
+                "notes_hi": "राज्य शासन।",
+                "notes_en": "State governance.",
+                "recommendation": "MUST_READ",
+            }
+        ])
+        with self.assertRaises(ValueError) as ctx:
+            client.validate_response(invalid_str_psc, schema_type="headline_analysis")
         self.assertIn("invalid exam", str(ctx.exception).lower())
 
 
