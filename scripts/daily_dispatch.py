@@ -19,6 +19,7 @@ Usage:
   python daily_dispatch.py --action=all
 """
 
+import re
 import sys
 import os
 import subprocess
@@ -45,6 +46,9 @@ def get_today_published_posts(wp_url=None, username=None, app_password=None):
     Uses WP_USERNAME and WP_APP_PASSWORD with Basic Auth and parameter
     status=publish,draft,future so that existing drafts and scheduled posts
     are detected, preventing duplicate bot runs on scheduled cycles.
+
+    If authenticated query fails or throws, does NOT fall back to public query.
+    Logs ::error and returns "unknown" (failing closed).
     """
     base_url = (wp_url or os.environ.get("WP_URL") or WP_URL or "https://www.thehindu.club").rstrip("/")
     user = username if username is not None else os.environ.get("WP_USERNAME", WP_USERNAME)
@@ -60,7 +64,8 @@ def get_today_published_posts(wp_url=None, username=None, app_password=None):
         "what_to_read": False,
         "current_affairs": False,
         "editorial": False,
-        "jobs": False
+        "jobs": False,
+        "editorial_scanner": False,
     }
 
     url = f"{base_url}/wp-json/wp/v2/posts"
@@ -81,52 +86,59 @@ def get_today_published_posts(wp_url=None, username=None, app_password=None):
 
     try:
         r = requests.get(url, params=params, auth=auth, headers=headers, timeout=15)
-        # Fallback if authenticated query failed due to status permissions
-        if r.status_code != 200 and auth:
-            print(f"[DISPATCH AUDIT] ⚠️ Authenticated query returned HTTP {r.status_code}, falling back to public posts.")
-            r = requests.get(url, params={"per_page": 50}, headers=headers, timeout=10)
+        # If the query fails, do NOT fall back to public query. Log ::error and return "unknown"
+        if r.status_code != 200:
+            if auth:
+                print(f"::error::[DISPATCH AUDIT] Authenticated WordPress query failed with HTTP {r.status_code}")
+            else:
+                print(f"::error::[DISPATCH AUDIT] WordPress query failed with HTTP {r.status_code}")
+            return "unknown"
 
-        if r.status_code == 200:
-            posts = r.json()
-            for p in posts:
-                post_date_raw = p.get("date", "")
-                post_date_gmt = p.get("date_gmt", "")
-                title = p.get("title", {}).get("rendered", "").lower()
+        posts = r.json()
+        for p in posts:
+            post_date_raw = p.get("date", "")
+            post_date_gmt = p.get("date_gmt", "")
+            title = p.get("title", {}).get("rendered", "").strip().lower()
 
-                # Determine post IST date from date or date_gmt
-                post_ist_date = post_date_raw[:10]
-                if post_date_gmt:
-                    try:
-                        dt_gmt = datetime.fromisoformat(post_date_gmt.replace("Z", "+00:00"))
-                        if dt_gmt.tzinfo is None:
-                            dt_gmt = dt_gmt.replace(tzinfo=timezone.utc)
-                        post_ist_date = dt_gmt.astimezone(IST).strftime("%Y-%m-%d")
-                    except Exception:
-                        pass
+            # Determine post IST date from date or date_gmt
+            post_ist_date = post_date_raw[:10]
+            if post_date_gmt:
+                try:
+                    dt_gmt = datetime.fromisoformat(post_date_gmt.replace("Z", "+00:00"))
+                    if dt_gmt.tzinfo is None:
+                        dt_gmt = dt_gmt.replace(tzinfo=timezone.utc)
+                    post_ist_date = dt_gmt.astimezone(IST).strftime("%Y-%m-%d")
+                except Exception:
+                    pass
 
-                is_today = (
-                    (post_ist_date == today_ist)
-                    or (post_date_raw[:10] == today_ist)
-                    or (today_readable in title)
-                    or (today_readable_alt in title)
-                )
-                if not is_today:
-                    continue
+            is_today = (
+                (post_ist_date == today_ist)
+                or (post_date_raw[:10] == today_ist)
+                or (today_readable in title)
+                or (today_readable_alt in title)
+            )
+            if not is_today:
+                continue
 
-                if "what to read" in title:
-                    published["what_to_read"] = True
-                elif "editorial" in title:
-                    published["editorial"] = True
-                elif "current affairs" in title:
-                    published["current_affairs"] = True
-                elif "job" in title or "recruitment" in title or "vacanc" in title:
-                    published["jobs"] = True
+            normalized = re.sub(r"^(the\s+hindu\s+|daily\s+|latest\s+government\s+)", "", title).strip()
+
+            if title.startswith("what to read") or normalized.startswith("what to read"):
+                published["what_to_read"] = True
+            elif title.startswith("editorial reading plan") or normalized.startswith("editorial reading plan"):
+                published["editorial_scanner"] = True
+            elif title.startswith("editorial analysis") or normalized.startswith("editorial analysis"):
+                published["editorial"] = True
+            elif title.startswith("current affairs") or normalized.startswith("current affairs"):
+                published["current_affairs"] = True
+            elif title.startswith("job notifications") or normalized.startswith("job notifications"):
+                published["jobs"] = True
 
         print(f"[DISPATCH AUDIT] Status for today ({today_ist}): {published}")
+        return published
+
     except Exception as e:
-        print(f"[DISPATCH AUDIT] ⚠️ Unable to fetch posts ({e}), proceeding with scheduled task.")
-    
-    return published
+        print(f"::error::[DISPATCH AUDIT] WordPress query threw exception: {e}")
+        return "unknown"
 
 
 def run_script(script_name):
@@ -182,6 +194,9 @@ def main():
 
     # AUTO MODE (Determines what to run based on schedule and missing posts)
     published = get_today_published_posts()
+    if published == "unknown":
+        print("[DISPATCHER] 🛑 Published post status is unknown (query failed or threw). Failing closed: skipping post creation for this run.")
+        return
 
     # Explicit schedule matching
     if schedule == "0 1 * * *" or schedule == "00 1 * * *":

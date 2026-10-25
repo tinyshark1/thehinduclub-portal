@@ -426,7 +426,7 @@ def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
     """Execute scraping, Claude analysis, and WordPress REST API draft posting."""
     today = datetime.now(IST)
     date_str = today.strftime("%d %B %Y")
-    post_title = f"What to Read in The Hindu Today — {date_str}"
+    post_title = f"Editorial Reading Plan — {date_str}"
 
     print(f"\n==================================================")
     print(f"THE HINDU CLUB — DAILY EDITORIAL SCANNER ({date_str})")

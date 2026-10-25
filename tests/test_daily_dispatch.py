@@ -28,7 +28,7 @@ class TestDailyDispatchAuthAndDrafts:
                 "status": "draft",
                 "date": f"{today_ist}T12:05:42",
                 "date_gmt": f"{today_ist}T06:35:42",
-                "title": {"rendered": "The Hindu Editorial Blueprint: 25 October 2026 | UPSC & State PSC Reading Plan"},
+                "title": {"rendered": "The Hindu Editorial Analysis: 25 October 2026 | UPSC & State PSC Reading Plan"},
             },
             {
                 "id": 5275,
@@ -61,6 +61,105 @@ class TestDailyDispatchAuthAndDrafts:
             assert published["what_to_read"] is True
             assert published["current_affairs"] is False
             assert published["jobs"] is False
+
+    def test_authenticated_query_fails_returns_unknown_and_dispatcher_skips_posts(self):
+        """
+        Verify that if authenticated query fails or throws, it does NOT fall back to public query,
+        returns 'unknown', and the dispatcher skips creating posts (fail closed).
+        """
+        from scripts.daily_dispatch import main
+
+        # 1. Test HTTP error: does not fall back to public query, returns "unknown"
+        mock_err_resp = MagicMock()
+        mock_err_resp.status_code = 500
+        mock_err_resp.text = "Internal Server Error"
+
+        with patch("scripts.daily_dispatch.requests.get", return_value=mock_err_resp) as mock_get:
+            published = get_today_published_posts(
+                wp_url="https://www.thehindu.club",
+                username="testuser",
+                app_password="test-app-password",
+            )
+            # Only 1 request made (NO fallback to public query)
+            assert mock_get.call_count == 1
+            assert published == "unknown"
+
+        # 2. Test Exception thrown: returns "unknown"
+        with patch("scripts.daily_dispatch.requests.get", side_effect=ConnectionError("Connection refused")):
+            published = get_today_published_posts(
+                wp_url="https://www.thehindu.club",
+                username="testuser",
+                app_password="test-app-password",
+            )
+            assert published == "unknown"
+
+        # 3. Test dispatcher in auto mode fails closed when published == "unknown"
+        with patch("scripts.daily_dispatch.get_today_published_posts", return_value="unknown"):
+            with patch("scripts.daily_dispatch.run_script") as mock_run:
+                with patch("sys.argv", ["daily_dispatch.py", "--action=auto"]):
+                    main()
+                    # Assert no scripts were launched (fail closed)
+                    assert not mock_run.called
+
+    def test_exact_title_prefix_matching_not_editorial_anywhere(self):
+        """Verify titles match by exact prefix and NOT 'editorial' anywhere in the title."""
+        today_ist = datetime.now(IST).strftime("%Y-%m-%d")
+        mock_posts = [
+            {
+                "id": 101,
+                "status": "publish",
+                "date": f"{today_ist}T10:00:00",
+                "title": {"rendered": "Opinion: On Editorial Independence and Press Ethics"},
+            },
+        ]
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = mock_posts
+
+        with patch("scripts.daily_dispatch.requests.get", return_value=mock_resp):
+            published = get_today_published_posts(
+                wp_url="https://www.thehindu.club",
+                username="testuser",
+                app_password="test-app-password",
+            )
+            # "editorial" appears in middle of title, but prefix is NOT Editorial Analysis
+            assert published["editorial"] is False
+            assert published["editorial_scanner"] is False
+
+    def test_editorial_scanner_and_what_to_read_coexist_same_day(self):
+        """
+        Verify that what_to_read_poster ('What to Read Today...') and
+        editorial_scanner ('Editorial Reading Plan — ...') have distinct dedupe keys
+        and can both exist on the same day without colliding.
+        """
+        today_ist = datetime.now(IST).strftime("%Y-%m-%d")
+        mock_posts = [
+            {
+                "id": 201,
+                "status": "draft",
+                "date": f"{today_ist}T06:30:00",
+                "title": {"rendered": f"What to Read Today: {today_ist} | The Hindu & The Indian Express Roadmap"},
+            },
+            {
+                "id": 202,
+                "status": "draft",
+                "date": f"{today_ist}T07:00:00",
+                "title": {"rendered": f"Editorial Reading Plan — 25 October 2026"},
+            },
+        ]
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = mock_posts
+
+        with patch("scripts.daily_dispatch.requests.get", return_value=mock_resp):
+            published = get_today_published_posts(
+                wp_url="https://www.thehindu.club",
+                username="testuser",
+                app_password="test-app-password",
+            )
+            assert published["what_to_read"] is True
+            assert published["editorial_scanner"] is True
+            assert published["editorial"] is False  # Editorial Analysis bot is separate and not marked done
 
     def test_future_and_publish_status_count_as_done(self):
         """Verify that future (scheduled) and publish statuses count as done."""
