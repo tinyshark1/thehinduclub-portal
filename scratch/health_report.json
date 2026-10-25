@@ -81,5 +81,39 @@
     "post_title": "What to Read in The Hindu Today — 25 October 2026",
     "post_id": 5279,
     "post_status": "draft"
+  },
+  {
+    "timestamp": "2026-10-26T01:38:08.883752+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "poolside/laguna-s-2.1:free",
+    "status": "FAIL",
+    "error": "HTTP 429: Rate limit exceeded"
+  },
+  {
+    "timestamp": "2026-10-26T01:38:09.976132+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "FAIL",
+    "error": "HTTP 429: Rate limit exceeded"
+  },
+  {
+    "timestamp": "2026-10-26T01:38:34.365370+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "deepseek/deepseek-v4-flash",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-10-26T01:38:36.897917+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "deepseek/deepseek-v4-flash",
+    "headlines_analyzed": 6,
+    "post_title": "Editorial Reading Plan — 26 October 2026",
+    "post_id": 5293,
+    "post_status": "draft"
   }
 ]
