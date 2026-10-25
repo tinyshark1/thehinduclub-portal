@@ -255,11 +255,13 @@ def analyze_headlines_with_ai(headlines: List[Dict[str, str]]) -> Tuple[List[Dic
         "For each headline, generate a structured analysis with the following fields:\n"
         "1. 'headline': Exact headline text\n"
         "2. 'gs_tag': GS paper mapping ('GS1', 'GS2', 'GS3', or 'GS4')\n"
-        "3. 'exam_relevance': Key competitive examinations ('UPSC', 'UPPSC', 'BPSC', 'SSC', or 'Banking' - combine if multi-target)\n"
-        "4. 'duration': Estimated reading time ('8m', '10m', '12m')\n"
-        "5. 'why_read': Exactly 2 lines explaining core statutory acts, constitutional articles, or administrative dilemmas\n"
-        "6. 'recommendation': 'MUST_READ' for high-yield examination topics, or 'SKIP' for purely partisan politics, crime, sports, or entertainment\n"
-        "7. 'state_psc_angle': 1-2 lines on specific relevance to UPPSC / BPSC / MPPSC syllabus or state governance if applicable, else empty string\n\n"
+        "3. 'exams': List of relevant exams from ['UPSC', 'UPPSC', 'BPSC', 'SSC']. Tag an exam only if the topic is in that exam's syllabus, else []\n"
+        "4. 'notes_hi': 2 lines in Hindi (Devanagari script) summarizing key statutory provisions, constitutional articles, or governance dilemmas\n"
+        "5. 'notes_en': Exactly 2 lines in English with the same facts, constitutional articles, and provisions as the Hindi notes\n"
+        "6. 'why_read': English summary of core examination anchors (kept for compatibility)\n"
+        "7. 'duration': Estimated reading time ('8m', '10m', '12m')\n"
+        "8. 'recommendation': 'MUST_READ' for high-yield examination topics, or 'SKIP' for purely partisan politics, crime, sports, or entertainment\n"
+        "9. 'state_psc_angle': 1-2 lines on specific relevance to UPPSC / BPSC / MPPSC syllabus or state governance if applicable, else empty string\n\n"
         "Respond ONLY with a valid JSON array of objects. Do not include markdown code block backticks if possible, or wrap cleanly in ```json."
     )
 
@@ -295,6 +297,14 @@ def build_editorial_post_html(date_str: str, analyzed_items: List[Dict[str, Any]
     must_reads = [x for x in analyzed_items if x.get("recommendation") == "MUST_READ"]
     skips = [x for x in analyzed_items if x.get("recommendation") == "SKIP"]
 
+    # Rule 2.b: Check if any items have non-empty exam tags
+    has_any_exams = any(
+        (isinstance(x.get("exams"), list) and len(x.get("exams")) > 0) or
+        (isinstance(x.get("exam_relevance"), str) and x.get("exam_relevance").strip() and x.get("exam_relevance").strip() != "[]") or
+        (isinstance(x.get("exams"), str) and x.get("exams").strip() and x.get("exams").strip() != "[]")
+        for x in must_reads
+    )
+
     html_parts = [
         f'<div class="reading-plan-header" style="background:#f8fafc; border:1.5px solid #cbd5e1; border-left:5px solid #046A38; border-radius:10px; padding:16px 20px; margin-bottom:24px;">',
         f'  <h2 style="margin:0 0 8px 0; color:#0A192F; font-family:Georgia, serif; font-size:18px;">🎯 Sovereign Daily Reading Blueprint — {html.escape(date_str)}</h2>',
@@ -310,26 +320,74 @@ def build_editorial_post_html(date_str: str, analyzed_items: List[Dict[str, Any]
         f'      <tr style="background:#0A192F; color:#ffffff;">',
         f'        <th style="padding:10px; border:1px solid #1e293b;">Editorial Headline</th>',
         f'        <th style="padding:10px; border:1px solid #1e293b; width:75px;">GS Paper</th>',
-        f'        <th style="padding:10px; border:1px solid #1e293b; width:130px;">Target Exam</th>',
+    ]
+
+    # Rule 2.b: No exam cell when empty
+    if has_any_exams:
+        html_parts.append(f'        <th style="padding:10px; border:1px solid #1e293b; width:130px;">Target Exam</th>')
+
+    html_parts.extend([
         f'        <th style="padding:10px; border:1px solid #1e293b;">Why Read (Syllabus Anchor)</th>',
         f'      </tr>',
         f'    </thead>',
         f'    <tbody>',
-    ]
+    ])
 
     for item in must_reads:
         h_headline = html.escape(str(item.get("headline", "")))
         h_gs_tag = html.escape(str(item.get("gs_tag", "")))
-        h_exam = html.escape(str(item.get("exam_relevance", "")))
-        h_why = html.escape(str(item.get("why_read", "")))
-        html_parts.extend([
+
+        # Exam text parsing
+        exam_val = item.get("exams") or item.get("exam_relevance")
+        if isinstance(exam_val, list):
+            exam_text = ", ".join(str(e) for e in exam_val if e)
+        else:
+            exam_text = str(exam_val or "").strip()
+            if exam_text == "[]":
+                exam_text = ""
+        h_exam = html.escape(exam_text)
+
+        # Rule 2.a: Notes Hindi-first (Devanagari summary first, English below), same facts in both
+        notes_hi = item.get("notes_hi") or ""
+        notes_en = item.get("notes_en") or item.get("why_read") or ""
+
+        if not notes_hi and item.get("why_read"):
+            why_text = item.get("why_read", "")
+            has_devanagari = any("\u0900" <= ch <= "\u097F" for ch in why_text)
+            if has_devanagari and "\n" in why_text:
+                parts = why_text.split("\n", 1)
+                notes_hi = parts[0].strip()
+                notes_en = parts[1].strip()
+            elif has_devanagari:
+                notes_hi = why_text
+                notes_en = ""
+            else:
+                notes_en = why_text
+
+        h_notes_hi = html.escape(str(notes_hi).strip())
+        h_notes_en = html.escape(str(notes_en).strip())
+
+        notes_parts = []
+        if h_notes_hi:
+            notes_parts.append(f'<div class="notes-hi" style="font-weight:600; color:#0f172a; margin-bottom:6px; line-height:1.5;">{h_notes_hi}</div>')
+        if h_notes_en:
+            notes_parts.append(f'<div class="notes-en" style="font-size:12px; color:#475569; line-height:1.4;">{h_notes_en}</div>')
+        notes_rendered = "".join(notes_parts) if notes_parts else "—"
+
+        row_cells = [
             f'      <tr style="border-bottom:1px solid #e2e8f0;">',
             f'        <td style="padding:10px; border:1px solid #e2e8f0; font-weight:bold; color:#0A192F;">{h_headline}</td>',
             f'        <td style="padding:10px; border:1px solid #e2e8f0; font-family:monospace; color:#046A38; font-weight:bold;">{h_gs_tag}</td>',
-            f'        <td style="padding:10px; border:1px solid #e2e8f0; font-size:12px; color:#475569;">{h_exam}</td>',
-            f'        <td style="padding:10px; border:1px solid #e2e8f0; color:#334155; line-height:1.5;">{h_why}</td>',
+        ]
+        if has_any_exams:
+            exam_cell_content = h_exam if h_exam else '<span style="color:#94a3b8; font-style:italic;">—</span>'
+            row_cells.append(f'        <td style="padding:10px; border:1px solid #e2e8f0; font-size:12px; color:#475569;">{exam_cell_content}</td>')
+
+        row_cells.extend([
+            f'        <td style="padding:10px; border:1px solid #e2e8f0; color:#334155; line-height:1.5;">{notes_rendered}</td>',
             f'      </tr>',
         ])
+        html_parts.extend(row_cells)
 
     html_parts.extend([
         f'    </tbody>',

@@ -1,7 +1,32 @@
-# Antigravity Status
+# Antigravity Status — Master Order (2026-10-25)
 
-- **Task**: P3-5 Tools SEO: Schema.org WebApplication & FAQPage, Core & Virtual Sitemaps, Canonical Tag Hardening & Accordion UX
-- **Branch**: `ag/p3-5-tools-seo`
+## Status Summary
+
+### Done
+1. **PR #32 Merged**: Official commissions source-of-truth job scraper, fake job posts cleanup script, and Indian Express RSS feed integration.
+2. **PR #33 Hardening (`ag/bot-v2-hindi-tags`)**:
+   - `validate_response`: Enforced that every `MUST_READ` item must have `notes_hi` containing Devanagari script (`U+0900`–`U+097F`) and non-empty `notes_en`, else raises `ValueError` (no silent English-only posts).
+   - Exam tag validation: Aligned string and list exam tags so every single tag must be in `VALID_EXAM_TAGS` (`{'UPSC', 'UPPSC', 'BPSC', 'SSC'}`); empty (`""` or `"[]"`) is accepted.
+   - Comprehensive unit tests added in `tests/test_editorial_scanner.py` (all 55 project tests passing).
+   - `origin/main` merged into branch `ag/bot-v2-hindi-tags` and pushed to remote.
+3. **Fake Job Posts Dry-Run**: Executed `draft_fake_job_posts.yml` with `apply=false` (Run ID `40148545386`). All 9 target posts (17, 25, 37, 41, 44, 45, 48, 60, 89) verified and reported.
+4. **Job Notification Poster Live Verification**: Executed `job_notification_poster.py` via `daily_publish.yml` (Run ID `40170832361`). Correctly verified official closing dates, treated UPPSC notice dates as non-closing, and skipped sparse post creation (< 3 verified items threshold).
+5. **What to Read Link & Title Hardening**:
+   - Strict `netloc` host checking on URLs to preserve genuine internal links (`thehindu.club`, `t.me`) and unwrap path/query domain spoofs.
+   - Tightened title matching with trigram sequence matching and noise-word exclusion.
+6. **State PSC Backfill Dry-Run**: Executed on 100 editorials. Strictly skips items without AI keys or valid output; never writes fallback or guessed tags.
+7. **Operational Reports**: Confirmed daily and weekly workflows write persistent telemetry to `docs/reports/` (`LATEST_DAILY.md`, `LATEST_WEEKLY.md`), including per-model success rate table.
+8. **Tools SEO Verification**: Confirmed `WebApplication` JSON-LD schema and unique meta descriptions across all 8 tools and `/tools/` directory (0 missing).
+
+### Pending
+- Merge PR #33 (`ag/bot-v2-hindi-tags`) into `main` after review.
+
+### Needs RB
+1. **Fake Job Posts Cleanup**: RB confirmation to execute `draft_fake_job_posts.py --apply` (live conversion of 9 fake posts to draft).
+2. **PR #33 Approval**: RB review and approval to merge PR #33 into `main`.
+
+---
+
 
 ## What I Did Since Last Go
 1. **Schema.org Structured Data Engine (`theme/thehinduclub/inc/tools-seo.php`)**:

@@ -490,14 +490,38 @@ class MultiProviderAIClient:
                     raise ValueError(f"Item #{idx} has invalid gs_paper '{gs_paper}'. Expected one of {allowed_gs}")
                 exams = item.get("exams") or item.get("exam") or item.get("exam_relevance")
                 if isinstance(exams, str):
-                    # Extract words like UPSC, UPPSC, BPSC, SSC
-                    exams_list = [e.strip() for e in re.split(r"[,/|;\s]+", exams) if e.strip()]
+                    clean_str = exams.strip()
+                    if clean_str in ("[]", ""):
+                        exams_list = []
+                    else:
+                        raw_tokens = [e.strip() for e in re.split(r"[,/|;]+", clean_str) if e.strip() and e.strip() != "[]"]
+                        exams_list = []
+                        for tok in raw_tokens:
+                            exams_list.extend(tok.split())
                 elif isinstance(exams, list):
-                    exams_list = exams
+                    exams_list = [str(e).strip() for e in exams if str(e).strip()]
                 else:
                     exams_list = []
-                if not any(e in allowed_exams for e in exams_list):
-                    raise ValueError(f"Item #{idx} has invalid exams '{exams}'. Expected at least one of {allowed_exams}")
+
+                # Rule 1.b: String and list exam tags follow the exact same rule:
+                # Every tag must be in allowed_exams; empty is OK
+                if exams_list:
+                    invalid_exams = [e for e in exams_list if e not in allowed_exams]
+                    if invalid_exams:
+                        raise ValueError(f"Item #{idx} has invalid exam(s) {invalid_exams}. Allowed exams: {allowed_exams}")
+
+                # Rule 1.a: Every MUST_READ item needs notes_hi containing Devanagari (U+0900-U+097F) and non-empty notes_en
+                rec = item.get("recommendation", "MUST_READ")
+                if rec == "MUST_READ":
+                    notes_hi = item.get("notes_hi")
+                    notes_en = item.get("notes_en")
+                    if not notes_hi or not isinstance(notes_hi, str) or not notes_hi.strip():
+                        raise ValueError(f"Item #{idx} ('{title}') marked MUST_READ missing required 'notes_hi'")
+                    has_devanagari = any("\u0900" <= ch <= "\u097F" for ch in notes_hi)
+                    if not has_devanagari:
+                        raise ValueError(f"Item #{idx} ('{title}') 'notes_hi' must contain Devanagari Hindi text (U+0900-U+097F)")
+                    if not notes_en or not isinstance(notes_en, str) or not notes_en.strip():
+                        raise ValueError(f"Item #{idx} ('{title}') marked MUST_READ missing required non-empty 'notes_en'")
 
         elif schema_type == "state_psc_analysis":
             # Must be a list of dicts with id, gs_tag in allowed_gs, exams with at least one in allowed_exams
