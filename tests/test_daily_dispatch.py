@@ -60,7 +60,6 @@ class TestDailyDispatchAuthAndDrafts:
             assert published["editorial"] is True
             assert published["what_to_read"] is True
             assert published["current_affairs"] is False
-            assert published["jobs"] is False
 
     def test_authenticated_query_fails_returns_unknown_and_dispatcher_skips_posts(self):
         """
@@ -171,12 +170,6 @@ class TestDailyDispatchAuthAndDrafts:
                 "date": f"{today_ist}T18:00:00",
                 "title": {"rendered": "Daily Current Affairs: 25 October 2026 | UPSC, SSC | TheHindu.Club"},
             },
-            {
-                "id": 5281,
-                "status": "publish",
-                "date": f"{today_ist}T11:00:00",
-                "title": {"rendered": "Latest Government Job Notifications: 25 October 2026 | Official Commission Vacancies | TheHindu.Club"},
-            },
         ]
 
         mock_resp = MagicMock()
@@ -191,7 +184,6 @@ class TestDailyDispatchAuthAndDrafts:
             )
 
             assert published["current_affairs"] is True
-            assert published["jobs"] is True
             assert published["editorial"] is False
             assert published["what_to_read"] is False
 
@@ -222,7 +214,6 @@ class TestDailyDispatchAuthAndDrafts:
             assert published["editorial"] is False
             assert published["what_to_read"] is False
             assert published["current_affairs"] is False
-            assert published["jobs"] is False
 
     def test_unauthenticated_request_omits_forbidden_status_param(self):
         """Verify that when unauthenticated, status=publish,draft,future is omitted to prevent 400 error."""

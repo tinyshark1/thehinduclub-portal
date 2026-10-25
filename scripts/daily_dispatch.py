@@ -8,14 +8,12 @@ the full publishing cadence:
 1. 06:30 AM IST: What to Read in The Hindu Today (what_to_read_poster.py)
 2. 07:00 AM IST: Daily Current Affairs (daily_poster.py)
 3. 08:00 AM IST: Editorial Analysis & Mains Model Answer (editorial_analyzer.py)
-4. 11:00 AM IST: Government Job Notifications (job_notification_poster.py)
 
 Usage:
   python daily_dispatch.py --action=auto
   python daily_dispatch.py --action=what_to_read
   python daily_dispatch.py --action=editorial
   python daily_dispatch.py --action=current_affairs
-  python daily_dispatch.py --action=jobs
   python daily_dispatch.py --action=all
 """
 
@@ -64,7 +62,6 @@ def get_today_published_posts(wp_url=None, username=None, app_password=None):
         "what_to_read": False,
         "current_affairs": False,
         "editorial": False,
-        "jobs": False,
         "editorial_scanner": False,
     }
 
@@ -130,8 +127,6 @@ def get_today_published_posts(wp_url=None, username=None, app_password=None):
                 published["editorial"] = True
             elif title.startswith("current affairs") or normalized.startswith("current affairs"):
                 published["current_affairs"] = True
-            elif title.startswith("job notifications") or normalized.startswith("job notifications"):
-                published["jobs"] = True
 
         print(f"[DISPATCH AUDIT] Status for today ({today_ist}): {published}")
         return published
@@ -158,7 +153,7 @@ def run_script(script_name):
 
 def main():
     parser = argparse.ArgumentParser(description="TheHindu.Club Daily Dispatcher")
-    parser.add_argument("--action", default="auto", help="Action to perform: auto, what_to_read, current_affairs, editorial, jobs, all")
+    parser.add_argument("--action", default="auto", help="Action to perform: auto, what_to_read, current_affairs, editorial, all")
     parser.add_argument("--schedule", default="", help="GitHub cron schedule string if available")
     args = parser.parse_args()
 
@@ -179,17 +174,12 @@ def main():
     elif action == "current_affairs":
         run_script("daily_poster.py")
         return
-    elif action == "jobs":
-        run_script("job_notification_poster.py")
-        return
     elif action == "all":
         run_script("what_to_read_poster.py")
         time.sleep(15)
         run_script("daily_poster.py")
         time.sleep(15)
         run_script("editorial_analyzer.py")
-        time.sleep(15)
-        run_script("job_notification_poster.py")
         return
 
     # AUTO MODE (Determines what to run based on schedule and missing posts)
@@ -220,13 +210,6 @@ def main():
         else:
             print("[DISPATCHER] ⏭️ Editorial Analysis already exists for today. Skipping duplicate.")
         return
-    elif schedule == "30 5 * * *":
-        # 11:00 AM IST
-        if not published["jobs"]:
-            run_script("job_notification_poster.py")
-        else:
-            print("[DISPATCHER] ⏭️ Job Notifications already exists for today. Skipping duplicate.")
-        return
 
     # Fallback / Jitter-Resilient Logic: Check current IST time and publish any missing posts
     now_ist = datetime.now(IST)
@@ -249,10 +232,6 @@ def main():
         run_script("editorial_analyzer.py")
         time.sleep(15)
         published["editorial"] = True
-
-    if not published["jobs"] and hour >= 11:
-        run_script("job_notification_poster.py")
-        published["jobs"] = True
 
     print("\n[DISPATCHER] ✅ Dispatch cycle complete.")
 

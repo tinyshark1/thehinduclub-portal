@@ -421,16 +421,16 @@ if (empty($skip_items)) {
         <span class="inline-block mt-2 font-mono text-[10px] text-ashoka-700 dark:text-sky-400 font-bold">Explore All Tools &rarr;</span>
       </a>
 
-      <!-- 4. Job Radar -->
-      <a href="<?php echo esc_url(home_url('/job-radar/')); ?>" class="p-3.5 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border hover:border-ashoka-600 dark:hover:border-amber-400 transition group shadow-2xs">
+      <!-- 4. Typing Simulator -->
+      <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="p-3.5 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border hover:border-ashoka-600 dark:hover:border-amber-400 transition group shadow-2xs">
         <div class="flex items-center gap-2 mb-1">
-          <span class="text-xl group-hover:scale-110 transition-transform">💼</span>
-          <strong class="text-slate-900 dark:text-white font-bold group-hover:text-ashoka-700 dark:group-hover:text-amber-400">Job Radar</strong>
+          <span class="text-xl group-hover:scale-110 transition-transform">⌨️</span>
+          <strong class="text-slate-900 dark:text-white font-bold group-hover:text-ashoka-700 dark:group-hover:text-amber-400">Typing Test</strong>
         </div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-          Verified central &amp; state government vacancies &amp; deadlines.
+          15-Min SSC DEST &amp; CGL typing test engine with live WPM.
         </p>
-        <span class="inline-block mt-2 font-mono text-[10px] text-ashoka-700 dark:text-sky-400 font-bold">View Open Vacancies &rarr;</span>
+        <span class="inline-block mt-2 font-mono text-[10px] text-ashoka-700 dark:text-sky-400 font-bold">Launch Simulator &rarr;</span>
       </a>
 
     </div>
