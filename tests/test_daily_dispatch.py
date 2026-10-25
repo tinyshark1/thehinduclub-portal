@@ -232,6 +232,35 @@ class TestDailyDispatchAuthAndDrafts:
             assert call_kwargs["auth"] is None
             assert "status" not in call_kwargs["params"]
 
+    def test_second_run_on_same_day_creates_nothing(self):
+        """Verify that when today's posts already exist, a second run on the same day creates nothing."""
+        from scripts.daily_dispatch import main
+
+        all_published = {
+            "what_to_read": True,
+            "editorial_scanner": True,
+            "editorial": True,
+            "current_affairs": True,
+        }
+
+        with patch("scripts.daily_dispatch.get_today_published_posts", return_value=all_published):
+            with patch("scripts.daily_dispatch.run_script") as mock_run:
+                # 1. Action = all creates nothing
+                with patch("sys.argv", ["daily_dispatch.py", "--action=all"]):
+                    main()
+                assert mock_run.call_count == 0
+
+                # 2. Action = auto creates nothing
+                with patch("sys.argv", ["daily_dispatch.py", "--action=auto"]):
+                    main()
+                assert mock_run.call_count == 0
+
+                # 3. Individual actions create nothing when already published
+                for act in ["what_to_read", "editorial_scanner", "editorial", "current_affairs"]:
+                    with patch("sys.argv", ["daily_dispatch.py", f"--action={act}"]):
+                        main()
+                    assert mock_run.call_count == 0
+
 
 class TestGoLiveSwitches:
     def test_auto_publish_default_is_false(self):

@@ -256,7 +256,7 @@ get_header(); ?>
             <div class="quick-drill-explanation hidden text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border"></div>
           </div>
 
-          <!-- P2-4: RELATED POSTS SECTION (INTERNAL LINKING BY GS TAG) -->
+          <!-- B.4: RELATED READING BLOCK (4 POSTS BY GS TAG/CATEGORY + BACKLINKS TO /tools/ AND EXAM PAGE) -->
           <?php
           $current_post_id = get_the_ID();
           $cache_key = 'thc_related_posts_' . $current_post_id;
@@ -287,21 +287,39 @@ get_header(); ?>
                   }
               }
 
-              // Fallback: If no gs_tag terms assigned, match by category
-              if (count($related_posts) < 2) {
+              // 2. Fallback: If fewer than 4 posts by gs_tag, match by category
+              if (count($related_posts) < 4) {
                   $post_cats = wp_get_post_categories($current_post_id);
                   if (!empty($post_cats)) {
+                      $needed = 4 - count($related_posts);
+                      $exclude_ids = array_merge(array($current_post_id), wp_list_pluck($related_posts, 'ID'));
                       $fallback_query = new WP_Query(array(
                           'post_type'      => 'post',
-                          'posts_per_page' => 4,
-                          'post__not_in'   => array($current_post_id),
+                          'posts_per_page' => $needed,
+                          'post__not_in'   => $exclude_ids,
                           'post_status'    => 'publish',
                           'no_found_rows'  => true,
                           'category__in'   => $post_cats,
                       ));
                       if ($fallback_query->have_posts()) {
-                          $related_posts = $fallback_query->posts;
+                          $related_posts = array_merge($related_posts, $fallback_query->posts);
                       }
+                  }
+              }
+
+              // 3. Fallback: If still fewer than 4 posts, fill from recent published posts
+              if (count($related_posts) < 4) {
+                  $needed = 4 - count($related_posts);
+                  $exclude_ids = array_merge(array($current_post_id), wp_list_pluck($related_posts, 'ID'));
+                  $recent_query = new WP_Query(array(
+                      'post_type'      => 'post',
+                      'posts_per_page' => $needed,
+                      'post__not_in'   => $exclude_ids,
+                      'post_status'    => 'publish',
+                      'no_found_rows'  => true,
+                  ));
+                  if ($recent_query->have_posts()) {
+                      $related_posts = array_merge($related_posts, $recent_query->posts);
                   }
               }
 
@@ -309,18 +327,36 @@ get_header(); ?>
               set_transient($cache_key, $related_posts, 12 * HOUR_IN_SECONDS);
           }
 
-          // Rule: Skip if fewer than 2 related posts found
-          if (count($related_posts) >= 2) : ?>
-            <section class="related-posts-section my-8 pt-6 border-t-2 border-slate-200 dark:border-night-border" id="relatedPostsSection">
-              <div class="flex items-center justify-between mb-4">
-                <h3 class="text-sm font-bold font-serif text-slate-900 dark:text-white flex items-center gap-2">
-                  <span>📚</span>
-                  <span>Related Editorial Analyses &amp; GS Syllabus Breakdown</span>
-                </h3>
-                <span class="text-[11px] font-mono text-officer-green dark:text-emerald-400 font-bold uppercase">Connected Concepts</span>
-              </div>
+          // Determine matching exam hub URL based on post tags, categories, and title
+          $post_tags = wp_get_post_tags($current_post_id, array('fields' => 'names'));
+          $tag_str = strtolower(implode(' ', is_array($post_tags) ? $post_tags : array()));
+          $title_str = strtolower(get_the_title($current_post_id));
+          $combined_exam_str = $tag_str . ' ' . $title_str;
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="relatedPostsGrid">
+          $matching_exam_url = home_url('/upsc-exams/');
+          $matching_exam_name = 'UPSC CSE Hub';
+          if (strpos($combined_exam_str, 'ssc') !== false) {
+              $matching_exam_url = home_url('/ssc-exams/');
+              $matching_exam_name = 'SSC CGL & CHSL Portal';
+          } elseif (strpos($combined_exam_str, 'bank') !== false || strpos($combined_exam_str, 'ibps') !== false) {
+              $matching_exam_url = home_url('/banking-exams/');
+              $matching_exam_name = 'Banking & IBPS Portal';
+          } elseif (strpos($combined_exam_str, 'railway') !== false || strpos($combined_exam_str, 'rrb') !== false || strpos($combined_exam_str, 'state psc') !== false || strpos($combined_exam_str, 'uppsc') !== false || strpos($combined_exam_str, 'bpsc') !== false) {
+              $matching_exam_url = home_url('/other-exams/');
+              $matching_exam_name = 'State PSC & Other Exams Portal';
+          }
+          ?>
+          <section class="related-posts-section my-8 pt-6 border-t-2 border-slate-200 dark:border-night-border" id="relatedReadingSection">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-bold font-serif text-slate-900 dark:text-white flex items-center gap-2">
+                <span>📚</span>
+                <span>Related reading</span>
+              </h3>
+              <span class="text-[11px] font-mono text-officer-green dark:text-emerald-400 font-bold uppercase">Syllabus Context</span>
+            </div>
+
+            <?php if (!empty($related_posts)) : ?>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5" id="relatedReadingGrid">
                 <?php foreach ($related_posts as $rel_post) : ?>
                   <article class="p-3.5 rounded-xl bg-slate-50 dark:bg-night-850 border border-slate-200 dark:border-night-border hover:border-ashoka-600 dark:hover:border-amber-400 transition flex gap-3 group">
                     <?php if (has_post_thumbnail($rel_post->ID)) : ?>
@@ -346,8 +382,26 @@ get_header(); ?>
                   </article>
                 <?php endforeach; ?>
               </div>
-            </section>
-          <?php endif; ?>
+            <?php endif; ?>
+
+            <!-- Backlinks: Offline Tools Suite and Matching Exam Page -->
+            <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-night-800 border border-slate-200 dark:border-night-border flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="text-base">🧭</span>
+                <span class="font-bold text-slate-800 dark:text-slate-200">Aspirant Launchpad:</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-night-900 border border-slate-300 dark:border-night-border text-slate-700 dark:text-slate-300 font-bold hover:text-ashoka-700 dark:hover:text-white transition shadow-2xs">
+                  <span>🛠️</span>
+                  <span>Aspirant Tools Suite</span>
+                </a>
+                <a href="<?php echo esc_url($matching_exam_url); ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ashoka-800 hover:bg-ashoka-700 dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-bold transition shadow-2xs">
+                  <span>🎯</span>
+                  <span><?php echo esc_html($matching_exam_name); ?> &rarr;</span>
+                </a>
+              </div>
+            </div>
+          </section>
 
           <!-- EDITORIAL ACTION STRIP (PRINT & TELEGRAM) -->
           <div class="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-night-border text-xs no-print">
