@@ -717,14 +717,7 @@ function thehinduclub_robots_txt($output, $public) {
     $custom .= "Allow: /wp-admin/admin-ajax.php\n";
     $custom .= "Disallow: /wp-includes/\n";
     $custom .= "Disallow: /readme.html\n";
-    $custom .= "Disallow: /license.txt\n";
-    $custom .= "Disallow: /job-radar/\n";
-    $custom .= "Disallow: /recruitment-radar/\n";
-    $custom .= "Disallow: /jobs/\n";
-    $custom .= "Disallow: /vacancies/\n";
-    $custom .= "Disallow: /category/government-jobs/\n";
-    $custom .= "Disallow: /category/latest-jobs/\n";
-    $custom .= "Disallow: /category/sarkari-naukri/\n\n";
+    $custom .= "Disallow: /license.txt\n\n";
     $custom .= "Sitemap: " . esc_url(home_url('/wp-sitemap.xml')) . "\n";
     return $custom;
 }
