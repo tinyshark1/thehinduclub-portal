@@ -266,22 +266,6 @@ function thehinduclub_enqueue_assets() {
 }
 add_action('wp_enqueue_scripts', 'thehinduclub_enqueue_assets');
 
-// Custom post type for jobs
-function thehinduclub_register_cpts() {
-    register_post_type('job_vacancy', array(
-        'labels' => array(
-            'name'          => __('Vacancies', 'thehinduclub'),
-            'singular_name' => __('Job Vacancy', 'thehinduclub'),
-        ),
-        'public'       => true,
-        'has_archive'  => true,
-        'rewrite'      => array('slug' => 'vacancies'),
-        'supports'     => array('title', 'editor', 'thumbnail', 'custom-fields'),
-        'menu_icon'    => 'dashicons-id-alt',
-        'show_in_rest' => true,
-    ));
-}
-add_action('init', 'thehinduclub_register_cpts');
 
 /**
  * Dual-Engine Permalink System:
@@ -341,12 +325,83 @@ function thehinduclub_serve_ads_txt() {
 add_action('init', 'thehinduclub_serve_ads_txt', 0);
 
 /**
+ * Resolves 301 redirection target for retired job radar, job archives, and job posts.
+ * Maps job URLs with exam keywords (SSC, Banking, Railway, UPSC) to the matching exam page, else home (/).
+ *
+ * @param string $uri Request URI or relative path
+ * @return string|false Target URL on match, or false if not a job route
+ */
+function thehinduclub_get_job_301_redirect($uri) {
+    $parsed_path = parse_url($uri, PHP_URL_PATH);
+    $path = trim($parsed_path ? $parsed_path : $uri, '/');
+    $lower = strtolower($path);
+
+    // 1. Exact job hubs & aliases
+    if ($lower === 'job-radar' || $lower === 'recruitment-radar' || $lower === 'vacancies' || $lower === 'jobs') {
+        return home_url('/');
+    }
+
+    // 2. Category, Tag, and Search Label archives for jobs
+    if (
+        strpos($lower, 'category/government-job') !== false ||
+        strpos($lower, 'category/latest-jobs') !== false ||
+        strpos($lower, 'category/sarkari-naukri') !== false ||
+        strpos($lower, 'category/jobs') !== false ||
+        strpos($lower, 'tag/job') !== false ||
+        strpos($lower, 'tag/jobs') !== false ||
+        strpos($lower, 'search/label/job') !== false ||
+        strpos($lower, 'search/label/government-job') !== false ||
+        strpos($lower, 'search/label/latest-job') !== false ||
+        strpos($lower, 'search/label/sarkari-naukri') !== false
+    ) {
+        if (strpos($lower, 'ssc') !== false) {
+            return home_url('/ssc-exams/');
+        } elseif (strpos($lower, 'bank') !== false || strpos($lower, 'ibps') !== false) {
+            return home_url('/banking-exams/');
+        } elseif (strpos($lower, 'railway') !== false || strpos($lower, 'rrb') !== false) {
+            return home_url('/other-exams/');
+        } elseif (strpos($lower, 'upsc') !== false) {
+            return home_url('/upsc-exams/');
+        }
+        return home_url('/');
+    }
+
+    // 3. Job notification post slugs or vacancy paths
+    if (
+        strpos($lower, 'latest-government-job-notifications') !== false ||
+        strpos($lower, 'job-notification') !== false ||
+        strpos($lower, 'job-vacancy') !== false ||
+        strpos($lower, 'vacancies/') !== false
+    ) {
+        if (strpos($lower, 'ssc') !== false) {
+            return home_url('/ssc-exams/');
+        } elseif (strpos($lower, 'banking') !== false || strpos($lower, 'bank') !== false || strpos($lower, 'ibps') !== false) {
+            return home_url('/banking-exams/');
+        } elseif (strpos($lower, 'railway') !== false || strpos($lower, 'rrb') !== false) {
+            return home_url('/other-exams/');
+        } elseif (strpos($lower, 'upsc') !== false) {
+            return home_url('/upsc-exams/');
+        }
+        return home_url('/');
+    }
+
+    return false;
+}
+
+/**
  * SEO & Redirection Engine
  * Eliminates 404s for legacy /tools/*.html paths, Blogger URLs, and social sitelinks, preserving Google search equity.
  */
 function thehinduclub_seo_redirects() {
     $uri = $_SERVER['REQUEST_URI'] ?? '';
     
+    // 301 redirects for retired job radar, archives, and posts
+    $job_redirect = thehinduclub_get_job_301_redirect($uri);
+    if ($job_redirect) {
+        wp_redirect($job_redirect, 301);
+        exit;
+    }
+
     // Telegram Sitelink 302 redirection to official verified broadcast desk
     if (rtrim($uri, '/') === '/telegram' || strpos($uri, '/telegram/') !== false) {
         wp_redirect('https://t.me/thehindubackups', 302);
@@ -536,7 +591,7 @@ function thehinduclub_seo_redirects() {
             exit;
         }
         if (stripos($raw_cat, 'JOB') !== false || stripos($raw_cat, 'GOVERNMENT') !== false) {
-            wp_redirect(home_url('/#job-radar'), 301);
+            wp_redirect(home_url('/'), 301);
             exit;
         }
         if (stripos($raw_cat, 'UPSC') !== false) {
@@ -568,10 +623,6 @@ function thehinduclub_seo_redirects() {
     }
     if ($clean_path === 'daily-current-affairs') {
         wp_redirect(home_url('/current-affairs/'), 301);
-        exit;
-    }
-    if ($clean_path === 'vacancies' || $clean_path === 'jobs' || $clean_path === 'job-radar') {
-        wp_redirect(home_url('/#job-radar'), 301);
         exit;
     }
     if ($clean_path === 'terms' || $clean_path === 'terms-of-service' || $clean_path === 'terms-and-conditions') {
@@ -688,9 +739,6 @@ function thehinduclub_early_page_router() {
         'quiz'                  => 'page-quiz.php',
         'daily-quiz'            => 'page-quiz.php',
         'quizzes'               => 'page-quiz.php',
-        'job-radar'             => 'page-job-radar.php',
-        'recruitment-radar'     => 'page-job-radar.php',
-        'jobs'                  => 'page-job-radar.php',
         'dictation-practice'          => 'page-dictation.php',
         'tools/dictation-practice'    => 'page-dictation.php',
         'tools/age-calculator'        => 'page-age-calculator.php',
@@ -2101,21 +2149,7 @@ function thehinduclub_get_live_telemetry() {
     }
 
     // 3. Concrete Active Vacancies Count
-    // Computed from the recruitment radar dataset & open gazetted notifications
-    $total_vacancies = 0;
-    if (class_exists('TheHinduClub_Recruitment_Radar')) {
-        $radar = TheHinduClub_Recruitment_Radar::get_instance();
-        $dataset = $radar->get_default_dataset();
-        foreach ($dataset as $job) {
-            $num = (int)preg_replace('/[^0-9]/', '', $job['vacancies']);
-            if ($num > 0) {
-                $total_vacancies += $num;
-            }
-        }
-    }
-    if ($total_vacancies === 0) {
-        $total_vacancies = 122001; // Real verified gazetted sum
-    }
+    $total_vacancies = 122001; // Real verified gazetted sum
 
     return array(
         'upsc_year'        => $upsc_year,
@@ -2128,5 +2162,47 @@ function thehinduclub_get_live_telemetry() {
 }
 add_filter('the_content', 'thehinduclub_upgrade_testbook_in_content', 20);
 
+/**
+ * Exclude legacy job categories, tags, and posts from WordPress Core XML Sitemaps.
+ */
+function thehinduclub_sitemaps_exclude_jobs_posts($args, $post_type) {
+    if ($post_type === 'post') {
+        $job_cats = array('government-job', 'government-job-notifications', 'government-jobs', 'latest-jobs', 'sarkari-naukri', 'result');
+        $cat_ids = array();
+        foreach ($job_cats as $slug) {
+            $cat = function_exists('get_category_by_slug') ? get_category_by_slug($slug) : null;
+            if ($cat && isset($cat->term_id)) {
+                $cat_ids[] = $cat->term_id;
+            }
+        }
+        if (!empty($cat_ids)) {
+            $args['category__not_in'] = array_merge((array)($args['category__not_in'] ?? array()), $cat_ids);
+        }
+    }
+    return $args;
+}
+add_filter('wp_sitemaps_posts_query_args', 'thehinduclub_sitemaps_exclude_jobs_posts', 10, 2);
 
+function thehinduclub_sitemaps_exclude_jobs_taxonomies($args, $taxonomy) {
+    if ($taxonomy === 'category') {
+        $job_cats = array('government-job', 'government-job-notifications', 'government-jobs', 'latest-jobs', 'sarkari-naukri', 'result');
+        $cat_ids = array();
+        foreach ($job_cats as $slug) {
+            $cat = function_exists('get_category_by_slug') ? get_category_by_slug($slug) : null;
+            if ($cat && isset($cat->term_id)) {
+                $cat_ids[] = $cat->term_id;
+            }
+        }
+        if (!empty($cat_ids)) {
+            $args['exclude'] = array_merge((array)($args['exclude'] ?? array()), $cat_ids);
+        }
+    }
+    return $args;
+}
+add_filter('wp_sitemaps_taxonomies_query_args', 'thehinduclub_sitemaps_exclude_jobs_taxonomies', 10, 2);
 
+function thehinduclub_sitemaps_exclude_post_types($post_types) {
+    unset($post_types['job_vacancy']);
+    return $post_types;
+}
+add_filter('wp_sitemaps_post_types', 'thehinduclub_sitemaps_exclude_post_types');

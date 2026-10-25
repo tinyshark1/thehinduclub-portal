@@ -32,7 +32,7 @@ assert_test(strpos($header_content, 'id="desktopPrimaryNav"') !== false, 'Deskto
 assert_test(strpos($header_content, 'Today') !== false, 'Desktop nav contains Today item');
 assert_test(strpos($header_content, 'Editorials') !== false, 'Desktop nav contains Editorials item');
 assert_test(strpos($header_content, 'Practice') !== false, 'Desktop nav contains Practice item');
-assert_test(strpos($header_content, 'Jobs') !== false, 'Desktop nav contains Jobs item');
+assert_test(strpos($header_content, 'Tools') !== false, 'Desktop nav contains Tools item');
 assert_test(strpos($header_content, 'More') !== false, 'Desktop nav contains More item');
 
 // 2. Desktop nav caps primary items at 5
@@ -42,9 +42,9 @@ $nav_html = $nav_match[1] ?? '';
 $has_today = strpos($nav_html, '<span>Today</span>') !== false;
 $has_ed    = strpos($nav_html, '<span>Editorials</span>') !== false;
 $has_prac  = strpos($nav_html, '<span>Practice</span>') !== false;
-$has_jobs  = strpos($nav_html, '<span>Jobs</span>') !== false;
+$has_tools = strpos($nav_html, '<span>Tools</span>') !== false;
 $has_more  = strpos($nav_html, '<span>More</span>') !== false;
-assert_test($has_today && $has_ed && $has_prac && $has_jobs && $has_more, 'Desktop nav contains all 5 mandatory items');
+assert_test($has_today && $has_ed && $has_prac && $has_tools && $has_more, 'Desktop nav contains all 5 mandatory items');
 
 // 3. Mobile Bottom Tab Bar in footer.php
 assert_test(strpos($footer_content, 'id="mobileBottomNav"') !== false, 'Mobile bottom tab bar exists');

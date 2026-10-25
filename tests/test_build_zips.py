@@ -20,14 +20,6 @@ class TestBuildReleaseZips:
         assert version == "2.4.0"
 
     def test_get_plugin_version(self):
-        radar_file = (
-            REPO_ROOT
-            / "plugins"
-            / "thehinduclub-recruitment-radar"
-            / "thehinduclub-recruitment-radar.php"
-        )
-        assert get_plugin_version(radar_file) == "1.1.3"
-
         promoter_file = (
             REPO_ROOT
             / "plugins"
@@ -69,13 +61,6 @@ class TestBuildReleaseZips:
             assert "style.css" in namelist
             assert "functions.php" in namelist
             assert "header.php" in namelist
-
-        # Check plugin zips
-        radar_zip = tmp_path / "thehinduclub-recruitment-radar.zip"
-        assert radar_zip.exists()
-        with zipfile.ZipFile(radar_zip, "r") as zf:
-            namelist = zf.namelist()
-            assert any("thehinduclub-recruitment-radar.php" in n for n in namelist)
 
         promoter_zip = tmp_path / "thehinduclub-testbook-promoter.zip"
         assert promoter_zip.exists()

@@ -54,7 +54,7 @@
           <ul class="space-y-1.5 text-slate-300">
             <li><a href="<?php echo esc_url(home_url('/current-affairs/')); ?>" class="hover:text-white transition"><span class="text-slate-400">07:00 IST:</span> Daily Current Affairs Digest</a></li>
             <li><a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="hover:text-white transition"><span class="text-slate-400">08:00 IST:</span> Editorial Analysis & Mains Framework</a></li>
-            <li><a href="<?php echo esc_url(home_url('/job-radar/')); ?>" class="hover:text-white transition"><span class="text-slate-400">11:00 IST:</span> Government Job Vacancy Radar</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hover:text-white transition"><span class="text-slate-400">Tools:</span> Civil Services Digital Utilities Hub</a></li>
             <li><a href="<?php echo esc_url(home_url('/quiz/')); ?>" class="hover:text-white transition"><span class="text-slate-400">21:00 IST:</span> Daily Prelims Revision Quiz</a></li>
           </ul>
         </div>
@@ -117,9 +117,9 @@
           <div class="font-bold text-emerald-600 dark:text-emerald-400">⌨️ Multi-Exam Typing & Descriptive Simulator (22 Tests)</div>
           <div class="text-slate-500 dark:text-slate-400">SSC DEST, Banking PO Essay & Letter, RRB NTPC 10x penalty</div>
         </a>
-        <a href="#job-radar" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
-          <div class="font-bold text-amber-600 dark:text-amber-400">💼 SSC CGL 2026 (14,500+ Vacancies)</div>
-          <div class="text-slate-500 dark:text-slate-400">Application deadline: 30 Oct 2026</div>
+        <a href="<?php echo esc_url(home_url('/ssc-exams/')); ?>" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+          <div class="font-bold text-amber-600 dark:text-amber-400">🏛️ SSC CGL & CHSL Syllabus & Format</div>
+          <div class="text-slate-500 dark:text-slate-400">Exam pattern, tiers, and qualifying criteria</div>
         </a>
       </div>
     </div>
@@ -682,18 +682,6 @@
         }
       }
 
-      // 5. Also filter .job-row for page-job-radar.php if present
-      const jobRows = document.querySelectorAll('.job-row');
-      if (jobRows.length) {
-        jobRows.forEach(r => {
-          const dept = r.getAttribute('data-dept') || '';
-          if (mode === 'all' || dept === mode || r.classList.contains(mode)) {
-            r.style.display = '';
-          } else {
-            r.style.display = 'none';
-          }
-        });
-      }
 
       // 6. Highlight Relevant Tools in Tools Dock
       const toolCards = document.querySelectorAll('.card-tool-interactive');
@@ -958,9 +946,9 @@
             <div class="font-bold text-emerald-600 dark:text-emerald-400">⌨️ Multi-Exam Typing & Descriptive Simulator (22 Tests)</div>
             <div class="text-slate-500 dark:text-slate-400">SSC DEST, Banking PO Essay & Letter, RRB NTPC 10x penalty</div>
           </a>
-          <a href="<?php echo esc_url(home_url('/#job-radar')); ?>" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
-            <div class="font-bold text-amber-600 dark:text-amber-400">💼 Government Job Radar (122,000+ Vacancies)</div>
-            <div class="text-slate-500 dark:text-slate-400">SSC CGL, RRB NTPC, IBPS PO & State PSCs</div>
+          <a href="<?php echo esc_url(home_url('/tools/')); ?>" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+            <div class="font-bold text-amber-600 dark:text-amber-400">🛠️ Digital Tools Hub</div>
+            <div class="text-slate-500 dark:text-slate-400">Photo Resizer, Age Reckoner, Typing Simulator & Drills</div>
           </a>
         `;
         return;
