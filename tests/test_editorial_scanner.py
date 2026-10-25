@@ -247,6 +247,93 @@ class TestEditorialScanner(unittest.TestCase):
         finally:
             editorial_scanner.execute_scan_and_publish = original_scan
 
+    def test_bot_v2_hindi_notes_present_and_escaped(self):
+        """Rule 2.a: Notes Hindi-first (Devanagari summary first, English below), same facts in both. Escape all output."""
+        analyzed = [
+            {
+                "headline": "Judicial Reforms & Rights <Critical>",
+                "gs_tag": "GS2",
+                "exams": ["UPSC"],
+                "notes_hi": "अनुच्छेद 21 और व्यक्तिगत स्वतंत्रता पर सर्वोच्च न्यायालय के दिशा-निर्देश & सुधार।",
+                "notes_en": "Supreme Court guidelines on Article 21 & personal liberty safeguards.",
+                "recommendation": "MUST_READ",
+                "state_psc_angle": "UPPSC Mains Paper 5: <Judiciary>",
+            }
+        ]
+        html_out = build_editorial_post_html("25 October 2026", analyzed)
+        # Verify Hindi Devanagari text is present
+        self.assertIn("अनुच्छेद 21", html_out)
+        self.assertIn("सर्वोच्च न्यायालय", html_out)
+        # Verify English text is present
+        self.assertIn("Supreme Court guidelines on Article 21", html_out)
+        # Verify Hindi comes first in markup before English
+        hi_pos = html_out.find("अनुच्छेद 21")
+        en_pos = html_out.find("Supreme Court guidelines on Article 21")
+        self.assertLess(hi_pos, en_pos)
+        # Verify HTML escaping
+        self.assertIn("&lt;Critical&gt;", html_out)
+        self.assertNotIn("<Critical>", html_out)
+        self.assertIn("&amp; सुधार", html_out)
+
+    def test_bot_v2_empty_exam_list_accepted_no_exam_cell(self):
+        """Rule 2.b: Accept empty exams list. No exam cell when empty."""
+        analyzed = [
+            {
+                "headline": "Science and Quantum Computing Breakthrough",
+                "gs_tag": "GS3",
+                "exams": [],  # Empty exam list
+                "notes_hi": "क्वांटम कंप्यूटिंग और क्रिप्टोग्राफी में राष्ट्रीय मिशन।",
+                "notes_en": "National mission in quantum computing and cryptography.",
+                "recommendation": "MUST_READ",
+                "state_psc_angle": "",
+            }
+        ]
+        html_out = build_editorial_post_html("25 October 2026", analyzed)
+        # No Target Exam column header or cell
+        self.assertNotIn("Target Exam", html_out)
+        self.assertIn("क्वांटम कंप्यूटिंग", html_out)
+
+    def test_bot_v2_exam_validation_accepts_empty_and_rejects_invalid(self):
+        """Rule 2.c: Accept empty exam list, reject invalid exam."""
+        from ai_client import MultiProviderAIClient
+        client = MultiProviderAIClient(skip_startup_model_check=True)
+        # 1. Empty exam list must be accepted
+        valid_empty = json.dumps([
+            {
+                "headline": "Quantum Tech",
+                "gs_tag": "GS3",
+                "exams": [],
+                "why_read": "Notes",
+            }
+        ])
+        parsed = client.validate_response(valid_empty, schema_type="headline_analysis")
+        self.assertEqual(parsed[0]["exams"], [])
+
+        # 2. Valid exam list must be accepted
+        valid_exams = json.dumps([
+            {
+                "headline": "Fiscal Federalism",
+                "gs_tag": "GS2",
+                "exams": ["UPSC", "UPPSC"],
+                "why_read": "Notes",
+            }
+        ])
+        parsed2 = client.validate_response(valid_exams, schema_type="headline_analysis")
+        self.assertEqual(parsed2[0]["exams"], ["UPSC", "UPPSC"])
+
+        # 3. Invalid exam must be rejected with ValueError
+        invalid_exams = json.dumps([
+            {
+                "headline": "Fiscal Federalism",
+                "gs_tag": "GS2",
+                "exams": ["INVALID_EXAM_NAME"],
+                "why_read": "Notes",
+            }
+        ])
+        with self.assertRaises(ValueError) as ctx:
+            client.validate_response(invalid_exams, schema_type="headline_analysis")
+        self.assertIn("invalid exam", str(ctx.exception).lower())
+
 
 if __name__ == "__main__":
     unittest.main()

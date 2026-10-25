@@ -326,6 +326,50 @@ class TestJobNotificationSourceTruth(unittest.TestCase):
         self.assertIn("https://thehindu.com/opinion/fiscal", cleaned)
         self.assertIn("Fiscal Federalism in India", cleaned)
 
+    def test_what_to_read_strict_domain_check(self):
+        """Verify only true internal domains/relpaths are kept, and spoofed path domains are unwrapped."""
+        from scripts.what_to_read_poster import sanitize_and_filter_generated_content
+        fetched = [
+            {"title": "Fiscal Federalism in India", "link": "https://thehindu.com/opinion/fiscal", "paper": "The Hindu"},
+        ]
+        raw_html = """
+        <table>
+            <tr><th>Paper</th><th>Title</th><th>Links</th></tr>
+            <tr>
+                <td>The Hindu</td>
+                <td>Fiscal Federalism in India</td>
+                <td>
+                    <a href="https://www.thehindu.club/tools/">Legit Internal</a>
+                    <a href="/photo-resizer/">Relative Internal</a>
+                    <a href="https://evil-spoof.com/thehindu.club">Spoofed Path Domain</a>
+                    <a href="https://phishing.site?ref=thehindu.club">Spoofed Query Domain</a>
+                </td>
+            </tr>
+        </table>
+        """
+        cleaned, count = sanitize_and_filter_generated_content(raw_html, fetched)
+        self.assertEqual(count, 1)
+        self.assertIn('href="https://www.thehindu.club/tools/"', cleaned)
+        self.assertIn('href="/photo-resizer/"', cleaned)
+        self.assertNotIn('href="https://evil-spoof.com/thehindu.club"', cleaned)
+        self.assertNotIn('href="https://phishing.site?ref=thehindu.club"', cleaned)
+
+    def test_what_to_read_tightened_title_match_rejects_loose_overlap(self):
+        """Verify rows sharing only common noise words do not match."""
+        from scripts.what_to_read_poster import sanitize_and_filter_generated_content
+        fetched = [
+            {"title": "Constitutional Bench Verdict on Electoral Bonds", "link": "https://thehindu.com/bonds", "paper": "The Hindu"},
+        ]
+        raw_html = """
+        <table>
+            <tr><th>Paper</th><th>Title</th></tr>
+            <tr><td>The Hindu</td><td>Today More Opinion News on Municipal Roads</td></tr>
+        </table>
+        """
+        cleaned, count = sanitize_and_filter_generated_content(raw_html, fetched)
+        self.assertEqual(count, 0)
+        self.assertNotIn("Municipal Roads", cleaned)
+
     def test_what_to_read_meta_returns_empty_list_on_parse_failure(self):
         """Rule b: Delete hardcoded fallback read_items. On parse failure, meta gets empty lists."""
         from scripts.what_to_read_poster import extract_reading_plan_meta

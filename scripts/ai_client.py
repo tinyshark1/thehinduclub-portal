@@ -490,14 +490,22 @@ class MultiProviderAIClient:
                     raise ValueError(f"Item #{idx} has invalid gs_paper '{gs_paper}'. Expected one of {allowed_gs}")
                 exams = item.get("exams") or item.get("exam") or item.get("exam_relevance")
                 if isinstance(exams, str):
-                    # Extract words like UPSC, UPPSC, BPSC, SSC
-                    exams_list = [e.strip() for e in re.split(r"[,/|;\s]+", exams) if e.strip()]
+                    clean_str = exams.strip()
+                    if clean_str in ("[]", ""):
+                        exams_list = []
+                    else:
+                        exams_list = [e.strip() for e in re.split(r"[,/|;\s]+", clean_str) if e.strip() and e.strip() != "[]"]
+                    if exams_list and not any(e in allowed_exams for e in exams_list):
+                        raise ValueError(f"Item #{idx} has invalid exams '{exams}'. Expected at least one of {allowed_exams}")
                 elif isinstance(exams, list):
-                    exams_list = exams
+                    exams_list = [str(e).strip() for e in exams if str(e).strip()]
+                    # Task 2.b: Accept empty exams list; if non-empty, all items must be in allowed_exams
+                    if exams_list:
+                        invalid_exams = [e for e in exams_list if e not in allowed_exams]
+                        if invalid_exams:
+                            raise ValueError(f"Item #{idx} has invalid exam(s) {invalid_exams}. Allowed exams: {allowed_exams}")
                 else:
                     exams_list = []
-                if not any(e in allowed_exams for e in exams_list):
-                    raise ValueError(f"Item #{idx} has invalid exams '{exams}'. Expected at least one of {allowed_exams}")
 
         elif schema_type == "state_psc_analysis":
             # Must be a list of dicts with id, gs_tag in allowed_gs, exams with at least one in allowed_exams

@@ -26,6 +26,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from typing import List, Dict, Any, Optional, Tuple
+from urllib.parse import urlparse
 
 import requests
 import feedparser
@@ -401,12 +402,29 @@ def sanitize_and_filter_generated_content(
     # 1. Remove or unwrap any link not in fetched_links (preserve local internal site & telegram links)
     for a_tag in soup.find_all("a", href=True):
         href = a_tag["href"].strip()
-        is_internal = any(d in href for d in ["thehindu.club", "t.me", "amazon.in", "testbook.com"])
+        parsed = urlparse(href)
+        netloc = (parsed.netloc or "").lower().split(":")[0]
+        # Check actual host domain rather than loose text match
+        is_internal = (
+            not netloc  # relative path like /tools/
+            or netloc == "thehindu.club"
+            or netloc.endswith(".thehindu.club")
+            or netloc in ("t.me", "telegram.me")
+            or netloc.endswith(".t.me")
+            or netloc in ("amazon.in", "www.amazon.in", "testbook.com", "www.testbook.com")
+        )
         if not is_internal and href not in fetched_links:
             a_tag.unwrap()
 
     # 2. Filter table rows: remove any row whose title isn't one of the fetched titles
     surviving_count = 0
+    noise_words = {
+        "with", "from", "that", "this", "have", "were", "what", "which",
+        "will", "been", "about", "their", "there", "these", "after",
+        "today", "more", "over", "into", "page", "news", "read", "must",
+        "lead", "opinion", "editorial", "explained"
+    }
+
     for tr in soup.find_all("tr"):
         cells = tr.find_all("td")
         if not cells:
@@ -415,15 +433,30 @@ def sanitize_and_filter_generated_content(
         row_text = " ".join(c.get_text() for c in cells).lower()
         matched = False
         for ft in fetched_titles:
-            ft_lower = ft.lower()
+            ft_lower = ft.lower().strip()
+            # 1. Exact title substring in table row
             if ft_lower in row_text:
                 matched = True
                 break
-            # Word overlap match for slightly trimmed or formatted titles (at least 3 key words)
-            ft_words = [w for w in re.sub(r"[^\w\s]", "", ft_lower).split() if len(w) > 3]
-            if len(ft_words) >= 3 and sum(1 for w in ft_words if w in row_text) >= min(len(ft_words), 3):
-                matched = True
-                break
+
+            # 2. Tightened title matching:
+            # Require significant content words (>3 chars, excluding common noise/stopwords)
+            ft_words = [w for w in re.sub(r"[^\w\s]", "", ft_lower).split() if len(w) > 3 and w not in noise_words]
+            if len(ft_words) >= 3:
+                # Check for consecutive 3-word n-gram sequence match
+                for i in range(len(ft_words) - 2):
+                    trigram = f"{ft_words[i]} {ft_words[i+1]} {ft_words[i+2]}"
+                    if trigram in row_text:
+                        matched = True
+                        break
+                if matched:
+                    break
+
+                # Alternatively, require at least 75% of content words present AND >= 3 matching words
+                matching_words = sum(1 for w in ft_words if w in row_text)
+                if matching_words >= 3 and (matching_words / len(ft_words)) >= 0.75:
+                    matched = True
+                    break
 
         if matched:
             surviving_count += 1
