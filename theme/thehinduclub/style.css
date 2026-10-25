@@ -1,10 +1,10 @@
 /*
-Theme Name: The Hindu Club Portal V-2.3.0
+Theme Name: The Hindu Club Portal V-2.4.0
 Theme URI: https://thehindu.club
 Author: The Hindu Club Engineering Team
 Author URI: https://thehindu.club
 Description: High-authority, zero-confusion educational and civil services study deck theme. Engineered for Indian competitive exam aspirants (UPSC CSE, SSC CGL, Banking, State PSC). Features Sticky Glassmorphic Multi-Stream Study Desk Switcher with immediate hash-state persistence, All India Test Series Portal (88 authentic TCS iON CBT mocks across SSC, Banking, Railways & UPSC), Sovereign Resource Centre (Prelims, Mains, Descriptive), Executive PDF Compendiums, and automated daily editorial dispatches.
-Version: 2.3.0
+Version: 2.4.0
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: thehinduclub
@@ -40,6 +40,14 @@ Tags: education, blog, broadsheet, dark-mode, responsive-layout, grid-layout
   max-height: 38px !important;
   object-fit: contain !important;
   margin: 0 auto !important;
+}
+
+@media (max-width: 400px) {
+  #headerBrandBlock img, .header-brand-block img {
+    height: 26px !important;
+    max-height: 26px !important;
+    max-width: 130px !important;
+  }
 }
 
 /* Aspirant Vault Login/OTP Modal Logo */
@@ -194,6 +202,42 @@ html.dark .border-slate-200, html.dark .border-slate-100 {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+}
+
+/* ==========================================================================
+   GLOBAL VIEWPORT & MOBILE OVERFLOW SAFEGUARDS
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body {
+  min-width: 0;
+}
+
+header, aside, nav, footer, main, section, article {
+  max-width: 100%;
+}
+
+img, svg, video, canvas, audio, iframe, embed, object {
+  max-width: 100%;
+}
+
+table {
+  max-width: 100%;
+}
+
+pre, code {
+  max-width: 100%;
+  overflow-x: auto;
+  word-break: break-word;
 }
 
 /* ==========================================================================

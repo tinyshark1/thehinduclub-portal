@@ -3,14 +3,14 @@
  * The Hindu Club Single Post Template
  *
  * @package TheHinduClub
- * @version 1.0.5
+ * @version 2.4.0
  */
 
 get_header(); ?>
 
 <div id="progressBar" class="fixed top-0 left-0 h-1 bg-officer-green dark:bg-amber-400 z-50 transition-all duration-75" style="width: 0%;"></div>
 
-<main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<main class="max-w-6xl w-full mx-auto px-2.5 sm:px-4 py-6 sm:py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
   
   <article class="lg:col-span-8 min-w-0 space-y-6">
     <?php
@@ -179,7 +179,7 @@ get_header(); ?>
             <span class="text-slate-500 dark:text-slate-400">⏱️ 5 Min Read</span>
           </div>
 
-          <h1 class="text-3xl sm:text-4xl font-serif font-bold text-ashoka-900 dark:text-white leading-tight">
+          <h1 class="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-ashoka-900 dark:text-white leading-tight break-words">
             <?php the_title(); ?>
           </h1>
 

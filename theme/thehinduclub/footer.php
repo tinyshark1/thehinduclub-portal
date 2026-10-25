@@ -1697,9 +1697,9 @@
   <!-- Spacer to prevent mobile bottom tab bar overlap -->
   <div class="h-16 md:hidden pointer-events-none" aria-hidden="true"></div>
 
-  <!-- MOBILE BOTTOM TAB BAR (5 ITEMS: TODAY, EDITORIALS, PRACTICE, JOBS, MORE) (UX-1a) -->
+  <!-- MOBILE BOTTOM TAB BAR (4 ITEMS: TODAY, EDITORIALS, PRACTICE, MORE) (UX-1a) -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-night-900/95 backdrop-blur-md border-t border-slate-200 dark:border-night-border md:hidden transition-colors" id="mobileBottomNav" aria-label="<?php esc_attr_e('Mobile Bottom Navigation', 'thehinduclub'); ?>">
-    <div class="grid grid-cols-5 h-14 max-w-md mx-auto items-stretch">
+    <div class="grid grid-cols-4 h-14 max-w-md mx-auto items-stretch">
       <!-- 1. Today -->
       <?php $m_is_today = is_front_page() || is_home(); ?>
       <a href="<?php echo esc_url(home_url('/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_today ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
@@ -1721,14 +1721,7 @@
         <span class="text-[10px] leading-none">Practice</span>
       </a>
 
-      <!-- 4. Tools -->
-      <?php $m_is_tools = is_page('tools') || strpos($_SERVER['REQUEST_URI'] ?? '', '/tools/') !== false; ?>
-      <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_tools ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        <span class="text-[10px] leading-none">Tools</span>
-      </a>
-
-      <!-- 5. More -->
+      <!-- 4. More -->
       <button type="button" onclick="toggleMobileMoreMenu()" class="flex flex-col items-center justify-center text-center py-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition" id="mobileMoreBtn" aria-expanded="false" aria-controls="mobileMoreDrawer">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
         <span class="text-[10px] leading-none">More</span>
