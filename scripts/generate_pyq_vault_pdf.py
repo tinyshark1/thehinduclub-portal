@@ -500,7 +500,7 @@ def build_pyq_vault_pdf(output_path: Path):
             Paragraph("Mistake Categorisation", body_style),
             Paragraph("<b>Full Mistake:</b> Omission/substitution of word, addition of word.<br/>"
                       "<b>Half Mistake:</b> Spacing error, wrong capitalization, spelling error.", body_style),
-            Paragraph("Use TheHindu Typing Simulator (<a href='https://mediumturquoise-dog-510606.hostingersite.com/descriptive-typing/'>thehindu.club/descriptive-typing</a>)", body_style),
+            Paragraph("Use TheHindu Typing Simulator (<a href='https://www.thehindu.club/tools/typing-test/'>thehindu.club/tools/typing-test</a>)", body_style),
         ],
     ]
     typing_table = Table(typing_data, colWidths=[150, 234, 120])
@@ -526,7 +526,7 @@ def build_pyq_vault_pdf(output_path: Path):
                 "• <b>Age Eligibility Cutoff Reckoner:</b> Exact cutoff verification for UPSC, SSC CGL, RRB & IBPS.<br/>"
                 "• <b>Testbook Pass Pro Special Offer:</b> Instant maximum discount via invite link: "
                 "<a href='https://testbook.com/invite/P39A74'><b>testbook.com/invite/P39A74</b></a> (Referral Code: <b>P39A74</b>)<br/>"
-                "• <b>Official Community & Discussion:</b> <a href='https://mediumturquoise-dog-510606.hostingersite.com/community/'>thehindu.club/community</a> • Telegram: <b>@thehindubackups</b>",
+                "• <b>Official Community & Discussion:</b> <a href='https://www.thehindu.club/community/'>thehindu.club/community</a> • Telegram: <b>@thehindubackups</b>",
                 ParagraphStyle("VaultPromo", parent=styles["Normal"], fontName=FONT_NAME, fontSize=8.5, leading=13, textColor=colors.white)
             )
         ]

@@ -586,8 +586,56 @@ function thehinduclub_seo_redirects() {
         wp_redirect(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf', 302);
         exit;
     }
+    if ($clean_path === 'dictation' || $clean_path === 'tools/dictation') {
+        wp_redirect(home_url('/tools/dictation-practice/'), 301);
+        exit;
+    }
 }
 add_action('template_redirect', 'thehinduclub_seo_redirects');
+
+/**
+ * Direct Template Fallback for Tools and Utilities
+ * Ensures that all canonical tools (/tools/<slug>/ and legacy aliases) load their respective templates
+ * with HTTP 200 even before a corresponding WordPress post or page object is created in the database.
+ */
+function thehinduclub_tools_template_fallback($template) {
+    if (is_404()) {
+        $uri = $_SERVER['REQUEST_URI'] ?? '';
+        $path = trim(parse_url($uri, PHP_URL_PATH) ?? '', '/');
+
+        $templates_map = array(
+            'tools'                      => 'page-tools.php',
+            'tools/photo-resizer'        => 'page-photo-resizer.php',
+            'photo-resizer'              => 'page-photo-resizer.php',
+            'tools/typing-test'          => 'page-typing-tests.php',
+            'typing-test'                => 'page-typing-tests.php',
+            'tools/age-calculator'       => 'page-age-calculator.php',
+            'age-calculator'             => 'page-age-calculator.php',
+            'tools/dictation-practice'   => 'page-dictation.php',
+            'dictation-practice'         => 'page-dictation.php',
+            'dictation'                  => 'page-dictation.php',
+            'tools/dictation'            => 'page-dictation.php',
+            'tools/rank-calculator'      => 'page-rank-calculator.php',
+            'rank-calculator'            => 'page-rank-calculator.php',
+            'tools/computer-proficiency' => 'page-computer-proficiency.php',
+            'computer-proficiency'       => 'page-computer-proficiency.php',
+            'tools/mock-analyzer'        => 'page-mock-analyzer.php',
+            'mock-analyzer'              => 'page-mock-analyzer.php',
+            'tools/exam-pc-tester'       => 'page-exam-pc-tester.php',
+            'exam-pc-tester'             => 'page-exam-pc-tester.php',
+        );
+
+        if (isset($templates_map[$path])) {
+            $file = get_template_directory() . '/' . $templates_map[$path];
+            if (file_exists($file)) {
+                status_header(200);
+                return $file;
+            }
+        }
+    }
+    return $template;
+}
+add_filter('template_include', 'thehinduclub_tools_template_fallback', 99);
 
 /**
  * Filter robots.txt for Google Search Engine Optimization

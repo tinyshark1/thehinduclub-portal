@@ -28,7 +28,7 @@ import requests
 from datetime import datetime, timezone, timedelta
 
 IST = timezone(timedelta(hours=5, minutes=30))
-WP_URL = os.environ.get("WP_URL") or "https://mediumturquoise-dog-510606.hostingersite.com"
+WP_URL = os.environ.get("WP_URL") or "https://www.thehindu.club"
 
 
 def get_today_published_posts():
