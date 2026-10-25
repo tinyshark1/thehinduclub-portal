@@ -57,6 +57,18 @@ assert_test(strpos($footer_content, 'h-16 md:hidden') !== false, 'Mobile spacer 
 assert_test(strpos($footer_content, 'bottom-20 md:bottom-4') !== false, 'Audio dock elevated above mobile bottom bar');
 assert_test(strpos($footer_content, 'bottom-20 md:bottom-5') !== false, 'App toast elevated above mobile bottom bar');
 
+// 5. Desktop More Dropdown Fix (#47)
+assert_test(strpos($header_content, 'id="desktopMoreMenuContainer"') !== false, 'Desktop More menu container exists with ID');
+assert_test(strpos($header_content, 'id="desktopMoreMenuBtn"') !== false, 'Desktop More menu button exists with ID');
+assert_test(strpos($header_content, 'aria-controls="desktopMoreMenuPanel"') !== false, 'Desktop More button has aria-controls');
+assert_test(strpos($header_content, 'aria-expanded="false"') !== false, 'Desktop More button has default aria-expanded="false"');
+assert_test(strpos($header_content, 'id="desktopMoreMenuPanel"') !== false, 'Desktop More panel exists with ID');
+assert_test(strpos($header_content, 'top-full pt-1.5') !== false, 'Desktop More panel removes gap via top-full pt-1.5 bridge');
+assert_test(strpos($header_content, 'focus-within:block') !== false, 'Desktop More panel maintains display on focus-within');
+assert_test(strpos($header_content, 'initDesktopMoreMenu') !== false, 'Desktop More menu controller script exists');
+assert_test(strpos($header_content, 'CLOSE_DELAY_MS = 150') !== false, 'Desktop More menu implements ~150ms close delay');
+assert_test(strpos($header_content, 'Escape') !== false, 'Desktop More menu handles Esc key closure');
+
 echo "\nTotal passed: $passed, Total failed: $failed\n";
 if ($failed > 0) {
     exit(1);
