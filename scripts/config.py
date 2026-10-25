@@ -93,6 +93,17 @@ TOKEN_FILE = os.environ.get(
 BLOGGER_SCOPES = ["https://www.googleapis.com/auth/blogger"]
 
 # ---------------------------------------------------------------------------
+# Go-Live Switch & Telegram Broadcasting (Repository Variables)
+# ---------------------------------------------------------------------------
+# AUTO_PUBLISH: When false (default), bots save posts as status='draft'.
+# When true, bots publish posts live (status='publish').
+AUTO_PUBLISH = os.environ.get("AUTO_PUBLISH", "false").strip().lower() in ("true", "1", "yes")
+
+# TELEGRAM_ENABLED: When false (default), Telegram broadcasting is skipped.
+# When true, posts are shared to TELEGRAM_CHANNEL_ID.
+TELEGRAM_ENABLED = os.environ.get("TELEGRAM_ENABLED", "false").strip().lower() in ("true", "1", "yes")
+
+# ---------------------------------------------------------------------------
 # Telegram Bot
 # ---------------------------------------------------------------------------
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")

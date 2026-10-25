@@ -62,6 +62,8 @@ jobs:
       WP_URL: ${{ vars.WP_URL != '' && vars.WP_URL || secrets.WP_URL }}
       WP_USERNAME: ${{ secrets.WP_USERNAME }}
       WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+      AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
+      TELEGRAM_ENABLED: ${{ vars.TELEGRAM_ENABLED }}
       AI_PROVIDER: ${{ vars.AI_PROVIDER != '' && vars.AI_PROVIDER || 'auto' }}
       AI_MODEL: ${{ vars.AI_MODEL }}
       DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}

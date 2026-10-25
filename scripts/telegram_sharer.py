@@ -13,6 +13,7 @@ from pathlib import Path
 from config import (
     TELEGRAM_BOT_TOKEN,
     TELEGRAM_CHANNEL_ID,
+    TELEGRAM_ENABLED,
     BLOG_FEED_URL,
     SENT_POSTS_FILE,
     TESTBOOK_AFFILIATE_URL,
@@ -42,6 +43,10 @@ def send_to_telegram(title, url, snippet=""):
         url: Post URL
         snippet: Optional short description
     """
+    if not TELEGRAM_ENABLED:
+        print("[TELEGRAM] ℹ️ Telegram sharing disabled (TELEGRAM_ENABLED=false). Skipping.")
+        return False
+
     if not TELEGRAM_BOT_TOKEN:
         print("[TELEGRAM] ⚠️  No bot token configured. Skipping.")
         return False

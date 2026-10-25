@@ -22,6 +22,7 @@ from config import (
     TESTBOOK_LOGO_DATA_URI,
     AMAZON_AFFILIATE_TAG,
     BOOK_AFFILIATE_LINKS,
+    AUTO_PUBLISH,
 )
 from ai_client import generate_text
 from unified_publisher import publish as publish_post
@@ -229,14 +230,17 @@ def build_post_html(raw_content, date_str):
 def run():
     """Main execution: generate → inject affiliates → publish → share."""
     is_preview = "--preview" in sys.argv
-    is_draft = "--draft" in sys.argv
+    # Go-live switch: draft by default (AUTO_PUBLISH=false), live when AUTO_PUBLISH=true
+    is_draft = not AUTO_PUBLISH or ("--draft" in sys.argv)
 
     print("=" * 60)
     print("  TheHindu.Club — Daily Current Affairs Auto-Poster")
     if is_preview:
         print("  [MODE: LOCAL PREVIEW ONLY - No publishing]")
     elif is_draft:
-        print("  [MODE: DRAFT - Saving to Blogger as draft]")
+        print("  [MODE: DRAFT - Saving as draft for editorial review]")
+    else:
+        print("  [MODE: LIVE PUBLISH - AUTO_PUBLISH=true]")
     print("=" * 60)
 
     # Step 1: Generate content

@@ -16,6 +16,7 @@ from config import (
     EDITORIAL_LABELS,
     TESTBOOK_AFFILIATE_URL,
     AMAZON_AFFILIATE_TAG,
+    AUTO_PUBLISH,
 )
 from ai_client import generate_text
 from unified_publisher import publish as publish_post
@@ -159,14 +160,17 @@ def build_editorial_html(raw_content, date_str):
 def run():
     """Main execution."""
     is_preview = "--preview" in sys.argv
-    is_draft = "--draft" in sys.argv
+    # Go-live switch: draft by default (AUTO_PUBLISH=false), live when AUTO_PUBLISH=true
+    is_draft = not AUTO_PUBLISH or ("--draft" in sys.argv)
 
     print("=" * 60)
     print("  TheHindu.Club — Editorial Analysis Auto-Poster")
     if is_preview:
         print("  [MODE: LOCAL PREVIEW ONLY - No publishing]")
     elif is_draft:
-        print("  [MODE: DRAFT - Saving to Blogger as draft]")
+        print("  [MODE: DRAFT - Saving as draft for editorial review]")
+    else:
+        print("  [MODE: LIVE PUBLISH - AUTO_PUBLISH=true]")
     print("=" * 60)
 
     raw_content, date_str = generate_editorial_analysis()

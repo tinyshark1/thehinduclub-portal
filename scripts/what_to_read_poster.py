@@ -36,6 +36,7 @@ from config import (
     EDITORIAL_LABELS,
     TESTBOOK_AFFILIATE_URL,
     AMAZON_AFFILIATE_TAG,
+    AUTO_PUBLISH,
 )
 from ai_client import generate_text, sanitize_error_message
 from unified_publisher import publish as publish_post
@@ -595,20 +596,22 @@ def main():
     # Extract structured reading plan JSON meta (returns empty list on failure)
     meta = extract_reading_plan_meta(raw_content)
 
-    # Rule a: Save as draft and post nothing to Telegram until RB approves going live
-    is_draft = True
+    # Go-live switch: draft by default (AUTO_PUBLISH=false), live when AUTO_PUBLISH=true
+    is_draft = not AUTO_PUBLISH or ("--draft" in sys.argv)
     labels = ["What to Read in The Hindu", "The Hindu Editorial Analysis", "Indian Express Explained", "UPSC Preparation", "Civil Services"]
-    print(f"\n[PUBLISHING] Publishing What to Read draft post: '{title}'...")
+    print(f"\n[PUBLISHING] Publishing What to Read {'draft' if is_draft else 'live'} post: '{title}'...")
     result = publish_post(title=title, content=full_html, labels=labels, is_draft=is_draft, meta=meta)
 
     post_url = result.get("url", "") if isinstance(result, dict) else str(result or "")
 
     if post_url:
-        print(f"[PUBLISHING] ✅ Successfully created draft: {post_url}")
-        # Rule a: Post nothing to Telegram until RB approves going live
-        print("[TELEGRAM] ⏸️ Telegram posting paused until RB approves going live.")
+        print(f"[PUBLISHING] ✅ Successfully created {'draft' if is_draft else 'post'}: {post_url}")
+        if not is_draft:
+            send_to_telegram(title=title, url=post_url)
+        else:
+            print("[TELEGRAM] ⏸️ Telegram posting paused while post is draft.")
     else:
-        print("[PUBLISHING] ❌ Failed to publish draft post.")
+        print(f"[PUBLISHING] ❌ Failed to {'save draft' if is_draft else 'publish'} post.")
         sys.exit(1)
 
 

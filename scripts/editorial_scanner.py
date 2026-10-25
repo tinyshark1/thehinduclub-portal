@@ -426,7 +426,7 @@ def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
     """Execute scraping, Claude analysis, and WordPress REST API draft posting."""
     today = datetime.now(IST)
     date_str = today.strftime("%d %B %Y")
-    post_title = f"What to Read in The Hindu Today — {date_str}"
+    post_title = f"Editorial Reading Plan — {date_str}"
 
     print(f"\n==================================================")
     print(f"THE HINDU CLUB — DAILY EDITORIAL SCANNER ({date_str})")
@@ -513,6 +513,8 @@ def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
     sys.path.insert(0, str(ROOT_DIR / "scripts"))
     try:
         from wp_publisher import publish_post
+        from config import AUTO_PUBLISH
+        is_draft = not AUTO_PUBLISH
         gs_tags = [x.get("gs_tag") for x in analyzed if x.get("gs_tag")]
         unique_gs = sorted(list(set(gs_tags)))
         post_tags = ["Editorial Analysis", "UPSC", "State PSC", "What to Read"] + unique_gs
@@ -521,17 +523,18 @@ def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
             content=html_content,
             categories=["what-to-read"],
             tags=post_tags,
-            is_draft=True,  # Mandatory requirement: status='draft'
+            is_draft=is_draft,
             meta=post_meta,
         )
         post_id = result.get("id") if result else None
-        print(f"[WP] [OK] Successfully created draft post in WordPress! ID: {post_id}")
+        post_status = "draft" if is_draft else "publish"
+        print(f"[WP] [OK] Successfully created {post_status} post in WordPress! ID: {post_id}")
         return {
-            "status": "PUBLISHED_DRAFT",
+            "status": "PUBLISHED_DRAFT" if is_draft else "PUBLISHED_LIVE",
             "items": analyzed,
             "post_title": post_title,
             "post_id": post_id,
-            "post_status": "draft",
+            "post_status": post_status,
             "model_used": model_used,
         }
     except Exception as e:
