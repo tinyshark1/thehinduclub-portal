@@ -801,10 +801,19 @@ add_filter('pre_get_document_title', 'thehinduclub_tools_document_title', 20);
  * @return string Publisher ID (e.g. 'ca-pub-9196669065377363') or empty string if disabled.
  */
 function thehinduclub_get_adsense_client() {
+    $client = '';
     if (defined('THC_ADSENSE_CLIENT') && !empty(THC_ADSENSE_CLIENT)) {
-        return trim((string)THC_ADSENSE_CLIENT);
+        $client = trim((string)THC_ADSENSE_CLIENT);
+    } else {
+        $client = trim((string)get_option('thehinduclub_adsense_client', ''));
     }
-    return trim((string)get_option('thehinduclub_adsense_client', ''));
+
+    // Strictly validate format: accept only ^ca-pub-\d{16}$, else treat as empty
+    if (!preg_match('/^ca-pub-\d{16}$/', $client)) {
+        return '';
+    }
+
+    return $client;
 }
 
 /**

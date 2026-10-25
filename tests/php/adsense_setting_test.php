@@ -123,7 +123,7 @@ assert_test(empty($ad_empty_slot), "thehinduclub_ad_slot outputs nothing when sl
 $test_pub_id = 'ca-pub-9196669065377363';
 $GLOBALS['mock_options']['thehinduclub_adsense_client'] = $test_pub_id;
 $client_configured = thehinduclub_get_adsense_client();
-assert_test($client_configured === $test_pub_id, "thehinduclub_get_adsense_client returns option value when configured");
+assert_test($client_configured === $test_pub_id, "thehinduclub_get_adsense_client returns option value when configured with valid ca-pub format");
 
 ob_start();
 thehinduclub_ad_slot('1234567890');
@@ -132,7 +132,30 @@ assert_test(strpos($ad_active_output, 'class="adsbygoogle"') !== false, "thehind
 assert_test(strpos($ad_active_output, 'data-ad-client="' . $test_pub_id . '"') !== false, "thehinduclub_ad_slot outputs correct data-ad-client");
 assert_test(strpos($ad_active_output, 'data-ad-slot="1234567890"') !== false, "thehinduclub_ad_slot outputs correct data-ad-slot");
 
-// 5. Test Header Script Tag Logic
+// 5. Test Strict Format Validation (^ca-pub-\d{16}$)
+$invalid_clients = array(
+    'invalid-client',
+    'pub-9196669065377363',           // missing ca-
+    'ca-pub-919666906537',            // 12 digits (too short)
+    'ca-pub-91966690653773631',        // 17 digits (too long)
+    'ca-pub-919666906537736a',        // non-digit character
+    '<script>alert("xss")</script>',   // XSS attempt
+    'ca-pub-9196669065377363; DROP',   // SQL injection attempt
+    'ca-pub- 9196669065377363',       // whitespace inside
+);
+
+foreach ($invalid_clients as $inv) {
+    $GLOBALS['mock_options']['thehinduclub_adsense_client'] = $inv;
+    $res = thehinduclub_get_adsense_client();
+    assert_test($res === '', "Invalid client '$inv' is rejected and treated as empty string");
+
+    ob_start();
+    thehinduclub_ad_slot('1234567890');
+    $inv_ad_output = ob_get_clean();
+    assert_test(empty($inv_ad_output), "thehinduclub_ad_slot outputs nothing for invalid client '$inv'");
+}
+
+// 6. Test Header Script Tag Logic
 $header_code = file_get_contents($header_file);
 assert_test(strpos($header_code, 'thehinduclub_get_adsense_client') !== false, "header.php checks thehinduclub_get_adsense_client()");
 assert_test(strpos($header_code, '!empty($adsense_client)') !== false, "header.php conditionally renders only when client is not empty");
