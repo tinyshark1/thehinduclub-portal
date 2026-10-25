@@ -3,7 +3,7 @@
  * The Hindu Club Theme Functions
  *
  * @package TheHinduClub
- * @version 2.1.0
+ * @version 2.3.0
  */
 
 if (!defined('ABSPATH')) {
@@ -257,7 +257,7 @@ function thehinduclub_enqueue_assets() {
         'thehinduclub-style',
         get_stylesheet_uri(),
         array(),
-        '2.1.0'
+        '2.3.0'
     );
 }
 add_action('wp_enqueue_scripts', 'thehinduclub_enqueue_assets');
