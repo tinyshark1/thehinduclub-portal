@@ -55,7 +55,7 @@
           <ul class="space-y-1.5 text-slate-300">
             <li><a href="<?php echo esc_url(home_url('/current-affairs/')); ?>" class="hover:text-white transition"><span class="text-slate-400">07:00 IST:</span> Daily Current Affairs Digest</a></li>
             <li><a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="hover:text-white transition"><span class="text-slate-400">08:00 IST:</span> Editorial Analysis & Mains Framework</a></li>
-            <li><a href="<?php echo esc_url(home_url('/job-radar/')); ?>" class="hover:text-white transition"><span class="text-slate-400">11:00 IST:</span> Government Job Vacancy Radar</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hover:text-white transition"><span class="text-slate-400">Tools:</span> Civil Services Digital Utilities Hub</a></li>
             <li><a href="<?php echo esc_url(home_url('/quiz/')); ?>" class="hover:text-white transition"><span class="text-slate-400">21:00 IST:</span> Daily Prelims Revision Quiz</a></li>
           </ul>
         </div>
@@ -120,9 +120,9 @@
           <div class="font-bold text-emerald-600 dark:text-emerald-400">⌨️ Multi-Exam Typing & Descriptive Simulator (22 Tests)</div>
           <div class="text-slate-500 dark:text-slate-400">SSC DEST, Banking PO Essay & Letter, RRB NTPC 10x penalty</div>
         </a>
-        <a href="#job-radar" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
-          <div class="font-bold text-amber-600 dark:text-amber-400">💼 SSC CGL 2026 (14,500+ Vacancies)</div>
-          <div class="text-slate-500 dark:text-slate-400">Application deadline: 30 Oct 2026</div>
+        <a href="<?php echo esc_url(home_url('/ssc-exams/')); ?>" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+          <div class="font-bold text-amber-600 dark:text-amber-400">🏛️ SSC CGL & CHSL Syllabus & Format</div>
+          <div class="text-slate-500 dark:text-slate-400">Exam pattern, tiers, and qualifying criteria</div>
         </a>
       </div>
     </div>
@@ -685,18 +685,6 @@
         }
       }
 
-      // 5. Also filter .job-row for page-job-radar.php if present
-      const jobRows = document.querySelectorAll('.job-row');
-      if (jobRows.length) {
-        jobRows.forEach(r => {
-          const dept = r.getAttribute('data-dept') || '';
-          if (mode === 'all' || dept === mode || r.classList.contains(mode)) {
-            r.style.display = '';
-          } else {
-            r.style.display = 'none';
-          }
-        });
-      }
 
       // 6. Highlight Relevant Tools in Tools Dock
       const toolCards = document.querySelectorAll('.card-tool-interactive');
@@ -961,9 +949,9 @@
             <div class="font-bold text-emerald-600 dark:text-emerald-400">⌨️ Multi-Exam Typing & Descriptive Simulator (22 Tests)</div>
             <div class="text-slate-500 dark:text-slate-400">SSC DEST, Banking PO Essay & Letter, RRB NTPC 10x penalty</div>
           </a>
-          <a href="<?php echo esc_url(home_url('/#job-radar')); ?>" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
-            <div class="font-bold text-amber-600 dark:text-amber-400">💼 Government Job Radar (122,000+ Vacancies)</div>
-            <div class="text-slate-500 dark:text-slate-400">SSC CGL, RRB NTPC, IBPS PO & State PSCs</div>
+          <a href="<?php echo esc_url(home_url('/tools/')); ?>" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+            <div class="font-bold text-amber-600 dark:text-amber-400">🛠️ Digital Tools Hub</div>
+            <div class="text-slate-500 dark:text-slate-400">Photo Resizer, Age Reckoner, Typing Simulator & Drills</div>
           </a>
         `;
         return;
@@ -1733,11 +1721,11 @@
         <span class="text-[10px] leading-none">Practice</span>
       </a>
 
-      <!-- 4. Jobs -->
-      <?php $m_is_jobs = is_page('job-radar') || (is_single() && has_category('job-radar')); ?>
-      <a href="<?php echo esc_url(home_url('/job-radar/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_jobs ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-        <span class="text-[10px] leading-none">Jobs</span>
+      <!-- 4. Tools -->
+      <?php $m_is_tools = is_page('tools') || strpos($_SERVER['REQUEST_URI'] ?? '', '/tools/') !== false; ?>
+      <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_tools ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[10px] leading-none">Tools</span>
       </a>
 
       <!-- 5. More -->

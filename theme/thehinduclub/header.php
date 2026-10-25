@@ -603,11 +603,11 @@
             </div>
           </div>
 
-          <!-- 4. Jobs -->
-          <?php $is_jobs_active = is_page('job-radar') || (is_single() && has_category('job-radar')); ?>
-          <a href="<?php echo esc_url(home_url('/job-radar/')); ?>" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_jobs_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
-            <span>💼</span>
-            <span>Jobs</span>
+          <!-- 4. Tools -->
+          <?php $is_tools_active = is_page('tools') || strpos($_SERVER['REQUEST_URI'] ?? '', '/tools/') !== false; ?>
+          <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_tools_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+            <span>🛠️</span>
+            <span>Tools</span>
           </a>
 
           <!-- 5. More (Dropdown) -->

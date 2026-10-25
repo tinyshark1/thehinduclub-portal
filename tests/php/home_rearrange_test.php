@@ -97,7 +97,7 @@ assert_test(strpos($index_content, 'id="practiceStripSection"') !== false, 'Prac
 assert_test(strpos($index_content, 'home_url(\'/quiz/\')') !== false, 'Practice strip links to Daily Quiz (/quiz/)');
 assert_test(strpos($index_content, 'home_url(\'/test-series/\')') !== false, 'Practice strip links to CBT Mocks (/test-series/)');
 assert_test(strpos($index_content, 'home_url(\'/tools/\')') !== false, 'Practice strip links to Tools Hub (/tools/)');
-assert_test(strpos($index_content, 'home_url(\'/job-radar/\')') !== false, 'Practice strip links to Job Radar (/job-radar/)');
+assert_test(strpos($index_content, 'home_url(\'/typing-test/\')') !== false, 'Practice strip links to Typing Test (/typing-test/)');
 
 // 7. Functions.php Meta Registration
 assert_test(strpos($functions_content, 'thc_read_items') !== false, 'functions.php registers thc_read_items post meta');

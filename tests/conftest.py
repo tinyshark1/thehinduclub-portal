@@ -54,7 +54,3 @@ def isolate_scratch_and_reports(tmp_path, monkeypatch):
         monkeypatch.setattr(f"{prefix}.HEALTH_REPORT_FILE", fake_scratch / "health_report.json", raising=False)
         monkeypatch.setattr(f"{prefix}.INCIDENTS_FILE", fake_scratch / "autonomous_incidents.json", raising=False)
 
-    # Patch scripts.draft_fake_job_posts and draft_fake_job_posts
-    for prefix in ("scripts.draft_fake_job_posts", "draft_fake_job_posts"):
-        monkeypatch.setattr(f"{prefix}.SCRATCH_DIR", fake_scratch, raising=False)
-        monkeypatch.setattr(f"{prefix}.DRAFT_LOG_FILE", fake_scratch / "drafted_fake_jobs_log.json", raising=False)
