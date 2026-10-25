@@ -42,6 +42,105 @@ from typing import List, Dict, Any, Optional, Tuple
 
 import requests
 from bs4 import BeautifulSoup
+try:
+    import feedparser
+except ImportError:
+    feedparser = None
+
+
+def fetch_hindi_editorial_articles() -> List[Dict[str, str]]:
+    """
+    Fetch genuine editorial and opinion articles from official Hindi broadsheet RSS feeds:
+    - Amar Ujala: https://www.amarujala.com/rss/opinion.xml (fallback editors-pick.xml)
+    - Dainik Bhaskar: https://www.bhaskar.com/rss-feed/1061/ (fallback category-1061.xml)
+
+    If a feed fails, skips it and logs it; never fills in fake or invented items.
+    """
+    if not feedparser:
+        print("[HINDI FEEDS] ⚠️ feedparser not installed; skipping Hindi feeds.")
+        return []
+
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/124.0.0.0 Safari/537.36"
+        ),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    }
+    articles: List[Dict[str, str]] = []
+
+    # 1. Amar Ujala Opinion RSS
+    au_urls = [
+        "https://www.amarujala.com/rss/opinion.xml",
+        "https://www.amarujala.com/rss/editors-pick.xml",
+    ]
+    au_fetched = False
+    for url in au_urls:
+        try:
+            r = requests.get(url, headers=headers, timeout=12)
+            if r.status_code == 200:
+                feed = feedparser.parse(r.content)
+                entries = getattr(feed, "entries", [])
+                count = 0
+                for it in entries:
+                    title = (getattr(it, "title", "") or "").strip()
+                    link = (getattr(it, "link", "") or "").strip()
+                    if title and link and len(title) > 10:
+                        articles.append({
+                            "title": title,
+                            "url": link,
+                            "source": "Amar Ujala",
+                        })
+                        count += 1
+                        if count >= 3:
+                            break
+                if count > 0:
+                    print(f"[HINDI FEEDS] ✅ Amar Ujala RSS: fetched {count} genuine editorial articles.")
+                    au_fetched = True
+                    break
+        except Exception as e:
+            print(f"[HINDI FEEDS] ⚠️ Amar Ujala feed ({url}) error: {sanitize_error_message(str(e))}")
+
+    if not au_fetched:
+        print("[HINDI FEEDS] ⚠️ Amar Ujala feed failed or returned 0 entries; skipping without filler.")
+
+    # 2. Dainik Bhaskar National / Editorial RSS
+    db_urls = [
+        "https://www.bhaskar.com/rss-feed/1061/",
+        "https://www.bhaskar.com/rss-v1--category-1061.xml",
+    ]
+    db_fetched = False
+    for url in db_urls:
+        try:
+            r = requests.get(url, headers=headers, timeout=12)
+            if r.status_code == 200:
+                feed = feedparser.parse(r.content)
+                entries = getattr(feed, "entries", [])
+                count = 0
+                for it in entries:
+                    title = (getattr(it, "title", "") or "").strip()
+                    link = (getattr(it, "link", "") or "").strip()
+                    if title and link and len(title) > 10:
+                        articles.append({
+                            "title": title,
+                            "url": link,
+                            "source": "Dainik Bhaskar",
+                        })
+                        count += 1
+                        if count >= 3:
+                            break
+                if count > 0:
+                    print(f"[HINDI FEEDS] ✅ Dainik Bhaskar RSS: fetched {count} genuine articles.")
+                    db_fetched = True
+                    break
+        except Exception as e:
+            print(f"[HINDI FEEDS] ⚠️ Dainik Bhaskar feed ({url}) error: {sanitize_error_message(str(e))}")
+
+    if not db_fetched:
+        print("[HINDI FEEDS] ⚠️ Dainik Bhaskar feed failed or returned 0 entries; skipping without filler.")
+
+    return articles
 
 # Ensure Windows console handles UTF-8 gracefully without charmap exceptions
 if sys.platform == "win32":
@@ -276,6 +375,24 @@ def analyze_headlines_with_ai(headlines: List[Dict[str, str]]) -> Tuple[List[Dic
         )
         if not data or not isinstance(data, list) or len(data) == 0:
             raise RuntimeError("AI client failed to provide usable analysis across all configured providers and models.")
+        
+        # Map back source and url from original headlines
+        headline_map = {h["title"].strip().lower(): h for h in headlines}
+        for item in data:
+            h_text = (item.get("headline") or "").strip().lower()
+            matched = headline_map.get(h_text)
+            if not matched:
+                for title_key, orig in headline_map.items():
+                    if title_key in h_text or h_text in title_key:
+                        matched = orig
+                        break
+            if matched:
+                item["url"] = matched.get("url", "")
+                item["source"] = matched.get("source", "The Hindu")
+            else:
+                item.setdefault("source", "The Hindu")
+                item.setdefault("url", "")
+
         print(f"[AI] Successfully analyzed {len(data)} headlines using model '{model}' ({provider}).")
         return data, model or EDITORIAL_BOT_MODEL
 
@@ -374,9 +491,18 @@ def build_editorial_post_html(date_str: str, analyzed_items: List[Dict[str, Any]
             notes_parts.append(f'<div class="notes-en" style="font-size:12px; color:#475569; line-height:1.4;">{h_notes_en}</div>')
         notes_rendered = "".join(notes_parts) if notes_parts else "—"
 
+        # Check source and link
+        item_url = item.get("url", "")
+        item_source = item.get("source", "The Hindu")
+        if item_url:
+            headline_link = f'<a href="{html.escape(item_url)}" target="_blank" rel="noopener noreferrer" style="color:#0A192F; text-decoration:underline;">{h_headline}</a>'
+        else:
+            headline_link = h_headline
+        source_label = f'<span style="display:inline-block; margin-top:4px; font-size:11px; color:#64748b; font-weight:normal;">Source: <strong>{html.escape(item_source)}</strong></span>'
+
         row_cells = [
             f'      <tr style="border-bottom:1px solid #e2e8f0;">',
-            f'        <td style="padding:10px; border:1px solid #e2e8f0; font-weight:bold; color:#0A192F;">{h_headline}</td>',
+            f'        <td style="padding:10px; border:1px solid #e2e8f0; font-weight:bold; color:#0A192F;">{headline_link}<br/>{source_label}</td>',
             f'        <td style="padding:10px; border:1px solid #e2e8f0; font-family:monospace; color:#046A38; font-weight:bold;">{h_gs_tag}</td>',
         ]
         if has_any_exams:
@@ -432,13 +558,41 @@ def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
     print(f"THE HINDU CLUB — DAILY EDITORIAL SCANNER ({date_str})")
     print(f"==================================================")
 
-    # 1. Scrape public headlines
-    headlines = fetch_public_editorial_headlines()
-    if not headlines:
+    # Dedupe check: 1 post per bot per day
+    if not is_preview:
+        try:
+            from daily_dispatch import get_today_published_posts
+            pub_status = get_today_published_posts()
+            if pub_status != "unknown" and pub_status.get("editorial_scanner"):
+                print("[SCANNER] ⏭️ Editorial Scanner post already exists for today. Skipping duplicate run (creates nothing).")
+                return {
+                    "status": "ALREADY_PUBLISHED",
+                    "items": [],
+                    "post_title": post_title,
+                }
+        except Exception:
+            pass
+
+    # 1. Scrape public headlines and fetch genuine Hindi editorial articles
+    the_hindu_headlines = fetch_public_editorial_headlines()
+    for h in the_hindu_headlines:
+        h.setdefault("source", "The Hindu")
+
+    hindi_articles = fetch_hindi_editorial_articles()
+    hindi_headlines = []
+    for h in hindi_articles:
+        hindi_headlines.append({
+            "title": h["title"],
+            "url": h["url"],
+            "source": h["source"],
+        })
+
+    all_headlines = the_hindu_headlines + hindi_headlines
+    if not all_headlines:
         raise ValueError("Failed to retrieve any public editorial headlines.")
 
     # 2. Analyze with Multi-Provider AI client
-    analyzed = analyze_headlines_with_claude(headlines)
+    analyzed = analyze_headlines_with_claude(all_headlines)
     model_used = _LAST_MODEL_USED or EDITORIAL_BOT_MODEL
 
     # 3. Format structured metadata for UX-1b Hero & P2-1 State PSC
@@ -517,7 +671,16 @@ def execute_scan_and_publish(is_preview: bool = False) -> Dict[str, Any]:
         is_draft = not AUTO_PUBLISH
         gs_tags = [x.get("gs_tag") for x in analyzed if x.get("gs_tag")]
         unique_gs = sorted(list(set(gs_tags)))
-        post_tags = ["Editorial Analysis", "UPSC", "State PSC", "What to Read"] + unique_gs
+        
+        # Tag an exam only when the topic is in its syllabus, else []
+        exam_tags = set()
+        for x in analyzed:
+            for ex in x.get("exams", []):
+                if ex in VALID_EXAM_TAGS:
+                    exam_tags.add(ex)
+        sorted_exams = sorted(list(exam_tags))
+        
+        post_tags = ["Editorial Analysis", "What to Read"] + sorted_exams + unique_gs
         result = publish_post(
             title=post_title,
             content=html_content,

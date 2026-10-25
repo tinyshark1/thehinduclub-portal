@@ -64,8 +64,8 @@ def get_today_published_posts(wp_url=None, username=None, app_password=None):
         "what_to_read": False,
         "current_affairs": False,
         "editorial": False,
-        "jobs": False,
         "editorial_scanner": False,
+        "jobs": False,
     }
 
     url = f"{base_url}/wp-json/wp/v2/posts"
@@ -165,67 +165,89 @@ def main():
     action = args.action.lower()
     schedule = args.schedule.strip()
 
-    print(f"[DISPATCHER] Action: {action} | Schedule trigger: '{schedule}'")
+    published = get_today_published_posts()
+    if published == "unknown":
+        print("[DISPATCHER] 🛑 Published post status is unknown (query failed or threw). Failing closed: skipping post creation.")
+        return
 
     if action == "what_to_read":
+        if published.get("what_to_read"):
+            print("[DISPATCHER] ⏭️ What to Read already exists for today. Skipping duplicate.")
+            return
         run_script("what_to_read_poster.py")
         return
     elif action in ("editorial_scanner", "scanner"):
+        if published.get("editorial_scanner"):
+            print("[DISPATCHER] ⏭️ Editorial Scanner already exists for today. Skipping duplicate.")
+            return
         run_script("editorial_scanner.py")
         return
     elif action == "editorial":
+        if published.get("editorial"):
+            print("[DISPATCHER] ⏭️ Editorial Analysis already exists for today. Skipping duplicate.")
+            return
         run_script("editorial_analyzer.py")
         return
     elif action == "current_affairs":
+        if published.get("current_affairs"):
+            print("[DISPATCHER] ⏭️ Daily Current Affairs already exists for today. Skipping duplicate.")
+            return
         run_script("daily_poster.py")
-        return
-    elif action == "jobs":
-        run_script("job_notification_poster.py")
         return
     elif action == "all":
-        run_script("what_to_read_poster.py")
-        time.sleep(15)
-        run_script("daily_poster.py")
-        time.sleep(15)
-        run_script("editorial_analyzer.py")
-        time.sleep(15)
-        run_script("job_notification_poster.py")
+        if not published.get("what_to_read"):
+            run_script("what_to_read_poster.py")
+            time.sleep(5)
+        else:
+            print("[DISPATCHER] ⏭️ What to Read already exists for today. Skipping duplicate.")
+
+        if not published.get("editorial_scanner"):
+            run_script("editorial_scanner.py")
+            time.sleep(5)
+        else:
+            print("[DISPATCHER] ⏭️ Editorial Scanner already exists for today. Skipping duplicate.")
+
+        if not published.get("current_affairs"):
+            run_script("daily_poster.py")
+            time.sleep(5)
+        else:
+            print("[DISPATCHER] ⏭️ Daily Current Affairs already exists for today. Skipping duplicate.")
+
+        if not published.get("editorial"):
+            run_script("editorial_analyzer.py")
+        else:
+            print("[DISPATCHER] ⏭️ Editorial Analysis already exists for today. Skipping duplicate.")
         return
 
     # AUTO MODE (Determines what to run based on schedule and missing posts)
-    published = get_today_published_posts()
-    if published == "unknown":
-        print("[DISPATCHER] 🛑 Published post status is unknown (query failed or threw). Failing closed: skipping post creation for this run.")
-        return
-
     # Explicit schedule matching
     if schedule == "0 1 * * *" or schedule == "00 1 * * *":
         # 6:30 AM IST
-        if not published["what_to_read"]:
+        if not published.get("what_to_read"):
             run_script("what_to_read_poster.py")
         else:
             print("[DISPATCHER] ⏭️ What to Read already exists for today. Skipping duplicate.")
         return
     elif schedule == "30 1 * * *":
         # 7:00 AM IST
-        if not published["current_affairs"]:
+        if not published.get("current_affairs"):
             run_script("daily_poster.py")
         else:
             print("[DISPATCHER] ⏭️ Daily Current Affairs already exists for today. Skipping duplicate.")
         return
+    elif schedule == "0 2 * * *" or schedule == "00 2 * * *":
+        # 7:30 AM IST
+        if not published.get("editorial_scanner"):
+            run_script("editorial_scanner.py")
+        else:
+            print("[DISPATCHER] ⏭️ Editorial Scanner already exists for today. Skipping duplicate.")
+        return
     elif schedule == "30 2 * * *":
         # 8:00 AM IST
-        if not published["editorial"]:
+        if not published.get("editorial"):
             run_script("editorial_analyzer.py")
         else:
             print("[DISPATCHER] ⏭️ Editorial Analysis already exists for today. Skipping duplicate.")
-        return
-    elif schedule == "30 5 * * *":
-        # 11:00 AM IST
-        if not published["jobs"]:
-            run_script("job_notification_poster.py")
-        else:
-            print("[DISPATCHER] ⏭️ Job Notifications already exists for today. Skipping duplicate.")
         return
 
     # Fallback / Jitter-Resilient Logic: Check current IST time and publish any missing posts
@@ -235,24 +257,24 @@ def main():
     print(f"[DISPATCHER] Current IST Time: {now_ist.strftime('%H:%M:%S')} (Hour: {hour})")
 
     # In morning hours or catch-up runs:
-    if not published["what_to_read"] and hour >= 6:
+    if not published.get("what_to_read") and hour >= 6:
         run_script("what_to_read_poster.py")
         time.sleep(15)
         published["what_to_read"] = True
 
-    if not published["current_affairs"] and hour >= 7:
+    if not published.get("editorial_scanner") and hour >= 7:
+        run_script("editorial_scanner.py")
+        time.sleep(15)
+        published["editorial_scanner"] = True
+
+    if not published.get("current_affairs") and hour >= 7:
         run_script("daily_poster.py")
         time.sleep(15)
         published["current_affairs"] = True
 
-    if not published["editorial"] and hour >= 8:
+    if not published.get("editorial") and hour >= 8:
         run_script("editorial_analyzer.py")
-        time.sleep(15)
         published["editorial"] = True
-
-    if not published["jobs"] and hour >= 11:
-        run_script("job_notification_poster.py")
-        published["jobs"] = True
 
     print("\n[DISPATCHER] ✅ Dispatch cycle complete.")
 

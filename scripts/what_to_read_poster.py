@@ -116,6 +116,99 @@ def fetch_indian_express_articles() -> List[Dict[str, str]]:
     return articles
 
 
+def fetch_hindi_editorial_articles() -> List[Dict[str, str]]:
+    """
+    Fetch genuine editorial and opinion articles from official Hindi broadsheet RSS feeds:
+    - Amar Ujala: https://www.amarujala.com/rss/opinion.xml (fallback editors-pick.xml)
+    - Dainik Bhaskar: https://www.bhaskar.com/rss-feed/1061/ (fallback category-1061.xml)
+
+    If a feed fails, skips it and logs it; never fills in fake or invented items.
+    """
+    articles: List[Dict[str, str]] = []
+    print("[WHAT-TO-READ] 📰 Fetching Hindi broadsheet editorial feeds (Amar Ujala & Dainik Bhaskar)...")
+
+    # 1. Amar Ujala Opinion RSS
+    au_urls = [
+        "https://www.amarujala.com/rss/opinion.xml",
+        "https://www.amarujala.com/rss/editors-pick.xml",
+    ]
+    au_fetched = False
+    for url in au_urls:
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=12)
+            if r.status_code == 200:
+                feed = feedparser.parse(r.content)
+                entries = getattr(feed, "entries", [])
+                count = 0
+                for it in entries:
+                    title = (getattr(it, "title", "") or "").strip()
+                    link = (getattr(it, "link", "") or "").strip()
+                    desc = getattr(it, "description", "") or getattr(it, "summary", "") or ""
+                    lead = clean_lead_text(desc, max_chars=250)
+                    if title and link and len(title) > 10:
+                        articles.append({
+                            "title": title,
+                            "link": link,
+                            "lead_text": lead,
+                            "paper": "Amar Ujala",
+                            "section": "Editorial & Opinion (Hindi)",
+                        })
+                        count += 1
+                        if count >= 3:
+                            break
+                if count > 0:
+                    print(f"  ✅ Amar Ujala RSS: fetched {count} genuine editorial articles.")
+                    au_fetched = True
+                    break
+        except Exception as e:
+            print(f"  ⚠️ Error fetching Amar Ujala RSS ({url}): {sanitize_error_message(str(e))}")
+
+    if not au_fetched:
+        print("  ⚠️ Amar Ujala feed failed or returned 0 entries; skipping without filler.")
+
+    # 2. Dainik Bhaskar National / Editorial RSS
+    db_urls = [
+        "https://www.bhaskar.com/rss-feed/1061/",
+        "https://www.bhaskar.com/rss-v1--category-1061.xml",
+    ]
+    db_fetched = False
+    for url in db_urls:
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=12)
+            if r.status_code == 200:
+                feed = feedparser.parse(r.content)
+                entries = getattr(feed, "entries", [])
+                count = 0
+                for it in entries:
+                    title = (getattr(it, "title", "") or "").strip()
+                    link = (getattr(it, "link", "") or "").strip()
+                    desc = getattr(it, "description", "") or getattr(it, "summary", "") or ""
+                    lead = clean_lead_text(desc, max_chars=250)
+                    if title and link and len(title) > 10:
+                        articles.append({
+                            "title": title,
+                            "link": link,
+                            "lead_text": lead,
+                            "paper": "Dainik Bhaskar",
+                            "section": "Editorial & Opinion (Hindi)",
+                        })
+                        count += 1
+                        if count >= 3:
+                            break
+                if count > 0:
+                    print(f"  ✅ Dainik Bhaskar RSS: fetched {count} genuine articles.")
+                    db_fetched = True
+                    break
+        except Exception as e:
+            print(f"  ⚠️ Error fetching Dainik Bhaskar RSS ({url}): {sanitize_error_message(str(e))}")
+
+    if not db_fetched:
+        print("  ⚠️ Dainik Bhaskar feed failed or returned 0 entries; skipping without filler.")
+
+    return articles
+
+
+
 def extract_text_from_epaper_pdf(pdf_path: str, max_pages: int = 16) -> str:
     """Extract text from the dropped e-paper PDF."""
     try:
@@ -297,10 +390,11 @@ def generate_what_to_read():
         """
         return sample_html, date_str
 
-    # 1. Fetch live articles from both papers
+    # 1. Fetch live articles from both English and Hindi broadsheets
     ie_articles = fetch_indian_express_articles()
     th_articles = fetch_the_hindu_articles()
-    all_fetched = th_articles + ie_articles
+    hindi_articles = fetch_hindi_editorial_articles()
+    all_fetched = th_articles + ie_articles + hindi_articles
 
     # Rule a: Fewer than 3 fetched items left means no post, exit 0, log why
     if len(all_fetched) < 3:
@@ -327,34 +421,47 @@ def generate_what_to_read():
         for a in ie_articles:
             ground_truth_lines.append(f"• [{a['paper']} - {a['section']}] {a['title']}\n  URL: {a['link']}\n  Lead: {a['lead_text']}")
 
+    if hindi_articles:
+        ground_truth_lines.append("\n--- HINDI BROADSHEETS: AMAR UJALA & DAINIK BHASKAR (Live Feed) ---")
+        for a in hindi_articles:
+            ground_truth_lines.append(f"• [{a['paper']} - {a['section']}] {a['title']}\n  URL: {a['link']}\n  Lead: {a['lead_text']}")
+
     if pdf_context:
         ground_truth_lines.append(f"\n--- THE HINDU SUBSCRIBER E-PAPER SNIPPET ---\n{pdf_context}")
 
     ground_truth_block = "\n".join(ground_truth_lines)
 
     if not ground_truth_block.strip():
-        raise RuntimeError("Failed to fetch articles from both The Hindu and Indian Express feeds. Aborting to avoid inventing articles.")
+        raise RuntimeError("Failed to fetch articles from feeds. Aborting to avoid inventing articles.")
 
     prompt = f"""You are a master UPSC Civil Services Examination mentor writing for "TheHindu.Club".
 Today is {date_str}.
 
 TASK:
-Write the authoritative daily morning roadmap: "What to Read Today: {date_str} | The Hindu & The Indian Express Editorial, Opinion & Explained Roadmap".
+Write the authoritative daily morning roadmap: "What to Read Today: {date_str} | National & Hindi Broadsheet Editorial, Opinion & Explained Roadmap".
 
 CRITICAL SOURCE FIDELITY RULES:
 1. Summarise ONLY the headlines and lead text actually fetched and provided below.
-2. Label every single recommended article and table row clearly by paper ('The Hindu' or 'The Indian Express') and include a direct clickable HTML link (<a href="...">) to the original article.
-3. DO NOT reproduce full articles.
-4. DO NOT invent articles, authors, or page numbers.
-5. Provide actionable GS Papers I-IV syllabus mapping and core syllabus concepts based strictly on the fetched text.
+2. Label every single recommended article and table row clearly by paper ('The Hindu', 'The Indian Express', 'Amar Ujala', or 'Dainik Bhaskar') and include a direct clickable HTML link (<a href="...">) to the original article.
+3. Hindi broadsheet items (Amar Ujala, Dainik Bhaskar) MUST be shown with their exact source name and original link.
+4. DO NOT reproduce full articles.
+5. DO NOT invent articles, authors, or page numbers.
+6. Provide actionable GS Papers I-IV syllabus mapping and core syllabus concepts based strictly on the fetched text. Tag an exam only if the topic is in its syllabus, else omit.
 
 ACTUALLY FETCHED GROUND TRUTH ARTICLES:
 {ground_truth_block}
 
 STRUCTURE:
-1. **Dual-Broadsheet Executive Summary**: Reading priority between The Hindu and The Indian Express today, target reading time (45-50 mins), and key GS papers prioritized.
+1. **Executive Broadsheet Reading Summary**: Reading priority between broadsheets, target reading time (45-50 mins), and key GS papers prioritized.
 2. **Editorials & Lead Opinions**:
    - Clean HTML table with columns: [Paper, Article Title & Link, GS Paper Mapping, Priority (Must Read / Optional), Why It Matters & Core Concepts].
+3. **Hindi Broadsheet Insights (Amar Ujala & Dainik Bhaskar)**:
+   - Clean HTML table with columns: [Hindi Paper, Column / Headline & Link, Exam & GS Syllabus Relevance, Core Editorial Pointers]. Include only if Hindi items were fetched above.
+4. **Explained & In-Depth Governance Sections**:
+   - Clean HTML table with columns: [Paper & Section, Headline & Link, Syllabus Tag, Actionable Notes & Prelims Pointers].
+5. **What to Skip Today (The Zero-Yield Filter)**:
+   - Explicitly list 3-4 sections or political campaign stories that aspirants should SKIP to save study time (e.g. seat-sharing quarrels, municipal crime briefs).
+6. **Quick Conceptual Micro-Drill**: One 4-option MCQ based strictly on an issue in today's fetched articles.
 3. **Explained & In-Depth Governance Sections**:
    - Clean HTML table with columns: [Paper & Section, Headline & Link, Syllabus Tag, Actionable Notes & Prelims Pointers].
 4. **What to Skip Today (The Zero-Yield Filter)**:
@@ -601,7 +708,21 @@ def main():
 
     # Go-live switch: draft by default (AUTO_PUBLISH=false), live when AUTO_PUBLISH=true
     is_draft = not AUTO_PUBLISH or ("--draft" in sys.argv)
-    labels = ["What to Read in The Hindu", "The Hindu Editorial Analysis", "Indian Express Explained", "UPSC Preparation", "Civil Services"]
+    
+    # Tag an exam only when the topic is in its syllabus, else []
+    exam_tags = set()
+    for it in meta.get("read_items", []):
+        for ex in it.get("exams", []):
+            if ex in ("UPSC", "UPPSC", "BPSC", "SSC"):
+                exam_tags.add(ex)
+
+    labels = ["What to Read in The Hindu", "The Hindu Editorial Analysis"]
+    if "UPSC" in exam_tags:
+        labels.append("UPSC Preparation")
+    for ex in sorted(list(exam_tags)):
+        if ex not in labels:
+            labels.append(ex)
+
     print(f"\n[PUBLISHING] Publishing What to Read {'draft' if is_draft else 'live'} post: '{title}'...")
     result = publish_post(title=title, content=full_html, labels=labels, is_draft=is_draft, meta=meta)
 

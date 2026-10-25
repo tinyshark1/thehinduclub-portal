@@ -505,6 +505,64 @@ class TestEditorialScanner(unittest.TestCase):
             client.validate_response(invalid_str_psc, schema_type="headline_analysis")
         self.assertIn("invalid exam", str(ctx.exception).lower())
 
+    def test_hindi_editorial_feeds_parsing_and_error_handling(self):
+        """Verify Amar Ujala and Dainik Bhaskar feeds parse genuine items, and skip gracefully on error."""
+        from editorial_scanner import fetch_hindi_editorial_articles
+
+        sample_rss = """<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0">
+          <channel>
+            <title>Editorial Feed</title>
+            <item>
+              <title>संपादकीय: न्यायिक सुधार और संविधान</title>
+              <link>https://www.amarujala.com/columns/opinion/judicial-reforms-2026</link>
+              <description>न्यायिक सुधारों पर विशेष विश्लेषण</description>
+            </item>
+          </channel>
+        </rss>"""
+
+        # 1. Successful parse returns genuine items with source and link
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.content = sample_rss.encode("utf-8")
+
+        with patch("editorial_scanner.requests.get", return_value=mock_resp):
+            items = fetch_hindi_editorial_articles()
+            self.assertTrue(len(items) >= 1)
+            first = items[0]
+            self.assertEqual(first["source"], "Amar Ujala")
+            self.assertEqual(first["url"], "https://www.amarujala.com/columns/opinion/judicial-reforms-2026")
+            self.assertIn("संपादकीय", first["title"])
+
+        # 2. When feed fails (e.g. HTTP 500), skips without inventing items
+        mock_fail = MagicMock()
+        mock_fail.status_code = 500
+        with patch("editorial_scanner.requests.get", return_value=mock_fail):
+            items = fetch_hindi_editorial_articles()
+            self.assertEqual(len(items), 0)
+
+    def test_editorial_html_renders_source_name_and_link(self):
+        """Verify that HTML builder renders source name and clickable link."""
+        from editorial_scanner import build_editorial_post_html
+
+        sample_items = [
+            {
+                "headline": "Election Reforms and Democratic Trust",
+                "gs_tag": "GS2",
+                "exams": ["UPSC", "UPPSC"],
+                "notes_hi": "चुनाव सुधार और लोकतंत्र।",
+                "notes_en": "Election reforms notes.",
+                "recommendation": "MUST_READ",
+                "source": "Amar Ujala",
+                "url": "https://www.amarujala.com/columns/opinion/election-reforms",
+            }
+        ]
+
+        html_out = build_editorial_post_html("25 October 2026", sample_items)
+        self.assertIn("Source: <strong>Amar Ujala</strong>", html_out)
+        self.assertIn("https://www.amarujala.com/columns/opinion/election-reforms", html_out)
+        self.assertIn("Election Reforms and Democratic Trust", html_out)
+
 
 if __name__ == "__main__":
     unittest.main()
