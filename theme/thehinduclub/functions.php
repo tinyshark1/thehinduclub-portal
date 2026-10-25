@@ -674,6 +674,7 @@ function thehinduclub_tools_template_fallback($template) {
             'mock-analyzer'              => 'page-mock-analyzer.php',
             'tools/exam-pc-tester'       => 'page-exam-pc-tester.php',
             'exam-pc-tester'             => 'page-exam-pc-tester.php',
+            'glossary'                   => 'page-glossary.php',
         );
 
         if (isset($templates_map[$path])) {
@@ -761,6 +762,7 @@ function thehinduclub_early_page_router() {
         'contact'               => 'page-contact.php',
         'profile'               => 'page-profile.php',
         'my-account'            => 'page-profile.php',
+        'glossary'              => 'page-glossary.php',
     );
 
     // 301 Permanent Redirects for legacy standalone tool slugs to /tools/<canonical-slug>/

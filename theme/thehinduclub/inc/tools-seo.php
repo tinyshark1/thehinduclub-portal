@@ -381,6 +381,12 @@ if (class_exists('WP_Sitemaps_Provider')) {
                     'priority'   => $priority,
                 );
             }
+            // Include authoritative civil services glossary
+            $url_list[] = array(
+                'loc'        => home_url('/glossary/'),
+                'changefreq' => 'weekly',
+                'priority'   => 0.8,
+            );
             return $url_list;
         }
 
@@ -423,6 +429,12 @@ function thehinduclub_serve_tools_sitemap_xml() {
             echo "    <priority>{$priority}</priority>\n";
             echo "  </url>\n";
         }
+        $glossary_loc = esc_url(home_url('/glossary/'));
+        echo "  <url>\n";
+        echo "    <loc>{$glossary_loc}</loc>\n";
+        echo "    <changefreq>weekly</changefreq>\n";
+        echo "    <priority>0.8</priority>\n";
+        echo "  </url>\n";
         echo '</urlset>' . "\n";
         exit;
     }

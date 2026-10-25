@@ -47,6 +47,7 @@
             <li><a href="<?php echo esc_url(home_url('/banking-exams/')); ?>" class="hover:text-white transition">🏦 Banking & Insurance Hub</a></li>
             <li><a href="<?php echo esc_url(home_url('/upsc-exams/')); ?>" class="hover:text-white transition">⚖️ UPSC Civil Services Hub</a></li>
             <li><a href="<?php echo esc_url(home_url('/other-exams/')); ?>" class="hover:text-white transition">🚆 Railways & Defence Hub</a></li>
+            <li><a href="<?php echo esc_url(home_url('/glossary/')); ?>" class="hover:text-white transition">📖 Civil Services Exam Glossary</a></li>
           </ul>
         </div>
         <div>
@@ -70,6 +71,8 @@
         <p>© <?php echo esc_html(date('Y')); ?> TheHindu.Club — All Rights Reserved.</p>
         <div class="flex items-center gap-3">
           <a href="<?php echo esc_url(home_url('/about/')); ?>" class="hover:text-white transition">About</a>
+          <span>•</span>
+          <a href="<?php echo esc_url(home_url('/glossary/')); ?>" class="hover:text-white transition">Exam Glossary</a>
           <span>•</span>
           <a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>" class="hover:text-white transition">Privacy Policy</a>
           <span>•</span>
