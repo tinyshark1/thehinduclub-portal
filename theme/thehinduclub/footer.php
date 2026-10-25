@@ -31,7 +31,7 @@
           <h4 class="font-bold text-amber-400 uppercase font-mono mb-2">Digital Platforms Suite</h4>
           <ul class="space-y-1.5 text-slate-300">
             <li><a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hover:text-white transition">📷 Photo & Sign Resizer (20–70 KB)</a></li>
-            <li><a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="hover:text-white transition">⌨️ 22 Typing Tests & AI Evaluator</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="hover:text-white transition">⌨️ 22 Typing Tests & AI Evaluator</a></li>
             <li><a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" class="hover:text-white transition">🔝 Score & Rank Predictor</a></li>
             <li><a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" class="hover:text-white transition">💻 Computer CPT Exam Simulator</a></li>
             <li><a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" class="hover:text-white transition">📊 Mock Performance & Leakage Tracker</a></li>
@@ -113,7 +113,7 @@
           <div class="font-bold text-sky-600 dark:text-sky-400">📷 SSC / UPSC Photo Resizer (20–50 KB)</div>
           <div class="text-slate-500 dark:text-slate-400">Client-side offline image compressor with DOP stamp</div>
         </a>
-        <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+        <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
           <div class="font-bold text-emerald-600 dark:text-emerald-400">⌨️ Multi-Exam Typing & Descriptive Simulator (22 Tests)</div>
           <div class="text-slate-500 dark:text-slate-400">SSC DEST, Banking PO Essay & Letter, RRB NTPC 10x penalty</div>
         </a>
@@ -442,7 +442,7 @@
           </a>
 
           <!-- 22 Real Exam Typing Simulator (Virtual Page Router Active) -->
-          <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" onclick="closeAuthModal()" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
+          <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" onclick="closeAuthModal()" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
             <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <span>⌨️</span> 22 Real Exam Typing & Descriptive Simulator
             </span>
@@ -899,7 +899,7 @@
     // ==========================================
     const THC_SEARCH_INDEX = [
       { title: 'SSC / UPSC Photo Resizer (20–50 KB)', desc: 'Client-side offline image compressor with DOP stamp', url: '<?php echo esc_url(home_url('/photo-resizer/')); ?>', category: 'Digital Tool', icon: '📷' },
-      { title: 'Multi-Exam Descriptive & DEST Typing Simulator', desc: '22 Real exam interfaces for SSC, Banking PO & RRB', url: '<?php echo esc_url(home_url('/descriptive-typing/')); ?>', category: 'CBT Simulator', icon: '⌨️' },
+      { title: 'Multi-Exam Descriptive & DEST Typing Simulator', desc: '22 Real exam interfaces for SSC, Banking PO & RRB', url: '<?php echo esc_url(home_url('/tools/typing-test/')); ?>', category: 'CBT Simulator', icon: '⌨️' },
       { title: 'Exam Age & Cutoff Reckoner (2026)', desc: 'Instant eligibility calculator across UPSC, SSC & IBPS', url: '<?php echo esc_url(home_url('/age-calculator/')); ?>', category: 'Digital Tool', icon: '🗓️' },
       { title: 'Rank & Raw-to-Normalized Score Calculator', desc: 'Normalized percentile & shift difficulty estimator', url: '<?php echo esc_url(home_url('/rank-calculator/')); ?>', category: 'Digital Tool', icon: '📊' },
       { title: 'Computer Proficiency Test (CPT) Simulator', desc: 'Excel, PowerPoint & Word tests for SSC & Banking', url: '<?php echo esc_url(home_url('/computer-proficiency/')); ?>', category: 'Skill Test', icon: '💻' },
@@ -955,7 +955,7 @@
             <div class="font-bold text-sky-600 dark:text-sky-400">📷 SSC / UPSC Photo Resizer (20–50 KB)</div>
             <div class="text-slate-500 dark:text-slate-400">Client-side offline image compressor with DOP stamp</div>
           </a>
-          <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+          <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
             <div class="font-bold text-emerald-600 dark:text-emerald-400">⌨️ Multi-Exam Typing & Descriptive Simulator (22 Tests)</div>
             <div class="text-slate-500 dark:text-slate-400">SSC DEST, Banking PO Essay & Letter, RRB NTPC 10x penalty</div>
           </a>
