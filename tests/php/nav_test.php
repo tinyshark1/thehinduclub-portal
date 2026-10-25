@@ -48,7 +48,7 @@ assert_test($has_today && $has_ed && $has_prac && $has_jobs && $has_more, 'Deskt
 
 // 3. Mobile Bottom Tab Bar in footer.php
 assert_test(strpos($footer_content, 'id="mobileBottomNav"') !== false, 'Mobile bottom tab bar exists');
-assert_test(strpos($footer_content, 'grid grid-cols-5') !== false, 'Mobile bottom bar uses 5-column layout');
+assert_test(strpos($footer_content, 'grid grid-cols-4') !== false, 'Mobile bottom bar uses 4-column layout (Jobs removed)');
 assert_test(strpos($footer_content, 'id="mobileMoreDrawer"') !== false, 'Mobile slide-up drawer exists for More menu');
 assert_test(strpos($footer_content, 'toggleMobileMoreMenu') !== false, 'Mobile More menu toggle handler is implemented');
 

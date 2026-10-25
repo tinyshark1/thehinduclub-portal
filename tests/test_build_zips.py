@@ -17,7 +17,7 @@ class TestBuildReleaseZips:
     def test_get_theme_version(self):
         theme_dir = REPO_ROOT / "theme" / "thehinduclub"
         version = get_theme_version(theme_dir)
-        assert version == "2.3.0"
+        assert version == "2.4.0"
 
     def test_get_plugin_version(self):
         radar_file = (
@@ -62,7 +62,7 @@ class TestBuildReleaseZips:
             assert not any(".git" in name for name in namelist)
 
         # Check root drop-in theme zip
-        root_theme = tmp_path / "TheHinduClub_Root_V-2.3.0.zip"
+        root_theme = tmp_path / "TheHinduClub_Root_V-2.4.0.zip"
         assert root_theme.exists()
         with zipfile.ZipFile(root_theme, "r") as zf:
             namelist = zf.namelist()

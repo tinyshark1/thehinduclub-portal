@@ -12,7 +12,7 @@
  * 6. Footer (PDFs, Community, Telegram, Legal)
  *
  * @package TheHinduClub
- * @version 2.2.0
+ * @version 2.4.0
  */
 
 get_header();
@@ -48,6 +48,7 @@ $wtr_date_label = $today_ist->format('d M Y');
 $wtr_link       = home_url('/editorial-analysis/');
 $read_items     = array();
 $skip_items     = array();
+$show_roadmap_card = false;
 
 if ($wtr_query->have_posts()) {
     $wtr_post = $wtr_query->posts[0];
@@ -55,6 +56,15 @@ if ($wtr_query->have_posts()) {
     $wtr_is_today   = ($post_dt->format('Y-m-d') === $today_ymd);
     $wtr_date_label = $post_dt->format('d M Y');
     $wtr_link       = get_permalink($wtr_post->ID);
+
+    // Calculate age: if post is <= 2 days old (<= 172800s), show card; if older than 2 days, hide it.
+    $post_timestamp = $post_dt->getTimestamp();
+    $now_timestamp  = $today_ist->getTimestamp();
+    $max_age_seconds = defined('DAY_IN_SECONDS') ? (2 * DAY_IN_SECONDS) : (2 * 86400);
+
+    if (($now_timestamp - $post_timestamp) <= $max_age_seconds) {
+        $show_roadmap_card = true;
+    }
 
     $meta_read = get_post_meta($wtr_post->ID, 'thc_read_items', true);
     $meta_skip = get_post_meta($wtr_post->ID, 'thc_skip_items', true);
@@ -123,6 +133,7 @@ if (empty($skip_items)) {
 
 <main class="container-deck flex-1 py-5 space-y-6" id="primaryContent">
 
+<?php if ($show_roadmap_card): ?>
   <!-- ========================================================================
        2. TODAY'S READING PLAN (HERO — FULL WIDTH FLAGSHIP COMPONENT)
        ======================================================================== -->
@@ -143,7 +154,7 @@ if (empty($skip_items)) {
           <span class="text-xs text-slate-300 font-mono">• <?php echo esc_html($wtr_date_label); ?></span>
           <span class="text-xs text-amber-300 font-mono font-bold">• ≈45 min</span>
         </div>
-        <h1 class="text-lg sm:text-xl font-bold tracking-tight font-serif text-white">
+        <h1 class="text-base sm:text-lg md:text-xl font-bold tracking-tight font-serif text-white break-words">
           What to Read &amp; What to Skip in The Hindu Today
         </h1>
         <p class="text-xs text-slate-300 mt-0.5 hidden sm:block">
@@ -231,6 +242,7 @@ if (empty($skip_items)) {
 
     </div>
   </section>
+<?php endif; ?>
 
   <!-- ========================================================================
        3. STREAM FILTER CHIPS: [ALL] [UPSC] [SSC] [STATE PSC] [BANKING]
@@ -246,7 +258,7 @@ if (empty($skip_items)) {
     </div>
 
     <!-- 5 Stream Filter Chips (Reuses existing stream filter + localStorage) -->
-    <div class="inline-flex p-1 bg-slate-100 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border text-xs font-bold gap-1 overflow-x-auto whitespace-nowrap" id="examTabs" role="tablist">
+    <div class="inline-flex max-w-full p-1 bg-slate-100 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border text-xs font-bold gap-1 overflow-x-auto whitespace-nowrap" id="examTabs" role="tablist">
       <button type="button" onclick="switchStreamFilter('all')" class="tab-btn-pill active" id="chip-all" role="tab" aria-selected="true">🌟 All Streams</button>
       <button type="button" onclick="switchStreamFilter('upsc')" class="tab-btn-pill" id="chip-upsc" role="tab" aria-selected="false">🏛️ UPSC CSE</button>
       <button type="button" onclick="switchStreamFilter('ssc')" class="tab-btn-pill" id="chip-ssc" role="tab" aria-selected="false">⚡ SSC CGL</button>

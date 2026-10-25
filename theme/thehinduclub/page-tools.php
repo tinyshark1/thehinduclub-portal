@@ -8,19 +8,19 @@
  * Exam PC Diagnostics, and Age Cutoff Reckoner.
  *
  * @package TheHinduClub
- * @version 1.0.8
+ * @version 2.4.0
  */
 
 get_header(); ?>
 
-<main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1 space-y-8">
+<main class="max-w-6xl w-full mx-auto px-2.5 sm:px-4 py-6 sm:py-8 flex-1 space-y-8">
   
   <!-- HERO BANNER -->
-  <section class="text-center space-y-3 bg-gradient-to-b from-white to-slate-50 dark:from-night-900 dark:to-night-950 p-6 sm:p-10 rounded-2xl border border-slate-200 dark:border-night-border shadow-sm">
-    <div class="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-officer-green dark:text-emerald-400 px-3.5 py-1 rounded-full text-xs font-mono font-bold">
+  <section class="text-center space-y-3 bg-gradient-to-b from-white to-slate-50 dark:from-night-900 dark:to-night-950 p-4 sm:p-10 rounded-2xl border border-slate-200 dark:border-night-border shadow-sm">
+    <div class="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-officer-green dark:text-emerald-400 px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono font-bold max-w-full text-center flex-wrap justify-center">
       <span>🚀 Complete Aspirant Digital Suite • 100% Free Forever • Zero Server Uploads</span>
     </div>
-    <h1 class="text-3xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
+    <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif break-words">
       Digital Tools & Aspirant Utilities Hub
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">

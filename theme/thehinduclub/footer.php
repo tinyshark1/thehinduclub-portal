@@ -1706,9 +1706,9 @@
   <!-- Spacer to prevent mobile bottom tab bar overlap -->
   <div class="h-16 md:hidden pointer-events-none" aria-hidden="true"></div>
 
-  <!-- MOBILE BOTTOM TAB BAR (5 ITEMS: TODAY, EDITORIALS, PRACTICE, JOBS, MORE) (UX-1a) -->
+  <!-- MOBILE BOTTOM TAB BAR (4 ITEMS: TODAY, EDITORIALS, PRACTICE, MORE) (UX-1a) -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-night-900/95 backdrop-blur-md border-t border-slate-200 dark:border-night-border md:hidden transition-colors" id="mobileBottomNav" aria-label="<?php esc_attr_e('Mobile Bottom Navigation', 'thehinduclub'); ?>">
-    <div class="grid grid-cols-5 h-14 max-w-md mx-auto items-stretch">
+    <div class="grid grid-cols-4 h-14 max-w-md mx-auto items-stretch">
       <!-- 1. Today -->
       <?php $m_is_today = is_front_page() || is_home(); ?>
       <a href="<?php echo esc_url(home_url('/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_today ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
@@ -1730,14 +1730,7 @@
         <span class="text-[10px] leading-none">Practice</span>
       </a>
 
-      <!-- 4. Jobs -->
-      <?php $m_is_jobs = is_page('job-radar') || (is_single() && has_category('job-radar')); ?>
-      <a href="<?php echo esc_url(home_url('/job-radar/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_jobs ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-        <span class="text-[10px] leading-none">Jobs</span>
-      </a>
-
-      <!-- 5. More -->
+      <!-- 4. More -->
       <button type="button" onclick="toggleMobileMoreMenu()" class="flex flex-col items-center justify-center text-center py-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition" id="mobileMoreBtn" aria-expanded="false" aria-controls="mobileMoreDrawer">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
         <span class="text-[10px] leading-none">More</span>
