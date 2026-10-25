@@ -63,5 +63,23 @@
     "post_title": "What to Read in The Hindu Today — 25 October 2026",
     "post_id": 5278,
     "post_status": "draft"
+  },
+  {
+    "timestamp": "2026-10-25T13:50:01.286770+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "poolside/laguna-s-2.1:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-10-25T13:50:04.699356+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "poolside/laguna-s-2.1:free",
+    "headlines_analyzed": 6,
+    "post_title": "What to Read in The Hindu Today — 25 October 2026",
+    "post_id": 5279,
+    "post_status": "draft"
   }
 ]
