@@ -96,14 +96,12 @@ def create_zip(source_dir: Path, target_zip: Path, archive_prefix: str = "") -> 
 def build_all(repo_root: Path, output_dir: Path) -> list:
     theme_dir = repo_root / "theme" / "thehinduclub"
     plugins_dir = repo_root / "plugins"
-    radar_dir = plugins_dir / "thehinduclub-recruitment-radar"
     promoter_dir = plugins_dir / "thehinduclub-testbook-promoter"
 
     if not theme_dir.exists():
         raise FileNotFoundError(f"Theme directory missing: {theme_dir}")
 
     theme_version = get_theme_version(theme_dir)
-    radar_version = get_plugin_version(radar_dir / "thehinduclub-recruitment-radar.php")
     promoter_version = get_plugin_version(promoter_dir / "thehinduclub-testbook-promoter.php")
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -151,35 +149,7 @@ def build_all(repo_root: Path, output_dir: Path) -> list:
         "sha256": compute_sha256(root_theme_zip),
     })
 
-    # 4. Recruitment Radar Plugin Zip
-    if radar_dir.exists():
-        radar_zip = output_dir / f"thehinduclub-recruitment-radar.zip"
-        count = create_zip(radar_dir, radar_zip, archive_prefix="thehinduclub-recruitment-radar")
-        built_files.append({
-            "type": "plugin",
-            "format": "standard",
-            "name": radar_zip.name,
-            "path": radar_zip,
-            "version": radar_version,
-            "file_count": count,
-            "size_bytes": radar_zip.stat().st_size,
-            "sha256": compute_sha256(radar_zip),
-        })
-
-        ver_radar_zip = output_dir / f"TheHinduClub_Radar_Plugin_V-{radar_version}.zip"
-        count = create_zip(radar_dir, ver_radar_zip, archive_prefix="thehinduclub-recruitment-radar")
-        built_files.append({
-            "type": "plugin",
-            "format": "standard_versioned",
-            "name": ver_radar_zip.name,
-            "path": ver_radar_zip,
-            "version": radar_version,
-            "file_count": count,
-            "size_bytes": ver_radar_zip.stat().st_size,
-            "sha256": compute_sha256(ver_radar_zip),
-        })
-
-    # 5. Testbook Promoter Plugin Zip
+    # 4. Testbook Promoter Plugin Zip
     if promoter_dir.exists():
         promo_zip = output_dir / f"thehinduclub-testbook-promoter.zip"
         count = create_zip(promoter_dir, promo_zip, archive_prefix="thehinduclub-testbook-promoter")

@@ -184,7 +184,7 @@ get_header(); ?>
               <p class="text-[10px] text-amber-600 dark:text-amber-400 mt-1">State Notifications Active</p>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
-              <a href="<?php echo esc_url(home_url('/#job-radar')); ?>" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">Radar Feed ↗</a>
+              <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">Tools Hub ↗</a>
               <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
                 Check State Age →
               </a>

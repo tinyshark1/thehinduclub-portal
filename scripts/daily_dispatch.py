@@ -8,14 +8,12 @@ the full publishing cadence:
 1. 06:30 AM IST: What to Read in The Hindu Today (what_to_read_poster.py)
 2. 07:00 AM IST: Daily Current Affairs (daily_poster.py)
 3. 08:00 AM IST: Editorial Analysis & Mains Model Answer (editorial_analyzer.py)
-4. 11:00 AM IST: Government Job Notifications (job_notification_poster.py)
 
 Usage:
   python daily_dispatch.py --action=auto
   python daily_dispatch.py --action=what_to_read
   python daily_dispatch.py --action=editorial
   python daily_dispatch.py --action=current_affairs
-  python daily_dispatch.py --action=jobs
   python daily_dispatch.py --action=all
 """
 
@@ -130,8 +128,6 @@ def get_today_published_posts(wp_url=None, username=None, app_password=None):
                 published["editorial"] = True
             elif title.startswith("current affairs") or normalized.startswith("current affairs"):
                 published["current_affairs"] = True
-            elif title.startswith("job notifications") or normalized.startswith("job notifications"):
-                published["jobs"] = True
 
         print(f"[DISPATCH AUDIT] Status for today ({today_ist}): {published}")
         return published
@@ -158,7 +154,7 @@ def run_script(script_name):
 
 def main():
     parser = argparse.ArgumentParser(description="TheHindu.Club Daily Dispatcher")
-    parser.add_argument("--action", default="auto", help="Action to perform: auto, what_to_read, current_affairs, editorial, jobs, all")
+    parser.add_argument("--action", default="auto", help="Action to perform: auto, what_to_read, current_affairs, editorial, all")
     parser.add_argument("--schedule", default="", help="GitHub cron schedule string if available")
     args = parser.parse_args()
 
