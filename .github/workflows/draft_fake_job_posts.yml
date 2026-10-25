@@ -1,0 +1,75 @@
+name: Draft Fake Job Posts
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Set target posts to draft status in WordPress (False = Dry-run only)'
+        required: false
+        default: false
+        type: boolean
+      ids:
+        description: 'Optional custom post IDs to target (leave blank for default 17,25,37,41,44,45,48,60,89)'
+        required: false
+        default: ''
+        type: string
+
+concurrency:
+  group: thehinduclub-cleanup-fake-jobs
+  cancel-in-progress: false
+
+jobs:
+  draft-fake-jobs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+
+      - name: Run Cleanup Script
+        env:
+          WP_USERNAME: ${{ secrets.WP_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          WP_URL: ${{ vars.WP_URL != '' && vars.WP_URL || secrets.WP_URL }}
+          INPUT_APPLY: ${{ github.event.inputs.apply }}
+          INPUT_IDS: ${{ github.event.inputs.ids }}
+        run: |
+          if [ -n "$INPUT_IDS" ]; then
+            if ! [[ "$INPUT_IDS" =~ ^[0-9,\ ]*$ ]]; then
+              echo "Error: Invalid IDs provided: '$INPUT_IDS'. Must match ^[0-9, ]*$"
+              exit 1
+            fi
+          fi
+
+          APPLY_FLAG=""
+          if [ "$INPUT_APPLY" = "true" ]; then
+            APPLY_FLAG="--apply"
+          fi
+
+          IDS_FLAG=""
+          if [ -n "$INPUT_IDS" ]; then
+            IDS_FLAG="--ids $INPUT_IDS"
+          fi
+
+          python scripts/draft_fake_job_posts.py $APPLY_FLAG $IDS_FLAG
+
+      - name: Upload Cleanup Audit Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drafted-fake-jobs-log
+          path: scratch/drafted_fake_jobs_log.json
+          if-no-files-found: ignore

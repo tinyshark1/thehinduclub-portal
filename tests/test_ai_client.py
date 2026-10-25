@@ -13,6 +13,7 @@ import os
 import sys
 import json
 import unittest
+from pathlib import Path
 from unittest.mock import patch, MagicMock
 
 if sys.stdout and hasattr(sys.stdout, "reconfigure"):
@@ -40,6 +41,8 @@ from scripts.ai_client import (
 )
 
 
+import tempfile
+
 class TestMultiProviderAIClientHardening(unittest.TestCase):
     """Test suite for AI client security and reliability hardening."""
 
@@ -50,7 +53,20 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
         os.environ["GEMINI_API_KEY"] = "AIzaSyDummyGeminiKeyForTestingPurposes12345"
         os.environ["ANTHROPIC_API_KEY"] = "sk-ant-api03-testanthropictoken-1234567890"
 
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.mock_scratch = Path(self.temp_dir.name)
+        self.patchers = [
+            patch("scripts.ai_client.SCRATCH_DIR", self.mock_scratch),
+            patch("scripts.ai_client.INCIDENTS_FILE", self.mock_scratch / "autonomous_incidents.json"),
+            patch("scripts.ai_client.HEALTH_REPORT_FILE", self.mock_scratch / "health_report.json"),
+        ]
+        for p in self.patchers:
+            p.start()
+
     def tearDown(self):
+        for p in self.patchers:
+            p.stop()
+        self.temp_dir.cleanup()
         os.environ.clear()
         os.environ.update(self.orig_env)
 

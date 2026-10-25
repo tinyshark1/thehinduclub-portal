@@ -43,17 +43,31 @@ from state_psc_backfill import (
 )
 
 
+import tempfile
+
 class TestStatePSCBackfill(unittest.TestCase):
 
     def setUp(self):
-        # Ensure clean state file before each test
-        STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-        if STATE_FILE.exists():
-            STATE_FILE.unlink()
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.mock_scratch = Path(self.temp_dir.name)
+        self.mock_state_file = self.mock_scratch / "state_psc_checkpoint.json"
+        self.mock_health_file = self.mock_scratch / "health_report.json"
+        self.mock_incidents_file = self.mock_scratch / "autonomous_incidents.json"
+
+        self.patchers = [
+            patch("state_psc_backfill.SCRATCH_DIR", self.mock_scratch),
+            patch("state_psc_backfill.STATE_FILE", self.mock_state_file),
+            patch("state_psc_backfill.HEALTH_REPORT_FILE", self.mock_health_file),
+            patch("state_psc_backfill.INCIDENTS_FILE", self.mock_incidents_file),
+            patch("state_psc_backfill.INCIDENTS_LOG_FILE", self.mock_incidents_file),
+        ]
+        for p in self.patchers:
+            p.start()
 
     def tearDown(self):
-        if STATE_FILE.exists():
-            STATE_FILE.unlink()
+        for p in reversed(self.patchers):
+            p.stop()
+        self.temp_dir.cleanup()
 
     def test_load_and_save_backfill_state(self):
         """Verify checkpoint initialization, atomic saving, and reloading."""
@@ -71,7 +85,7 @@ class TestStatePSCBackfill(unittest.TestCase):
             "state_psc_angle": "UPPSC Mains Paper 5: Federal devolution",
         }
         save_backfill_state(state)
-        self.assertTrue(STATE_FILE.exists())
+        self.assertTrue(self.mock_state_file.exists())
 
         # Reload
         reloaded = load_backfill_state()
@@ -244,9 +258,9 @@ class TestStatePSCBackfill(unittest.TestCase):
             mock_claude=True,
             mock_wp=True,
         )
-        self.assertTrue(HEALTH_REPORT_FILE.exists())
+        self.assertTrue(self.mock_health_file.exists())
 
-        with open(HEALTH_REPORT_FILE, "r", encoding="utf-8") as f:
+        with open(self.mock_health_file, "r", encoding="utf-8") as f:
             reports = json.load(f)
             self.assertIsInstance(reports, list)
             latest = reports[-1]

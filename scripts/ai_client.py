@@ -622,3 +622,21 @@ class MultiProviderAIClient:
 
 def get_ai_client(skip_startup_check: bool = False, max_calls_per_run: Optional[int] = None) -> MultiProviderAIClient:
     return MultiProviderAIClient(skip_startup_model_check=skip_startup_check, max_calls_per_run=max_calls_per_run)
+
+
+def generate_text(prompt: str, system_prompt: str = "") -> str:
+    """Convenience helper to generate text across the multi-provider chain."""
+    client = get_ai_client()
+    candidates = client.get_candidate_chain()
+    if not candidates:
+        raise RuntimeError("No configured AI providers available.")
+    for provider, model in candidates:
+        model_key = f"{provider}:{model}"
+        if model_key in client.skipped_models:
+            continue
+        try:
+            return client._call_raw_provider(provider, model, prompt, system_prompt)
+        except Exception:
+            client.skipped_models.add(model_key)
+            continue
+    raise RuntimeError("All configured AI models failed to generate text.")

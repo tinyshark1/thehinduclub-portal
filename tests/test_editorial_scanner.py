@@ -40,21 +40,31 @@ from editorial_scanner import (
 )
 
 
+import tempfile
+
 class TestEditorialScanner(unittest.TestCase):
 
     def setUp(self):
-        # Ensure test scratch directory exists
-        KILL_SWITCH_FILE.parent.mkdir(parents=True, exist_ok=True)
-        if KILL_SWITCH_FILE.exists():
-            KILL_SWITCH_FILE.unlink()
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.mock_scratch = Path(self.temp_dir.name)
+        self.patchers = [
+            patch("editorial_scanner.SCRATCH_DIR", self.mock_scratch),
+            patch("editorial_scanner.HEALTH_REPORT_FILE", self.mock_scratch / "health_report.json"),
+            patch("editorial_scanner.INCIDENTS_FILE", self.mock_scratch / "autonomous_incidents.json"),
+            patch("editorial_scanner.KILL_SWITCH_FILE", self.mock_scratch / "kill_switch.txt"),
+        ]
+        for p in self.patchers:
+            p.start()
 
     def tearDown(self):
-        if KILL_SWITCH_FILE.exists():
-            KILL_SWITCH_FILE.unlink()
+        for p in reversed(self.patchers):
+            p.stop()
+        self.temp_dir.cleanup()
 
     def test_kill_switch(self):
         """Verify kill switch halts execution immediately."""
-        with open(KILL_SWITCH_FILE, "w", encoding="utf-8") as f:
+        kill_file = self.mock_scratch / "kill_switch.txt"
+        with open(kill_file, "w", encoding="utf-8") as f:
             f.write("STOP")
         self.assertTrue(check_kill_switch())
         res = run_with_retry(is_preview=True)
@@ -71,7 +81,7 @@ class TestEditorialScanner(unittest.TestCase):
                 nonlocal call_count
                 call_count += 1
                 # Arm kill switch on attempt 1 failure
-                with open(KILL_SWITCH_FILE, "w", encoding="utf-8") as f:
+                with open(self.mock_scratch / "kill_switch.txt", "w", encoding="utf-8") as f:
                     f.write("STOP")
                 raise ConnectionError("Attempt 1 failure to trigger retry check")
 
@@ -228,8 +238,9 @@ class TestEditorialScanner(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 run_with_retry(wait_seconds=0, is_preview=True)
 
-            self.assertTrue(INCIDENTS_FILE.exists())
-            with open(INCIDENTS_FILE, "r", encoding="utf-8") as f:
+            target_incidents_file = self.mock_scratch / "autonomous_incidents.json"
+            self.assertTrue(target_incidents_file.exists())
+            with open(target_incidents_file, "r", encoding="utf-8") as f:
                 incidents = json.load(f)
             self.assertGreaterEqual(len(incidents), 1)
             self.assertIn("Persistent network outage", incidents[-1]["error"])

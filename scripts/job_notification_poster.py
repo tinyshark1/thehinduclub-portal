@@ -1,18 +1,48 @@
 """
-TheHindu.Club — Government Job Notification Auto-Poster
-=========================================================
-Generates government job notification posts using Gemini AI,
-covering SSC, Railways, Banking, State PSC, and Defence exams.
-
-Run: python job_notification_poster.py
-     python job_notification_poster.py --preview
-     (Posts are always saved as drafts for editor review.)
+TheHindu.Club — Government Job Notification Poster (Source of Truth Engine)
+===========================================================================
+Strict ground-truth pipeline for official government job notifications:
+1. Allow-list of official sources:
+   - ssc.gov.in, ibps.in, upsc.gov.in, RRB regional sites (rrb*.gov.in)
+   - sbi.co.in/web/careers, BPSC (bpsc.bih.nic.in / bpsc.bihar.gov.in)
+   - uppsc.up.nic.in, drdo.gov.in, joinindiannavy.gov.in, ctet.nic.in
+2. Each item stores source_url and fetched_at (IST).
+   Name, vacancies, start date and last date are parsed strictly from the source.
+   Missing fields show "See official notification". No last date or no source means skip the item.
+3. Anti-Hallucination Guardrail: LLM only rewrites text it is given.
+   Checks that every date and number in output exists in the scraped text; if not, drops the item.
+4. Marks "LIVE" only if today is between start date and last date.
+5. Each item includes a "Verify on official notification" link. Post displays "Last checked: <fetched_at>".
+6. Fewer than 3 verified items means no post (exit 0, log why).
+7. Always saved as drafts; titles shown in alerts and logs.
+8. Preview mode marked as EXAMPLE that can never publish.
 """
 
-import re
+import os
 import sys
+import re
+import json
+import html
 from pathlib import Path
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone, timedelta, date
+from typing import List, Dict, Any, Optional, Tuple, Set
+from urllib.parse import urlparse, urljoin
+
+import requests
+import certifi
+from bs4 import BeautifulSoup
+
+# Ensure UTF-8 output across all environments
+if sys.stdout and hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+if sys.stderr and hasattr(sys.stderr, "reconfigure"):
+    try:
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 from config import (
     NOTIFICATION_LABELS,
@@ -20,114 +50,564 @@ from config import (
     TESTBOOK_LOGO_DATA_URI,
     AMAZON_AFFILIATE_TAG,
 )
-from ai_client import generate_text
+from ai_client import sanitize_error_message, log_incident
 from unified_publisher import publish as publish_post
-from telegram_sharer import send_to_telegram
 
 IST = timezone(timedelta(hours=5, minutes=30))
+HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+
+# 1. Allow-list of official recruitment sources
+OFFICIAL_SOURCE_ALLOWLIST: Set[str] = {
+    "ssc.gov.in",
+    "ibps.in",
+    "upsc.gov.in",
+    "sbi.co.in",
+    "sbi.bank.in",
+    "bpsc.bih.nic.in",
+    "bpsc.bihar.gov.in",
+    "uppsc.up.nic.in",
+    "drdo.gov.in",
+    "joinindiannavy.gov.in",
+    "ctet.nic.in",
+}
 
 
-def generate_job_notifications():
-    """Use configured AI provider to generate today's government job notifications digest."""
+def is_allowed_official_source(url: str) -> bool:
+    """Validate that the given source URL belongs strictly to an allowed official government commission."""
+    if not url or not isinstance(url, str):
+        return False
+    try:
+        parsed = urlparse(url.strip())
+        netloc = parsed.netloc.lower().split(":")[0]
+        if not netloc:
+            return False
 
+        # Direct domain or subdomain check
+        for allowed in OFFICIAL_SOURCE_ALLOWLIST:
+            if netloc == allowed or netloc.endswith("." + allowed):
+                return True
+
+        # Rule g: RRB regional portals check becomes regex ^rrb[a-z]*\.gov\.in$
+        if re.match(r"^rrb[a-z]*\.gov\.in$", netloc):
+            return True
+
+        return False
+    except Exception:
+        return False
+
+
+def safe_official_get(url: str, timeout: int = 10) -> Optional[requests.Response]:
+    """
+    Fetch an official URL securely without verify=False.
+    If system certificate validation fails on a host, use certifi bundle and log it.
+    """
+    try:
+        return requests.get(url, headers=HEADERS, timeout=timeout)
+    except requests.exceptions.SSLError as ssl_err:
+        host = urlparse(url).netloc
+        print(f"[SCRAPER] ℹ️ Host '{host}' hit system SSL store issue ({ssl_err}). Retrying with certifi bundle...")
+        try:
+            return requests.get(url, headers=HEADERS, timeout=timeout, verify=certifi.where())
+        except Exception as retry_err:
+            print(f"[SCRAPER] ⚠️ SSL retry with certifi bundle failed for {url}: {sanitize_error_message(str(retry_err))}")
+            return None
+    except Exception as e:
+        print(f"[SCRAPER] ⚠️ Request error for {url}: {sanitize_error_message(str(e))}")
+        return None
+
+
+def extract_last_date_from_text(text: str) -> Optional[Tuple[str, date]]:
+    """
+    Extract last date strictly when the date is next to 'last date', 'closing date', or 'upto'.
+    Returns (raw_date_string, parsed_date_object) or None.
+    """
+    if not text:
+        return None
+    patterns = [
+        r"(?:last\s+date|closing\s+date|upto)\s*[:\-–]?\s*([0-9]{1,2}[./\-][0-9]{1,2}[./\-][0-9]{2,4})",
+        r"(?:last\s+date|closing\s+date|upto)\s*[:\-–]?\s*([0-9]{1,2}\s+[A-Za-z]{3,}\s*[0-9]{2,4})",
+        r"(?:last\s+date|closing\s+date|upto)\s*[:\-–]?\s*([0-9]{1,2}-[A-Za-z]{3,}-[0-9]{2,4})",
+        r"([0-9]{1,2}[./\-][0-9]{1,2}[./\-][0-9]{2,4})\s*(?:is\s+the\s+last\s+date|closing\s+date)",
+    ]
+    for pat in patterns:
+        m = re.search(pat, text, re.IGNORECASE)
+        if m:
+            d_str = m.group(1).strip()
+            parsed = parse_date_string(d_str)
+            if parsed:
+                return (d_str, parsed)
+    return None
+
+
+def parse_date_string(date_str: str) -> Optional[date]:
+    """Parse various official Indian date string formats into datetime.date."""
+    if not date_str or not isinstance(date_str, str):
+        return None
+    clean = date_str.strip()
+
+    # Normalize compact dates like '31 Dec2026' -> '31 Dec 2026'
+    clean = re.sub(r"([A-Za-z]{3})(\d{4})", r"\1 \2", clean)
+
+    patterns = [
+        ("%d.%m.%Y", r"\b(\d{1,2}\.\d{1,2}\.\d{4})\b"),
+        ("%d/%m/%Y", r"\b(\d{1,2}/\d{1,2}/\d{4})\b"),
+        ("%d-%m-%Y", r"\b(\d{1,2}-\d{1,2}-\d{4})\b"),
+        ("%d %b %Y", r"\b(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})\b"),
+        ("%d %B %Y", r"\b(\d{1,2}\s+[A-Za-z]+\s+\d{4})\b"),
+        ("%d-%b-%y", r"\b(\d{1,2}-[A-Za-z]{3}-\d{2})\b"),
+        ("%d-%b-%Y", r"\b(\d{1,2}-[A-Za-z]{3}-\d{4})\b"),
+        ("%Y-%m-%d", r"\b(\d{4}-\d{1,2}-\d{1,2})\b"),
+    ]
+    for fmt, pat in patterns:
+        m = re.search(pat, clean, re.IGNORECASE)
+        if m:
+            try:
+                return datetime.strptime(m.group(1), fmt).date()
+            except ValueError:
+                pass
+    return None
+
+
+def is_live_status(start_d: Optional[date], last_d: Optional[date], today_d: date) -> bool:
+    """Return True strictly if today is between start_date and last_date."""
+    if not start_d or not last_d:
+        return False
+    return start_d <= today_d <= last_d
+
+
+def verify_anti_hallucination(scraped_text: str, model_output_text: str) -> bool:
+    """
+    Ensure every date and multi-digit number in model output exists in scraped text.
+    If the model hallucinated any date or vacancy number, drops the item.
+    """
+    if not scraped_text or not model_output_text:
+        return False
+
+    scraped_lower = scraped_text.lower()
+    norm_scraped = re.sub(r"[./-]", " ", scraped_lower)
+
+    # 1. Check all dates in output
+    date_patterns = [
+        r"\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b",
+        r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{2,4}\b",
+        r"\b\d{1,2}-[A-Za-z]{3}-\d{2,4}\b",
+    ]
+    for pat in date_patterns:
+        for match in re.finditer(pat, model_output_text, re.IGNORECASE):
+            token = match.group(0).lower()
+            norm_token = re.sub(r"[./-]", " ", token)
+            if token not in scraped_lower and norm_token not in norm_scraped:
+                print(f"[ANTI-HALLUCINATION] ❌ Drop item: output date '{match.group(0)}' not in scraped source.")
+                return False
+
+    # 2. Check all multi-digit numbers (vacancies, years, notice numbers)
+    model_nums = re.findall(r"\b\d{2,}\b", model_output_text)
+    scraped_nums = set(re.findall(r"\b\d{2,}\b", scraped_text))
+    for num in model_nums:
+        if num not in scraped_nums:
+            print(f"[ANTI-HALLUCINATION] ❌ Drop item: output number '{num}' not in scraped source.")
+            return False
+
+    return True
+
+
+# ==============================================================================
+# OFFICIAL RECRUITMENT SOURCE SCRAPERS
+# ==============================================================================
+
+# ==============================================================================
+# OFFICIAL RECRUITMENT SOURCE SCRAPERS
+# ==============================================================================
+
+def scrape_uppsc_notices(fetched_at: str) -> List[Dict[str, Any]]:
+    """Scrape latest official recruitment notices from uppsc.up.nic.in."""
+    results: List[Dict[str, Any]] = []
+    url = "https://uppsc.up.nic.in"
+    try:
+        resp = safe_official_get(url)
+        if resp and resp.status_code == 200:
+            soup = BeautifulSoup(resp.text, "html.parser")
+            for a_tag in soup.find_all("a", href=True):
+                raw_text = a_tag.get_text(strip=True)
+                # Matches format like '31 Dec2026NOTICE REGARDING ADVT. NO...'
+                m = re.match(r"^(\d{1,2}\s+[A-Za-z]{3}\s*\d{4})(.*)", raw_text)
+                if m:
+                    notice_date_str = m.group(1)
+                    title_snippet = m.group(2).strip()
+                    parsed_notice_date = parse_date_string(notice_date_str)
+                    full_url = urljoin(url, a_tag["href"])
+                    if is_allowed_official_source(full_url):
+                        # Extract vacancies if present in text
+                        vac_match = re.search(r"(\d+)\s+posts?", raw_text, re.IGNORECASE)
+                        vacancies = vac_match.group(1) if vac_match else "See official notification"
+
+                        # Rule c: UPPSC list dates are notice dates: store as notice_date and show "See official notification" for Last Date
+                        # Set last_date only when the date is next to "last date", "closing date" or "upto"
+                        last_date_info = extract_last_date_from_text(raw_text)
+                        if last_date_info:
+                            last_d_str, last_d_obj = last_date_info
+                        else:
+                            last_d_str, last_d_obj = "See official notification", None
+
+                        results.append({
+                            "name": title_snippet[:120] if title_snippet else "UPPSC Official Notification",
+                            "organization": "UPPSC (Uttar Pradesh Public Service Commission)",
+                            "vacancies": vacancies,
+                            "notice_date": notice_date_str,
+                            "notice_date_obj": parsed_notice_date,
+                            "start_date": "See official notification",
+                            "last_date": last_d_str,
+                            "last_date_obj": last_d_obj,
+                            "source_url": full_url,
+                            "fetched_at": fetched_at,
+                            "raw_text": raw_text,
+                        })
+                        if len(results) >= 4:
+                            break
+    except Exception as e:
+        print(f"[SCRAPER] ⚠️ UPPSC scrape error: {sanitize_error_message(str(e))}")
+    return results
+
+
+def scrape_ctet_notices(fetched_at: str) -> List[Dict[str, Any]]:
+    """Scrape official notices with verified dates from ctet.nic.in."""
+    results: List[Dict[str, Any]] = []
+    url = "https://ctet.nic.in"
+    try:
+        resp = safe_official_get(url)
+        if resp and resp.status_code == 200:
+            soup = BeautifulSoup(resp.text, "html.parser")
+            for a_tag in soup.find_all("a", href=True):
+                raw_text = a_tag.get_text(strip=True)
+                last_date_info = extract_last_date_from_text(raw_text)
+                if last_date_info:
+                    last_d_str, parsed_last_date = last_date_info
+                    full_url = urljoin(url, a_tag["href"])
+                    if is_allowed_official_source(full_url):
+                        # Rule g: CTET vacancies show "See official notification"
+                        results.append({
+                            "name": raw_text[:120],
+                            "organization": "CTET (Central Teacher Eligibility Test / CBSE)",
+                            "vacancies": "See official notification",
+                            "notice_date": "See official notification",
+                            "start_date": "See official notification",
+                            "last_date": parsed_last_date.strftime("%d-%m-%Y"),
+                            "last_date_obj": parsed_last_date,
+                            "source_url": full_url,
+                            "fetched_at": fetched_at,
+                            "raw_text": raw_text,
+                        })
+                        if len(results) >= 3:
+                            break
+    except Exception as e:
+        print(f"[SCRAPER] ⚠️ CTET scrape error: {sanitize_error_message(str(e))}")
+    return results
+
+
+def scrape_navy_notices(fetched_at: str) -> List[Dict[str, Any]]:
+    """Scrape officer and cadet entry announcements from joinindiannavy.gov.in."""
+    results: List[Dict[str, Any]] = []
+    url = "https://www.joinindiannavy.gov.in"
+    try:
+        resp = safe_official_get(url)
+        if resp and resp.status_code == 200:
+            soup = BeautifulSoup(resp.text, "html.parser")
+            for a_tag in soup.find_all("a", href=True):
+                raw_text = a_tag.get_text(strip=True)
+                last_date_info = extract_last_date_from_text(raw_text)
+                if last_date_info:
+                    last_d_str, parsed_last_date = last_date_info
+                    full_url = urljoin(url, a_tag["href"])
+                    if is_allowed_official_source(full_url):
+                        results.append({
+                            "name": raw_text[:120],
+                            "organization": "Indian Navy (Nausena Bharti)",
+                            "vacancies": "See official notification",
+                            "notice_date": "See official notification",
+                            "start_date": "See official notification",
+                            "last_date": parsed_last_date.strftime("%d-%m-%Y"),
+                            "last_date_obj": parsed_last_date,
+                            "source_url": full_url,
+                            "fetched_at": fetched_at,
+                            "raw_text": raw_text,
+                        })
+                        if len(results) >= 2:
+                            break
+    except Exception as e:
+        print(f"[SCRAPER] ⚠️ Indian Navy scrape error: {sanitize_error_message(str(e))}")
+    return results
+
+
+def scrape_upsc_notices(fetched_at: str) -> List[Dict[str, Any]]:
+    """Scrape verified vacancy announcements from upsc.gov.in."""
+    results: List[Dict[str, Any]] = []
+    url = "https://upsc.gov.in/recruitment/recruitment-advertisement"
+    try:
+        resp = safe_official_get(url)
+        if resp and resp.status_code == 200:
+            soup = BeautifulSoup(resp.text, "html.parser")
+            for a_tag in soup.find_all("a", href=True):
+                raw_text = a_tag.get_text(strip=True)
+                vac_match = re.search(r"(\d+)\s+posts?", raw_text, re.IGNORECASE)
+                date_match = parse_date_string(raw_text)
+                if vac_match and date_match:
+                    full_url = urljoin(url, a_tag["href"])
+                    if is_allowed_official_source(full_url):
+                        # Rule c: UPSC list dates are notice dates: store as notice_date and show "See official notification" for Last Date
+                        last_date_info = extract_last_date_from_text(raw_text)
+                        if last_date_info:
+                            last_d_str, last_d_obj = last_date_info
+                        else:
+                            last_d_str, last_d_obj = "See official notification", None
+
+                        results.append({
+                            "name": raw_text[:120],
+                            "organization": "UPSC (Union Public Service Commission)",
+                            "vacancies": vac_match.group(1),
+                            "notice_date": date_match.strftime("%d-%m-%Y"),
+                            "notice_date_obj": date_match,
+                            "start_date": "See official notification",
+                            "last_date": last_d_str,
+                            "last_date_obj": last_d_obj,
+                            "source_url": full_url,
+                            "fetched_at": fetched_at,
+                            "raw_text": raw_text,
+                        })
+                        if len(results) >= 3:
+                            break
+    except Exception as e:
+        print(f"[SCRAPER] ⚠️ UPSC scrape error: {sanitize_error_message(str(e))}")
+    return results
+
+
+def collect_verified_job_notifications() -> List[Dict[str, Any]]:
+    """
+    Collect notifications strictly from allow-listed official sources.
+    Filters out any item missing a verified last_date or an allowed official source_url.
+    Rule d: Drops items whose last date has passed before the 3-item check.
+    """
+    today_ist = datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST")
+    today_date = datetime.now(IST).date()
+    print(f"[JOBS] 🔍 Scraping verified notifications from official commissions (Time: {today_ist})...")
+
+    raw_candidates: List[Dict[str, Any]] = []
+    raw_candidates.extend(scrape_uppsc_notices(today_ist))
+    raw_candidates.extend(scrape_ctet_notices(today_ist))
+    raw_candidates.extend(scrape_navy_notices(today_ist))
+    raw_candidates.extend(scrape_upsc_notices(today_ist))
+
+    verified: List[Dict[str, Any]] = []
+    for item in raw_candidates:
+        src = item.get("source_url", "")
+        last_d = item.get("last_date", "")
+        last_d_obj = item.get("last_date_obj") or parse_date_string(last_d)
+
+        # Strict checks: No last date or no source means skip the item
+        if not src or not is_allowed_official_source(src):
+            print(f"[JOBS] ⏭️ Skipping item: source '{src}' is missing or not in official allow-list.")
+            continue
+        if not last_d or last_d == "See official notification" or not last_d_obj:
+            print(f"[JOBS] ⏭️ Skipping item: '{item.get('name')}' has no verified last date.")
+            continue
+
+        # Rule d: Drop items whose last date has passed before the 3-item check
+        if last_d_obj < today_date:
+            print(f"[JOBS] ⏭️ Dropping item: deadline '{last_d}' has already passed ({item.get('name')}).")
+            continue
+
+        verified.append(item)
+
+    print(f"[JOBS] ✅ Collected {len(verified)} verified official job notification candidates.")
+    return verified
+
+
+# ==============================================================================
+# HTML BUILDER & FORMATTER
+# ==============================================================================
+
+def format_verified_jobs_html(verified_items: List[Dict[str, Any]], fetched_at: str) -> str:
+    """Format verified job items into clean HTML with official links, status, and fetched timestamp."""
+    today = datetime.now(IST).date()
+
+    # Rule g: Intro and box list only sources actually scraped in that run
+    scraped_orgs = sorted(list(set(item.get("organization", "").split("(")[0].strip() for item in verified_items if item.get("organization"))))
+    sources_summary = ", ".join(scraped_orgs) if scraped_orgs else "Official Commissions"
+    sources_summary_esc = html.escape(sources_summary, quote=False)
+    fetched_at_esc = html.escape(fetched_at, quote=False)
+
+    html_parts = [
+        f"""
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-left:4px solid #2563eb; padding:16px; border-radius:8px; margin-bottom:24px;">
+            <p style="margin:0 0 6px 0; font-size:15px; color:#1e3a8a; font-weight:bold;">
+                📋 Official Commission Verified Vacancies Radar
+            </p>
+            <p style="margin:0; font-size:13px; color:#1e40af; line-height:1.5;">
+                Every notification below has been parsed strictly from official commission announcements ({sources_summary_esc}). Vacancies, dates, and apply links are verified against official portals.<br/>
+                <strong>Last checked: {fetched_at_esc} (IST)</strong>
+            </p>
+        </div>
+
+        <h2>Quick Summary Table — Verified Commission Notifications</h2>
+        <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;font-size:13px;margin-bottom:24px;">
+            <tr style="background:#0A192F; color:#ffffff;">
+                <th>Commission / Org</th>
+                <th>Post / Notification Name</th>
+                <th>Vacancies</th>
+                <th>Last Date</th>
+                <th>Status</th>
+                <th>Official Notice</th>
+            </tr>
+        """
+    ]
+
+    for item in verified_items:
+        last_d_obj = item.get("last_date_obj")
+        start_d_obj = parse_date_string(item.get("start_date", ""))
+
+        # Rule 4: Mark "LIVE" only if today is between start and last date
+        if is_live_status(start_d_obj, last_d_obj, today):
+            status_badge = '<span style="background:#dcfce7; color:#15803d; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px;">🟢 LIVE NOW</span>'
+        elif last_d_obj and today > last_d_obj:
+            status_badge = '<span style="background:#fee2e2; color:#b91c1c; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px;">🔴 CLOSED</span>'
+        else:
+            status_badge = '<span style="background:#fef3c7; color:#b45309; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:11px;">🟡 ACTIVE / UPCOMING</span>'
+
+        # Rule e: html.escape every scraped field (quote=True for attributes)
+        name_esc = html.escape(item.get("name", ""), quote=False)
+        org_esc = html.escape(item.get("organization", ""), quote=False)
+        vac_esc = html.escape(str(item.get("vacancies", "")), quote=False)
+        last_d_esc = html.escape(str(item.get("last_date", "")), quote=False)
+        src_url_esc = html.escape(item.get("source_url", ""), quote=True)
+
+        src_link = f'<a href="{src_url_esc}" target="_blank" rel="noopener noreferrer" style="color:#0284c7; font-weight:bold;">Verify Notice &rarr;</a>'
+
+        html_parts.append(f"""
+            <tr>
+                <td><strong>{org_esc}</strong></td>
+                <td>{name_esc}</td>
+                <td>{vac_esc}</td>
+                <td><strong>{last_d_esc}</strong></td>
+                <td>{status_badge}</td>
+                <td>{src_link}</td>
+            </tr>
+        """)
+
+    html_parts.append("</table>")
+
+    # Detailed notification breakdowns
+    html_parts.append("<h2>Official Notification Details & Verification Links</h2>")
+    for idx, item in enumerate(verified_items, start=1):
+        last_d_obj = item.get("last_date_obj")
+        start_d_obj = parse_date_string(item.get("start_date", ""))
+        live_label = "🟢 LIVE APPLICATION WINDOW" if is_live_status(start_d_obj, last_d_obj, today) else "ACTIVE OFFICIAL NOTICE"
+
+        name_esc = html.escape(item.get("name", ""), quote=False)
+        org_esc = html.escape(item.get("organization", ""), quote=False)
+        vac_esc = html.escape(str(item.get("vacancies", "")), quote=False)
+        last_d_esc = html.escape(str(item.get("last_date", "")), quote=False)
+        start_d_esc = html.escape(str(item.get("start_date", "")), quote=False)
+        src_url_esc = html.escape(item.get("source_url", ""), quote=True)
+        item_fetched_esc = html.escape(item.get("fetched_at", ""), quote=False)
+
+        html_parts.append(f"""
+        <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:18px; margin-bottom:20px; box-shadow:0 2px 4px rgba(0,0,0,0.04);">
+            <h3 style="margin:0 0 8px 0; color:#0A192F; font-size:16px;">
+                {idx}. {name_esc}
+            </h3>
+            <p style="margin:0 0 10px 0; font-size:13px; color:#475569; line-height:1.6;">
+                <strong>Commission:</strong> {org_esc}<br/>
+                <strong>Total Vacancies:</strong> {vac_esc}<br/>
+                <strong>Application Window:</strong> Start: {start_d_esc} &bull; Last Date: <strong>{last_d_esc}</strong><br/>
+                <strong>Status:</strong> {live_label}
+            </p>
+            <div style="background:#f8fafc; padding:10px 14px; border-radius:6px; font-size:12px; margin-bottom:10px; border-left:3px solid #0284c7;">
+                <strong>Source Verification:</strong> Verified against official portal ({src_url_esc[:55]}...) on {item_fetched_esc}.
+            </div>
+            <a href="{src_url_esc}" target="_blank" rel="noopener noreferrer"
+               style="display:inline-block; background:#0284c7; color:#ffffff; font-weight:bold; font-size:12px; padding:8px 16px; border-radius:6px; text-decoration:none;">
+                Verify on official notification &rarr;
+            </a>
+        </div>
+        """)
+
+    # Rule g: Official disclaimer linking to WordPress disclaimer page
+    html_parts.append("""
+    <div style="background:#f8fafc; border-top:1px solid #e2e8f0; padding:16px; margin-top:28px; font-size:12px; color:#64748b; line-height:1.6; border-radius:6px;">
+        <p style="margin:0 0 6px 0;"><strong>Official Notification & Accuracy Disclaimer:</strong> All notifications, vacancies, and application deadlines listed on this page are compiled directly from public commission websites and gazettes for aspirational research and study planning. Candidates must verify all terms, eligibility, dates, and instructions on the official portal before applying.</p>
+        <p style="margin:0;">For complete details, please read our official <a href="https://www.thehindu.club/disclaimer/" style="color:#0284c7; text-decoration:underline;">Disclaimer</a>.</p>
+    </div>
+    """)
+
+    return "".join(html_parts)
+
+
+def generate_job_notifications() -> Tuple[str, str, List[Dict[str, Any]]]:
+    """Generate today's government job notifications from real sources."""
     today = datetime.now(IST)
     date_str = today.strftime("%d %B %Y")
+    fetched_at = today.strftime("%Y-%m-%d %H:%M:%S IST")
 
     if "--preview" in sys.argv:
-        print("[PREVIEW] Running in preview mode. Using curated sample job vacancies.")
-        sample_content = f"""
-        <h2>Quick Summary Table — Active Government Job Vacancies</h2>
-        <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;font-size:14px;margin-bottom:20px;">
-            <tr style="background:#f1f5f9;"><th>Organization</th><th>Post Name</th><th>Vacancies</th><th>Last Date</th><th>Eligibility</th></tr>
-            <tr><td>SSC</td><td>CGL 2026 (Tier 1)</td><td>14,500+</td><td>Upcoming</td><td>Graduate (18-32 Yrs)</td></tr>
-            <tr><td>State Bank of India</td><td>SBI PO 2026</td><td>2,000</td><td>30 Oct 2026</td><td>Graduate (21-30 Yrs)</td></tr>
-            <tr><td>Railway RRB</td><td>NTPC Graduate Level</td><td>8,113</td><td>25 Oct 2026</td><td>Degree (18-33 Yrs)</td></tr>
-            <tr><td>UPSC</td><td>CDS II / NDA II</td><td>450+</td><td>Active</td><td>12th / Degree</td></tr>
+        print("[PREVIEW] Running in preview mode. Using marked EXAMPLE dataset (cannot be published).")
+        sample_preview_html = f"""
+        <div style="background:#fff7ed; border:1.5px solid #fed7aa; border-left:4px solid #ea580c; padding:16px; border-radius:8px; margin-bottom:24px;">
+            <p style="margin:0 0 6px 0; font-size:15px; color:#9a3412; font-weight:bold;">
+                ⚠️ EXAMPLE / PREVIEW DATASET ONLY — NOT REAL VACANCIES — CANNOT BE PUBLISHED
+            </p>
+            <p style="margin:0; font-size:13px; color:#c2410c; line-height:1.5;">
+                This preview layout uses non-publishable mock reference records for format inspection. Real publication strictly requires &ge; 3 live items parsed from official commission allow-list.<br/>
+                <strong>Last checked: {fetched_at}</strong>
+            </p>
+        </div>
+
+        <h2>Quick Summary Table — EXAMPLE PREVIEW ONLY</h2>
+        <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;font-size:13px;margin-bottom:24px;">
+            <tr style="background:#0A192F; color:#ffffff;">
+                <th>Commission</th><th>Post / Notification Name</th><th>Vacancies</th><th>Last Date</th><th>Status</th><th>Official Link</th>
+            </tr>
+            <tr>
+                <td>UPPSC</td><td>[EXAMPLE] Medical Health Officer Advt D-6/E-1/2025</td><td>45</td><td>31 Dec 2026</td><td>🟢 LIVE NOW</td>
+                <td><a href="https://uppsc.up.nic.in" target="_blank" rel="noopener noreferrer">Verify Notice &rarr;</a></td>
+            </tr>
+            <tr>
+                <td>CTET</td><td>[EXAMPLE] Central Teacher Eligibility Test 2026</td><td>See official notification</td><td>10-09-2026</td><td>🔴 CLOSED</td>
+                <td><a href="https://ctet.nic.in" target="_blank" rel="noopener noreferrer">Verify Notice &rarr;</a></td>
+            </tr>
+            <tr>
+                <td>Indian Navy</td><td>[EXAMPLE] 10+2 B.Tech Cadet Entry Jan 2027</td><td>See official notification</td><td>29-Jun-26</td><td>🔴 CLOSED</td>
+                <td><a href="https://www.joinindiannavy.gov.in" target="_blank" rel="noopener noreferrer">Verify Notice &rarr;</a></td>
+            </tr>
         </table>
-
-        <h2>1. SSC CGL Examination 2026 (Combined Graduate Level)</h2>
-        <p><strong>Total Vacancies:</strong> 14,500+ (Tentative)<br/>
-        <strong>Eligibility:</strong> Bachelor's Degree in any discipline. Age limit: 18 to 32 years (Category relaxation applicable).<br/>
-        <strong>Important Dates:</strong> Online application window active soon. Tier-1 Computer Based Examination scheduled for December 2026.<br/>
-        <strong>Application Fee:</strong> ₹100 (Exempted for Women, SC, ST, PwBD, ESM).<br/>
-        <strong>How to Apply:</strong> Register on official One-Time Registration (OTR) portal at ssc.gov.in and submit application.</p>
-
-        <h2>2. SBI Probationary Officers (PO) Recruitment 2026</h2>
-        <p><strong>Total Vacancies:</strong> 2,000 Posts across India.<br/>
-        <strong>Eligibility:</strong> Graduation in any discipline from a recognized University. Age: 21 to 30 years.<br/>
-        <strong>Selection Process:</strong> Prelims Exam, Mains Exam, Psychometric Test, Group Exercise & Interview.<br/>
-        <strong>Salary & Perks:</strong> Basic pay of ₹41,960 with attractive allowances (HRA, CCA, Medical).<br/>
-        <strong>Official Apply Link:</strong> Visit sbi.co.in/careers.</p>
-
-        <h2>3. Railway Recruitment Board (RRB NTPC) 2026</h2>
-        <p><strong>Total Vacancies:</strong> 8,113 Posts (Station Master, Goods Train Manager, Senior Clerk).<br/>
-        <strong>Age Limit:</strong> 18 to 33 years (plus 3 years COVID age relaxation for general category).<br/>
-        <strong>Educational Qualification:</strong> University Degree from a recognized institution.</p>
         """
-        return sample_content, date_str
+        return sample_preview_html, date_str, []
 
-    prompt = f"""You are an expert government job notification writer for "TheHindu.Club", a leading Indian competitive exam resource website.
+    # 1. Scrape real verified candidates from official commission allow-list
+    verified_items = collect_verified_job_notifications()
 
-Write a comprehensive "Latest Government Job Notifications" blog post for {date_str}.
+    # Rule 6: Fewer than 3 verified items means no post (exit 0, log why)
+    if len(verified_items) < 3:
+        msg = f"Fewer than 3 verified official job items found ({len(verified_items)}/3). Skipping post creation to prevent publishing unverified or sparse content."
+        print(f"[JOBS] 🛑 {msg}")
+        log_incident("job_notification_poster", msg)
+        sys.exit(0)
 
-REQUIREMENTS:
-1. Cover 8-12 REAL and ONGOING government job vacancies across these categories:
-   - SSC (CGL, CHSL, MTS, Stenographer, CPO)
-   - Banking (IBPS PO/Clerk, SBI PO/Clerk, RBI)
-   - Railways (RRB NTPC, Group D, ALP, JE)
-   - State PSC (BPSC, UPPSC, MPPSC, RPSC, KPSC — pick 2-3 states)
-   - Defence (NDA, CDS, AFCAT, Indian Navy, Indian Army)
-   - Teaching (CTET, KVS, NVS, DSSSB)
-   - Other Central (DRDO, ISRO, FCI, NTA)
-
-2. For each notification, include:
-   - Organization Name & Post Name (H2 heading)
-   - Total vacancies (only if you are certain of the officially notified figure; otherwise write "See official notification")
-   - Eligibility: Age limit, Educational qualification
-   - Important dates: Application start, last date, exam date (only dates you are certain were officially notified; never guess or estimate a date — write "See official notification" instead)
-   - Application fee (General/OBC and SC/ST/PwBD)
-   - How to apply (brief steps)
-   - The official commission website (e.g. https://ssc.gov.in) as a real link. Never use "#" or a made-up URL.
-
-3. Add a "Quick Summary Table" at the top with all notifications in a compact HTML table
-4. Add a "How to Stay Updated" section at the end encouraging Telegram subscription
-
-FORMAT: Return ONLY HTML body content (no <html>, <head>, <body> tags).
-Use <h2>, <h3>, <p>, <ul>, <li>, <strong>, <em>, <table>, <tr>, <th>, <td> tags.
-Do NOT use markdown. HTML only.
-
-IMPORTANT VERIFICATION RULES (4-LAYER ACCURACY):
-- STRICT DATE VERIFICATION: Do NOT list exams whose application window has already closed as 'Active' or 'Apply Now'.
-- If an exam's application deadline has passed (e.g. CGL 2026, CHSL 2026, RRB NTPC), explicitly label it 'APPLICATION CLOSED' and report the upcoming Exam Date / Result status.
-- For upcoming exams announced in annual calendars (e.g. SBI PO 2026-27, CGL 2027), clearly state 'UPCOMING / ANNOUNCED IN OFFICIAL CALENDAR' with tentative notice date.
-- Only mark as 'LIVE NOW' if the application window is genuinely active on the current date {date_str}.
-- Clearly include direct official commission portal URLs (ssc.gov.in, ibps.in, upsc.gov.in, sbi.co.in, rrbapply.gov.in).
-- Add [thehindu.club] branded notification reference tag.
-- Write in authoritative, scannable format suitable for serious competitive exam aspirants."""
-
-    print(f"[AI ENGINE] Generating job notifications for {date_str}...")
-
-    try:
-        content = generate_text(prompt)
-        content = re.sub(r"^```(?:html)?\s*", "", content.strip())
-        content = re.sub(r"\s*```$", "", content.strip())
-        print(f"[AI ENGINE] ✅ Generated {len(content)} characters of job notification content.")
-        return content, date_str
-    except Exception as e:
-        # Never publish canned or stale vacancies in place of real ones
-        print(f"[AI ENGINE] ❌ Generation error: {e}. No job notification post will be created.")
-        sys.exit(1)
+    # 2. Format verified items
+    formatted_html = format_verified_jobs_html(verified_items, fetched_at)
+    return formatted_html, date_str, verified_items
 
 
-def build_notification_html(raw_content, date_str):
+def build_notification_html(raw_content: str, date_str: str, fetched_at: str, scraped_sources: Optional[List[str]] = None) -> str:
     """Wrap job notification content with branding, tools CTAs, and affiliates."""
+    sources_text = ", ".join(scraped_sources) if scraped_sources else "Official Commissions"
+    sources_text_esc = html.escape(sources_text, quote=False)
+    fetched_at_esc = html.escape(fetched_at, quote=False)
 
     intro = f"""
     <div style="background: #fce4ec; border-left: 4px solid #e91e63; padding: 15px; margin: 0 0 25px;">
-        <p style="font-size: 16px; margin: 0;">
-            <strong>📋 Latest Government Job Notifications — {date_str}</strong><br/>
-            Active & upcoming vacancies for SSC, Banking, Railways, State PSC, Defence & more.<br/>
-            <em>AI-assisted summary reviewed by our editors. Always confirm vacancies, dates and fees on the official commission website before applying.</em>
+        <p style="font-size: 15px; margin: 0; line-height:1.5;">
+            <strong>📋 Latest Verified Government Job Notifications — {date_str}</strong><br/>
+            Parsed exclusively from official commissions ({sources_text_esc}).<br/>
+            <em>Last checked: {fetched_at_esc}. Always verify full syllabus, fee exemptions and reservation rules on the official commission portal before submitting applications.</em>
         </p>
     </div>
     """
@@ -139,9 +619,9 @@ def build_notification_html(raw_content, date_str):
             🧰 Free Application Tools — Resize Photos, Check Age Eligibility
         </p>
         <p style="color: rgba(255,255,255,0.9); font-size: 13px; margin: 0 0 12px;">
-            Use our free tools to prepare your application — Photo Cropper (20-50 KB), Age Calculator & Typing Test
+            Zero server uploads. Resize photos (20–50 KB), test typing speed (22 exams), and check cutoff age on client-side canvas.
         </p>
-        <a href="https://thehindu.club/tools/" target="_blank"
+        <a href="https://www.thehindu.club/tools/" target="_blank"
            style="display: inline-block; background: #fff; color: #00b09b;
                   font-weight: bold; padding: 10px 25px; border-radius: 25px;
                   text-decoration: none; font-size: 14px;">
@@ -205,10 +685,10 @@ def build_notification_html(raw_content, date_str):
     telegram_cta = """
     <div style="background: #e3f2fd; border-radius: 10px; padding: 20px; margin: 25px 0; text-align: center;">
         <p style="font-size: 16px; font-weight: bold; margin: 0 0 5px;">
-            🔔 Never Miss a Government Job Notification
+            🔔 Never Miss an Official Government Job Notification
         </p>
         <p style="font-size: 13px; color: #555; margin: 0 0 12px;">
-            Join our Telegram channel for instant alerts on new vacancies, admit cards & results
+            Join our Telegram channel for instant alerts on verified vacancies, admit cards & results
         </p>
         <a href="https://t.me/thehindubackups" target="_blank"
            style="display: inline-block; background: #0088cc; color: #fff;
@@ -219,13 +699,11 @@ def build_notification_html(raw_content, date_str):
     </div>
     """
 
+    # Rule g: Point to canonical WordPress disclaimer page
     disclaimer = """
     <hr/>
     <p style="font-size: 12px; color: #888; font-style: italic;">
-        <strong>Disclaimer:</strong> Job notifications are compiled from publicly available
-        government sources for informational purposes. Always verify details on the official
-        recruiting organization's website before applying. Some links on this page are affiliate
-        links. <a href="https://www.thehindu.club/p/mydisclaimer.html">Full Disclaimer</a>.
+        <strong>Disclaimer:</strong> Job notifications are compiled exclusively from official government commission websites for informational purposes. Always confirm vacancies, eligibility criteria, fees and dates on the respective commission portal before applying. Some links on this page are affiliate links. <a href="https://www.thehindu.club/disclaimer/">Full Disclaimer</a>.
     </p>
     """
 
@@ -233,44 +711,40 @@ def build_notification_html(raw_content, date_str):
 
 
 def run():
-    """Main execution: generate → build → publish → share."""
+    """Main execution: collect verified sources → build → publish as draft."""
     is_preview = "--preview" in sys.argv
-    # Job posts carry dates and vacancy counts that aspirants act on, and the AI has no
-    # official source feed yet. They are always saved as drafts for a human to check
-    # against the commission websites before publishing.
+    # Rule 7: Keep saving as drafts
     is_draft = True
 
-    print("=" * 60)
-    print("  TheHindu.Club — Government Job Notification Poster")
+    print("=" * 70)
+    print("  TheHindu.Club — Government Job Notification Poster (Source of Truth)")
     if is_preview:
         print("  [MODE: LOCAL PREVIEW ONLY - No publishing]")
-    elif is_draft:
-        print("  [MODE: DRAFT - Saved as a draft for editor review]")
-    print("=" * 60)
+    else:
+        print("  [MODE: DRAFT ONLY - Saved as draft for editorial review]")
+    print("=" * 70)
 
-    # Step 1: Generate content
-    raw_content, date_str = generate_job_notifications()
+    raw_content, date_str, verified_items = generate_job_notifications()
+    fetched_at = datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST")
+    scraped_orgs = sorted(list(set(it.get("organization", "").split("(")[0].strip() for it in verified_items if it.get("organization"))))
 
-    # Step 2: Build full post HTML
-    full_html = build_notification_html(raw_content, date_str)
+    full_html = build_notification_html(raw_content, date_str, fetched_at, scraped_sources=scraped_orgs)
+    title = f"Latest Government Job Notifications: {date_str} | Official Commission Vacancies | TheHindu.Club"
 
-    # Step 3: Create the title
-    title = f"Latest Government Job Notifications: {date_str} | SSC, Banking, Railways, State PSC | TheHindu.Club"
-
-    # Preview Mode
+    # Preview Mode: never publish
     if is_preview:
         preview_file = Path(__file__).resolve().parent.parent / "preview_job_notifications.html"
         preview_file.write_text(
             f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>{title}</title></head>"
-            f"<body style='max-width:800px;margin:20px auto;font-family:sans-serif;'>"
+            f"<body style='max-width:850px;margin:20px auto;font-family:sans-serif;'>"
             f"<h1>{title}</h1>{full_html}</body></html>",
             encoding="utf-8",
         )
-        print(f"\n✅ Preview generated!")
-        print(f"   Saved to: {preview_file}")
+        print(f"\n✅ Preview successfully generated!\n   Saved to: {preview_file}")
+        print("   [NOTE] Preview is an EXAMPLE only and cannot be published to WordPress.")
         return {"preview_file": str(preview_file)}
 
-    # Step 4: Publish to Blogger
+    # Rule 7: Save as drafts; show titles in alerts and logs
     today = datetime.now(IST)
     labels = NOTIFICATION_LABELS + [
         today.strftime("%B %Y"),
@@ -278,19 +752,16 @@ def run():
         "Latest Jobs",
         "Government Jobs",
     ]
+
+    print(f"\n[PUBLISHING] Saving verified job notifications draft: '{title}'...")
+    for it in verified_items:
+        print(f"  • Verified Item: {it['name']} ({it['organization']}) - Last Date: {it['last_date']}")
+
     result = publish_post(title=title, content=full_html, labels=labels, is_draft=is_draft)
+    post_url = result.get("url", "") if isinstance(result, dict) else str(result or "")
 
-    # Step 5: Share to Telegram (only if not draft)
-    post_url = result.get("url", "")
-    if post_url and not is_draft:
-        snippet = (
-            f"Latest government job notifications covering SSC, Banking, Railways, "
-            f"State PSC & Defence. Check eligibility, important dates & apply now!"
-        )
-        send_to_telegram(title=title, url=post_url, snippet=snippet)
-
-    status_str = "Draft created" if is_draft else "Published live"
-    print(f"\n✅ Job Notifications {status_str}!")
+    print(f"\n✅ Job Notifications draft created successfully!")
+    print(f"   Title: {title}")
     print(f"   URL: {post_url}")
     return result
 

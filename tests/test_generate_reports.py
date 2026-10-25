@@ -14,8 +14,10 @@ import os
 import sys
 import json
 import unittest
+import tempfile
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
+from unittest.mock import patch
 
 # Add scripts directory to path
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -35,7 +37,14 @@ from generate_reports import (
 class TestGenerateReports(unittest.TestCase):
 
     def setUp(self):
-        REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.mock_reports_dir = Path(self.temp_dir.name)
+        self.patcher = patch("generate_reports.REPORTS_DIR", self.mock_reports_dir)
+        self.patcher.start()
+
+    def tearDown(self):
+        self.patcher.stop()
+        self.temp_dir.cleanup()
 
     def test_build_daily_report_markdown(self):
         """Verify daily report contains executive summary, posts, runs, incidents, and PRs."""
@@ -118,9 +127,9 @@ class TestGenerateReports(unittest.TestCase):
 
         daily_path = Path(results["daily"])
         weekly_path = Path(results["weekly"])
-        latest_daily = REPORTS_DIR / "LATEST_DAILY.md"
-        latest_weekly = REPORTS_DIR / "LATEST_WEEKLY.md"
-        index_file = REPORTS_DIR / "README.md"
+        latest_daily = self.mock_reports_dir / "LATEST_DAILY.md"
+        latest_weekly = self.mock_reports_dir / "LATEST_WEEKLY.md"
+        index_file = self.mock_reports_dir / "README.md"
 
         self.assertTrue(daily_path.exists())
         self.assertTrue(weekly_path.exists())
