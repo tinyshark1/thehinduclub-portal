@@ -107,10 +107,6 @@ def share_new_posts():
     """
     Check the blog RSS feed and share any posts not yet sent to Telegram.
     """
-    if not TELEGRAM_ENABLED:
-        print("[TELEGRAM] ℹ️ Telegram sharing disabled (TELEGRAM_ENABLED=false). Skipping.")
-        return
-
     print("[TELEGRAM] Checking for new posts to share...")
     sent = _get_sent_posts()
 
