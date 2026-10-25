@@ -49,6 +49,7 @@ from config import (
     TESTBOOK_AFFILIATE_URL,
     TESTBOOK_LOGO_DATA_URI,
     AMAZON_AFFILIATE_TAG,
+    AUTO_PUBLISH,
 )
 from ai_client import sanitize_error_message, log_incident
 from unified_publisher import publish as publish_post
@@ -713,15 +714,17 @@ def build_notification_html(raw_content: str, date_str: str, fetched_at: str, sc
 def run():
     """Main execution: collect verified sources → build → publish as draft."""
     is_preview = "--preview" in sys.argv
-    # Rule 7: Keep saving as drafts
-    is_draft = True
+    # Go-live switch: draft by default (AUTO_PUBLISH=false), live when AUTO_PUBLISH=true
+    is_draft = not AUTO_PUBLISH or ("--draft" in sys.argv)
 
     print("=" * 70)
     print("  TheHindu.Club — Government Job Notification Poster (Source of Truth)")
     if is_preview:
         print("  [MODE: LOCAL PREVIEW ONLY - No publishing]")
-    else:
+    elif is_draft:
         print("  [MODE: DRAFT ONLY - Saved as draft for editorial review]")
+    else:
+        print("  [MODE: LIVE PUBLISH - AUTO_PUBLISH=true]")
     print("=" * 70)
 
     raw_content, date_str, verified_items = generate_job_notifications()
@@ -753,14 +756,14 @@ def run():
         "Government Jobs",
     ]
 
-    print(f"\n[PUBLISHING] Saving verified job notifications draft: '{title}'...")
+    print(f"\n[PUBLISHING] Saving verified job notifications {'draft' if is_draft else 'post'}: '{title}'...")
     for it in verified_items:
         print(f"  • Verified Item: {it['name']} ({it['organization']}) - Last Date: {it['last_date']}")
 
     result = publish_post(title=title, content=full_html, labels=labels, is_draft=is_draft)
     post_url = result.get("url", "") if isinstance(result, dict) else str(result or "")
 
-    print(f"\n✅ Job Notifications draft created successfully!")
+    print(f"\n✅ Job Notifications {'draft' if is_draft else 'post'} created successfully!")
     print(f"   Title: {title}")
     print(f"   URL: {post_url}")
     return result
