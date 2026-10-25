@@ -287,6 +287,10 @@
         $page_title = $tool_meta[$current_uri_path]['title'];
         $page_desc  = $tool_meta[$current_uri_path]['desc'];
         $page_url   = esc_url(home_url('/' . trim($current_uri_path, '/') . '/'));
+    } elseif ($current_uri_path === 'glossary') {
+        $page_title = 'UPSC & Civil Services Examination Glossary — Constitutional, Polity & Economy Terms';
+        $page_desc  = 'Comprehensive glossary of essential UPSC and competitive examination terminology spanning Constitutional law, Indian polity, macroeconomics, and environment with bilingual definitions and official citations.';
+        $page_url   = esc_url(home_url('/glossary/'));
     } elseif (is_front_page()) {
         $page_url = esc_url(home_url('/'));
         $page_desc = "Free UPSC, SSC & Banking preparation portal. Daily The Hindu editorial analysis, 5-minute current affairs, job alerts, and zero-server-upload photo resizer & typing tools.";
