@@ -69,12 +69,12 @@ get_header(); ?>
                 <!-- Tool 2 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    ⌨️ <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" style="color: #1e40af; text-decoration: underline;">TheHindu Typing Simulator</a>
+                    ⌨️ <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" style="color: #1e40af; text-decoration: underline;">TheHindu Typing Simulator</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     22 real exam patterns (SSC CGL DEST, CHSL, RRB, High Court) with live WPM, backspace rules & error penalty.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Simulator → thehindu.club/descriptive-typing</a>
+                  <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Simulator → thehindu.club/tools/typing-test</a>
                 </div>
 
                 <!-- Tool 3 -->
@@ -373,7 +373,7 @@ get_header(); ?>
           <span class="font-bold text-slate-800 dark:text-white truncate">📷 Photo Resizer (20–50 KB)</span>
           <span class="text-slate-400 shrink-0">→</span>
         </a>
-        <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition gap-2">
+        <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition gap-2">
           <span class="font-bold text-slate-800 dark:text-white truncate">⌨️ Multi-Exam Typing Test</span>
           <span class="text-slate-400 shrink-0">→</span>
         </a>

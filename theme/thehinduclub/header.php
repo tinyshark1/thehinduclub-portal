@@ -514,7 +514,7 @@
                 <span class="flex items-center gap-2"><span>📚</span> Solved PYQ Vault</span>
                 <span class="text-[10px] text-officer-green font-mono font-bold">PDF ↓</span>
               </a>
-              <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center gap-2 transition">
+              <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center gap-2 transition">
                 <span>⌨️</span> <span>22 Exam Typing Tests</span>
               </a>
               <a href="<?php echo esc_url(home_url('/community/')); ?>" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center gap-2 transition">
@@ -575,7 +575,7 @@
                   <div class="text-[10px] text-slate-500 dark:text-slate-400">High-Yield Static & Current MCQs</div>
                 </div>
               </a>
-              <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
+              <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
                 <span class="text-sm">⌨️</span>
                 <div>
                   <div class="font-bold text-slate-900 dark:text-white">Typing & DEST Simulator</div>
