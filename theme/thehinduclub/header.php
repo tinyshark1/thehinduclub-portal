@@ -27,8 +27,15 @@
     gtag('config', 'G-4RLL7WWXTS');
   </script>
 
+  <?php
+  $adsense_client = function_exists('thehinduclub_get_adsense_client')
+      ? thehinduclub_get_adsense_client()
+      : (defined('THC_ADSENSE_CLIENT') ? THC_ADSENSE_CLIENT : get_option('thehinduclub_adsense_client', ''));
+  if (!empty($adsense_client)) :
+  ?>
   <!-- Google AdSense Auto Ads Integration -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9196669065377363" crossorigin="anonymous"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?php echo esc_attr($adsense_client); ?>" crossorigin="anonymous"></script>
+  <?php endif; ?>
   
   <!-- Instant Robust Theme Engine (Dark / Light Switcher) -->
   <script>
