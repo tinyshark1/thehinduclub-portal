@@ -599,7 +599,7 @@ $today_short = $ist_now->format('d M Y');
           <li><a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">📷 Photo & Signature Resizer (20–50 KB)</a></li>
           <li><a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">⌨️ 15-Min SSC DEST Simulator</a></li>
           <li><a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">🎂 Government Exam Age Calculator</a></li>
-          <li><a href="<?php echo esc_url(home_url('/job-radar/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">💼 Live Job Vacancy Radar [14k+]</a></li>
+          <li><a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">🛠️ Complete Offline Tools Suite</a></li>
         </ul>
       </div>
 
