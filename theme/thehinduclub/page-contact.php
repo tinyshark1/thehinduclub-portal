@@ -34,7 +34,7 @@ get_header(); ?>
       <div>
         <h2 class="text-base font-bold text-ashoka-900 dark:text-white">Live Telegram Aspirant Desk</h2>
         <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
-          Join 45,000+ serious aspirants on our verified broadcast channel for real-time editorial PDFs, vacancy alerts, and prelims micro-quizzes.
+          Join 45,000+ serious aspirants on our verified broadcast channel for real-time editorial PDFs, exam updates, and prelims micro-quizzes.
         </p>
       </div>
       <a href="https://t.me/thehindubackups" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-500 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm">
@@ -84,7 +84,7 @@ get_header(); ?>
         <select id="contactSubject" class="w-full p-2.5 rounded-xl border border-slate-200 dark:border-night-border bg-slate-50 dark:bg-night-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-officer-green">
           <option value="editorial">Editorial Analysis / GS Paper Tagging Correction</option>
           <option value="tool">Photo Resizer or Typing Tool Technical Bug</option>
-          <option value="radar">Recruitment Radar Calendar Verification</option>
+          <option value="radar">Exam Calendar & Schedule Verification</option>
           <option value="general">General Aspirant Inquiry</option>
         </select>
       </div>

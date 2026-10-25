@@ -97,7 +97,7 @@
           type="text" 
           id="omniSearchInput"
           oninput="handleOmniSearch(this.value)"
-          placeholder="Search by topic, article, tool or job vacancy..." 
+          placeholder="Search by topic, article, or tool..." 
           class="w-full pl-11 pr-12 py-3 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-ashoka-800 dark:focus:ring-sky-500"
         >
         <button onclick="closeSearchModal()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-mono text-slate-400 hover:text-slate-600 dark:hover:text-white">
@@ -233,7 +233,7 @@
             <option value="SSC CGL / CHSL DEST">🏛️ SSC CGL / CHSL Tier-II DEST</option>
             <option value="Banking (SBI PO / IBPS PO Mains)">🏦 Banking (SBI PO / IBPS PO / RBI Grade B)</option>
             <option value="Railways (RRB NTPC / ALP / Tech)">🚆 Railways (RRB NTPC / ALP / Tech)</option>
-            <option value="State PSC & High Court Recruitment">⚖️ State PSC & High Court Recruitment</option>
+            <option value="State PSC & High Court Exams">⚖️ State PSC & High Court Exams</option>
           </select>
         </div>
 
@@ -385,7 +385,7 @@
             <option value="SSC CGL / CHSL Tier-II DEST">🏛️ SSC CGL / CHSL Tier-II DEST</option>
             <option value="Banking (SBI PO / IBPS PO Mains)">🏦 Banking (SBI PO / IBPS PO / RBI Grade B)</option>
             <option value="Railways (RRB NTPC / ALP / Tech)">🚆 Railways (RRB NTPC / ALP / Tech)</option>
-            <option value="State PSC & High Court Recruitment">⚖️ State PSC & High Court Recruitment</option>
+            <option value="State PSC & High Court Exams">⚖️ State PSC & High Court Exams</option>
           </select>
         </div>
 
@@ -646,44 +646,6 @@
         else qBadge.innerText = '🎯 QUESTION OF THE DAY • UPSC & STATE PSC';
       }
 
-      const rTag = document.getElementById('radarStreamTag');
-      if (rTag) {
-        if (mode === 'ssc') rTag.innerText = 'SSC & RAILWAYS RADAR';
-        else if (mode === 'banking') rTag.innerText = 'BANKING RADAR';
-        else if (mode === 'upsc') rTag.innerText = 'UPSC RADAR';
-        else rTag.innerText = 'ALL STREAMS';
-      }
-
-      // 4. Filter Vacancy Radar table (.radar-row in index.php)
-      const radarRows = document.querySelectorAll('.radar-row');
-      if (radarRows.length) {
-        radarRows.forEach(row => {
-          const cat = (row.getAttribute('data-cat') || '').toLowerCase();
-          let match = false;
-          if (mode === 'all') {
-            match = true;
-          } else if (mode === 'upsc') {
-            match = (cat === 'upsc');
-          } else if (mode === 'ssc') {
-            match = (cat === 'ssc' || cat === 'railway');
-          } else if (mode === 'banking') {
-            match = (cat === 'banking');
-          }
-          row.style.display = match ? '' : 'none';
-        });
-
-        // Sync category buttons on Vacancy Radar
-        const rcatId = (mode === 'all') ? 'rcat-all' : ('rcat-' + (mode === 'ssc' ? 'ssc' : mode));
-        document.querySelectorAll('.rcat-btn').forEach(b => {
-          b.classList.remove('active', 'bg-ashoka-800', 'text-white', 'dark:bg-sky-600');
-          b.classList.add('bg-slate-100', 'dark:bg-night-800', 'text-slate-700', 'dark:text-slate-300');
-        });
-        const rcatBtn = document.getElementById(rcatId);
-        if (rcatBtn) {
-          rcatBtn.classList.remove('bg-slate-100', 'dark:bg-night-800', 'text-slate-700', 'dark:text-slate-300');
-          rcatBtn.classList.add('active', 'bg-ashoka-800', 'text-white', 'dark:bg-sky-600');
-        }
-      }
 
 
       // 6. Highlight Relevant Tools in Tools Dock

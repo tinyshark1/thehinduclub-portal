@@ -65,7 +65,7 @@ get_header(); ?>
         </span>
       </label>
       <span class="text-[11px] font-mono text-amber-800 dark:text-amber-400 font-semibold">
-        Mandatory for SSC CGL, CHSL, RRB & Police Recruitments
+        Mandatory for SSC CGL, CHSL, RRB & Police Exams
       </span>
     </div>
 
@@ -489,11 +489,11 @@ get_header(); ?>
     ],
     sign: [
       { id: 'rrb_cen_sign', label: 'Railways RRB ALP / NTPC / Tech (CEN 2024-2026) — Signature (30–70 KB, 50x20mm)', w: 280, h: 112, min: 30, max: 70, comm: 'rrb', notes: '⚠️ RRB Strict Rule: Sign in running handwriting only. Block capital signatures are rejected!' },
-      { id: 'rrb_std_sign', label: 'Railways RRB NTPC / Group D (Older Pattern) — Signature (10–40 KB, 140x60 px)', w: 140, h: 60, min: 10, max: 40, comm: 'rrb', notes: 'Older 10 to 40 KB threshold for RRB / RRC recruitments.' },
+      { id: 'rrb_std_sign', label: 'Railways RRB NTPC / Group D (Older Pattern) — Signature (10–40 KB, 140x60 px)', w: 140, h: 60, min: 10, max: 40, comm: 'rrb', notes: 'Older 10 to 40 KB threshold for RRB / RRC examinations.' },
       { id: 'upsc_sign', label: 'UPSC Civil Services / NDA / CDS / CAPF — Signature (20–300 KB, 350x350 px)', w: 350, h: 350, min: 20, max: 300, comm: 'upsc', notes: 'Black ink pen on white paper, 350x350 px minimum resolution.' },
       { id: 'ssc_cgl_sign', label: 'SSC CGL / CHSL / MTS — Signature (10–20 KB, 280x140 px)', w: 280, h: 140, min: 10, max: 20, comm: 'ssc', notes: 'SSC Standard: 4.0 cm x 2.0 cm, 10 to 20 KB.' },
       { id: 'ibps_sign', label: 'IBPS PO / Clerk / SBI PO — Signature (10–20 KB, 140x60 px, Black Ink)', w: 140, h: 60, min: 10, max: 20, comm: 'banking', notes: 'Strictly black ink. Signature in CAPITAL letters not accepted.' },
-      { id: 'state_sign', label: 'State PSC & High Court Recruitment — Signature (10–50 KB, 280x140 px)', w: 280, h: 140, min: 10, max: 50, comm: 'state', notes: 'High Courts, Police & State Commission signature standard.' },
+      { id: 'state_sign', label: 'State PSC & High Court Exams — Signature (10–50 KB, 280x140 px)', w: 280, h: 140, min: 10, max: 50, comm: 'state', notes: 'High Courts, Police & State Commission signature standard.' },
       { id: 'custom_sign', label: 'Custom Signature Dimensions & Weight', w: 280, h: 140, min: 10, max: 20, comm: 'all', notes: 'Custom configurable signature dimensions.' }
     ],
     declaration: [
@@ -506,7 +506,7 @@ get_header(); ?>
     thumb: [
       { id: 'ibps_thumb_std', label: 'IBPS / SBI PO — Left Thumb Impression (20–50 KB, 240x240 px)', w: 240, h: 240, min: 20, max: 50, comm: 'banking', notes: 'Clear epidermal ridges on white paper with blue/black stamp pad.' },
       { id: 'rrb_thumb', label: 'Railways RRB / Trade Verification — Left Thumb (20–50 KB, 240x240 px)', w: 240, h: 240, min: 20, max: 50, comm: 'rrb', notes: 'Clear thumb impression for document verification and trade tests.' },
-      { id: 'ssc_thumb_std', label: 'State Police / Defense Recruitment — Thumb Impression (20–50 KB, 240x240 px)', w: 240, h: 240, min: 20, max: 50, comm: 'state', notes: 'Police Constable / SI thumb impression.' },
+      { id: 'ssc_thumb_std', label: 'State Police / Defense Exams — Thumb Impression (20–50 KB, 240x240 px)', w: 240, h: 240, min: 20, max: 50, comm: 'state', notes: 'Police Constable / SI thumb impression.' },
       { id: 'custom_thumb', label: 'Custom Thumb Dimensions & Weight', w: 240, h: 240, min: 20, max: 50, comm: 'all', notes: 'Custom configurable thumb impression.' }
     ]
   };

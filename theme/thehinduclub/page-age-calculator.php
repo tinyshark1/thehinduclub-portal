@@ -125,7 +125,7 @@ get_header(); ?>
             Age Calculator for Government Exams (UPSC/SSC/Banking)
         </h1>
         <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-xl mx-auto">
-            Calculate your exact age as of notification cutoff dates with statutory reservation relaxation (OBC, SC, ST, PwBD) across 14 central and state recruitment exams.
+            Calculate your exact age as of notification cutoff dates with statutory reservation relaxation (OBC, SC, ST, PwBD) across 14 central and state competitive exams.
         </p>
     </div>
 

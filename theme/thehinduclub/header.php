@@ -285,7 +285,7 @@
         $page_url   = esc_url(home_url('/glossary/'));
     } elseif (is_front_page()) {
         $page_url = esc_url(home_url('/'));
-        $page_desc = "Free UPSC, SSC & Banking preparation portal. Daily The Hindu editorial analysis, 5-minute current affairs, job alerts, and zero-server-upload photo resizer & typing tools.";
+        $page_desc = "Free UPSC, SSC & Banking preparation portal. Daily The Hindu editorial analysis, 5-minute current affairs, and zero-server-upload photo resizer & typing tools.";
     } elseif (is_single()) {
         $post_excerpt = get_the_excerpt();
         $page_desc = !empty($post_excerpt) ? esc_attr(wp_strip_all_tags($post_excerpt)) : esc_attr(wp_trim_words(get_the_content(), 28));
@@ -382,6 +382,7 @@
 </head>
 <body <?php body_class('bg-parchment-50 dark:bg-night-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-kesar-light selection:text-kesar-600 dark:selection:bg-amber-900 dark:selection:text-amber-200'); ?>>
 <?php wp_body_open(); ?>
+
 
   <!-- 2. BRAND HEADER -->
   <header class="bg-white dark:bg-night-900 border-b border-slate-200 dark:border-night-border sticky top-0 z-40 shadow-sm transition-colors w-full max-w-full">

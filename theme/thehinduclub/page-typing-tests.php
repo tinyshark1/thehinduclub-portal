@@ -867,7 +867,7 @@ const EXAM_TESTS = [
       model: null
     },
 
-    // --- HIGH COURT & STATE RECRUITMENT (17 to 22) ---
+    // --- HIGH COURT & STATE EXAMS (17 to 22) ---
     {
       id: 17,
       cat: 'court',

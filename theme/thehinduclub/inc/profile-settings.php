@@ -82,7 +82,7 @@ function thehinduclub_render_profile_settings() {
                     <div class="flex items-center gap-3">
                         <span class="text-2xl">⚡</span>
                         <div>
-                            <strong class="block text-xs font-bold text-slate-900 dark:text-white">SSC CGL &amp; Central Recruitment</strong>
+                            <strong class="block text-xs font-bold text-slate-900 dark:text-white">SSC CGL &amp; Central Staff Selection</strong>
                             <span class="text-[11px] text-slate-500 dark:text-slate-400">Tier-1/2 General Awareness &amp; DEST</span>
                         </div>
                     </div>

@@ -332,6 +332,11 @@ add_action('init', 'thehinduclub_serve_ads_txt', 0);
  * @return string|false Target URL on match, or false if not a job route
  */
 function thehinduclub_get_job_301_redirect($uri) {
+    // If a WP page object with a job slug exists in the database, prioritize 301 redirect
+    if (function_exists('is_page') && is_page(array('job-radar', 'recruitment-radar', 'vacancies', 'jobs'))) {
+        return home_url('/');
+    }
+
     $parsed_path = parse_url($uri, PHP_URL_PATH);
     $path = trim($parsed_path ? $parsed_path : $uri, '/');
     $lower = strtolower($path);
@@ -395,6 +400,12 @@ function thehinduclub_get_job_301_redirect($uri) {
 function thehinduclub_seo_redirects() {
     $uri = $_SERVER['REQUEST_URI'] ?? '';
     
+    // Check if on a WP page with a job slug even if a page object exists in the database
+    if (function_exists('is_page') && is_page(array('job-radar', 'recruitment-radar', 'vacancies', 'jobs'))) {
+        wp_redirect(home_url('/'), 301);
+        exit;
+    }
+
     // 301 redirects for retired job radar, archives, and posts
     $job_redirect = thehinduclub_get_job_301_redirect($uri);
     if ($job_redirect) {
@@ -646,7 +657,7 @@ function thehinduclub_seo_redirects() {
         exit;
     }
 }
-add_action('template_redirect', 'thehinduclub_seo_redirects');
+add_action('template_redirect', 'thehinduclub_seo_redirects', 1);
 
 /**
  * Direct Template Fallback for Tools and Utilities
@@ -706,7 +717,14 @@ function thehinduclub_robots_txt($output, $public) {
     $custom .= "Allow: /wp-admin/admin-ajax.php\n";
     $custom .= "Disallow: /wp-includes/\n";
     $custom .= "Disallow: /readme.html\n";
-    $custom .= "Disallow: /license.txt\n\n";
+    $custom .= "Disallow: /license.txt\n";
+    $custom .= "Disallow: /job-radar/\n";
+    $custom .= "Disallow: /recruitment-radar/\n";
+    $custom .= "Disallow: /jobs/\n";
+    $custom .= "Disallow: /vacancies/\n";
+    $custom .= "Disallow: /category/government-jobs/\n";
+    $custom .= "Disallow: /category/latest-jobs/\n";
+    $custom .= "Disallow: /category/sarkari-naukri/\n\n";
     $custom .= "Sitemap: " . esc_url(home_url('/wp-sitemap.xml')) . "\n";
     return $custom;
 }

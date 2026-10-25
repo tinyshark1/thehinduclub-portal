@@ -54,7 +54,8 @@ class TestBuildReleaseZips:
             assert not any(".git" in name for name in namelist)
 
         # Check root drop-in theme zip
-        root_theme = tmp_path / "TheHinduClub_Root_V-2.4.0.zip"
+        version = get_theme_version(REPO_ROOT / "theme" / "thehinduclub")
+        root_theme = tmp_path / f"TheHinduClub_Root_V-{version}.zip"
         assert root_theme.exists()
         with zipfile.ZipFile(root_theme, "r") as zf:
             namelist = zf.namelist()
