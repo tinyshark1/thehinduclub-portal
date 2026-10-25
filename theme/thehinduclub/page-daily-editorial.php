@@ -794,7 +794,7 @@ function printArticlePDF(elementId, title, dateStr) {
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             22 real exam patterns (SSC CGL DEST, CHSL, RRB, High Court) with live WPM, backspace rules & error penalty.
           </p>
-          <a href="https://www.thehindu.club/tools/typing-test/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Simulator → thehindu.club/descriptive-typing</a>
+          <a href="https://www.thehindu.club/tools/typing-test/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Simulator → thehindu.club/tools/typing-test</a>
         </div>
 
         <!-- Tool 3 -->
