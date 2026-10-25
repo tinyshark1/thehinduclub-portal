@@ -56,6 +56,10 @@ from scripts.draft_fake_job_posts import (
 from scripts.ai_client import sanitize_error_message
 
 
+import tempfile
+from pathlib import Path
+
+
 class TestJobNotificationSourceTruth(unittest.TestCase):
     """Test suite for Official Job Notification Source-of-Truth Engine."""
 
@@ -65,7 +69,20 @@ class TestJobNotificationSourceTruth(unittest.TestCase):
         os.environ["WP_USERNAME"] = "editor"
         os.environ["WP_APP_PASSWORD"] = "test-secret-password-12345"
 
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.mock_scratch = Path(self.temp_dir.name)
+        self.patchers = [
+            patch("scripts.draft_fake_job_posts.SCRATCH_DIR", self.mock_scratch),
+            patch("scripts.draft_fake_job_posts.DRAFT_LOG_FILE", self.mock_scratch / "drafted_fake_jobs_log.json"),
+            patch("scripts.job_notification_poster.log_incident"),
+        ]
+        for p in self.patchers:
+            p.start()
+
     def tearDown(self):
+        for p in reversed(self.patchers):
+            p.stop()
+        self.temp_dir.cleanup()
         os.environ.clear()
         os.environ.update(self.orig_env)
 
@@ -280,6 +297,146 @@ class TestJobNotificationSourceTruth(unittest.TestCase):
             self.assertEqual(call_args[0], "https://thehindu.club")
             self.assertEqual(call_args[1], 25)
             self.assertIn("Authorization", call_args[2])
+
+    def test_what_to_read_sanitizes_links_and_filters_unfetched_titles(self):
+        """Rule a: Remove any link not in fetched links, and any table row not in fetched titles."""
+        from scripts.what_to_read_poster import sanitize_and_filter_generated_content
+        fetched = [
+            {"title": "Fiscal Federalism in India", "link": "https://thehindu.com/opinion/fiscal", "paper": "The Hindu"},
+            {"title": "Inflation Second Round Effects", "link": "https://indianexpress.com/article/inflation", "paper": "The Indian Express"},
+            {"title": "Forex Rules and Remittances", "link": "https://indianexpress.com/article/forex", "paper": "The Indian Express"},
+        ]
+        raw_html = """
+        <table>
+            <tr><th>Paper</th><th>Title</th><th>Notes</th></tr>
+            <tr><td>The Hindu</td><td><a href="https://thehindu.com/opinion/fiscal">Fiscal Federalism in India</a></td><td>Devolution</td></tr>
+            <tr><td>The Indian Express</td><td><a href="https://unverified-hallucinated-site.com/fake">Inflation Second Round Effects</a></td><td>Core CPI</td></tr>
+            <tr><td>Fake Paper</td><td><a href="https://random-link.com">Invented Title Not In Feed</a></td><td>Skip</td></tr>
+        </table>
+        """
+        cleaned, surviving_count = sanitize_and_filter_generated_content(raw_html, fetched)
+        # Surviving count must be 2 (the two matching rows)
+        self.assertEqual(surviving_count, 2)
+        # Hallucinated link must have been unwrapped
+        self.assertNotIn("https://unverified-hallucinated-site.com/fake", cleaned)
+        # The row with invented title must be completely removed
+        self.assertNotIn("Invented Title Not In Feed", cleaned)
+        self.assertNotIn("Fake Paper", cleaned)
+        # The valid fetched title and valid link must remain
+        self.assertIn("https://thehindu.com/opinion/fiscal", cleaned)
+        self.assertIn("Fiscal Federalism in India", cleaned)
+
+    def test_what_to_read_meta_returns_empty_list_on_parse_failure(self):
+        """Rule b: Delete hardcoded fallback read_items. On parse failure, meta gets empty lists."""
+        from scripts.what_to_read_poster import extract_reading_plan_meta
+        meta = extract_reading_plan_meta("<div>Invalid HTML without tables or lists</div>")
+        self.assertEqual(json.loads(meta["thc_read_items"]), [])
+        self.assertEqual(json.loads(meta["thc_skip_items"]), [])
+
+    def test_job_notification_notice_date_vs_last_date(self):
+        """Rule c: set last_date only when date is next to 'last date', 'closing date' or 'upto'."""
+        from scripts.job_notification_poster import extract_last_date_from_text
+        # Text without last date indicator
+        self.assertIsNone(extract_last_date_from_text("31 Dec2026NOTICE REGARDING ADVT. NO. D-6/E-1/2025"))
+        # Text with last date indicator
+        res = extract_last_date_from_text("Application window closing date: 15-11-2026")
+        self.assertIsNotNone(res)
+        self.assertEqual(res[1], date(2026, 11, 15))
+
+        res_upto = extract_last_date_from_text("Extended upto 29-Jun-26 for entries")
+        self.assertIsNotNone(res_upto)
+        self.assertEqual(res_upto[1], date(2026, 6, 29))
+
+    def test_job_notification_drops_past_last_dates(self):
+        """Rule d: Drop items whose last date has passed before the 3-item check."""
+        today = date.today()
+        yesterday = today - timedelta(days=2)
+        tomorrow = today + timedelta(days=10)
+
+        candidates = [
+            {
+                "name": "Expired Job Notification",
+                "organization": "UPSC",
+                "source_url": "https://upsc.gov.in/notice1",
+                "last_date": yesterday.strftime("%d-%m-%Y"),
+                "last_date_obj": yesterday,
+            },
+            {
+                "name": "Active Job Notification",
+                "organization": "UPSC",
+                "source_url": "https://upsc.gov.in/notice2",
+                "last_date": tomorrow.strftime("%d-%m-%Y"),
+                "last_date_obj": tomorrow,
+            }
+        ]
+        with patch("scripts.job_notification_poster.scrape_uppsc_notices", return_value=[]), \
+             patch("scripts.job_notification_poster.scrape_ctet_notices", return_value=[]), \
+             patch("scripts.job_notification_poster.scrape_navy_notices", return_value=[]), \
+             patch("scripts.job_notification_poster.scrape_upsc_notices", return_value=candidates):
+            verified = collect_verified_job_notifications()
+            # Only the active future date item should survive
+            self.assertEqual(len(verified), 1)
+            self.assertEqual(verified[0]["name"], "Active Job Notification")
+
+    def test_cleanup_script_invalid_ids_exits_1(self):
+        """Rule h: parse_target_ids with non-matching characters exits 1."""
+        with self.assertRaises(SystemExit) as cm:
+            parse_target_ids(["17", "invalid_id_token", "25"])
+        self.assertEqual(cm.exception.code, 1)
+
+        with self.assertRaises(SystemExit) as cm:
+            parse_target_ids(["17,abc,25"])
+        self.assertEqual(cm.exception.code, 1)
+
+    def test_cleanup_script_apply_failure_exits_1(self):
+        """Rule h: exit 1 if any apply fails."""
+        from scripts.draft_fake_job_posts import main as cleanup_main
+        test_args = ["draft_fake_job_posts.py", "--apply", "--ids", "42"]
+        mock_post_data = {
+            "id": 42,
+            "title": {"rendered": "Failed Post"},
+            "status": "publish",
+        }
+        with patch.object(sys, "argv", test_args), \
+             patch("scripts.draft_fake_job_posts.fetch_post_details", return_value=mock_post_data), \
+             patch("scripts.draft_fake_job_posts.draft_post", return_value=False), \
+             self.assertRaises(SystemExit) as cm:
+            cleanup_main()
+        self.assertEqual(cm.exception.code, 1)
+
+    def test_what_to_read_fewer_than_3_fetched_exits_0(self):
+        """Rule a: Fewer than 3 fetched items means no post, exit 0, log why."""
+        from scripts.what_to_read_poster import generate_what_to_read
+        with patch("scripts.what_to_read_poster.fetch_indian_express_articles", return_value=[{"title": "IE 1", "link": "https://ie.com/1", "paper": "IE", "section": "Ed", "lead_text": ""}]), \
+             patch("scripts.what_to_read_poster.fetch_the_hindu_articles", return_value=[]), \
+             patch("scripts.what_to_read_poster.find_today_epaper_pdf", return_value=None), \
+             self.assertRaises(SystemExit) as cm:
+            generate_what_to_read()
+        self.assertEqual(cm.exception.code, 0)
+
+    def test_what_to_read_surviving_fewer_than_3_exits_0(self):
+        """Rule a: Fewer than 3 fetched items surviving after generation means no post, exit 0, log why."""
+        from scripts.what_to_read_poster import generate_what_to_read
+        sample_fetched = [
+            {"title": "Valid Headline 1", "link": "https://thehindu.com/1", "paper": "The Hindu", "section": "Ed", "lead_text": ""},
+            {"title": "Valid Headline 2", "link": "https://thehindu.com/2", "paper": "The Hindu", "section": "Ed", "lead_text": ""},
+            {"title": "Valid Headline 3", "link": "https://indianexpress.com/3", "paper": "The Indian Express", "section": "Exp", "lead_text": ""},
+        ]
+        hallucinated_ai_response = """
+        <table>
+            <tr><th>Paper</th><th>Title</th><th>Notes</th></tr>
+            <tr><td>The Hindu</td><td><a href="https://thehindu.com/1">Valid Headline 1</a></td><td>Notes</td></tr>
+            <tr><td>The Hindu</td><td><a href="https://hallucinated.com">Completely Invented Title A</a></td><td>Notes</td></tr>
+            <tr><td>The Hindu</td><td><a href="https://hallucinated.com">Completely Invented Title B</a></td><td>Notes</td></tr>
+        </table>
+        """
+        with patch("scripts.what_to_read_poster.fetch_indian_express_articles", return_value=[sample_fetched[2]]), \
+             patch("scripts.what_to_read_poster.fetch_the_hindu_articles", return_value=sample_fetched[:2]), \
+             patch("scripts.what_to_read_poster.find_today_epaper_pdf", return_value=None), \
+             patch("scripts.what_to_read_poster.generate_text", return_value=hallucinated_ai_response), \
+             self.assertRaises(SystemExit) as cm:
+            generate_what_to_read()
+        self.assertEqual(cm.exception.code, 0)
 
 
 if __name__ == "__main__":

@@ -218,7 +218,7 @@ def build_post_html(raw_content, date_str):
         competitive exam aspirants. Some links on this page are affiliate links — if you
         purchase through them, we may earn a small commission at no extra cost to you.
         This helps us keep providing free content. For our full disclaimer, visit our
-        <a href="https://www.thehindu.club/p/mydisclaimer.html">Disclaimer Page</a>.
+        <a href="https://www.thehindu.club/disclaimer/">Disclaimer Page</a>.
     </p>
     """
 

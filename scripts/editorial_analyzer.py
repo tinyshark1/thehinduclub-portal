@@ -149,7 +149,7 @@ def build_editorial_html(raw_content, date_str):
     <p style="font-size: 12px; color: #888; font-style: italic;">
         <strong>Disclaimer:</strong> This editorial analysis is curated for UPSC aspirants.
         Some links are affiliate links. For full disclaimer, visit our
-        <a href="https://www.thehindu.club/p/mydisclaimer.html">Disclaimer Page</a>.
+        <a href="https://www.thehindu.club/disclaimer/">Disclaimer Page</a>.
     </p>
     """
 

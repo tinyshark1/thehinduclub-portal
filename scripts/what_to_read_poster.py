@@ -25,9 +25,10 @@ import glob
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 
 import requests
+import feedparser
 from bs4 import BeautifulSoup
 
 from config import (
@@ -66,7 +67,7 @@ def clean_lead_text(raw_html: str, max_chars: int = 300) -> str:
 
 def fetch_indian_express_articles() -> List[Dict[str, str]]:
     """
-    Fetch genuine articles from Indian Express Editorials, Columns, and Explained feeds.
+    Fetch genuine articles from Indian Express Editorials, Columns, and Explained feeds using feedparser.
     Returns list of dicts with title, link, lead_text, paper, section.
     """
     sections = [
@@ -79,31 +80,34 @@ def fetch_indian_express_articles() -> List[Dict[str, str]]:
     print("[WHAT-TO-READ] 📰 Fetching Indian Express feeds (Editorials, Opinion, Explained)...")
     for sec_name, feed_url in sections:
         try:
-            resp = requests.get(feed_url, headers=HEADERS, timeout=12)
-            if resp.status_code == 200:
-                root = ET.fromstring(resp.content)
-                items = root.findall(".//item")
-                count = 0
-                for it in items:
-                    title = (it.findtext("title") or "").strip()
-                    link = (it.findtext("link") or "").strip()
-                    desc = it.findtext("description") or ""
-                    lead = clean_lead_text(desc, max_chars=250)
+            feed = feedparser.parse(feed_url)
+            entries = getattr(feed, "entries", [])
+            if not entries:
+                # If feedparser direct request was blocked or empty, fallback via requests with headers
+                resp = requests.get(feed_url, headers=HEADERS, timeout=12)
+                if resp.status_code == 200:
+                    feed = feedparser.parse(resp.content)
+                    entries = getattr(feed, "entries", [])
 
-                    if title and link and len(title) > 10:
-                        articles.append({
-                            "title": title,
-                            "link": link,
-                            "lead_text": lead,
-                            "paper": "The Indian Express",
-                            "section": sec_name,
-                        })
-                        count += 1
-                        if count >= 3:  # Take top 3 per section
-                            break
-                print(f"  ✅ Indian Express {sec_name}: fetched {count} articles.")
-            else:
-                print(f"  ⚠️ Indian Express {sec_name} feed HTTP {resp.status_code}.")
+            count = 0
+            for it in entries:
+                title = (getattr(it, "title", "") or "").strip()
+                link = (getattr(it, "link", "") or "").strip()
+                desc = getattr(it, "description", "") or getattr(it, "summary", "") or ""
+                lead = clean_lead_text(desc, max_chars=250)
+
+                if title and link and len(title) > 10:
+                    articles.append({
+                        "title": title,
+                        "link": link,
+                        "lead_text": lead,
+                        "paper": "The Indian Express",
+                        "section": sec_name,
+                    })
+                    count += 1
+                    if count >= 3:  # Take top 3 per section
+                        break
+            print(f"  ✅ Indian Express {sec_name}: fetched {count} articles.")
         except Exception as e:
             print(f"  ⚠️ Error fetching Indian Express {sec_name}: {sanitize_error_message(str(e))}")
 
@@ -294,6 +298,12 @@ def generate_what_to_read():
     # 1. Fetch live articles from both papers
     ie_articles = fetch_indian_express_articles()
     th_articles = fetch_the_hindu_articles()
+    all_fetched = th_articles + ie_articles
+
+    # Rule a: Fewer than 3 fetched items left means no post, exit 0, log why
+    if len(all_fetched) < 3:
+        print(f"[WHAT-TO-READ] 🛑 Fewer than 3 fetched items available ({len(all_fetched)} found). Skipping post creation to prevent publishing unverified content.")
+        sys.exit(0)
 
     # Also check if subscriber PDF is available
     epaper_pdf = find_today_epaper_pdf()
@@ -358,10 +368,71 @@ TONE: Decisive, disciplined, authoritative gazetted officer mentor."""
         content = generate_text(prompt)
         content = re.sub(r"^```(?:html)?\s*", "", content.strip())
         content = re.sub(r"\s*```$", "", content.strip())
-        return content, date_str
+        
+        # Rule a: After generation, remove any link not in the fetched link set and any row whose title isn't a fetched title
+        filtered_content, surviving_count = sanitize_and_filter_generated_content(content, all_fetched)
+        if surviving_count < 3:
+            print(f"[WHAT-TO-READ] 🛑 Fewer than 3 fetched items remaining after table filtering ({surviving_count}/3). Skipping post creation to prevent publishing unverified content.")
+            sys.exit(0)
+
+        return filtered_content, date_str, all_fetched
     except Exception as e:
         print(f"[AI ENGINE] ❌ Error generating What to Read: {sanitize_error_message(str(e))}")
         sys.exit(1)
+
+
+def sanitize_and_filter_generated_content(
+    raw_html: str,
+    fetched_articles: List[Dict[str, str]]
+) -> Tuple[str, int]:
+    """
+    Validates and cleans generated What to Read HTML:
+    1. Removes any <a> link whose href is not in the set of fetched links.
+    2. Removes any table row (<tr>) whose title isn't one of the fetched titles.
+    3. Returns (cleaned_html, surviving_items_count).
+    """
+    if not raw_html:
+        return "", 0
+
+    soup = BeautifulSoup(raw_html, "html.parser")
+    fetched_links = {a["link"].strip() for a in fetched_articles if a.get("link")}
+    fetched_titles = [a["title"].strip() for a in fetched_articles if a.get("title")]
+
+    # 1. Remove or unwrap any link not in fetched_links (preserve local internal site & telegram links)
+    for a_tag in soup.find_all("a", href=True):
+        href = a_tag["href"].strip()
+        is_internal = any(d in href for d in ["thehindu.club", "t.me", "amazon.in", "testbook.com"])
+        if not is_internal and href not in fetched_links:
+            a_tag.unwrap()
+
+    # 2. Filter table rows: remove any row whose title isn't one of the fetched titles
+    surviving_count = 0
+    for tr in soup.find_all("tr"):
+        cells = tr.find_all("td")
+        if not cells:
+            continue  # Table header row (th)
+
+        row_text = " ".join(c.get_text() for c in cells).lower()
+        matched = False
+        for ft in fetched_titles:
+            ft_lower = ft.lower()
+            if ft_lower in row_text:
+                matched = True
+                break
+            # Word overlap match for slightly trimmed or formatted titles (at least 3 key words)
+            ft_words = [w for w in re.sub(r"[^\w\s]", "", ft_lower).split() if len(w) > 3]
+            if len(ft_words) >= 3 and sum(1 for w in ft_words if w in row_text) >= min(len(ft_words), 3):
+                matched = True
+                break
+
+        if matched:
+            surviving_count += 1
+        else:
+            # Row title is not in fetched titles; remove row to prevent hallucinated items
+            tr.decompose()
+
+    cleaned_html = str(soup)
+    return cleaned_html, surviving_count
 
 
 def build_what_to_read_html(raw_content: str, date_str: str) -> str:
@@ -412,7 +483,10 @@ def build_what_to_read_html(raw_content: str, date_str: str) -> str:
 
 
 def extract_reading_plan_meta(raw_content: str) -> dict:
-    """Extract structured read items and skip items from What to Read HTML."""
+    """
+    Extract structured read items and skip items from What to Read HTML.
+    On parse failure or missing items, meta gets empty lists (no hardcoded fallbacks).
+    """
     read_items = []
     skip_items = []
 
@@ -457,55 +531,7 @@ def extract_reading_plan_meta(raw_content: str) -> dict:
     except Exception as e:
         print(f"[WHAT-TO-READ] Note on meta extraction: {sanitize_error_message(str(e))}")
 
-    # Fallback to high-yield defaults if empty
-    if not read_items:
-        read_items = [
-            {
-                "title": "The Hindu Lead: Fiscal Federalism & Finance Commission",
-                "paper": "The Hindu (GS II/III)",
-                "duration": "12m",
-                "why": "Article 270 devolution, non-divisible cess proliferation, and state fiscal space."
-            },
-            {
-                "title": "Indian Express Explained: RBI Forex Rules & Service Payments",
-                "paper": "The Indian Express (GS III)",
-                "duration": "10m",
-                "why": "FEMA regulations, electronic Export Declaration Forms, and remittance friction."
-            },
-            {
-                "title": "The Hindu Opinion: Supreme Court Bail Adjudication Safeguards",
-                "paper": "The Hindu (GS II)",
-                "duration": "10m",
-                "why": "Article 21 personal liberty vs undertrial detention under BNSS."
-            },
-            {
-                "title": "Indian Express Editorial: Inflation Second-Round Effects",
-                "paper": "The Indian Express (GS III)",
-                "duration": "8m",
-                "why": "Core CPI divergence, food inflation transmission, and MPC rate trajectory."
-            }
-        ]
-
-    if not skip_items:
-        skip_items = [
-            {
-                "title": "Party political rallies, seat-sharing rhetoric & poll mudslinging",
-                "reason": "Zero syllabus yield; purely partisan campaign noise."
-            },
-            {
-                "title": "Domestic sporting tournaments & match scorecards",
-                "reason": "Non-statutory news; outside competitive examination syllabus."
-            },
-            {
-                "title": "City crime briefs, traffic diversions & municipal hearings",
-                "reason": "Localized administrative trivia with zero national policy relevance."
-            },
-            {
-                "title": "Celebrity lifestyle interviews & entertainment industry reports",
-                "reason": "Commercial feature content; skip completely."
-            }
-        ]
-
+    # Rule b: On parse failure or empty parse, meta gets empty lists. No hardcoded fallback.
     return {
         "thc_read_items": json.dumps(read_items),
         "thc_skip_items": json.dumps(skip_items)
@@ -520,7 +546,9 @@ def main():
         print("  [MODE: LOCAL PREVIEW ONLY - No publishing]")
     print("=" * 60)
 
-    raw_content, date_str = generate_what_to_read()
+    result_tuple = generate_what_to_read()
+    raw_content = result_tuple[0]
+    date_str = result_tuple[1]
     full_html = build_what_to_read_html(raw_content, date_str)
 
     title = f"What to Read Today: {date_str} | The Hindu & The Indian Express Editorial & Explained Roadmap"
@@ -531,28 +559,23 @@ def main():
         print(f"\n✅ Preview successfully generated!\n   Saved to: {preview_file}")
         return
 
-    # Extract structured reading plan JSON meta
+    # Extract structured reading plan JSON meta (returns empty list on failure)
     meta = extract_reading_plan_meta(raw_content)
 
-    # Publish to configured platform
+    # Rule a: Save as draft and post nothing to Telegram until RB approves going live
+    is_draft = True
     labels = ["What to Read in The Hindu", "The Hindu Editorial Analysis", "Indian Express Explained", "UPSC Preparation", "Civil Services"]
-    print(f"\n[PUBLISHING] Publishing What to Read post: '{title}'...")
-    result = publish_post(title=title, content=full_html, labels=labels, is_draft=False, meta=meta)
+    print(f"\n[PUBLISHING] Publishing What to Read draft post: '{title}'...")
+    result = publish_post(title=title, content=full_html, labels=labels, is_draft=is_draft, meta=meta)
 
     post_url = result.get("url", "") if isinstance(result, dict) else str(result or "")
 
     if post_url:
-        print(f"[PUBLISHING] ✅ Successfully published: {post_url}")
-        try:
-            send_to_telegram(
-                title=f"What to Read Today ({date_str}) | The Hindu & Indian Express",
-                url=post_url,
-                snippet="Daily 06:30 AM Roadmap: Editorial, Opinion & Explained Articles mapped to GS Papers I-IV with Syllabus Notes and What to Skip."
-            )
-        except Exception as tg_err:
-            print(f"[TELEGRAM] ⚠️ Telegram share notice: {sanitize_error_message(str(tg_err))}")
+        print(f"[PUBLISHING] ✅ Successfully created draft: {post_url}")
+        # Rule a: Post nothing to Telegram until RB approves going live
+        print("[TELEGRAM] ⏸️ Telegram posting paused until RB approves going live.")
     else:
-        print("[PUBLISHING] ❌ Failed to publish post.")
+        print("[PUBLISHING] ❌ Failed to publish draft post.")
         sys.exit(1)
 
 

@@ -15,6 +15,7 @@ Behavior:
 
 import os
 import sys
+import re
 import json
 import base64
 import argparse
@@ -74,19 +75,35 @@ def get_clean_wp_base_url() -> str:
 
 
 def parse_target_ids(ids_arg: Optional[List[str]]) -> List[int]:
-    """Parse comma or space separated post IDs."""
+    """Parse comma or space separated post IDs. Exits 1 if invalid format."""
     if not ids_arg:
         return list(DEFAULT_TARGET_IDS)
 
+    raw_combined = " ".join(str(item) for item in ids_arg).strip()
+    if not raw_combined:
+        return list(DEFAULT_TARGET_IDS)
+
+    # Validate characters: must match ^[0-9, ]*$
+    if not re.match(r"^[0-9,\s]*$", raw_combined):
+        print(f"[CLEANUP] ❌ Invalid --ids provided: '{raw_combined}'. Must contain only digits, commas, and spaces.")
+        sys.exit(1)
+
     resolved: List[int] = []
-    for item in ids_arg:
-        for token in str(item).replace(",", " ").split():
-            token_clean = token.strip()
-            if token_clean.isdigit():
-                val = int(token_clean)
-                if val not in resolved:
-                    resolved.append(val)
-    return resolved if resolved else list(DEFAULT_TARGET_IDS)
+    for token in raw_combined.replace(",", " ").split():
+        token_clean = token.strip()
+        if token_clean.isdigit():
+            val = int(token_clean)
+            if val not in resolved:
+                resolved.append(val)
+        else:
+            print(f"[CLEANUP] ❌ Invalid ID token: '{token_clean}'. Must be integer.")
+            sys.exit(1)
+
+    if not resolved:
+        print(f"[CLEANUP] ❌ No valid IDs parsed from --ids input.")
+        sys.exit(1)
+
+    return resolved
 
 
 def fetch_post_details(base_url: str, post_id: int, headers: Dict[str, str]) -> Optional[Dict[str, Any]]:
@@ -206,14 +223,12 @@ def main():
     parser.add_argument(
         "--apply",
         action="store_true",
-        default=False,
-        help="Write status=draft to WordPress. If omitted, runs in --dry-run mode.",
+        help="Write status=draft to WordPress. If omitted, runs in dry-run mode.",
     )
     parser.add_argument(
         "--dry-run",
         action="store_true",
-        default=True,
-        help="Dry run mode (default). Print status changes without writing.",
+        help="Dry run mode. Print status changes without writing to WordPress.",
     )
     parser.add_argument(
         "--ids",
@@ -222,10 +237,16 @@ def main():
     )
 
     args = parser.parse_args()
-    is_apply = args.apply  # Note: if --apply passed, is_apply=True
+    # Default is dry-run unless --apply is explicitly passed (and --dry-run is not forcing dry-run)
+    is_apply = args.apply and not args.dry_run
     target_ids = parse_target_ids(args.ids)
 
-    run_cleanup(target_ids, is_apply=is_apply)
+    log_entries = run_cleanup(target_ids, is_apply=is_apply)
+    if is_apply:
+        any_failed = any(not entry.get("applied", False) for entry in log_entries)
+        if any_failed:
+            print("\n[CLEANUP] ❌ One or more post updates failed in apply mode.")
+            sys.exit(1)
 
 
 if __name__ == "__main__":

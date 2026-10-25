@@ -129,7 +129,7 @@ def inject_into_post(html_content):
     <p style="font-size: 11px; color: #999; font-style: italic;">
         <em>Affiliate Disclosure: Some links on this page are affiliate links.
         If you make a purchase, we earn a small commission at no extra cost to you.
-        This supports our free content. <a href="https://www.thehindu.club/p/mydisclaimer.html">Full Disclaimer</a>.</em>
+        This supports our free content. <a href="https://www.thehindu.club/disclaimer/">Full Disclaimer</a>.</em>
     </p>
     {AFFILIATE_MARKER}
     """
