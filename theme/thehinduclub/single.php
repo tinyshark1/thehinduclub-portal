@@ -22,7 +22,7 @@ get_header(); ?>
             <div style="border-bottom: 3px solid #0A192F; padding-bottom: 14px; margin-bottom: 18px;">
               <div style="display: flex; justify-content: space-between; align-items: flex-end;">
                 <div>
-                  <h1 style="font-family: 'Cinzel', Georgia, serif; font-size: 24pt; font-weight: 800; color: #0A192F; margin: 0; line-height: 1;">theHINDU.club</h1>
+                  <div class="brand-title" style="font-family: 'Cinzel', Georgia, serif; font-size: 24pt; font-weight: 800; color: #0A192F; margin: 0; line-height: 1;">theHINDU.club</div>
                   <p style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #046A38; font-weight: bold; margin: 4px 0 0 0; text-transform: uppercase; letter-spacing: 0.08em;">
                     Read Smart. Rank Higher. • Sovereign Civil Services Study Platform
                   </p>

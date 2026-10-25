@@ -34,7 +34,7 @@ def _save_sent_post(url):
         f.write(url + "\n")
 
 
-def send_to_telegram(title, url, snippet=""):
+def send_to_telegram(title, url, snippet="", is_draft=False):
     """
     Send a single message to the Telegram channel.
 
@@ -42,7 +42,12 @@ def send_to_telegram(title, url, snippet=""):
         title: Post title
         url: Post URL
         snippet: Optional short description
+        is_draft: If True, skips transmission (no sends allowed for drafts)
     """
+    if is_draft:
+        print("[TELEGRAM] ⏸️ Telegram sharing disabled: post is a draft.")
+        return False
+
     if not TELEGRAM_ENABLED:
         print("[TELEGRAM] ℹ️ Telegram sharing disabled (TELEGRAM_ENABLED=false). Skipping.")
         return False
@@ -102,6 +107,10 @@ def share_new_posts():
     """
     Check the blog RSS feed and share any posts not yet sent to Telegram.
     """
+    if not TELEGRAM_ENABLED:
+        print("[TELEGRAM] ℹ️ Telegram sharing disabled (TELEGRAM_ENABLED=false). Skipping.")
+        return
+
     print("[TELEGRAM] Checking for new posts to share...")
     sent = _get_sent_posts()
 

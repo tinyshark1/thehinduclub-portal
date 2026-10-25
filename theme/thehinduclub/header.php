@@ -262,6 +262,7 @@
     }
 
     $tool_meta = function_exists('thehinduclub_tool_meta') ? thehinduclub_tool_meta() : array();
+    $page_seo_registry = function_exists('thehinduclub_get_site_pages_seo') ? thehinduclub_get_site_pages_seo() : array();
     $page_title = wp_get_document_title();
     $page_url = esc_url(get_permalink());
 
@@ -274,6 +275,10 @@
         $page_title = $tool_meta[$current_uri_path]['title'];
         $page_desc  = $tool_meta[$current_uri_path]['desc'];
         $page_url   = esc_url(home_url('/' . trim($current_uri_path, '/') . '/'));
+    } elseif (isset($page_seo_registry[$current_uri_path])) {
+        $page_title = $page_seo_registry[$current_uri_path]['title'];
+        $page_desc  = $page_seo_registry[$current_uri_path]['desc'];
+        $page_url   = esc_url($page_seo_registry[$current_uri_path]['canonical']);
     } elseif ($current_uri_path === 'glossary') {
         $page_title = 'UPSC & Civil Services Examination Glossary — Constitutional, Polity & Economy Terms';
         $page_desc  = 'Comprehensive glossary of essential UPSC and competitive examination terminology spanning Constitutional law, Indian polity, macroeconomics, and environment with bilingual definitions and official citations.';
@@ -284,6 +289,18 @@
     } elseif (is_single()) {
         $post_excerpt = get_the_excerpt();
         $page_desc = !empty($post_excerpt) ? esc_attr(wp_strip_all_tags($post_excerpt)) : esc_attr(wp_trim_words(get_the_content(), 28));
+        $page_url = esc_url(get_permalink());
+    } elseif (is_category()) {
+        $cat_obj = get_queried_object();
+        $page_url = (!empty($cat_obj) && isset($cat_obj->term_id)) ? esc_url(get_category_link($cat_obj->term_id)) : esc_url(home_url('/' . $current_uri_path . '/'));
+        $cat_desc = (!empty($cat_obj) && isset($cat_obj->term_id)) ? category_description($cat_obj->term_id) : '';
+        $page_desc = !empty($cat_desc) ? wp_strip_all_tags($cat_desc) : "Curated civil services study materials, editorial breakdowns, and notes under the " . single_cat_title('', false) . " category on The Hindu Club.";
+        $page_title = single_cat_title('', false) . " — The Hindu Club";
+    } elseif (is_tag()) {
+        $tag_obj = get_queried_object();
+        $page_url = (!empty($tag_obj) && isset($tag_obj->term_id)) ? esc_url(get_tag_link($tag_obj->term_id)) : esc_url(home_url('/' . $current_uri_path . '/'));
+        $page_desc = "Explore all competitive examination study notes, editorials, and prelims questions tagged under " . single_tag_title('', false) . " on The Hindu Club.";
+        $page_title = single_tag_title('', false) . " Exam Notes — The Hindu Club";
     } else {
         $page_desc = "The Hindu Club — Authoritative civil service editorial breakdowns, daily prelims current affairs, and examination utility engines.";
     }

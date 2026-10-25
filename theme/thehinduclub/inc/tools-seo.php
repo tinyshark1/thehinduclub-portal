@@ -365,6 +365,9 @@ function thehinduclub_render_tool_faq_accordion($tool_slug = null) {
  */
 if (class_exists('WP_Sitemaps_Provider')) {
     class TheHinduClub_Tools_Sitemap_Provider extends WP_Sitemaps_Provider {
+        public $name = 'tools';
+        public $object_type = 'custom';
+
         public function __construct() {
             $this->name = 'tools';
             $this->object_type = 'custom';

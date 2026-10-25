@@ -432,7 +432,7 @@ $today_short = $ist_now->format('d M Y');
             <div id="editorial-full-<?php echo esc_attr($arc_id); ?>" class="hidden">
               <div style="margin-bottom: 16px; border-bottom: 2px solid #0A192F; padding-bottom: 8px;">
                 <span style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #7c3aed; font-weight: bold; text-transform: uppercase;">🏛️ GS Paper II & III • Published: <?php echo esc_html($arc_date); ?> (<?php echo esc_html($arc_day); ?>)</span>
-                <h1 style="font-family: 'Cinzel', Georgia, serif; font-size: 18pt; font-weight: bold; color: #0A192F; margin: 8px 0;"><?php echo esc_html($arc_title); ?></h1>
+                <h2 style="font-family: 'Cinzel', Georgia, serif; font-size: 18pt; font-weight: bold; color: #0A192F; margin: 8px 0;"><?php echo esc_html($arc_title); ?></h2>
               </div>
               <div class="entry-content" style="line-height: 1.7; font-size: 10.5pt; color: #1e293b;">
                 <?php the_content(); ?>
@@ -513,7 +513,7 @@ $today_short = $ist_now->format('d M Y');
                 <div id="editorial-sample-full-<?php echo $idx; ?>" class="hidden">
                   <div style="margin-bottom: 16px; border-bottom: 2px solid #0A192F; padding-bottom: 8px;">
                     <span style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #7c3aed; font-weight: bold; text-transform: uppercase;">🏛️ <?php echo esc_html($s['gs']); ?> • <?php echo esc_html($s['date']); ?> (<?php echo esc_html($s['day']); ?>)</span>
-                    <h1 style="font-family: 'Cinzel', Georgia, serif; font-size: 18pt; font-weight: bold; color: #0A192F; margin: 8px 0;"><?php echo esc_html($s['title']); ?></h1>
+                    <h2 style="font-family: 'Cinzel', Georgia, serif; font-size: 18pt; font-weight: bold; color: #0A192F; margin: 8px 0;"><?php echo esc_html($s['title']); ?></h2>
                   </div>
                   <div class="entry-content" style="line-height: 1.7; font-size: 10.5pt; color: #1e293b;">
                     <p><strong>Core Analysis:</strong> <?php echo esc_html($s['analysis']); ?></p>
@@ -743,7 +743,7 @@ function printArticlePDF(elementId, title, dateStr) {
     <div style="border-bottom: 3px solid #0A192F; padding-bottom: 14px; margin-bottom: 18px;">
       <div style="display: flex; justify-content: space-between; align-items: flex-end;">
         <div>
-          <h1 style="font-family: 'Cinzel', Georgia, serif; font-size: 24pt; font-weight: 800; color: #0A192F; margin: 0; line-height: 1;">theHINDU.club</h1>
+          <div class="brand-title" style="font-family: 'Cinzel', Georgia, serif; font-size: 24pt; font-weight: 800; color: #0A192F; margin: 0; line-height: 1;">theHINDU.club</div>
           <p style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #046A38; font-weight: bold; margin: 4px 0 0 0; text-transform: uppercase; letter-spacing: 0.08em;">
             Read Smart. Rank Higher. • Sovereign Civil Services Study Platform
           </p>
