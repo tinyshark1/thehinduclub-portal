@@ -842,16 +842,39 @@ function thehinduclub_tools_document_title($title) {
 add_filter('pre_get_document_title', 'thehinduclub_tools_document_title', 20);
 
 /**
+ * Retrieve Google AdSense Publisher Client ID
+ * Returns empty string by default so no ads or external AdSense scripts render until explicitly configured.
+ * Checks constant THC_ADSENSE_CLIENT first, then WordPress option 'thehinduclub_adsense_client'.
+ *
+ * @return string Publisher ID (e.g. 'ca-pub-9196669065377363') or empty string if disabled.
+ */
+function thehinduclub_get_adsense_client() {
+    $client = '';
+    if (defined('THC_ADSENSE_CLIENT') && !empty(THC_ADSENSE_CLIENT)) {
+        $client = trim((string)THC_ADSENSE_CLIENT);
+    } else {
+        $client = trim((string)get_option('thehinduclub_adsense_client', ''));
+    }
+
+    // Strictly validate format: accept only ^ca-pub-\d{16}$, else treat as empty
+    if (!preg_match('/^ca-pub-\d{16}$/', $client)) {
+        return '';
+    }
+
+    return $client;
+}
+
+/**
  * Render AdSense Ad Slot (UX-1c)
- * Renders nothing if $slot_id is empty.
- * Real Publisher and Slot IDs can be supplied directly in wp-config.php by RB.
+ * Renders an accessible responsive AdSense ad unit.
+ * Renders nothing if $slot_id is empty or if AdSense client ID is not configured (empty default).
  */
 function thehinduclub_ad_slot($slot_id = '') {
     $slot_id = trim((string)$slot_id);
     if (empty($slot_id)) {
         return;
     }
-    $client = defined('THC_ADSENSE_CLIENT') ? THC_ADSENSE_CLIENT : '';
+    $client = thehinduclub_get_adsense_client();
     if (empty($client)) {
         return;
     }
@@ -865,6 +888,31 @@ function thehinduclub_ad_slot($slot_id = '') {
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
     <?php
 }
+
+/**
+ * Register Google AdSense Setting in WordPress Admin Settings
+ */
+function thehinduclub_register_adsense_settings() {
+    register_setting('general', 'thehinduclub_adsense_client', array(
+        'type'              => 'string',
+        'description'       => 'Google AdSense Publisher Client ID (e.g., ca-pub-9196669065377363)',
+        'sanitize_callback' => 'sanitize_text_field',
+        'default'           => '',
+        'show_in_rest'      => false,
+    ));
+
+    add_settings_field(
+        'thehinduclub_adsense_client',
+        'Google AdSense Client ID',
+        function() {
+            $val = get_option('thehinduclub_adsense_client', '');
+            echo '<input type="text" name="thehinduclub_adsense_client" value="' . esc_attr($val) . '" class="regular-text" placeholder="ca-pub-xxxxxxxxxxxxxxxx" />';
+            echo '<p class="description">Leave empty to disable AdSense auto ads and slot rendering across the portal.</p>';
+        },
+        'general'
+    );
+}
+add_action('admin_init', 'thehinduclub_register_adsense_settings');
 
 /**
  * Automatic Content Sanitizer for Legacy Blogger Posts
