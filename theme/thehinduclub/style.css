@@ -34,12 +34,58 @@ Tags: education, blog, broadsheet, dark-mode, responsive-layout, grid-layout
   text-decoration: none !important;
 }
 
-#headerBrandBlock img, .header-brand-block img, #authModalBrandBlock img {
+#headerBrandBlock img, .header-brand-block img {
   height: 34px !important;
   width: auto !important;
   max-height: 38px !important;
   object-fit: contain !important;
   margin: 0 auto !important;
+}
+
+/* Aspirant Vault Login/OTP Modal Logo */
+#authModalBrandBlock, .modal-logo-container {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  margin: 0 auto 12px auto !important;
+  overflow: visible !important;
+}
+
+#authModalBrandBlock a, .modal-logo-container a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 auto !important;
+  overflow: visible !important;
+  text-decoration: none !important;
+}
+
+#authModalBrandBlock img, img.modal-logo {
+  height: 44px !important;
+  width: auto !important;
+  max-width: 100% !important;
+  max-height: 44px !important;
+  object-fit: contain !important;
+  margin: 0 auto !important;
+}
+
+html.dark #authModalBrandBlock img.light-logo,
+html.dark img.modal-logo.light-logo {
+  display: none !important;
+}
+html.dark #authModalBrandBlock img.dark-logo,
+html.dark img.modal-logo.dark-logo {
+  display: block !important;
+}
+html:not(.dark) #authModalBrandBlock img.light-logo,
+html:not(.dark) img.modal-logo.light-logo {
+  display: block !important;
+}
+html:not(.dark) #authModalBrandBlock img.dark-logo,
+html:not(.dark) img.modal-logo.dark-logo {
+  display: none !important;
 }
 
 html.dark #headerBrandBlock img.light-logo,
