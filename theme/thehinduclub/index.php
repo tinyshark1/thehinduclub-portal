@@ -8,7 +8,7 @@
  * 2. Hero: "Today's Reading Plan" (Must Read + Skip Today)
  * 3. Stream Filter Chips (All, UPSC, SSC, State PSC, Banking)
  * 4. Latest Editorial Analyses (6 Stream-Responsive Compact Cards)
- * 5. Practice Strip (Daily Quiz, CBT Mocks, Tools Hub, Job Radar)
+ * 5. Practice Strip (Daily Quiz, CBT Mocks, Tools Hub)
  * 6. Footer (PDFs, Community, Telegram, Legal)
  *
  * @package TheHinduClub
@@ -512,7 +512,7 @@ if (empty($skip_items)) {
       const streamNames = {
         'all': 'Target Examination Feed (All)',
         'upsc': 'UPSC CSE & Civil Services Feed',
-        'ssc': 'SSC CGL & Central Recruitment Feed',
+        'ssc': 'SSC CGL & Central Staff Selection Feed',
         'state-psc': 'State PSC (UPPSC / BPSC) Feed',
         'banking': 'Banking (IBPS / SBI) Feed'
       };

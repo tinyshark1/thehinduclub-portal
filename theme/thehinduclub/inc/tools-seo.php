@@ -41,7 +41,7 @@ function thehinduclub_get_tools_seo_registry() {
                 ),
                 array(
                     'q' => 'Which competitive examinations are supported across the platform?',
-                    'a' => 'Our tools are tailored for UPSC Civil Services (CSE), SSC CGL, SSC CHSL, SSC Steno, State PSCs (UPPSC, BPSC, MPPSC), Railway RRB NTPC, IBPS Banking, and High Court recruitment exams.',
+                    'a' => 'Our tools are tailored for UPSC Civil Services (CSE), SSC CGL, SSC CHSL, SSC Steno, State PSCs (UPPSC, BPSC, MPPSC), Railway RRB NTPC, IBPS Banking, and High Court exams.',
                 ),
             ),
         ),
@@ -456,8 +456,6 @@ function thehinduclub_tools_robots_txt($output, $public) {
 }
 add_filter('robots_txt', 'thehinduclub_tools_robots_txt', 20, 2);
 
-/**
- * Remove default WordPress core rel_canonical from wp_head to prevent conflicting duplicates.
- * Theme header.php outputs the authoritative canonical tag for all pages and tools.
- */
-remove_action('wp_head', 'rel_canonical');
+if (function_exists('remove_action')) {
+    remove_action('wp_head', 'rel_canonical');
+}

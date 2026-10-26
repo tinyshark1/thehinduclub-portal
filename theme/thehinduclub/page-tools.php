@@ -341,7 +341,7 @@ get_header(); ?>
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-night-border pb-3">
       <div>
         <h3 class="text-base font-bold text-ashoka-900 dark:text-white font-serif">
-          Official Examination Calendars & Recruitment Radars 2026–2027
+          Official Examination Calendars 2026–2027
         </h3>
         <p class="text-xs text-slate-500">Live 4-layer verified schedules with official commission PDF downloads.</p>
       </div>

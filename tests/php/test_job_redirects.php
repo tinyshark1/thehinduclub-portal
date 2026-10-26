@@ -23,9 +23,21 @@ if (!function_exists('home_url')) {
     }
 }
 
+$GLOBALS['mock_is_page_slug'] = null;
+if (!function_exists('is_page')) {
+    function is_page($slug = '') {
+        global $mock_is_page_slug;
+        if (empty($mock_is_page_slug)) return false;
+        if (is_array($slug)) {
+            return in_array($mock_is_page_slug, $slug, true);
+        }
+        return $mock_is_page_slug === $slug;
+    }
+}
+
 // Extract thehinduclub_get_job_301_redirect from functions.php if not defined
+$functions_content = file_get_contents(dirname(__DIR__, 2) . '/theme/thehinduclub/functions.php');
 if (!function_exists('thehinduclub_get_job_301_redirect')) {
-    $functions_content = file_get_contents(dirname(__DIR__, 2) . '/theme/thehinduclub/functions.php');
     if (preg_match('/function thehinduclub_get_job_301_redirect\(\$uri\)\s*\{(.*?)\n\}/s', $functions_content, $matches)) {
         eval('function thehinduclub_get_job_301_redirect($uri) {' . $matches[1] . '}');
     } else {
@@ -86,6 +98,21 @@ foreach ($test_cases as $route => $expected) {
     $cond = ($result === $expected);
     assert_test($cond, "Route: $route -> " . ($result === false ? 'false' : $result));
 }
+
+// 5. Verify 301 works even while a WP page object with job slug exists in the database
+foreach (['job-radar', 'recruitment-radar', 'vacancies', 'jobs'] as $page_slug) {
+    $GLOBALS['mock_is_page_slug'] = $page_slug;
+    $page_result = thehinduclub_get_job_301_redirect('/any-subpath/');
+    assert_test(
+        $page_result === 'https://thehindu.club/',
+        "WP Page '$page_slug' exists in DB -> triggers 301 to https://thehindu.club/"
+    );
+}
+$GLOBALS['mock_is_page_slug'] = null;
+
+// 6. Verify early template_redirect priority 1 hook
+$has_early_hook = preg_match("/add_action\(\s*['\"]template_redirect['\"]\s*,\s*['\"]thehinduclub_seo_redirects['\"]\s*,\s*1\s*\)/", $functions_content);
+assert_test($has_early_hook === 1, "thehinduclub_seo_redirects registered on template_redirect at priority 1 (runs before WP renders page template)");
 
 echo "\nTotal passed: $passed, Total failed: $failed\n";
 if ($failed > 0) {
