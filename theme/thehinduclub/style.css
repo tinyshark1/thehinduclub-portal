@@ -1057,3 +1057,51 @@ html.dark .entry-content div[style*="#e8f5e9"] b,
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
+/* ==========================================================================
+   11. DESKTOP PRIMARY NAVIGATION DROPDOWNS & BRIDGE (UX-1a Fix #47)
+   ========================================================================== */
+#desktopMoreMenuContainer {
+  position: relative;
+}
+
+/* Open states: JS .is-open class, .is-hovered, and :hover (unless explicitly closed) */
+#desktopMoreMenuContainer.is-open #desktopMoreMenuPanel,
+#desktopMoreMenuContainer.is-hovered #desktopMoreMenuPanel,
+#desktopMoreMenuContainer:not(.is-closed):hover #desktopMoreMenuPanel,
+#desktopMoreMenuPanel:focus-within {
+  display: block !important;
+}
+
+#desktopMoreMenuContainer.is-open #desktopMoreMenuChevron,
+#desktopMoreMenuContainer.is-hovered #desktopMoreMenuChevron,
+#desktopMoreMenuContainer:not(.is-closed):hover #desktopMoreMenuChevron,
+#desktopMoreMenuPanel:focus-within ~ #desktopMoreMenuBtn #desktopMoreMenuChevron {
+  transform: rotate(180deg);
+}
+
+/* When explicitly closed via click or Escape, force hidden */
+#desktopMoreMenuContainer.is-closed:not(.is-open) #desktopMoreMenuPanel {
+  display: none !important;
+}
+
+/* Invisible bridge bridging trigger button to panel hit area */
+#desktopMoreMenuPanel {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  padding-top: 6px;
+  width: 14rem;
+  z-index: 50;
+}
+
+#desktopMoreMenuPanel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: transparent;
+  pointer-events: auto;
+}
+
