@@ -877,7 +877,131 @@ function thehinduclub_tool_meta() {
 }
 
 /**
- * Filter document title for dedicated /tools/* and standalone tool pages (UX-1c)
+ * Authoritative Static & Virtual Pages SEO Registry (PR D)
+ * Guarantees every single page and hub has a unique meta description, authoritative canonical, and title.
+ */
+function thehinduclub_get_site_pages_seo() {
+    return array(
+        'daily-editorial' => array(
+            'title'     => 'Daily Editorial Analysis & Mains Matrix — The Hindu Club',
+            'desc'      => 'Daily national broadsheet editorial syntheses broken down for UPSC CSE Mains GS Papers I–IV, including arguments, counter-perspectives, and model questions.',
+            'canonical' => home_url('/daily-editorial/'),
+        ),
+        'editorial-analysis' => array(
+            'title'     => 'Daily Editorial Analysis & Mains Matrix — The Hindu Club',
+            'desc'      => 'Daily national broadsheet editorial syntheses broken down for UPSC CSE Mains GS Papers I–IV, including arguments, counter-perspectives, and model questions.',
+            'canonical' => home_url('/daily-editorial/'),
+        ),
+        'editorial' => array(
+            'title'     => 'Daily Editorial Analysis & Mains Matrix — The Hindu Club',
+            'desc'      => 'Daily national broadsheet editorial syntheses broken down for UPSC CSE Mains GS Papers I–IV, including arguments, counter-perspectives, and model questions.',
+            'canonical' => home_url('/daily-editorial/'),
+        ),
+        'current-affairs' => array(
+            'title'     => 'Daily Current Affairs Digest (PIB & Gazette Grounded) — The Hindu Club',
+            'desc'      => 'Factual 5-minute daily current affairs digest for UPSC CSE Prelims, SSC CGL, Banking, and State PSCs with zero promotional noise.',
+            'canonical' => home_url('/current-affairs/'),
+        ),
+        'current-affairs-digest' => array(
+            'title'     => 'Daily Current Affairs Digest (PIB & Gazette Grounded) — The Hindu Club',
+            'desc'      => 'Factual 5-minute daily current affairs digest for UPSC CSE Prelims, SSC CGL, Banking, and State PSCs with zero promotional noise.',
+            'canonical' => home_url('/current-affairs/'),
+        ),
+        'ca' => array(
+            'title'     => 'Daily Current Affairs Digest (PIB & Gazette Grounded) — The Hindu Club',
+            'desc'      => 'Factual 5-minute daily current affairs digest for UPSC CSE Prelims, SSC CGL, Banking, and State PSCs with zero promotional noise.',
+            'canonical' => home_url('/current-affairs/'),
+        ),
+        'quiz' => array(
+            'title'     => 'Daily Prelims Revision Quiz & Test Series — The Hindu Club',
+            'desc'      => 'Daily high-yield prelims revision quizzes and test series designed to test factual retention across Polity, Economy, History, and Environment.',
+            'canonical' => home_url('/quiz/'),
+        ),
+        'test-series' => array(
+            'title'     => 'Daily Prelims Revision Quiz & Test Series — The Hindu Club',
+            'desc'      => 'Daily high-yield prelims revision quizzes and test series designed to test factual retention across Polity, Economy, History, and Environment.',
+            'canonical' => home_url('/quiz/'),
+        ),
+        'daily-quiz' => array(
+            'title'     => 'Daily Prelims Revision Quiz & Test Series — The Hindu Club',
+            'desc'      => 'Daily high-yield prelims revision quizzes and test series designed to test factual retention across Polity, Economy, History, and Environment.',
+            'canonical' => home_url('/quiz/'),
+        ),
+        'mock-tests' => array(
+            'title'     => 'Daily Prelims Revision Quiz & Test Series — The Hindu Club',
+            'desc'      => 'Daily high-yield prelims revision quizzes and test series designed to test factual retention across Polity, Economy, History, and Environment.',
+            'canonical' => home_url('/quiz/'),
+        ),
+        'upsc-exams' => array(
+            'title'     => 'UPSC Civil Services Examination Hub & Calendar — The Hindu Club',
+            'desc'      => 'Comprehensive UPSC Civil Services (CSE IAS/IPS/IFS), CDS, NDA, and CAPF recruitment calendar, syllabus breakdowns, and preparation roadmaps.',
+            'canonical' => home_url('/upsc-exams/'),
+        ),
+        'ssc-exams' => array(
+            'title'     => 'SSC Exams Recruitment & Examination Radar — The Hindu Club',
+            'desc'      => 'Staff Selection Commission (SSC) recruitment hub covering CGL, CHSL, CPO, MTS, and Steno syllabus, cutoff trends, and official guidelines.',
+            'canonical' => home_url('/ssc-exams/'),
+        ),
+        'banking-exams' => array(
+            'title'     => 'Banking & Insurance Exams Recruitment Hub — The Hindu Club',
+            'desc'      => 'Banking and insurance recruitment hub covering IBPS PO/Clerk, SBI PO/JA, and RBI Grade B exam patterns, syllabi, and practice strategies.',
+            'canonical' => home_url('/banking-exams/'),
+        ),
+        'other-exams' => array(
+            'title'     => 'Railways & Defence Government Recruitment Hub — The Hindu Club',
+            'desc'      => 'Railways RRB NTPC, ALP, State PSC, High Court, and Defence recruitment radar, official notifications, and eligibility reckoning.',
+            'canonical' => home_url('/other-exams/'),
+        ),
+        'community' => array(
+            'title'     => 'Aspirant Community & Discussion Forum — The Hindu Club',
+            'desc'      => 'Aspirant community forum for peer doubt resolution, editorial discussion, answer evaluation requests, and civil service study circles.',
+            'canonical' => home_url('/community/'),
+        ),
+        'about' => array(
+            'title'     => 'About The Hindu Club — Sovereign Aspirant Mentorship',
+            'desc'      => 'About The Hindu Club: A sovereign, independent educational initiative delivering structured civil service editorial syntheses and client-side utilities.',
+            'canonical' => home_url('/about/'),
+        ),
+        'privacy-policy' => array(
+            'title'     => 'Privacy Policy & Client-Side Data Security — The Hindu Club',
+            'desc'      => 'Privacy Policy for The Hindu Club: Strict client-side data privacy, zero server document uploads, and transparent cookie handling.',
+            'canonical' => home_url('/privacy-policy/'),
+        ),
+        'privacy' => array(
+            'title'     => 'Privacy Policy & Client-Side Data Security — The Hindu Club',
+            'desc'      => 'Privacy Policy for The Hindu Club: Strict client-side data privacy, zero server document uploads, and transparent cookie handling.',
+            'canonical' => home_url('/privacy-policy/'),
+        ),
+        'disclaimer' => array(
+            'title'     => 'Disclaimer & Fair Dealing Legal Terms — The Hindu Club',
+            'desc'      => 'Fair dealing legal disclaimer under Section 52 of the Indian Copyright Act and non-commercial educational review terms of The Hindu Club.',
+            'canonical' => home_url('/disclaimer/'),
+        ),
+        'terms' => array(
+            'title'     => 'Disclaimer & Fair Dealing Legal Terms — The Hindu Club',
+            'desc'      => 'Fair dealing legal disclaimer under Section 52 of the Indian Copyright Act and non-commercial educational review terms of The Hindu Club.',
+            'canonical' => home_url('/disclaimer/'),
+        ),
+        'contact' => array(
+            'title'     => 'Contact & Aspirant Support Desk — The Hindu Club',
+            'desc'      => 'Contact The Hindu Club mentorship desk for editorial feedback, copyright queries, tool suggestions, or technical support.',
+            'canonical' => home_url('/contact/'),
+        ),
+        'profile' => array(
+            'title'     => 'Personalize Your Study Desk — The Hindu Club',
+            'desc'      => 'Aspirant Member Vault & study desk settings: customize your target exam, track study cadence, and manage device preferences.',
+            'canonical' => home_url('/profile/'),
+        ),
+        'glossary' => array(
+            'title'     => 'UPSC & Civil Services Examination Glossary — The Hindu Club',
+            'desc'      => 'Comprehensive glossary of essential UPSC and competitive examination terminology spanning Constitutional law, Indian polity, macroeconomics, and environment with bilingual definitions and official citations.',
+            'canonical' => home_url('/glossary/'),
+        ),
+    );
+}
+
+/**
+ * Filter document title for dedicated /tools/*, standalone tool pages, and core virtual hubs (PR D)
  */
 function thehinduclub_tools_document_title($title) {
     $uri = $_SERVER['REQUEST_URI'] ?? '';
@@ -891,6 +1015,12 @@ function thehinduclub_tools_document_title($title) {
     if (isset($tool_meta[$path]['title'])) {
         return $tool_meta[$path]['title'];
     }
+
+    $page_seo = thehinduclub_get_site_pages_seo();
+    if (isset($page_seo[$path]['title'])) {
+        return $page_seo[$path]['title'];
+    }
+
     return $title;
 }
 add_filter('pre_get_document_title', 'thehinduclub_tools_document_title', 20);

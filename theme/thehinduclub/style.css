@@ -939,7 +939,7 @@ html.dark .entry-content div[style*="#e8f5e9"] b,
 @media print {
   /* Hide UI chrome, navigation, interactive controls, and sidebar */
   .ticker-container, .stream-filter-bar, header, footer, .tools-dock-section,
-  #quizIdentityModal, #authModal, #aspirantTelemetryRibbon, nav, aside, .sidebar,
+  #quizIdentityModal, #authModal, nav, aside, .sidebar,
   .no-print, button, .btn-primary-action, .pdf-hide-on-print, #progressBar {
     display: none !important;
   }

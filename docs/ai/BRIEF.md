@@ -50,7 +50,7 @@ When I critique, I'll explain the principle behind it, not only the line. If you
 
 ## 2. What I found (current state, V-1.0.9)
 
-**Stack:** WordPress on Hostinger (staging is `mediumturquoise-dog-510606.hostingersite.com`, the target is `thehindu.club`). Custom theme in `theme/thehinduclub/` uses Tailwind from the **Play CDN** plus a 670-line `style.css`. The plugin is in `plugins/thehinduclub-recruitment-radar/`. Python scripts in `scripts/` publish through the WP REST API, called from `.github/workflows/daily_publish.yml` at 07:00, 08:00 and 11:00 IST. Users and community posts live in **single `wp_options` arrays**.
+**Stack:** WordPress on Hostinger (production portal is `thehindu.club`). Custom theme in `theme/thehinduclub/` uses Tailwind from the **Play CDN** plus a 670-line `style.css`. The plugin is in `plugins/thehinduclub-recruitment-radar/`. Python scripts in `scripts/` publish through the WP REST API, called from `.github/workflows/daily_publish.yml` at 07:00, 08:00 and 11:00 IST. Users and community posts live in **single `wp_options` arrays**.
 
 ### Critical problems (these come first)
 
