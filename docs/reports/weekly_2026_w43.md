@@ -1,5 +1,5 @@
 # Weekly Operations Summary — 2026-W42 (19 Oct 2026 – 26 Oct 2026)
-**Generated:** `2026-10-26 02:37:36 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+**Generated:** `2026-10-26 10:36:44 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
@@ -8,7 +8,7 @@
 | **Content Output** | 10 articles | >= 7 per week | 🟢 On Track |
 | **Bot Reliability** | 57.1% pass rate | >= 90.0% | 🟢 Healthy |
 | **Total Incidents** | 3 logged | <= 3 per week | 🟢 Nominal |
-| **Backlogged PRs** | 9 open | <= 5 open | 🟡 Backlog Growing |
+| **Backlogged PRs** | 11 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
@@ -47,6 +47,8 @@
 
 | PR # | Title | Branch | Author | Created |
 | :--- | :--- | :--- | :--- | :--- |
+| [#48](https://github.com/tinyshark1/thehinduclub-portal/pull/48) | feat(schedule): implement 15-slot daily autonomous publishing pipeline, dedupe, budget cap, and real sources (#48) | `ag/daily-15-schedule` | @tinyshark1 | `2026-10-25` |
+| [#47](https://github.com/tinyshark1/thehinduclub-portal/pull/47) | fix(nav): resolve More dropdown gap, add 150ms delay, focus-within, and click toggle (#47) | `ag/nav-more-menu-fix` | @tinyshark1 | `2026-10-25` |
 | [#46](https://github.com/tinyshark1/thehinduclub-portal/pull/46) | feat(jobs): full jobs sweep, early template_redirect 301s, and bump version to 2.4.0 | `ag/jobs-full-sweep` | @tinyshark1 | `2026-10-25` |
 | [#45](https://github.com/tinyshark1/thehinduclub-portal/pull/45) | feat(home): polish telemetry ticker, space logo icon/wordmark, high-contrast 13px tagline, remove redundant links, and unify fonts | `ag/home-ui-polish` | @tinyshark1 | `2026-10-25` |
 | [#43](https://github.com/tinyshark1/thehinduclub-portal/pull/43) | fix(seo): eliminate duplicate H1s, add unique meta descriptions across pages, and harden telegram draft guards | `ag/seo-pass` | @tinyshark1 | `2026-10-25` |

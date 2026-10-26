@@ -1,15 +1,15 @@
 # Daily Operations Report — 26 October 2026
-**Generated:** `2026-10-26 02:37:35 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-10-26`)
+**Generated:** `2026-10-26 10:36:43 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-10-26`)
 
 ## 1. Executive Telemetry Summary
 
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| **Posts Published / Drafted** | 4 (0 Published, 4 Drafts) | 🟢 Active |
-| **Bot Runs Total** | 12 runs | — |
-| **Bot Pass Rate** | 66.7% (8 Pass / 4 Fail) | 🔴 Review Needed |
-| **Autonomous Incidents** | 1 logged | ⚠️ Attention Required |
-| **Open Pull Requests** | 9 open PRs | ℹ️ Pending Review |
+| **Posts Published / Drafted** | 3 (0 Published, 3 Drafts) | 🟢 Active |
+| **Bot Runs Total** | 9 runs | — |
+| **Bot Pass Rate** | 66.7% (6 Pass / 3 Fail) | 🔴 Review Needed |
+| **Autonomous Incidents** | 0 logged | 🟢 None |
+| **Open Pull Requests** | 11 open PRs | ℹ️ Pending Review |
 
 ## 2. Published & Drafted Content
 
@@ -22,15 +22,11 @@ Relevant for UPPSC/BPSC/MPPSC as state industrial policies mirror national trend
 Relevant for states with large tunnel projects (e.g., Jammu &amp; Kashmir, Himachal, Uttarakhand for UPPSC; Himalayan terra in for BPSc; state PSCs often ask about infrastructure bottlenecks. | [View Post](https://thehindu.club/) |
 | `#5279` | What to Read in The Hindu Today — 25 October 2026 | `DRAFT` | — | [View Post](https://thehindu.club/) |
 | `#5278` | What to Read in The Hindu Today — 25 October 2026 | `DRAFT` | — | [View Post](https://thehindu.club/) |
-| `#5276` | What to Read in The Hindu Today — 25 October 2026 | `DRAFT` | — | [View Post](https://thehindu.club/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-10-25 03:24:27` | `editorial_scanner` | 🔴 FAIL | 2 | OpenRouter Claude API returned HTTP 400: {"error":{"message":"cla |
-| `2026-10-25 04:12:20` | `editorial_scanner` | 🟢 PASS | 1 | Headlines: 0 |
-| `2026-10-25 04:12:37` | `editorial_scanner` | 🟢 PASS | 1 | Headlines: 6 |
 | `2026-10-25 12:05:16` | `editorial_scanner` | 🔴 FAIL | 1 | HTTP 429 Rate Limit |
 | `2026-10-25 12:05:39` | `editorial_scanner` | 🟢 PASS | 1 | Headlines: 0 |
 | `2026-10-25 12:05:42` | `editorial_scanner` | 🟢 PASS | 1 | Headlines: 6 |
@@ -43,14 +39,14 @@ Relevant for states with large tunnel projects (e.g., Jammu &amp; Kashmir, Himac
 
 ## 4. Autonomous Incident Log
 
-| Timestamp | Component | Attempt | Error Message |
-| :--- | :--- | :--- | :--- |
-| `2026-10-25 03:24:27` | `editorial_scanner` | 2 | `OpenRouter Claude API returned HTTP 400: {"error":{"message":"claude-haiku-5-5 is not a va...` |
+> 🟢 *Zero incidents recorded. All autonomous engines operating normally.*
 
 ## 5. Open Pull Requests
 
 | PR # | Title | Branch | Author | Created |
 | :--- | :--- | :--- | :--- | :--- |
+| [#48](https://github.com/tinyshark1/thehinduclub-portal/pull/48) | feat(schedule): implement 15-slot daily autonomous publishing pipeline, dedupe, budget cap, and real sources (#48) | `ag/daily-15-schedule` | @tinyshark1 | `2026-10-25` |
+| [#47](https://github.com/tinyshark1/thehinduclub-portal/pull/47) | fix(nav): resolve More dropdown gap, add 150ms delay, focus-within, and click toggle (#47) | `ag/nav-more-menu-fix` | @tinyshark1 | `2026-10-25` |
 | [#46](https://github.com/tinyshark1/thehinduclub-portal/pull/46) | feat(jobs): full jobs sweep, early template_redirect 301s, and bump version to 2.4.0 | `ag/jobs-full-sweep` | @tinyshark1 | `2026-10-25` |
 | [#45](https://github.com/tinyshark1/thehinduclub-portal/pull/45) | feat(home): polish telemetry ticker, space logo icon/wordmark, high-contrast 13px tagline, remove redundant links, and unify fonts | `ag/home-ui-polish` | @tinyshark1 | `2026-10-25` |
 | [#43](https://github.com/tinyshark1/thehinduclub-portal/pull/43) | fix(seo): eliminate duplicate H1s, add unique meta descriptions across pages, and harden telegram draft guards | `ag/seo-pass` | @tinyshark1 | `2026-10-25` |
