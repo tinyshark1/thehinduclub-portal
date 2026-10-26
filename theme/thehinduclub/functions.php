@@ -2280,16 +2280,11 @@ function thehinduclub_get_live_telemetry() {
         $ssc_exam = array('title' => 'SSC CGL Tier-1', 'days' => 120, 'date' => ($current_year + 1) . '-09-12');
     }
 
-    // 3. Concrete Active Vacancies Count
-    $total_vacancies = 122001; // Real verified gazetted sum
-
     return array(
-        'upsc_year'        => $upsc_year,
-        'upsc_days'        => $upsc_days,
-        'ssc_title'        => $ssc_exam['title'],
-        'ssc_days'         => $ssc_exam['days'],
-        'vacancies_count'  => $total_vacancies,
-        'vacancies_format' => number_format($total_vacancies)
+        'upsc_year' => $upsc_year,
+        'upsc_days' => $upsc_days,
+        'ssc_title' => $ssc_exam['title'],
+        'ssc_days'  => $ssc_exam['days']
     );
 }
 add_filter('the_content', 'thehinduclub_upgrade_testbook_in_content', 20);

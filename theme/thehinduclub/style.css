@@ -116,20 +116,20 @@ html:not(.dark) .header-brand-block img.dark-logo {
 #headerBrandBlock .brand-slogan,
 .header-brand-block .brand-slogan {
   display: block !important;
-  margin: 3px 0 0 0 !important;
+  margin: 4px 0 0 0 !important;
   text-align: center !important;
   width: 100% !important;
   font-family: var(--font-sans), 'Plus Jakarta Sans', sans-serif !important;
-  font-size: 11px !important;
-  font-weight: 500 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
   letter-spacing: -0.15px !important;
-  line-height: 1.2 !important;
-  color: #64748b !important;
+  line-height: 1.3 !important;
+  color: #334155 !important;
 }
 
 html.dark #headerBrandBlock .brand-slogan,
 html.dark .header-brand-block .brand-slogan {
-  color: #94a3b8 !important;
+  color: #cbd5e1 !important;
 }
 
 /* ==========================================================================
