@@ -171,6 +171,19 @@
         const istLongStr = new Intl.DateTimeFormat('en-IN', istLongOptions).format(now);
         const istMonthDay = new Intl.DateTimeFormat('en-IN', istMonthDayOptions).format(now);
         const istDayStr = new Intl.DateTimeFormat('en-IN', istDayOptions).format(now);
+
+        const ribbonEl = document.getElementById('liveRibbonToday');
+        if (ribbonEl) {
+          ribbonEl.innerText = 'TODAY: ' + istDateStr;
+        }
+
+        const upscTarget = new Date('2027-05-23T09:30:00+05:30');
+        const diffUpsc = Math.max(0, Math.ceil((upscTarget - now) / (1000 * 60 * 60 * 24)));
+        const upscTicker = document.getElementById('ribbonUpscTicker');
+        if (upscTicker) {
+          upscTicker.innerHTML = `⏱️ UPSC CSE Prelims 2027: <strong class="text-white">${diffUpsc} Days</strong>`;
+        }
+
         document.querySelectorAll('[data-auto-date="today"]').forEach(el => el.innerText = istDateStr);
         document.querySelectorAll('[data-auto-date="long"]').forEach(el => el.innerText = istLongStr);
         document.querySelectorAll('[data-auto-date="month-day"]').forEach(el => el.innerText = istMonthDay);
@@ -382,6 +395,38 @@
 </head>
 <body <?php body_class('bg-parchment-50 dark:bg-night-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-kesar-light selection:text-kesar-600 dark:selection:bg-amber-900 dark:selection:text-amber-200'); ?>>
 <?php wp_body_open(); ?>
+
+  <!-- 1. LIVE ASPIRANT TELEMETRY RIBBON -->
+  <?php 
+  $thc_telemetry = function_exists('thehinduclub_get_live_telemetry') ? thehinduclub_get_live_telemetry() : array(
+      'upsc_year' => 2027,
+      'upsc_days' => 208,
+  );
+  ?>
+  <aside class="bg-ashoka-900 dark:bg-black text-slate-300 text-xs py-1.5 sm:py-2 px-2.5 sm:px-4 border-b border-ashoka-700 dark:border-night-border transition-colors w-full max-w-full overflow-hidden" id="aspirantTelemetryRibbon" data-upsc-days="<?php echo esc_attr($thc_telemetry['upsc_days']); ?>">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3 font-mono">
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <span class="inline-flex items-center gap-1.5 bg-officer-green text-white px-2 py-0.5 rounded text-[11px] font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-300 animate-ping"></span>
+          <span id="liveRibbonToday" data-auto-date="today">TODAY: <?php 
+            $tz_kolkata = new DateTimeZone('Asia/Kolkata');
+            $ist_now = new DateTime('now', $tz_kolkata);
+            echo esc_html($ist_now->format('d M Y')); 
+          ?></span>
+        </span>
+        <span class="hidden sm:inline text-slate-500">|</span>
+        <span class="hidden sm:inline text-slate-200" id="ribbonUpscTicker">⏱️ UPSC CSE Prelims <?php echo esc_html($thc_telemetry['upsc_year']); ?>: <strong class="text-white"><?php echo esc_html($thc_telemetry['upsc_days']); ?> Days</strong></span>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+        <span class="hidden md:inline text-slate-400">⚡ 100% Free & Open Access</span>
+        <a href="https://t.me/thehindubackups" target="_blank" rel="noopener" class="inline-flex items-center gap-1 bg-sky-600 hover:bg-sky-500 text-white px-2 py-0.5 rounded text-[11px] sm:text-xs font-sans font-semibold transition" aria-label="Official Telegram Desk">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.121l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.535-.194 1.006.128.832.942z"/></svg>
+          <span>Telegram Desk</span>
+        </a>
+      </div>
+    </div>
+  </aside>
 
   <!-- 2. BRAND HEADER -->
   <header class="bg-white dark:bg-night-900 border-b border-slate-200 dark:border-night-border sticky top-0 z-40 shadow-sm transition-colors w-full max-w-full">
