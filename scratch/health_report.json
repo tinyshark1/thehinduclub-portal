@@ -126,5 +126,16 @@
     "post_title": "Editorial Reading Plan — 26 October 2026",
     "post_id": null,
     "post_status": "draft"
+  },
+  {
+    "timestamp": "2026-10-27T12:08:58.881300+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "claude-3-5-haiku-20241022",
+    "headlines_analyzed": 0,
+    "post_title": "Editorial Reading Plan — 27 October 2026",
+    "post_id": null,
+    "post_status": "draft"
   }
 ]
