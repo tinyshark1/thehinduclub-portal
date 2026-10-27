@@ -1,11 +1,11 @@
-# Daily Operations Report — 27 October 2026
-**Generated:** `2026-10-27 04:20:06 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-10-27`)
+# Daily Operations Report — 28 October 2026
+**Generated:** `2026-10-28 04:01:24 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-10-28`)
 
 ## 1. Executive Telemetry Summary
 
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| **Posts Published / Drafted** | 0 (0 Published, 0 Drafts) | ⚪ Idle |
+| **Posts Published / Drafted** | 2 (2 Published, 0 Drafts) | 🟢 Active |
 | **Bot Runs Total** | 1 runs | — |
 | **Bot Pass Rate** | 100.0% (1 Pass / 0 Fail) | 🟢 Stable |
 | **Autonomous Incidents** | 0 logged | 🟢 None |
@@ -13,13 +13,20 @@
 
 ## 2. Published & Drafted Content
 
-> ℹ️ *No new posts published or drafted in this 24-hour cycle.*
+| ID | Title | Status | State PSC Angle | Link |
+| :--- | :--- | :--- | :--- | :--- |
+| `#5279` | What to Read in The Hindu Today — 25 October 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/what-to-read-in-the-hindu-today-25-october-2026/) |
+| `#5293` | Editorial Reading Plan — 26 October 2026 | `PUBLISH` | 🏛️ For UPPSC, relevance limited to general understanding of Indian monsoon; for BPSC, Bihar less affected but still part of syllabus.
+
+Relevant for UPPSC/BPSC/MPPSC as state industrial policies mirror national trends; often asked in state economy sections.
+
+Relevant for states with large tunnel projects (e.g., Jammu &amp; Kashmir, Himachal, Uttarakhand for UPPSC; Himalayan terra in for BPSc; state PSCs often ask about infrastructure bottlenecks. | [View Post](https://thehindu.club/editorial-reading-plan-26-october-2026/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-10-26 12:15:37` | `editorial_scanner` | 🟢 PASS | 1 | Headlines: 0 |
+| `2026-10-27 12:08:58` | `editorial_scanner` | 🟢 PASS | 1 | Headlines: 0 |
 
 ## 4. Autonomous Incident Log
 

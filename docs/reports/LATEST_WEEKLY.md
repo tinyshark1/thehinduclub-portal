@@ -1,19 +1,19 @@
-# Weekly Operations Summary — 2026-W42 (20 Oct 2026 – 27 Oct 2026)
-**Generated:** `2026-10-27 04:20:07 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W42 (21 Oct 2026 – 28 Oct 2026)
+**Generated:** `2026-10-28 04:01:25 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
-| **Content Output** | 9 articles | >= 7 per week | 🟢 On Track |
-| **Bot Reliability** | 60.0% pass rate | >= 90.0% | 🟢 Healthy |
+| **Content Output** | 4 articles | >= 7 per week | 🟡 Below Target |
+| **Bot Reliability** | 62.5% pass rate | >= 90.0% | 🟢 Healthy |
 | **Total Incidents** | 3 logged | <= 3 per week | 🟢 Nominal |
 | **Backlogged PRs** | 7 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 15
-- **Successful Executions:** 9
+- **Total Bot Executions in Window:** 16
+- **Successful Executions:** 10
 - **Failed / Retried Executions:** 6
 
 ### Recent Run Breakdown
@@ -40,7 +40,7 @@
 
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `claude-3-5-haiku-20241022` | `unknown` | 1 | 1 | 0 | **100.0%** | 🟢 Stable |
+| `claude-3-5-haiku-20241022` | `unknown` | 2 | 2 | 0 | **100.0%** | 🟢 Stable |
 | `deepseek/deepseek-v4-flash` | `openrouter` | 2 | 2 | 0 | **100.0%** | 🟢 Stable |
 | `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 3 | 2 | 1 | **66.7%** | 🟡 Degraded |
 | `poolside/laguna-s-2.1:free` | `openrouter` | 6 | 4 | 2 | **66.7%** | 🟡 Degraded |
