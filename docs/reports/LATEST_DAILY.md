@@ -1,13 +1,13 @@
-# Daily Operations Report — 28 October 2026
-**Generated:** `2026-10-28 04:01:24 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-10-28`)
+# Daily Operations Report — 29 October 2026
+**Generated:** `2026-10-29 04:16:42 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-10-29`)
 
 ## 1. Executive Telemetry Summary
 
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| **Posts Published / Drafted** | 2 (2 Published, 0 Drafts) | 🟢 Active |
-| **Bot Runs Total** | 1 runs | — |
-| **Bot Pass Rate** | 100.0% (1 Pass / 0 Fail) | 🟢 Stable |
+| **Posts Published / Drafted** | 1 (0 Published, 1 Drafts) | 🟢 Active |
+| **Bot Runs Total** | 3 runs | — |
+| **Bot Pass Rate** | 66.7% (2 Pass / 1 Fail) | 🔴 Review Needed |
 | **Autonomous Incidents** | 0 logged | 🟢 None |
 | **Open Pull Requests** | 7 open PRs | ℹ️ Pending Review |
 
@@ -15,18 +15,27 @@
 
 | ID | Title | Status | State PSC Angle | Link |
 | :--- | :--- | :--- | :--- | :--- |
-| `#5279` | What to Read in The Hindu Today — 25 October 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/what-to-read-in-the-hindu-today-25-october-2026/) |
-| `#5293` | Editorial Reading Plan — 26 October 2026 | `PUBLISH` | 🏛️ For UPPSC, relevance limited to general understanding of Indian monsoon; for BPSC, Bihar less affected but still part of syllabus.
+| `#5299` | Editorial Reading Plan — 28 October 2026 | `DRAFT` | 🏛️ Directly relevant for UPPSC (Ganga pollution), BPSC (Ganga basin), MPPSC (Narmada/Chambal pollution) syllabi on state environmental governance.
 
-Relevant for UPPSC/BPSC/MPPSC as state industrial policies mirror national trends; often asked in state economy sections.
+Highly relevant for UPPSC/BPSC/MPPSC as health is a state subject; state medical councils and fee regulation issues frequently appear.
 
-Relevant for states with large tunnel projects (e.g., Jammu &amp; Kashmir, Himachal, Uttarakhand for UPPSC; Himalayan terra in for BPSc; state PSCs often ask about infrastructure bottlenecks. | [View Post](https://thehindu.club/editorial-reading-plan-26-october-2026/) |
+Crucial for UPPSC (agriculture dependency), BPSC (flood/drought management), MPPSC (water resource planning) state-specific climatology.
+
+Directly aligns with UPPSC/BPSC/MPPSC syllabi on state skill development missions, labour reforms, and employment generation schemes.
+
+High relevance for UPPSC (UP alert), MPPSC (MP alert), BPSC (disaster management framework); state-specific cyclone/flood preparedness case study.
+
+Relevant for all state PSCs on internal security modules; Kerala-specific but illustrates pan-India radicalisation trends.
+
+Universal relevance for UPPSC/BPSC/MPPSC: High Court appointments, state judicial services, and federal judiciary-executive relations. | [View Post](https://thehindu.club/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-10-27 12:08:58` | `editorial_scanner` | 🟢 PASS | 1 | Headlines: 0 |
+| `2026-10-28 12:41:15` | `editorial_scanner` | 🔴 FAIL | 1 | HTTP 429: Rate limit exceeded |
+| `2026-10-28 12:43:45` | `editorial_scanner` | 🟢 PASS | 1 | Headlines: 0 |
+| `2026-10-28 12:43:51` | `editorial_scanner` | 🟢 PASS | 1 | Headlines: 12 |
 
 ## 4. Autonomous Incident Log
 
