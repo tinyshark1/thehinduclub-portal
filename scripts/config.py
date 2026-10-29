@@ -58,7 +58,7 @@ AI_PROVIDER = os.environ.get("AI_PROVIDER", "").strip().lower()
 AI_MODEL = os.environ.get("AI_MODEL", "").strip()
 
 # Per-Provider Model Configurations
-DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip()
+DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash").strip()
 OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash").strip()
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-3-5-haiku-20241022").strip()

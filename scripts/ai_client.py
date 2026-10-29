@@ -203,15 +203,15 @@ class MultiProviderAIClient:
         models_by_provider: Dict[str, List[str]] = {}
 
         # DeepSeek
-        ds_model = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip()
-        models_by_provider["deepseek"] = [ds_model] if ds_model else ["deepseek-chat"]
+        ds_model = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash").strip()
+        models_by_provider["deepseek"] = [ds_model] if ds_model else ["deepseek-flash"]
 
         # OpenRouter (comma-separated list tried in order, falling back to AI_MODEL)
         or_model_env = os.environ.get("OPENROUTER_MODEL", "").strip()
         if not or_model_env:
             or_model_env = os.environ.get("AI_MODEL", "").strip()
         if not or_model_env:
-            or_model_env = "poolside/laguna-s-2.1:free,nvidia/nemotron-3-ultra-550b-a55b:free,deepseek/deepseek-chat"
+            or_model_env = "poolside/laguna-s-2.1:free,nvidia/nemotron-3-ultra-550b-a55b:free,deepseek/deepseek-v4-flash"
 
         or_models = [m.strip() for m in or_model_env.split(",") if m.strip()]
         models_by_provider["openrouter"] = or_models
