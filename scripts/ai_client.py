@@ -61,6 +61,81 @@ PROVIDER_KEYS_ENV = {
     "claude": "ANTHROPIC_API_KEY",
 }
 
+BUDGET_TRACKER_FILE = SCRATCH_DIR / "ai_daily_budget_tracker.json"
+
+
+def get_daily_ai_cost() -> float:
+    """Return accumulated daily AI expenditure for today (IST) in USD."""
+    today = datetime.now(IST).strftime("%Y-%m-%d")
+    if BUDGET_TRACKER_FILE.exists():
+        try:
+            with open(BUDGET_TRACKER_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if data.get("date") == today:
+                    return float(data.get("cost_usd", 0.0))
+        except Exception:
+            pass
+    return 0.0
+
+
+def reset_daily_ai_cost(cost: float = 0.0) -> None:
+    """Helper to reset or set daily AI cost tracker (useful for testing and daily rollover)."""
+    today = datetime.now(IST).strftime("%Y-%m-%d")
+    SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
+    tracker = {"date": today, "cost_usd": round(cost, 5), "calls": 0}
+    with open(BUDGET_TRACKER_FILE, "w", encoding="utf-8") as f:
+        json.dump(tracker, f, indent=2)
+
+
+def is_daily_budget_exceeded() -> bool:
+    """Check if current daily cost meets or exceeds DAILY_AI_BUDGET_USD (default 1.00 USD)."""
+    try:
+        cap = float(os.environ.get("DAILY_AI_BUDGET_USD", "1.00"))
+    except ValueError:
+        cap = 1.00
+    return get_daily_ai_cost() >= cap
+
+
+def record_ai_cost(provider: str, model: str, prompt_text: str, output_text: str) -> float:
+    """Record estimated token cost for an AI completion call."""
+    today = datetime.now(IST).strftime("%Y-%m-%d")
+    input_tokens = int(len(str(prompt_text or "").split()) * 1.35)
+    output_tokens = int(len(str(output_text or "").split()) * 1.35)
+
+    p = provider.lower()
+    if p == "deepseek":
+        cost = (input_tokens * 0.14 / 1_000_000) + (output_tokens * 0.28 / 1_000_000)
+    elif p == "claude":
+        cost = (input_tokens * 0.80 / 1_000_000) + (output_tokens * 4.00 / 1_000_000)
+    elif p == "openrouter":
+        cost = (input_tokens * 0.50 / 1_000_000) + (output_tokens * 1.50 / 1_000_000)
+    else:  # gemini or others
+        cost = (input_tokens * 0.15 / 1_000_000) + (output_tokens * 0.60 / 1_000_000)
+
+    SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
+    tracker = {"date": today, "cost_usd": 0.0, "calls": 0}
+    if BUDGET_TRACKER_FILE.exists():
+        try:
+            with open(BUDGET_TRACKER_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if data.get("date") == today:
+                    tracker = data
+        except Exception:
+            pass
+
+    tracker["cost_usd"] = round(tracker.get("cost_usd", 0.0) + cost, 5)
+    tracker["calls"] = tracker.get("calls", 0) + 1
+
+    try:
+        tmp = BUDGET_TRACKER_FILE.with_suffix(".tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(tracker, f, indent=2)
+        tmp.replace(BUDGET_TRACKER_FILE)
+    except Exception as e:
+        print(f"[AI ENGINE] Error writing budget tracker: {e}")
+
+    return cost
+
 
 def sanitize_error_message(text: str) -> str:
     """
@@ -174,7 +249,7 @@ class MultiProviderAIClient:
     def _resolve_providers_and_models(self) -> Tuple[List[str], Dict[str, List[str]]]:
         """Resolve ordered provider chain and list of models per provider."""
         # 1. Base order from AI_PROVIDER_ORDER
-        raw_order = os.environ.get("AI_PROVIDER_ORDER", "deepseek,openrouter,gemini,claude").strip().lower()
+        raw_order = os.environ.get("AI_PROVIDER_ORDER", "gemini,openrouter,deepseek,claude").strip().lower()
         order = [p.strip() for p in raw_order.split(",") if p.strip()]
 
         # 2. If AI_PROVIDER is set and not 'auto', place it first
@@ -203,15 +278,15 @@ class MultiProviderAIClient:
         models_by_provider: Dict[str, List[str]] = {}
 
         # DeepSeek
-        ds_model = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip()
-        models_by_provider["deepseek"] = [ds_model] if ds_model else ["deepseek-chat"]
+        ds_model = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash").strip()
+        models_by_provider["deepseek"] = [ds_model] if ds_model else ["deepseek-flash"]
 
         # OpenRouter (comma-separated list tried in order, falling back to AI_MODEL)
         or_model_env = os.environ.get("OPENROUTER_MODEL", "").strip()
         if not or_model_env:
             or_model_env = os.environ.get("AI_MODEL", "").strip()
         if not or_model_env:
-            or_model_env = "poolside/laguna-s-2.1:free,nvidia/nemotron-3-ultra-550b-a55b:free,deepseek/deepseek-chat"
+            or_model_env = "nvidia/nemotron-3-ultra-550b-a55b:free,poolside/laguna-s-2.1:free"
 
         or_models = [m.strip() for m in or_model_env.split(",") if m.strip()]
         models_by_provider["openrouter"] = or_models
@@ -338,6 +413,44 @@ class MultiProviderAIClient:
     def get_candidate_chain(self) -> List[Tuple[str, str]]:
         """Return flattened list of (provider, model) candidates in chain order."""
         self.providers_chain, self.models_by_provider = self._resolve_providers_and_models()
+
+        raw_order = os.environ.get("AI_PROVIDER_ORDER", "gemini,openrouter,deepseek,claude").strip().lower()
+        forced_first = os.environ.get("AI_PROVIDER", "").strip().lower()
+
+        # Interleaved default chain order (verified):
+        # Google (gemini-1.5-flash) -> Nemotron (OpenRouter) -> DeepSeek Flash -> Laguna (OpenRouter) -> Claude
+        if (not forced_first or forced_first == "auto") and raw_order == "gemini,openrouter,deepseek,claude":
+            candidates: List[Tuple[str, str]] = []
+            if "gemini" in self.providers_chain:
+                for m in self.models_by_provider.get("gemini", []):
+                    candidates.append(("gemini", m))
+
+            or_models = self.models_by_provider.get("openrouter", [])
+            nemotron_model = next((m for m in or_models if "nemotron" in m.lower()), None) or (or_models[0] if or_models else None)
+            laguna_model = next((m for m in or_models if "laguna" in m.lower()), None) or (or_models[1] if len(or_models) > 1 else None)
+
+            if "openrouter" in self.providers_chain and nemotron_model:
+                candidates.append(("openrouter", nemotron_model))
+
+            if "deepseek" in self.providers_chain:
+                for m in self.models_by_provider.get("deepseek", []):
+                    candidates.append(("deepseek", m))
+
+            if "openrouter" in self.providers_chain and laguna_model and laguna_model != nemotron_model:
+                candidates.append(("openrouter", laguna_model))
+
+            # Any additional custom openrouter models
+            if "openrouter" in self.providers_chain:
+                for m in or_models:
+                    if m not in (nemotron_model, laguna_model):
+                        candidates.append(("openrouter", m))
+
+            if "claude" in self.providers_chain:
+                for m in self.models_by_provider.get("claude", []):
+                    candidates.append(("claude", m))
+
+            return candidates
+
         candidates = []
         for provider in self.providers_chain:
             models = self.models_by_provider.get(provider, [])
@@ -577,6 +690,14 @@ class MultiProviderAIClient:
         blacklists failing models for remainder of run, and logs which model answered each item.
         Returns: (parsed_data, provider_name, model_name)
         """
+        if is_daily_budget_exceeded():
+            cap = float(os.environ.get("DAILY_AI_BUDGET_USD", "1.00"))
+            curr = get_daily_ai_cost()
+            warn = f"Daily AI budget cap reached (${curr:.4f} >= ${cap:.2f} USD). Halting AI generation for '{bot_name}'."
+            log_incident(bot_name, warn)
+            print(f"[AI ENGINE] 🛑 {warn}")
+            return None, None, None
+
         candidates = self.get_candidate_chain()
         if not candidates:
             err = "CLAUDE_API_KEY is missing or not configured in environment. No AI candidates available (all providers missing keys or chain empty)."
@@ -614,6 +735,7 @@ class MultiProviderAIClient:
                         allowed_exams=allowed_exams,
                     )
                     # Success!
+                    record_ai_cost(provider, model, prompt, raw_text)
                     print(f"[AI ENGINE] ✅ Item answered by model: '{model}' ({provider.upper()})")
                     log_model_telemetry(bot_name, model, provider, "PASS")
                     return parsed_data, provider, model
@@ -650,6 +772,14 @@ class MultiProviderAIClient:
         Returns: (text_content, provider_name, model_name)
         If all models fail: logs incident, returns (None, None, None).
         """
+        if is_daily_budget_exceeded():
+            cap = float(os.environ.get("DAILY_AI_BUDGET_USD", "1.00"))
+            curr = get_daily_ai_cost()
+            warn = f"Daily AI budget cap reached (${curr:.4f} >= ${cap:.2f} USD). Halting AI generation for '{bot_name}'."
+            log_incident(bot_name, warn)
+            print(f"[AI ENGINE] 🛑 {warn}")
+            return None, None, None
+
         candidates = self.get_candidate_chain()
         if not candidates:
             err = "No AI candidates available (all providers missing keys or chain empty)."
@@ -682,6 +812,7 @@ class MultiProviderAIClient:
                         raise ValueError(f"Empty or whitespace output from {model_key}")
 
                     clean_text = raw_text.strip()
+                    record_ai_cost(provider, model, prompt, clean_text)
                     print(f"[AI ENGINE] ✅ Item answered by model: '{model}' ({provider.upper()})")
                     log_model_telemetry(bot_name, model, provider, "PASS")
                     return clean_text, provider, model
