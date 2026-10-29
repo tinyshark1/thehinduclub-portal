@@ -66,6 +66,27 @@ function thehinduclub_register_what_to_read_meta() {
 add_action('init', 'thehinduclub_register_what_to_read_meta');
 
 /**
+ * #48: Register structured post meta for 15-slot daily schedule and source deduplication
+ */
+function thehinduclub_register_schedule_meta() {
+    register_post_meta('post', 'thc_slot', array(
+        'show_in_rest'  => true,
+        'single'        => true,
+        'type'          => 'string',
+        'description'   => 'Daily schedule slot identifier (YYYY-MM-DD_HHMM)',
+        'auth_callback' => function() { return current_user_can('edit_posts'); }
+    ));
+    register_post_meta('post', 'thc_source_urls', array(
+        'show_in_rest'  => true,
+        'single'        => true,
+        'type'          => 'string',
+        'description'   => 'Primary source URLs utilized for autonomous slot generation',
+        'auth_callback' => function() { return current_user_can('edit_posts'); }
+    ));
+}
+add_action('init', 'thehinduclub_register_schedule_meta');
+
+/**
  * P2-1: Register State PSC Angle custom meta field for Editorial posts
  */
 function thehinduclub_register_state_psc_meta() {

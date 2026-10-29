@@ -44,7 +44,7 @@ if (
     PUBLISH_PLATFORM == "wordpress"
     and not WP_URL
     and "unittest" not in sys.modules
-    and not any("test" in arg or "dry-run" in arg or "preview" in arg for arg in sys.argv)
+    and not any("test" in arg or "dry-run" in arg or "preview" in arg or "help" in arg or "-h" in arg for arg in sys.argv)
 ):
     raise RuntimeError("Missing required environment variable: WP_URL must be configured when PUBLISH_PLATFORM is 'wordpress'.")
 WP_USERNAME = os.environ.get("WP_USERNAME", "")
