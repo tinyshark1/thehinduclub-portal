@@ -222,6 +222,11 @@ body {
   min-width: 0;
 }
 
+.editorial-card, #todaysReadingPlan, .card-hero-editorial, article, .card-tool-interactive {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
 header, aside, nav, footer, main, section, article {
   max-width: 100%;
 }

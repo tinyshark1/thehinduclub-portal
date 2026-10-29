@@ -155,7 +155,7 @@ if (empty($skip_items)) {
        2. TODAY'S READING PLAN (HERO — FULL WIDTH FLAGSHIP COMPONENT)
        ======================================================================== -->
   <?php if ($wtr_show_card): ?>
-  <section class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl shadow-sm overflow-hidden transition-colors" id="todaysReadingPlan">
+  <section class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl shadow-sm transition-colors" id="todaysReadingPlan">
 
     <!-- Hero Header Strip -->
     <div class="bg-gradient-to-r from-ashoka-900 via-ashoka-800 to-ashoka-900 dark:from-night-950 dark:via-night-900 dark:to-night-950 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-ashoka-700 dark:border-night-border">
@@ -255,6 +255,22 @@ if (empty($skip_items)) {
       </div>
 
     </div>
+  </section>
+<?php else: ?>
+  <section class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl shadow-sm p-4 sm:p-6 transition-colors" id="homeHeroDeck">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="inline-flex items-center gap-1.5 bg-officer-green text-white px-2.5 py-0.5 rounded text-xs font-bold font-sans">
+        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+        <span>DAILY EDITORIAL DESK</span>
+      </span>
+      <span class="text-xs text-slate-500 dark:text-slate-400 font-sans">• <?php echo esc_html(wp_date('d F Y')); ?></span>
+    </div>
+    <h1 class="text-lg sm:text-xl md:text-2xl font-bold tracking-tight font-serif text-slate-900 dark:text-white break-words">
+      Daily Editorial Analysis &amp; Current Affairs for Civil Services &amp; Competitive Exams
+    </h1>
+    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-3xl leading-relaxed">
+      Syllabus-mapped editorial breakdown, GS Papers I–IV synthesis, Prelims factsheets, and sovereign answer frameworks for UPSC CSE, State PSC, SSC &amp; Banking aspirants.
+    </p>
   </section>
 <?php endif; ?>
 
