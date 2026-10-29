@@ -163,5 +163,31 @@
     "post_title": "Editorial Reading Plan — 28 October 2026",
     "post_id": 5299,
     "post_status": "draft"
+  },
+  {
+    "timestamp": "2026-10-29T13:02:31.503796+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "poolside/laguna-s-2.1:free",
+    "status": "FAIL",
+    "error": "HTTP 429: Rate limit exceeded"
+  },
+  {
+    "timestamp": "2026-10-29T13:08:17.634897+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-10-29T13:08:21.866768+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "headlines_analyzed": 12,
+    "post_title": "Editorial Reading Plan — 29 October 2026",
+    "post_id": 5300,
+    "post_status": "draft"
   }
 ]
