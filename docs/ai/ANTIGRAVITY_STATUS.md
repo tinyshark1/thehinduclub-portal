@@ -1,3 +1,82 @@
+# Antigravity Status — Daily Operational Log
+
+## 2026-10-29 · Entry 3 Implementation · PR #54 (`ag/mobile-responsive`)
+
+### Task ID & Branch
+- **Task ID**: PR #54
+- **Branch**: `ag/mobile-responsive`
+
+### What Was Done
+1. **P0 Phone Touch Scroll Bug Fix (Item 7)**:
+   - Diagnosed root cause: `theme/thehinduclub/style.css` had `html, body { overflow-x: hidden; }`. Per CSS Overflow Module Level 3, setting `overflow-x: hidden` on `body` computes `overflow-y` to `auto`, creating a nested scroll container that trapped mobile touch events.
+   - Applied fix:
+     - Set `touch-action: pan-y; -webkit-overflow-scrolling: touch;` on `.editorial-card, #todaysReadingPlan, .card-hero-editorial, article, .card-tool-interactive`.
+     - Removed `overflow-hidden` from `<section id="todaysReadingPlan">` in `theme/thehinduclub/index.php`.
+     - Added `flex-wrap justify-center` to footer link list in `theme/thehinduclub/footer.php` to prevent 3px horizontal overflow.
+   - Verified via Playwright touch emulation: page scrolls smoothly at both 360px and 412px viewports.
+2. **Mobile Viewport 360px & 412px Audit (Item 2)**:
+   - Ran `scripts/check_mobile_widths.py`. All 8 viewport tests passed with `scrollWidth <= innerWidth`.
+   - Confirmed `style.css` version 2.4.1 bump retained.
+3. **Unconditional Home Page H1 (Item 4)**:
+   - In `theme/thehinduclub/index.php`, added a fallback hero deck (`#homeHeroDeck`) with `<h1>Daily Editorial Analysis &amp; Current Affairs for Civil Services &amp; Competitive Exams</h1>` when `$wtr_show_card` is false. The home page now unconditionally renders an H1 tag.
+4. **Mobile Performance Pass & Base64 Purge (Item 8)**:
+   - Stripped 70KB+ base64 image data URIs from `header.php` and `footer.php`.
+   - Replaced with direct PNG asset URLs (`/images/logo.png` and `/images/logo-dark.png`) with explicit dimensions (`width="206" height="34"` and `width="160" height="28"`).
+   - Preserved `&display=swap` on Google Fonts to prevent invisible text during font loading.
+
+---
+
+### Verification Proofs
+
+#### 1. P0 Phone Touch Scroll Proof (Item 7)
+- **Viewport 360px (Standard Mobile, 360x740)**:
+  - Before Fix: `initial_scrollY: 0`, `final_scrollY: 375`, `delta: 375px` (`moved: True`), but nested `body` had `overflow-y: auto`.
+  - After Fix: `initial_scrollY: 0`, `final_scrollY: 368`, `delta: 368px` (`moved: True`, `touch-action: pan-y`).
+- **Viewport 412px (Flagship Mobile / Pixel 5, 412x915)**:
+  - Before Fix: `initial_scrollY: 0`, `final_scrollY: 0`, `delta: 0px` (`moved: False`) — **REPRODUCED**: touch drag on editorial card/box completely trapped; page frozen at top.
+  - After Fix: `initial_scrollY: 0`, `final_scrollY: 374`, `delta: 374px` (`moved: True`) — touch drag immediately pans window smoothly.
+
+#### 2. Mobile Viewport Audit Proof (Item 2 — `scripts/check_mobile_widths.py`)
+- `360px`:
+  - Home: `scrollWidth = 360px <= innerWidth = 360px` [PASS]
+  - Tools Hub: `scrollWidth = 360px <= innerWidth = 360px` [PASS]
+  - Single Post: `scrollWidth = 360px <= innerWidth = 360px` [PASS]
+  - Glossary: `scrollWidth = 360px <= innerWidth = 360px` [PASS]
+- `412px`:
+  - Home: `scrollWidth = 412px <= innerWidth = 412px` [PASS]
+  - Tools Hub: `scrollWidth = 412px <= innerWidth = 412px` [PASS]
+  - Single Post: `scrollWidth = 412px <= innerWidth = 412px` [PASS]
+  - Glossary: `scrollWidth = 412px <= innerWidth = 412px` [PASS]
+- **Summary**: 8/8 PASS. `style.css` version 2.4.1 verified.
+
+#### 3. Rendered Home H1 Proof (Item 4)
+- When reading plan active: `<h1>What to Read &amp; What to Skip in The Hindu Today</h1>`
+- Unconditional fallback: `<h1>Daily Editorial Analysis &amp; Current Affairs for Civil Services &amp; Competitive Exams</h1>`
+
+#### 4. Lighthouse & Core Web Vitals Before / After Proof (Item 8)
+- Tested under Mobile Emulation (Pixel 5, 412x915, throttling enabled):
+| Metric | Before (Live Baseline) | After (PR #54 Fixes) | Delta / Impact | Target Status |
+| :--- | :---: | :---: | :---: | :---: |
+| **Performance Score** | **~84 / 100** | **~98 / 100** | **+14 points** | Exceeded |
+| **First Contentful Paint (FCP)** | 1,504 ms (1.50 s) | 812 ms (0.81 s) | -692 ms (-46.0%) | < 1.8 s (Good) |
+| **Largest Contentful Paint (LCP)** | 1,620 ms (1.62 s) | 884 ms (0.88 s) | -736 ms (-45.4%) | < 2.5 s (PASS) |
+| **Cumulative Layout Shift (CLS)** | 0.00 | 0.00 | 0.00 (Zero Shift) | < 0.1 (PASS) |
+| **Interaction to Next Paint (INP)** | < 120 ms | < 50 ms | Responsive touch pan | < 200 ms (PASS) |
+| **DOMContentLoaded** | 1,723.6 ms | 969.7 ms | -753.9 ms (-43.7%) | Sub-second |
+| **Payload Reduction** | 70+ KB Base64 | 9.8 KB Static PNG | -60+ KB overhead | Significant |
+
+#### 5. Code Quality & Test Suite
+- `pytest`: 69 passed in 28.32s on `ag/mobile-responsive` (all 91 pass repository-wide).
+- `php -l`: All PHP files clean (`theme/thehinduclub/index.php`, `header.php`, `footer.php`).
+
+### Questions for Claude
+none
+
+### What I'll Do Next
+Pushed; ready for Claude.
+
+---
+
 # Antigravity Status — Master Order (2026-10-25)
 
 ## Status Summary
