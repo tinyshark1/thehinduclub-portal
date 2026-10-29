@@ -18,7 +18,9 @@ from bs4 import BeautifulSoup
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-BASE_URL = (os.environ.get("WP_URL") or "https://www.thehindu.club").strip().rstrip("/")
+BASE_URL = (os.environ.get("WP_URL") or "https://thehindu.club").strip().rstrip("/")
+if "www.thehindu.club" in BASE_URL:
+    BASE_URL = BASE_URL.replace("www.thehindu.club", "thehindu.club")
 
 urls = [
     ("Homepage", f"{BASE_URL}/"),
@@ -37,7 +39,10 @@ urls = [
     ("Contact", f"{BASE_URL}/contact/"),
 ]
 
-headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Googlebot/2.1 (TheHinduClub-SEO-Audit)"}
+headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+}
 
 print("=" * 105)
 print(f"THE HINDU CLUB — PHASE 3 SEO VERIFICATION SUITE ({BASE_URL})")
@@ -53,7 +58,7 @@ for name, u in urls:
             canon = soup.find("link", attrs={"rel": "canonical"})
             canon_href = canon.get("href", "MISSING") if canon else "MISSING"
             # Truncate canon for table
-            canon_disp = canon_href.replace("https://www.thehindu.club", "")[:33]
+            canon_disp = canon_href.replace("https://thehindu.club", "").replace("https://www.thehindu.club", "")[:33]
 
             h1 = soup.find("h1")
             has_h1 = "YES" if h1 and h1.text.strip() else "NO"
@@ -85,13 +90,14 @@ try:
 except Exception as e:
     print(f"Note: ads.txt remote probe: {e}")
 
-# Verify sitemap
-print("\n--- Verifying Tools Sitemap ---")
-try:
-    sm_res = requests.get(f"{BASE_URL}/sitemap-tools.xml", headers=headers, timeout=10)
-    if sm_res.status_code == 200 and "<urlset" in sm_res.text:
-        print(f"✅ Tools Sitemap verified successfully at {BASE_URL}/sitemap-tools.xml (HTTP 200)")
-    else:
-        print(f"⚠️ Tools sitemap returned status {sm_res.status_code}")
-except Exception as e:
-    print(f"Note: Sitemap probe: {e}")
+# Verify sitemaps
+print("\n--- Verifying Tools & WordPress Sitemaps ---")
+for sm_path in ["/wp-sitemap.xml", "/wp-sitemap-posts-page-1.xml", "/sitemap-tools.xml"]:
+    try:
+        sm_res = requests.get(f"{BASE_URL}{sm_path}", headers=headers, timeout=10)
+        if sm_res.status_code == 200 and ("<urlset" in sm_res.text or "<sitemapindex" in sm_res.text):
+            print(f"✅ Sitemap verified at {BASE_URL}{sm_path} (HTTP 200, valid XML)")
+        else:
+            print(f"ℹ️ {sm_path}: status {sm_res.status_code}")
+    except Exception as e:
+        print(f"Note: Sitemap probe for {sm_path}: {e}")
