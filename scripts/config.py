@@ -40,7 +40,12 @@ PUBLISH_PLATFORM = os.environ.get("PUBLISH_PLATFORM", "wordpress").lower()
 
 # WordPress REST API Settings
 WP_URL = (os.environ.get("WP_URL") or "").rstrip("/")
-if PUBLISH_PLATFORM == "wordpress" and not WP_URL and "unittest" not in sys.modules and not any("test" in arg for arg in sys.argv):
+if (
+    PUBLISH_PLATFORM == "wordpress"
+    and not WP_URL
+    and "unittest" not in sys.modules
+    and not any("test" in arg or "dry-run" in arg or "preview" in arg for arg in sys.argv)
+):
     raise RuntimeError("Missing required environment variable: WP_URL must be configured when PUBLISH_PLATFORM is 'wordpress'.")
 WP_USERNAME = os.environ.get("WP_USERNAME", "")
 WP_APP_PASSWORD = os.environ.get("WP_APP_PASSWORD", "")
@@ -53,13 +58,13 @@ BLOG_FEED_URL = f"{BLOG_URL}/feeds/posts/default"
 # ---------------------------------------------------------------------------
 # Multi-Model AI Engine Settings (Provider-Agnostic)
 # ---------------------------------------------------------------------------
-AI_PROVIDER_ORDER = os.environ.get("AI_PROVIDER_ORDER", "deepseek,openrouter,gemini,claude").strip().lower()
+AI_PROVIDER_ORDER = os.environ.get("AI_PROVIDER_ORDER", "gemini,openrouter,deepseek,claude").strip().lower()
 AI_PROVIDER = os.environ.get("AI_PROVIDER", "").strip().lower()
 AI_MODEL = os.environ.get("AI_MODEL", "").strip()
 
 # Per-Provider Model Configurations
-DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip()
-OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "").strip()
+DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash").strip()
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free,poolside/laguna-s-2.1:free").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash").strip()
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-3-5-haiku-20241022").strip()
 
@@ -68,6 +73,7 @@ EDITORIAL_BOT_MODEL = os.environ.get("EDITORIAL_BOT_MODEL", "claude-3-5-haiku-20
 
 # API Call Limits per run
 MAX_AI_CALLS_PER_RUN = int(os.environ.get("MAX_AI_CALLS_PER_RUN", "50"))
+DAILY_AI_BUDGET_USD = float(os.environ.get("DAILY_AI_BUDGET_USD", "1.00"))
 
 # API Keys (strictly from environment / GitHub Secrets)
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
