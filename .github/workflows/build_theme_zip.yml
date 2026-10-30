@@ -1,0 +1,40 @@
+name: Build Theme & Plugin Zip Artifacts
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: thehinduclub-build-theme-zip
+  cancel-in-progress: false
+
+jobs:
+  build-release-zips:
+    name: Package Theme and Plugin Zips
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Package Theme and Plugin Archives
+        run: |
+          python scripts/build_release_zips.py --output-dir dist
+
+      - name: Upload Release Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: thehinduclub-release-zips
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 90

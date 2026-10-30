@@ -8,25 +8,31 @@
  * Exam PC Diagnostics, and Age Cutoff Reckoner.
  *
  * @package TheHinduClub
- * @version 1.0.8
+ * @version 2.4.0
  */
 
 get_header(); ?>
 
-<main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1 space-y-8">
+<main class="max-w-6xl w-full mx-auto px-2.5 sm:px-4 py-6 sm:py-8 flex-1 space-y-8">
   
   <!-- HERO BANNER -->
-  <section class="text-center space-y-3 bg-gradient-to-b from-white to-slate-50 dark:from-night-900 dark:to-night-950 p-6 sm:p-10 rounded-2xl border border-slate-200 dark:border-night-border shadow-sm">
-    <div class="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-officer-green dark:text-emerald-400 px-3.5 py-1 rounded-full text-xs font-mono font-bold">
+  <section class="text-center space-y-3 bg-gradient-to-b from-white to-slate-50 dark:from-night-900 dark:to-night-950 p-4 sm:p-10 rounded-2xl border border-slate-200 dark:border-night-border shadow-sm">
+    <div class="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-officer-green dark:text-emerald-400 px-3 py-1 rounded-full text-[11px] sm:text-xs font-mono font-bold max-w-full text-center flex-wrap justify-center">
       <span>🚀 Complete Aspirant Digital Suite • 100% Free Forever • Zero Server Uploads</span>
     </div>
-    <h1 class="text-3xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-      Official TheHindu Digital Platforms & Utility Directory
+    <h1 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif break-words">
+      Digital Tools & Aspirant Utilities Hub
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
       High-precision, ad-free, sovereign tools designed specifically for Indian competitive examination candidates (SSC CGL/CHSL, UPSC Civil Services, IBPS/SBI PO, and Railways). No subscriptions, no paywalls, zero data tracking.
     </p>
   </section>
+
+  <!-- TOP ADSENSE SLOT (ABOVE FOLD) -->
+  <div class="adsense-slot-above w-full text-center my-4 overflow-hidden rounded-xl border border-dashed border-slate-200 dark:border-night-border bg-slate-50/50 dark:bg-night-800/30 p-2">
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
+  </div>
 
   <!-- 9 PRIMARY THEHINDU DIGITAL PLATFORMS GRID -->
   <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -55,7 +61,7 @@ get_header(); ?>
       </div>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
-        <a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" class="block w-full text-center bg-officer-green hover:bg-officer-emerald text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
+        <a href="<?php echo esc_url(home_url('/tools/rank-calculator/')); ?>" class="block w-full text-center bg-officer-green hover:bg-officer-emerald text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
           Calculate on TheHindu Ranks →
         </a>
       </div>
@@ -85,7 +91,7 @@ get_header(); ?>
       </div>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
-        <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" class="block w-full text-center bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
+        <a href="<?php echo esc_url(home_url('/tools/computer-proficiency/')); ?>" class="block w-full text-center bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
           Launch 15-Min TheHindu CPT →
         </a>
       </div>
@@ -115,7 +121,7 @@ get_header(); ?>
       </div>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
-        <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="block w-full text-center bg-ashoka-800 hover:bg-ashoka-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
+        <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="block w-full text-center bg-ashoka-800 hover:bg-ashoka-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
           Start TheHindu Typing →
         </a>
       </div>
@@ -145,7 +151,7 @@ get_header(); ?>
       </div>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
-        <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="block w-full text-center bg-purple-700 hover:bg-purple-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
+        <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="block w-full text-center bg-purple-700 hover:bg-purple-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
           Open TheHindu Evaluator Console →
         </a>
       </div>
@@ -175,7 +181,7 @@ get_header(); ?>
       </div>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
-        <a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" class="block w-full text-center bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
+        <a href="<?php echo esc_url(home_url('/tools/mock-analyzer/')); ?>" class="block w-full text-center bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
           Track on TheHindu Mocks →
         </a>
       </div>
@@ -205,7 +211,7 @@ get_header(); ?>
       </div>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
-        <a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" class="block w-full text-center bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
+        <a href="<?php echo esc_url(home_url('/tools/exam-pc-tester/')); ?>" class="block w-full text-center bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
           Test on TheHindu Diagnostics →
         </a>
       </div>
@@ -235,7 +241,7 @@ get_header(); ?>
       </div>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
-        <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="block w-full text-center bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
+        <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="block w-full text-center bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
           Resize on TheHindu Resizer →
         </a>
       </div>
@@ -265,7 +271,7 @@ get_header(); ?>
       </div>
 
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
-        <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="block w-full text-center bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
+        <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="block w-full text-center bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
           Reckon on TheHindu Age Reckoner →
         </a>
       </div>
@@ -303,12 +309,39 @@ get_header(); ?>
 
   </section>
 
+  <!-- POST-TOOL ADSENSE SLOT -->
+  <div class="adsense-slot-after w-full text-center my-6 overflow-hidden rounded-xl border border-dashed border-slate-200 dark:border-night-border bg-slate-50/50 dark:bg-night-800/30 p-2">
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
+  </div>
+
+  <!-- EDITORIAL CROSS-LINK BANNER -->
+  <section class="editorial-cross-link bg-gradient-to-r from-ashoka-900 via-ashoka-800 to-officer-green text-white p-6 rounded-2xl shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="space-y-1 text-center sm:text-left">
+      <div class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-amber-300 font-bold">
+        <span>📖 UPSC & SSC Daily Preparation</span>
+      </div>
+      <h3 class="text-lg font-bold">Boost Your GS & Current Affairs with Editorial Breakdowns</h3>
+      <p class="text-xs text-slate-200 max-w-xl">
+        Pair your exam prep with our daily synthesized Hindu editorial analyses, prelims pointer briefs, and vocabulary builder.
+      </p>
+    </div>
+    <div class="flex items-center gap-3 shrink-0">
+      <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm">
+        Daily Editorials →
+      </a>
+      <a href="<?php echo esc_url(home_url('/')); ?>" class="bg-white/10 hover:bg-white/20 text-white font-bold px-4 py-2.5 rounded-xl text-xs border border-white/20 transition">
+        Home
+      </a>
+    </div>
+  </section>
+
   <!-- 4 ONE-CLICK VERIFIED EXAM CALENDARS -->
   <section class="bg-white dark:bg-night-900 rounded-2xl border border-slate-200 dark:border-night-border p-6 shadow-sm space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-night-border pb-3">
       <div>
         <h3 class="text-base font-bold text-ashoka-900 dark:text-white font-serif">
-          Official Examination Calendars & Recruitment Radars 2026–2027
+          Official Examination Calendars 2026–2027
         </h3>
         <p class="text-xs text-slate-500">Live 4-layer verified schedules with official commission PDF downloads.</p>
       </div>
@@ -355,6 +388,9 @@ get_header(); ?>
       </a>
     </div>
   </section>
+
+  <!-- FAQS COMPONENT (P3-5 SEO) -->
+  <?php if (function_exists('thehinduclub_render_tool_faq_accordion')) { thehinduclub_render_tool_faq_accordion('tools'); } ?>
 
 </main>
 

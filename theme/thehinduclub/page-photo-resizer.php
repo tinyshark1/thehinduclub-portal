@@ -15,12 +15,18 @@ get_header(); ?>
     <div class="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-officer-green dark:text-emerald-400 px-3.5 py-1 rounded-full text-xs font-mono font-bold">
       <span>🔒 100% Client-Side Privacy: Canvas Processed Locally • Zero Server Uploads</span>
     </div>
-    <h1 class="text-2xl sm:text-3xl font-extrabold text-ashoka-900 dark:text-white tracking-tight">
-      TheHindu Resizer — Official Exam Document Resizer Engine
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
+      Passport Photo Resizer for UPSC/SSC Exam Forms
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
       Compress & Format <strong>Passport Photograph</strong> (20–50 KB), <strong>Candidate Signature</strong> (10–20 KB), <strong>Handwritten Declaration</strong> (50–100 KB), and <strong>Left Thumb Impression</strong> for SSC, UPSC, IBPS, SBI PO & Railways.
     </p>
+  </div>
+
+  <!-- AdSense Ad Slot (Above Tool) -->
+  <div class="adsense-slot-above my-4 flex justify-center text-center">
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
   </div>
 
   <!-- 4 INSTANT DOCUMENT MODE TABS -->
@@ -59,7 +65,7 @@ get_header(); ?>
         </span>
       </label>
       <span class="text-[11px] font-mono text-amber-800 dark:text-amber-400 font-semibold">
-        Mandatory for SSC CGL, CHSL, RRB & Police Recruitments
+        Mandatory for SSC CGL, CHSL, RRB & Police Exams
       </span>
     </div>
 
@@ -432,6 +438,31 @@ get_header(); ?>
     </div>
   </div>
 
+  <!-- AdSense Ad Slot (After Tool) -->
+  <div class="adsense-slot-after my-6 flex justify-center text-center">
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
+  </div>
+
+  <!-- Editorial Cross-Link & Preparation Advisory -->
+  <div class="editorial-cross-link mt-6 p-4 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+    <div>
+      <span class="font-bold text-ashoka-900 dark:text-white block font-serif text-sm">📖 Check Today's Editorial Reading Plan</span>
+      <span class="text-slate-500 dark:text-slate-400">Save 90 minutes every morning with syllabus-mapped broadsheet analysis.</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="shrink-0 bg-officer-green hover:bg-officer-emerald text-white font-bold px-3.5 py-2 rounded-lg transition font-mono">
+        Read Editorials &rarr;
+      </a>
+      <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="shrink-0 bg-slate-200 dark:bg-night-800 hover:bg-slate-300 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 font-bold px-3.5 py-2 rounded-lg transition font-mono">
+        All Tools &rarr;
+      </a>
+    </div>
+  </div>
+
+  <!-- FAQS COMPONENT (P3-5 SEO) -->
+  <?php if (function_exists('thehinduclub_render_tool_faq_accordion')) { thehinduclub_render_tool_faq_accordion('tools/photo-resizer'); } ?>
+
 </main>
 
 <!-- HIDDEN CANVAS FOR HIGH-PRECISION IN-BROWSER RESIZING -->
@@ -458,11 +489,11 @@ get_header(); ?>
     ],
     sign: [
       { id: 'rrb_cen_sign', label: 'Railways RRB ALP / NTPC / Tech (CEN 2024-2026) — Signature (30–70 KB, 50x20mm)', w: 280, h: 112, min: 30, max: 70, comm: 'rrb', notes: '⚠️ RRB Strict Rule: Sign in running handwriting only. Block capital signatures are rejected!' },
-      { id: 'rrb_std_sign', label: 'Railways RRB NTPC / Group D (Older Pattern) — Signature (10–40 KB, 140x60 px)', w: 140, h: 60, min: 10, max: 40, comm: 'rrb', notes: 'Older 10 to 40 KB threshold for RRB / RRC recruitments.' },
+      { id: 'rrb_std_sign', label: 'Railways RRB NTPC / Group D (Older Pattern) — Signature (10–40 KB, 140x60 px)', w: 140, h: 60, min: 10, max: 40, comm: 'rrb', notes: 'Older 10 to 40 KB threshold for RRB / RRC examinations.' },
       { id: 'upsc_sign', label: 'UPSC Civil Services / NDA / CDS / CAPF — Signature (20–300 KB, 350x350 px)', w: 350, h: 350, min: 20, max: 300, comm: 'upsc', notes: 'Black ink pen on white paper, 350x350 px minimum resolution.' },
       { id: 'ssc_cgl_sign', label: 'SSC CGL / CHSL / MTS — Signature (10–20 KB, 280x140 px)', w: 280, h: 140, min: 10, max: 20, comm: 'ssc', notes: 'SSC Standard: 4.0 cm x 2.0 cm, 10 to 20 KB.' },
       { id: 'ibps_sign', label: 'IBPS PO / Clerk / SBI PO — Signature (10–20 KB, 140x60 px, Black Ink)', w: 140, h: 60, min: 10, max: 20, comm: 'banking', notes: 'Strictly black ink. Signature in CAPITAL letters not accepted.' },
-      { id: 'state_sign', label: 'State PSC & High Court Recruitment — Signature (10–50 KB, 280x140 px)', w: 280, h: 140, min: 10, max: 50, comm: 'state', notes: 'High Courts, Police & State Commission signature standard.' },
+      { id: 'state_sign', label: 'State PSC & High Court Exams — Signature (10–50 KB, 280x140 px)', w: 280, h: 140, min: 10, max: 50, comm: 'state', notes: 'High Courts, Police & State Commission signature standard.' },
       { id: 'custom_sign', label: 'Custom Signature Dimensions & Weight', w: 280, h: 140, min: 10, max: 20, comm: 'all', notes: 'Custom configurable signature dimensions.' }
     ],
     declaration: [
@@ -475,7 +506,7 @@ get_header(); ?>
     thumb: [
       { id: 'ibps_thumb_std', label: 'IBPS / SBI PO — Left Thumb Impression (20–50 KB, 240x240 px)', w: 240, h: 240, min: 20, max: 50, comm: 'banking', notes: 'Clear epidermal ridges on white paper with blue/black stamp pad.' },
       { id: 'rrb_thumb', label: 'Railways RRB / Trade Verification — Left Thumb (20–50 KB, 240x240 px)', w: 240, h: 240, min: 20, max: 50, comm: 'rrb', notes: 'Clear thumb impression for document verification and trade tests.' },
-      { id: 'ssc_thumb_std', label: 'State Police / Defense Recruitment — Thumb Impression (20–50 KB, 240x240 px)', w: 240, h: 240, min: 20, max: 50, comm: 'state', notes: 'Police Constable / SI thumb impression.' },
+      { id: 'ssc_thumb_std', label: 'State Police / Defense Exams — Thumb Impression (20–50 KB, 240x240 px)', w: 240, h: 240, min: 20, max: 50, comm: 'state', notes: 'Police Constable / SI thumb impression.' },
       { id: 'custom_thumb', label: 'Custom Thumb Dimensions & Weight', w: 240, h: 240, min: 20, max: 50, comm: 'all', notes: 'Custom configurable thumb impression.' }
     ]
   };

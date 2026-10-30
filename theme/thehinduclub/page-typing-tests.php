@@ -25,11 +25,17 @@ get_header(); ?>
         <span>⌨️ Official Government Exam Typing & Descriptive Simulator</span>
       </div>
       <h1 class="text-2xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-        TheHindu Typing — Candidate Examination Setup
+        Typing Test for SSC/Railway Exam (WPM Checker)
       </h1>
       <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-        Read Smart. Rank Higher. • Setup your candidate details, select test duration and exam passage in one pane below, then launch the authentic TCS iON examination console.
+        Read Smart. Rank Higher. • Setup candidate details, select test duration and exam passage in one pane below, then launch the authentic TCS iON examination console with real-time WPM, key depressions (KDPH), and backspace accuracy.
       </p>
+    </div>
+
+    <!-- AdSense Ad Slot (Above Tool) -->
+    <div class="adsense-slot-above my-4 flex justify-center text-center">
+      <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+      <?php thehinduclub_ad_slot(''); ?>
     </div>
 
     <!-- MAIN UNIFIED SETUP PANE -->
@@ -231,6 +237,28 @@ get_header(); ?>
         <p class="text-slate-600 dark:text-slate-400 leading-relaxed text-[11px]">
           30 mins (25 Marks). Essay (250 words) & Formal Letter (150 words). Zero spellcheck assistance to mirror real IBPS/SBI PO Mains terminal.
         </p>
+      </div>
+    </div>
+
+    <!-- AdSense Ad Slot (After Tool) -->
+    <div class="adsense-slot-after my-6 flex justify-center text-center">
+      <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+      <?php thehinduclub_ad_slot(''); ?>
+    </div>
+
+    <!-- Editorial Cross-Link & Preparation Advisory -->
+    <div class="editorial-cross-link mt-6 p-4 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div>
+        <span class="font-bold text-ashoka-900 dark:text-white block font-serif text-sm">📖 Check Today's Editorial Reading Plan</span>
+        <span class="text-slate-500 dark:text-slate-400">Save 90 minutes every morning with syllabus-mapped broadsheet analysis.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="shrink-0 bg-officer-green hover:bg-officer-emerald text-white font-bold px-3.5 py-2 rounded-lg transition font-mono">
+          Read Editorials &rarr;
+        </a>
+        <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="shrink-0 bg-slate-200 dark:bg-night-800 hover:bg-slate-300 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 font-bold px-3.5 py-2 rounded-lg transition font-mono">
+          All Tools &rarr;
+        </a>
       </div>
     </div>
 
@@ -437,6 +465,11 @@ get_header(); ?>
         echo thehinduclub_render_testbook_banner();
       } ?>
     </div>
+
+    <!-- FAQ Section -->
+    <?php if (function_exists('thehinduclub_render_tool_faq_accordion')) {
+      thehinduclub_render_tool_faq_accordion('tools/typing-test');
+    } ?>
 
   </div>
 
@@ -834,7 +867,7 @@ const EXAM_TESTS = [
       model: null
     },
 
-    // --- HIGH COURT & STATE RECRUITMENT (17 to 22) ---
+    // --- HIGH COURT & STATE EXAMS (17 to 22) ---
     {
       id: 17,
       cat: 'court',
