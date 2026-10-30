@@ -26,8 +26,10 @@ $passages = thehinduclub_sanitize_steno_passages($raw_passages, $is_subscriber);
 $rest_nonce = wp_create_nonce('wp_rest');
 ?>
 
-<!-- Razorpay Checkout Script (loaded only on this page) -->
+<!-- Razorpay Checkout Script (loaded only when payments/paywall are enabled) -->
+<?php if ($paywall_enabled): ?>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<?php endif; ?>
 
 <main class="container-deck flex-1 py-6 px-4 sm:px-6 space-y-6" id="stenoDictationHub">
   
@@ -143,8 +145,8 @@ $rest_nonce = wp_create_nonce('wp_rest');
         </div>
       </div>
 
-      <!-- Pro Gate Upgrade Card -->
-      <?php if (!$is_subscriber): ?>
+      <!-- Pro Gate Upgrade Card (gated behind paywall flag) -->
+      <?php if ($paywall_enabled && !$is_subscriber): ?>
         <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent border-2 border-amber-400/40 space-y-3">
           <div class="flex items-center gap-2">
             <span class="text-2xl">👑</span>
@@ -454,6 +456,12 @@ $rest_nonce = wp_create_nonce('wp_rest');
 
   // Razorpay Checkout Integration
   window.openRazorpayCheckout = function() {
+    const PAYMENTS_ENABLED = <?php echo $paywall_enabled ? 'true' : 'false'; ?>;
+    if (!PAYMENTS_ENABLED) {
+      alert("Online payments and subscriptions are currently not available. All practice materials are 100% free.");
+      return;
+    }
+
     if (!IS_LOGGED_IN) {
       alert("Please sign in to your account to unlock Stenographer Pro.");
       window.location.href = "<?php echo esc_url(wp_login_url(get_permalink())); ?>";
