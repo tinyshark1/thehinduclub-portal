@@ -30,7 +30,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 try:
     from config import WP_URL, WP_USERNAME, WP_APP_PASSWORD, AUTO_PUBLISH, TELEGRAM_ENABLED
 except ImportError:
-    WP_URL = os.environ.get("WP_URL") or "https://www.thehindu.club"
+    WP_URL = (os.environ.get("WP_URL") or "").rstrip("/")
     WP_USERNAME = os.environ.get("WP_USERNAME", "")
     WP_APP_PASSWORD = os.environ.get("WP_APP_PASSWORD", "")
     AUTO_PUBLISH = os.environ.get("AUTO_PUBLISH", "false").strip().lower() in ("true", "1", "yes")
@@ -48,7 +48,7 @@ def get_today_published_posts(wp_url=None, username=None, app_password=None):
     If authenticated query fails or throws, does NOT fall back to public query.
     Logs ::error and returns "unknown" (failing closed).
     """
-    base_url = (wp_url or os.environ.get("WP_URL") or WP_URL or "https://www.thehindu.club").rstrip("/")
+    base_url = (wp_url or os.environ.get("WP_URL") or WP_URL or "").rstrip("/")
     user = username if username is not None else os.environ.get("WP_USERNAME", WP_USERNAME)
     raw_pwd = app_password if app_password is not None else os.environ.get("WP_APP_PASSWORD", WP_APP_PASSWORD)
     pwd = (raw_pwd or "").replace(" ", "")
