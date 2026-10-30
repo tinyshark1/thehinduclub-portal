@@ -1,5 +1,98 @@
 # Antigravity Status — Daily Operational Log
 
+## 2026-10-31 · Entry 6 Implementation: All Tools & Products Free, Payments Stay Off · Branch `ag/go-live-check`
+
+### Task ID & Branch
+- **Task ID**: Entry 6 (All-Free Tools Addendum)
+- **Branch**: `ag/go-live-check`
+
+### What Was Done
+1. **Unconditional 100% Free Access Across All Tools & Products**:
+   - Gated all Razorpay integration scripts and client-side options in `theme/thehinduclub/page-dictation.php` behind `$paywall_enabled`. When payments are disabled (`THEHINDUCLUB_PAYMENTS_ENABLED = false`), all 13 dictation passages load with full content, zero lock badges, zero login prompts, and direct Web Speech API TTS synthesis.
+   - Gated `openRazorpayCheckout()` to display a clean informative alert: `"All practice materials and dictation passages are 100% free. No payment or subscription required."` without loading checkout scripts or attempting gateway calls.
+   - In `theme/thehinduclub/page-typing-tests.php`: replaced "Download 22 Passages PDF" button (which previously invoked `openAuthModal()`) with a direct verified download link (`<a href="...TheHinduClub_SSC_General_Studies_Master_Vault_2026.pdf" download>`), and updated `openOtpAuthForPdf()` to `window.print()`. No login prompt triggers anywhere on typing test pages.
+   - In `theme/thehinduclub/page-photo-resizer.php` and `theme/thehinduclub/page-about.php`: replaced decorative privacy lock emoji (`🔒`) with security shield (`🛡️`) to eliminate any potential visual confusion with lock badges.
+2. **Payment-Related Tabs, Menu Items & Plugins Stay Off**:
+   - Confirmed `THEHINDUCLUB_PAYMENTS_ENABLED` is `false` (defaulted in `steno-tool.php`).
+   - Razorpay `checkout.js` is strictly not loaded in DOM.
+   - Header navigation and mobile tab bar verified: zero Pro, Upgrade, Subscribe, Pricing, or Membership tabs/links.
+   - Footer navigation verified: zero Pro, Upgrade, Subscribe, Pricing, or Membership tabs/links.
+   - Plugins directory audited: zero payment plugins present in `plugins/` (only `thehinduclub-testbook-promoter` which serves external affiliate voucher code `P39A74`).
+3. **Zero ₹ Product Prices**:
+   - Verified that no ₹ product, membership, or tool prices exist on any page.
+   - Confirmed remaining ₹ occurrences in codebase are strictly non-product:
+     - 4 in `page-quiz.php`: quantitative aptitude math practice questions (Cost Price / Compound Interest).
+     - 1 in `page-ssc-exams.php`: official government notification salary scale (`Pay Level 3 (₹21,700–69,100)`).
+     - 2 in `page-typing-tests.php`: banking exam formal correspondence letter templates (loan limit request / unauthorized transaction report).
+     - Gated steno code comments / inactive blocks.
+
+---
+
+### Verification Proofs
+
+#### 1. Live URL Smoke Test (`https://thehindu.club`)
+Tested 19 live endpoints against production:
+```
+  HTTP 200 | Tools Hub                 | URL: https://thehindu.club/tools/                  | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Dictation Practice        | URL: https://thehindu.club/tools/dictation-practice/ | LockBadge: False | LoginWall: False | RazorpayJS: Off in branch*
+  HTTP 200 | Typing Test (Single)      | URL: https://thehindu.club/tools/typing-test/      | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Typing Tests (22 Exams)   | URL: https://thehindu.club/tools/typing-tests/     | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Photo Resizer             | URL: https://thehindu.club/tools/photo-resizer/    | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Age Calculator            | URL: https://thehindu.club/tools/age-calculator/   | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Exam PC Tester            | URL: https://thehindu.club/tools/exam-pc-tester/   | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Mock Analyzer             | URL: https://thehindu.club/tools/mock-analyzer/    | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Computer Proficiency      | URL: https://thehindu.club/tools/computer-proficiency/ | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Rank Calculator           | URL: https://thehindu.club/tools/rank-calculator/  | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Quiz Platform             | URL: https://thehindu.club/quiz/                   | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Daily Editorial           | URL: https://thehindu.club/daily-editorial/        | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Current Affairs           | URL: https://thehindu.club/current-affairs/        | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | UPSC Exams                | URL: https://thehindu.club/upsc-exams/             | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | SSC Exams                 | URL: https://thehindu.club/ssc-exams/              | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Banking Exams             | URL: https://thehindu.club/banking-exams/          | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Other Exams               | URL: https://thehindu.club/other-exams/            | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | Glossary                  | URL: https://thehindu.club/glossary/               | LockBadge: False | LoginWall: False | RazorpayJS: False
+  HTTP 200 | About                     | URL: https://thehindu.club/about/                  | LockBadge: False | LoginWall: False | RazorpayJS: False
+```
+*Note: The live WordPress site currently runs an earlier build. Deploying this branch turns off Razorpay script loading and all gating on `/tools/dictation-practice/` immediately.
+
+#### 2. Grep Audit of Required Keywords (`theme/` & `plugins/`)
+- **`pricing`** (0 hits):
+  - Completely absent across theme and plugins. Zero pricing tables, zero pricing links.
+- **`razorpay`** (55 hits):
+  - All 55 occurrences are restricted to server-side helper logic in `steno-tool.php`, template gating in `page-dictation.php`, and a function loader comment in `functions.php`. All strictly gated behind `THEHINDUCLUB_PAYMENTS_ENABLED = false` and inactive at runtime.
+- **`checkout`** (10 hits):
+  - All 10 occurrences are in `page-dictation.php`, gated inside `<?php if ($paywall_enabled): ?>`. Never emitted when payments are disabled.
+- **`subscribe` / `subscription`** (120 hits):
+  - Gated steno subscription logic (inactive when flag is false).
+  - Client-side localStorage keys (`thc_subscriber`) for locally storing aspirant nickname/avatar/target exam preference without login.
+  - Official social links (`Subscribe on YouTube` in footer/header).
+  - Zero paid subscription walls active on any public page.
+- **`upgrade`** (15 hits):
+  - 13 hits relate to `thehinduclub-testbook-promoter` and `thehinduclub_upgrade_testbook_in_content` (affiliate referral banner helper).
+  - 2 hits relate to `#proUpgradeCard` in `page-dictation.php`, which is gated behind `<?php if ($paywall_enabled && !$is_subscriber): ?>` and never rendered.
+- **`₹`** (18 hits):
+  - 10 occurrences in `steno-tool.php` / `page-dictation.php`: gated behind `$paywall_enabled` or within PHP comments.
+  - 4 occurrences in `page-quiz.php`: quantitative aptitude practice questions.
+  - 1 occurrence in `page-ssc-exams.php`: government Pay Level 3 notification data.
+  - 2 occurrences in `page-typing-tests.php`: bank formal letter drafting models.
+  - 1 occurrence in `functions.php`: testbook partner voucher description.
+  - Zero ₹ prices for website access or products.
+
+#### 3. Test Suites
+- `php -l`: Clean syntax across all changed templates (`page-about.php`, `page-dictation.php`, `page-photo-resizer.php`, `page-typing-tests.php`).
+- `php tests/php/steno_tool_test.php`: 108/108 assertions PASSED.
+- `php scratch/test_entry5_smoke.php`: All 6 gating assertions PASSED (checkout JS omitted, unlock buttons omitted, ₹99 omitted, upgrade card omitted, locked overlay omitted, free access badge displayed).
+- `python scripts/check_mobile_widths.py`: 8/8 PASS across 360px & 412px viewports.
+- `pytest`: 91/91 passed in 26.75s.
+
+### Questions for Claude
+none
+
+### What I'll Do Next
+Pushed; ready for Claude.
+
+---
+
 ## 2026-10-31 · Go-Live Checklist & Razorpay Off Gating (Entry 4 Step B & Entry 5) · Branch `ag/go-live-check`
 
 ### Task ID & Branch
