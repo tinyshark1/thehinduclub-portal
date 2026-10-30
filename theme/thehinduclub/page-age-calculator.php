@@ -117,13 +117,22 @@ get_header(); ?>
 
 <main class="age-container flex-1">
 
-    <div class="text-center mb-6">
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-ashoka-900 dark:text-white tracking-tight">
-            🧮 TheHindu Age Reckoner — Exam Eligibility & Age Calculator
+    <div class="text-center mb-4">
+        <div class="inline-flex items-center gap-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400 px-3.5 py-1 rounded-full text-xs font-mono font-bold mb-2">
+            <span>🎂 100% Free Aspirant Utility • Category-Wise Cutoff Date Reckoner</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
+            Age Calculator for Government Exams (UPSC/SSC/Banking)
         </h1>
-        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Check your exact eligibility with category-wise age relaxation for SSC, UPSC, Banking & Railways.
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-xl mx-auto">
+            Calculate your exact age as of notification cutoff dates with statutory reservation relaxation (OBC, SC, ST, PwBD) across 14 central and state competitive exams.
         </p>
+    </div>
+
+    <!-- AdSense Ad Slot (Above Tool) -->
+    <div class="adsense-slot-above my-4 flex justify-center text-center">
+        <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+        <?php thehinduclub_ad_slot(''); ?>
     </div>
 
     <div class="age-card">
@@ -190,6 +199,33 @@ get_header(); ?>
             * Age limits incorporate applicable reservation relaxation (OBC +3 yrs, SC/ST +5 yrs, PwBD +10 yrs).
         </p>
     </div>
+
+    <!-- AdSense Ad Slot (After Tool) -->
+    <div class="adsense-slot-after my-6 flex justify-center text-center">
+        <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+        <?php thehinduclub_ad_slot(''); ?>
+    </div>
+
+    <!-- Editorial Cross-Link & Preparation Advisory -->
+    <div class="editorial-cross-link mt-6 p-4 rounded-xl bg-slate-50 dark:bg-night-900 border border-slate-200 dark:border-night-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <div>
+            <span class="font-bold text-ashoka-900 dark:text-white block font-serif text-sm">📖 Check Today's Editorial Reading Plan</span>
+            <span class="text-slate-500 dark:text-slate-400">Save 90 minutes every morning with syllabus-mapped broadsheet analysis.</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="shrink-0 bg-officer-green hover:bg-officer-emerald text-white font-bold px-3.5 py-2 rounded-lg transition font-mono">
+                Read Editorials &rarr;
+            </a>
+            <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="shrink-0 bg-slate-200 dark:bg-night-800 hover:bg-slate-300 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 font-bold px-3.5 py-2 rounded-lg transition font-mono">
+                All Tools &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- FAQ Section -->
+    <?php if (function_exists('thehinduclub_render_tool_faq_accordion')) {
+        thehinduclub_render_tool_faq_accordion('tools/age-calculator');
+    } ?>
 
 </main>
 

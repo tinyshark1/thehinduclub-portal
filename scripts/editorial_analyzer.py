@@ -16,6 +16,7 @@ from config import (
     EDITORIAL_LABELS,
     TESTBOOK_AFFILIATE_URL,
     AMAZON_AFFILIATE_TAG,
+    AUTO_PUBLISH,
 )
 from ai_client import generate_text
 from unified_publisher import publish as publish_post
@@ -78,14 +79,17 @@ that are genuinely relevant to UPSC preparation."""
 
     print(f"[AI ENGINE] Generating editorial analysis for {date_str}...")
     try:
-        content = generate_text(prompt)
+        content = generate_text(prompt, bot_name="editorial_analyzer")
+        if not content or not content.strip():
+            print(f"[EDITORIAL-ANALYZER] 🛑 All AI models failed. Skipping editorial analysis post for {date_str} (zero guessed content).")
+            sys.exit(0)
         content = re.sub(r"^```(?:html)?\s*", "", content.strip())
         content = re.sub(r"\s*```$", "", content.strip())
         return content, date_str
     except Exception as e:
         # Never publish canned sample content as today's analysis
         print(f"[AI ENGINE] ❌ Generation error: {e}. No editorial analysis post will be created.")
-        sys.exit(1)
+        sys.exit(0)
 
 
 def build_editorial_html(raw_content, date_str):
@@ -149,7 +153,7 @@ def build_editorial_html(raw_content, date_str):
     <p style="font-size: 12px; color: #888; font-style: italic;">
         <strong>Disclaimer:</strong> This editorial analysis is curated for UPSC aspirants.
         Some links are affiliate links. For full disclaimer, visit our
-        <a href="https://www.thehindu.club/p/mydisclaimer.html">Disclaimer Page</a>.
+        <a href="https://www.thehindu.club/disclaimer/">Disclaimer Page</a>.
     </p>
     """
 
@@ -159,14 +163,17 @@ def build_editorial_html(raw_content, date_str):
 def run():
     """Main execution."""
     is_preview = "--preview" in sys.argv
-    is_draft = "--draft" in sys.argv
+    # Go-live switch: draft by default (AUTO_PUBLISH=false), live when AUTO_PUBLISH=true
+    is_draft = not AUTO_PUBLISH or ("--draft" in sys.argv)
 
     print("=" * 60)
     print("  TheHindu.Club — Editorial Analysis Auto-Poster")
     if is_preview:
         print("  [MODE: LOCAL PREVIEW ONLY - No publishing]")
     elif is_draft:
-        print("  [MODE: DRAFT - Saving to Blogger as draft]")
+        print("  [MODE: DRAFT - Saving as draft for editorial review]")
+    else:
+        print("  [MODE: LIVE PUBLISH - AUTO_PUBLISH=true]")
     print("=" * 60)
 
     raw_content, date_str = generate_editorial_analysis()

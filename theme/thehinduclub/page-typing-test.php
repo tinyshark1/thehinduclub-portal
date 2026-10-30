@@ -7,7 +7,7 @@
  */
 
 if (!headers_sent()) {
-    wp_redirect(home_url('/descriptive-typing/'), 301);
+    wp_redirect(home_url('/tools/typing-test/'), 301);
     exit;
 }
 ?>
@@ -17,8 +17,8 @@ if (!headers_sent()) {
   <meta charset="<?php bloginfo('charset'); ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Redirecting to TheHindu Typing Suite...</title>
-  <meta http-equiv="refresh" content="0;url=<?php echo esc_url(home_url('/descriptive-typing/')); ?>">
-  <script>window.location.replace("<?php echo esc_url(home_url('/descriptive-typing/')); ?>");</script>
+  <meta http-equiv="refresh" content="0;url=<?php echo esc_url(home_url('/tools/typing-test/')); ?>">
+  <script>window.location.replace("<?php echo esc_url(home_url('/tools/typing-test/')); ?>");</script>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -63,7 +63,7 @@ if (!headers_sent()) {
     <p style="font-size:13px; color:#64748b; line-height:1.6;">
       We have upgraded the single typing test to our comprehensive <strong>22-Exam Multi-Exam Typing & Descriptive Simulator</strong> (featuring authentic TCS iON Exam Console, Backspace rules, and live WPM scoring).
     </p>
-    <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="btn">
+    <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="btn">
       Launch 22-Exam Typing Suite &rarr;
     </a>
   </div>

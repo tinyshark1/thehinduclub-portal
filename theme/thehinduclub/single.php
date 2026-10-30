@@ -3,14 +3,14 @@
  * The Hindu Club Single Post Template
  *
  * @package TheHinduClub
- * @version 1.0.5
+ * @version 2.4.0
  */
 
 get_header(); ?>
 
 <div id="progressBar" class="fixed top-0 left-0 h-1 bg-officer-green dark:bg-amber-400 z-50 transition-all duration-75" style="width: 0%;"></div>
 
-<main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<main class="max-w-6xl w-full mx-auto px-2.5 sm:px-4 py-6 sm:py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
   
   <article class="lg:col-span-8 min-w-0 space-y-6">
     <?php
@@ -22,7 +22,7 @@ get_header(); ?>
             <div style="border-bottom: 3px solid #0A192F; padding-bottom: 14px; margin-bottom: 18px;">
               <div style="display: flex; justify-content: space-between; align-items: flex-end;">
                 <div>
-                  <h1 style="font-family: 'Cinzel', Georgia, serif; font-size: 24pt; font-weight: 800; color: #0A192F; margin: 0; line-height: 1;">theHINDU.club</h1>
+                  <div class="brand-title" style="font-family: 'Cinzel', Georgia, serif; font-size: 24pt; font-weight: 800; color: #0A192F; margin: 0; line-height: 1;">theHINDU.club</div>
                   <p style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #046A38; font-weight: bold; margin: 4px 0 0 0; text-transform: uppercase; letter-spacing: 0.08em;">
                     Read Smart. Rank Higher. • Sovereign Civil Services Study Platform
                   </p>
@@ -69,12 +69,12 @@ get_header(); ?>
                 <!-- Tool 2 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    ⌨️ <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" style="color: #1e40af; text-decoration: underline;">TheHindu Typing Simulator</a>
+                    ⌨️ <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" style="color: #1e40af; text-decoration: underline;">TheHindu Typing Simulator</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     22 real exam patterns (SSC CGL DEST, CHSL, RRB, High Court) with live WPM, backspace rules & error penalty.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Simulator → thehindu.club/descriptive-typing</a>
+                  <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Simulator → thehindu.club/tools/typing-test</a>
                 </div>
 
                 <!-- Tool 3 -->
@@ -179,7 +179,7 @@ get_header(); ?>
             <span class="text-slate-500 dark:text-slate-400">⏱️ 5 Min Read</span>
           </div>
 
-          <h1 class="text-3xl sm:text-4xl font-serif font-bold text-ashoka-900 dark:text-white leading-tight">
+          <h1 class="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-ashoka-900 dark:text-white leading-tight break-words">
             <?php the_title(); ?>
           </h1>
 
@@ -192,6 +192,27 @@ get_header(); ?>
           <div class="space-y-4 text-base text-slate-800 dark:text-slate-200 leading-relaxed font-sans entry-content">
             <?php the_content(); ?>
           </div>
+
+          <?php
+          $state_psc_angle = get_post_meta(get_the_ID(), 'state_psc_angle', true);
+          if (!empty($state_psc_angle)) : ?>
+            <!-- P2-1: STATE PSC ANGLE COLLAPSIBLE BOX -->
+            <details class="state-psc-box my-6 rounded-xl border border-sky-200 dark:border-sky-900/60 bg-sky-50/60 dark:bg-night-850 overflow-hidden shadow-sm group">
+              <summary class="flex items-center justify-between p-4 cursor-pointer font-bold text-sky-950 dark:text-sky-300 font-serif select-none hover:bg-sky-100/50 dark:hover:bg-night-800 transition">
+                <span class="flex items-center gap-2">
+                  <span class="text-lg">🏛️</span>
+                  <span>State PSC Angle (UPPSC / BPSC / MPPSC / RPSC Syllabus Matrix)</span>
+                </span>
+                <span class="text-xs font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 bg-sky-100 dark:bg-sky-950 px-2.5 py-1 rounded border border-sky-300 dark:border-sky-800 flex items-center gap-1.5 shrink-0">
+                  <span>State Specifics</span>
+                  <span class="text-[10px] group-open:rotate-180 transition-transform">▼</span>
+                </span>
+              </summary>
+              <div class="p-5 pt-3 border-t border-sky-200 dark:border-sky-900/50 text-sm leading-relaxed text-slate-800 dark:text-slate-200 font-sans space-y-3">
+                <?php echo wp_kses_post(wpautop($state_psc_angle)); ?>
+              </div>
+            </details>
+          <?php endif; ?>
 
           <!-- THE GAZETTED OFFICER'S ADMINISTRATIVE VERDICT -->
           <div class="my-6 p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-officer-green dark:border-emerald-500">
@@ -235,6 +256,153 @@ get_header(); ?>
             <div class="quick-drill-explanation hidden text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border"></div>
           </div>
 
+          <!-- B.4: RELATED READING BLOCK (4 POSTS BY GS TAG/CATEGORY + BACKLINKS TO /tools/ AND EXAM PAGE) -->
+          <?php
+          $current_post_id = get_the_ID();
+          $cache_key = 'thc_related_posts_' . $current_post_id;
+          $related_posts = get_transient($cache_key);
+
+          if (false === $related_posts) {
+              $related_posts = array();
+
+              // 1. Query by GS taxonomy (gs_tag)
+              $gs_terms = wp_get_post_terms($current_post_id, 'gs_tag', array('fields' => 'ids'));
+              if (!empty($gs_terms) && !is_wp_error($gs_terms)) {
+                  $related_query = new WP_Query(array(
+                      'post_type'      => 'post',
+                      'posts_per_page' => 4,
+                      'post__not_in'   => array($current_post_id),
+                      'post_status'    => 'publish',
+                      'no_found_rows'  => true,
+                      'tax_query'      => array(
+                          array(
+                              'taxonomy' => 'gs_tag',
+                              'field'    => 'term_id',
+                              'terms'    => $gs_terms,
+                          ),
+                      ),
+                  ));
+                  if ($related_query->have_posts()) {
+                      $related_posts = $related_query->posts;
+                  }
+              }
+
+              // 2. Fallback: If fewer than 4 posts by gs_tag, match by category
+              if (count($related_posts) < 4) {
+                  $post_cats = wp_get_post_categories($current_post_id);
+                  if (!empty($post_cats)) {
+                      $needed = 4 - count($related_posts);
+                      $exclude_ids = array_merge(array($current_post_id), wp_list_pluck($related_posts, 'ID'));
+                      $fallback_query = new WP_Query(array(
+                          'post_type'      => 'post',
+                          'posts_per_page' => $needed,
+                          'post__not_in'   => $exclude_ids,
+                          'post_status'    => 'publish',
+                          'no_found_rows'  => true,
+                          'category__in'   => $post_cats,
+                      ));
+                      if ($fallback_query->have_posts()) {
+                          $related_posts = array_merge($related_posts, $fallback_query->posts);
+                      }
+                  }
+              }
+
+              // 3. Fallback: If still fewer than 4 posts, fill from recent published posts
+              if (count($related_posts) < 4) {
+                  $needed = 4 - count($related_posts);
+                  $exclude_ids = array_merge(array($current_post_id), wp_list_pluck($related_posts, 'ID'));
+                  $recent_query = new WP_Query(array(
+                      'post_type'      => 'post',
+                      'posts_per_page' => $needed,
+                      'post__not_in'   => $exclude_ids,
+                      'post_status'    => 'publish',
+                      'no_found_rows'  => true,
+                  ));
+                  if ($recent_query->have_posts()) {
+                      $related_posts = array_merge($related_posts, $recent_query->posts);
+                  }
+              }
+
+              // Cache for 12 hours
+              set_transient($cache_key, $related_posts, 12 * HOUR_IN_SECONDS);
+          }
+
+          // Determine matching exam hub URL based on post tags, categories, and title
+          $post_tags = wp_get_post_tags($current_post_id, array('fields' => 'names'));
+          $tag_str = strtolower(implode(' ', is_array($post_tags) ? $post_tags : array()));
+          $title_str = strtolower(get_the_title($current_post_id));
+          $combined_exam_str = $tag_str . ' ' . $title_str;
+
+          $matching_exam_url = home_url('/upsc-exams/');
+          $matching_exam_name = 'UPSC CSE Hub';
+          if (strpos($combined_exam_str, 'ssc') !== false) {
+              $matching_exam_url = home_url('/ssc-exams/');
+              $matching_exam_name = 'SSC CGL & CHSL Portal';
+          } elseif (strpos($combined_exam_str, 'bank') !== false || strpos($combined_exam_str, 'ibps') !== false) {
+              $matching_exam_url = home_url('/banking-exams/');
+              $matching_exam_name = 'Banking & IBPS Portal';
+          } elseif (strpos($combined_exam_str, 'railway') !== false || strpos($combined_exam_str, 'rrb') !== false || strpos($combined_exam_str, 'state psc') !== false || strpos($combined_exam_str, 'uppsc') !== false || strpos($combined_exam_str, 'bpsc') !== false) {
+              $matching_exam_url = home_url('/other-exams/');
+              $matching_exam_name = 'State PSC & Other Exams Portal';
+          }
+          ?>
+          <section class="related-posts-section my-8 pt-6 border-t-2 border-slate-200 dark:border-night-border" id="relatedReadingSection">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-bold font-serif text-slate-900 dark:text-white flex items-center gap-2">
+                <span>📚</span>
+                <span>Related reading</span>
+              </h3>
+              <span class="text-[11px] font-mono text-officer-green dark:text-emerald-400 font-bold uppercase">Syllabus Context</span>
+            </div>
+
+            <?php if (!empty($related_posts)) : ?>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5" id="relatedReadingGrid">
+                <?php foreach ($related_posts as $rel_post) : ?>
+                  <article class="p-3.5 rounded-xl bg-slate-50 dark:bg-night-850 border border-slate-200 dark:border-night-border hover:border-ashoka-600 dark:hover:border-amber-400 transition flex gap-3 group">
+                    <?php if (has_post_thumbnail($rel_post->ID)) : ?>
+                      <div class="w-16 h-16 rounded-lg overflow-hidden shrink-0 border border-slate-200 dark:border-night-border">
+                        <?php echo get_the_post_thumbnail($rel_post->ID, 'thumbnail', array('class' => 'w-full h-full object-cover group-hover:scale-105 transition-transform')); ?>
+                      </div>
+                    <?php else : ?>
+                      <div class="w-16 h-16 rounded-lg bg-ashoka-100 dark:bg-night-800 text-ashoka-800 dark:text-amber-400 flex items-center justify-center text-xl shrink-0 border border-slate-200 dark:border-night-border font-bold">
+                        📰
+                      </div>
+                    <?php endif; ?>
+                    <div class="min-w-0 flex-1 flex flex-col justify-between">
+                      <h4 class="text-xs font-bold text-slate-900 dark:text-white line-clamp-2 group-hover:text-ashoka-700 dark:group-hover:text-amber-400 transition leading-snug">
+                        <a href="<?php echo esc_url(get_permalink($rel_post->ID)); ?>">
+                          <?php echo esc_html(get_the_title($rel_post->ID)); ?>
+                        </a>
+                      </h4>
+                      <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono mt-1 pt-1 border-t border-slate-100 dark:border-night-borderSubtle">
+                        <span><?php echo esc_html(get_the_date('d M Y', $rel_post->ID)); ?></span>
+                        <span class="text-ashoka-700 dark:text-sky-400 font-bold">Read &rarr;</span>
+                      </div>
+                    </div>
+                  </article>
+                <?php endforeach; ?>
+              </div>
+            <?php endif; ?>
+
+            <!-- Backlinks: Offline Tools Suite and Matching Exam Page -->
+            <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-night-800 border border-slate-200 dark:border-night-border flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="text-base">🧭</span>
+                <span class="font-bold text-slate-800 dark:text-slate-200">Aspirant Launchpad:</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-night-900 border border-slate-300 dark:border-night-border text-slate-700 dark:text-slate-300 font-bold hover:text-ashoka-700 dark:hover:text-white transition shadow-2xs">
+                  <span>🛠️</span>
+                  <span>Aspirant Tools Suite</span>
+                </a>
+                <a href="<?php echo esc_url($matching_exam_url); ?>" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ashoka-800 hover:bg-ashoka-700 dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-bold transition shadow-2xs">
+                  <span>🎯</span>
+                  <span><?php echo esc_html($matching_exam_name); ?> &rarr;</span>
+                </a>
+              </div>
+            </div>
+          </section>
+
           <!-- EDITORIAL ACTION STRIP (PRINT & TELEGRAM) -->
           <div class="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-night-border text-xs no-print">
             <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-officer-green hover:bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold font-mono transition shadow-sm">
@@ -259,7 +427,7 @@ get_header(); ?>
           <span class="font-bold text-slate-800 dark:text-white truncate">📷 Photo Resizer (20–50 KB)</span>
           <span class="text-slate-400 shrink-0">→</span>
         </a>
-        <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition gap-2">
+        <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition gap-2">
           <span class="font-bold text-slate-800 dark:text-white truncate">⌨️ Multi-Exam Typing Test</span>
           <span class="text-slate-400 shrink-0">→</span>
         </a>

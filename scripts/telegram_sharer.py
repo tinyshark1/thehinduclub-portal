@@ -13,6 +13,7 @@ from pathlib import Path
 from config import (
     TELEGRAM_BOT_TOKEN,
     TELEGRAM_CHANNEL_ID,
+    TELEGRAM_ENABLED,
     BLOG_FEED_URL,
     SENT_POSTS_FILE,
     TESTBOOK_AFFILIATE_URL,
@@ -33,7 +34,7 @@ def _save_sent_post(url):
         f.write(url + "\n")
 
 
-def send_to_telegram(title, url, snippet=""):
+def send_to_telegram(title, url, snippet="", status: str = "publish", is_draft: bool = False):
     """
     Send a single message to the Telegram channel.
 
@@ -41,7 +42,17 @@ def send_to_telegram(title, url, snippet=""):
         title: Post title
         url: Post URL
         snippet: Optional short description
+        status: Post publication status ('publish', 'draft', 'future')
+        is_draft: If True, skips transmission (no sends allowed for drafts)
     """
+    if is_draft or str(status).lower() in ("draft", "future"):
+        print(f"[TELEGRAM] ⏸️ Telegram sharing skipped: post status is '{status}' (draft={is_draft}).")
+        return False
+
+    if not TELEGRAM_ENABLED:
+        print("[TELEGRAM] ℹ️ Telegram sharing disabled (TELEGRAM_ENABLED=false). Skipping.")
+        return False
+
     if not TELEGRAM_BOT_TOKEN:
         print("[TELEGRAM] ⚠️  No bot token configured. Skipping.")
         return False
