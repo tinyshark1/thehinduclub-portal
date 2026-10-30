@@ -403,7 +403,7 @@ get_header(); ?>
               </div>
               <div class="pt-3 border-t border-slate-100 dark:border-night-border flex items-center justify-between">
                 <span class="text-[11px] font-mono text-slate-500">100% Free Tool</span>
-                <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="px-4 py-2 bg-officer-green hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow transition font-mono flex items-center gap-1.5">
+                <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="px-4 py-2 bg-officer-green hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow transition font-mono flex items-center gap-1.5">
                   <span>Launch Simulator →</span>
                 </a>
               </div>

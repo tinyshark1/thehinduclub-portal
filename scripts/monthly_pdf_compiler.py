@@ -499,7 +499,7 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
         [
             Paragraph(
                 "<b>🚀 PREPARE SMARTER WITH THEHINDU.CLUB FREE TOOLS & RESOURCES (निशुल्क डिजिटल प्लेटफॉर्म्स)</b><br/>"
-                "• <b>Exam Photo & Signature Resizer (फोटो रिसाइज़र):</b> 100% offline, exact 20-50 KB compressor (<a href='https://mediumturquoise-dog-510606.hostingersite.com/photo-resizer/'>thehindu.club/photo-resizer</a>)<br/>"
+                "• <b>Exam Photo & Signature Resizer (फोटो रिसाइज़र):</b> 100% offline, exact 20-50 KB compressor (<a href='https://www.thehindu.club/tools/photo-resizer/'>thehindu.club/tools/photo-resizer</a>)<br/>"
                 "• <b>Official Age Cutoff Reckoner (आयु कैलकुलेटर):</b> Calculate exact cutoff age with OBC, SC/ST, and PwBD relaxations<br/>"
                 "• <b>TheHindu Typing Simulator (टंकण परीक्षा):</b> Practice 22 real exam patterns with key depression counters<br/>"
                 "• <b>Testbook Pass Pro (टेस्टबुक पास प्रो):</b> Exclusive discount with referral link <a href='https://testbook.com/invite/P39A74'><b>testbook.com/invite/P39A74</b></a> (Code: <b>P39A74</b>)<br/>"

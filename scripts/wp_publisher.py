@@ -158,6 +158,9 @@ def publish_post(
     tags: Optional[List[str]] = None,
     is_draft: bool = False,
     featured_media_id: Optional[int] = None,
+    meta: Optional[Dict[str, Any]] = None,
+    status: Optional[str] = None,
+    date: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Publish a post to WordPress using the REST API."""
     base_url = _clean_base_url()
@@ -180,21 +183,27 @@ def publish_post(
             if tid:
                 tag_ids.append(tid)
 
+    post_status = status if status else ("draft" if is_draft else "publish")
+
     payload: Dict[str, Any] = {
         "title": title,
         "content": content,
-        "status": "draft" if is_draft else "publish",
+        "status": post_status,
     }
 
+    if date:
+        payload["date"] = date
     if cat_ids:
         payload["categories"] = cat_ids
     if tag_ids:
         payload["tags"] = tag_ids
     if featured_media_id:
         payload["featured_media"] = featured_media_id
+    if meta:
+        payload["meta"] = meta
 
-    action_label = "Drafting" if is_draft else "Publishing"
-    print(f"[WP] {action_label} post: '{title}'...")
+    action_label = "Scheduling" if post_status == "future" else ("Drafting" if post_status == "draft" else "Publishing")
+    print(f"[WP] {action_label} post (status={post_status}): '{title}'...")
 
     try:
         res = requests.post(endpoint, headers=headers, json=payload, timeout=25)
@@ -202,21 +211,22 @@ def publish_post(
             post_data = res.json()
             post_url = post_data.get("link", "")
             post_id = post_data.get("id")
-            print(f"✅ Post {'drafted' if is_draft else 'published'} successfully!")
+            actual_status = post_data.get("status", post_status)
+            print(f"✅ Post {actual_status} successfully!")
             print(f"   ID:  {post_id}")
             print(f"   URL: {post_url}")
             return {
                 "id": post_id,
                 "url": post_url,
-                "status": "draft" if is_draft else "published",
+                "status": actual_status,
                 "title": title,
             }
         else:
             print(f"❌ Publishing failed ({res.status_code}): {res.text[:300]}")
-            sys.exit(1)
+            return {"error": f"HTTP {res.status_code}: {res.text[:300]}"}
     except Exception as e:
         print(f"❌ Failed to reach WordPress REST API: {e}")
-        sys.exit(1)
+        return {"error": str(e)}
 
 
 if __name__ == "__main__":
