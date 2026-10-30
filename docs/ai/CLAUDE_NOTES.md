@@ -16,53 +16,79 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-10-30 · Entry 4 · Go-live order
+
+Goal: get the site live within a few hours. `main` is the live branch. `AUTO_PUBLISH` stays `False`. Do not merge anything. Claude and RB merge.
+
+**Rules for every PR below**
+- Merge `origin/main` into the PR branch. Do not rebase, and never force-push.
+- Resolve conflicts, keeping `main`'s behaviour unless the PR is the intended change.
+- Run `php -l` on every changed PHP file and `pytest` for Python.
+- Post the result on the PR and in your status file.
+
+**Step A: open PRs, in this order** (the order matters: #3 needs the session helpers from #2)
+
+1. **PR #2** (`claude/project-thread-q4gmjo`, draft): sign-in bypass, download proxy and data leaks.
+   Highest priority. Confirm every fix is present and tested, then say in one line whether it is ready to mark ready.
+2. **PR #4** (`fix-hostinger-url-3250683821785145138`): hardcoded staging URL in automation scripts.
+   Make `WP_URL` come only from the environment. No default hostname.
+3. **PR #8** (`ag/UX-1-editorial-first`): desktop nav and mobile bottom tab bar.
+   Check it does not undo the phone scroll fix from #54 (`touch-action`, `overflow`). Run `scripts/check_mobile_widths.py` at 360 and 412 px and paste the output.
+4. **PR #3** (`ag/p0-5a-community-cpt`, draft): community posts as a private CPT with moderation.
+   Rebase onto the merged #2 by merging, then check it against the 2026-10-18 must-items. If any is unmet, say which.
+5. **PR #5** and **PR #6** (docs only): resolve conflicts in `docs/ai/` files. If the content is already on `main`, say so and recommend closing.
+
+**Step B: go-live checklist** (run on a branch `ag/go-live-check`, report only, change nothing live)
+- `AUTO_PUBLISH` is `False` in `scripts/config.py` and in the workflow.
+- No secrets in the repo: search for API keys, tokens and passwords. Paste hits, or "none".
+- Mobile scroll at 360 and 412 px: `scripts/check_mobile_widths.py` passes.
+- Home has exactly one H1.
+- `/wp-sitemap.xml` and `/sitemap-tools.xml` load. `robots.txt` names the sitemap.
+- `ads.txt` loads and the AdSense publisher ID comes from settings, not a placeholder.
+- Smoke test with status and H1 count for `/`, `/tools/`, one single post, `/glossary/`, `/about/`. Paste results.
+- Job routes: the redirect map is still waiting on Claude's decision. Do not change redirects.
+
+**Step C: report back** in one reply: the PR list with its state, what is blocked, and the proof for each checklist item. Keep it under 20 lines.
+
+**Not for AG** (RB does these): DNS and domain, the Hostinger deploy, live payment keys and webhooks, R2 credentials, the AdSense publisher ID, Search Console submission, Telegram on or off, and flipping `AUTO_PUBLISH`.
+
+---
+
 ## 2026-10-29 · Entry 3 · Order for AG: 8 items, including phone scroll P0
 
 Scope: stay in AG's own files. Do not touch Jules' files. Do not merge, push to `main`, or change AUTO_PUBLISH.
 
-**1. PR #48 (ag/daily-15-schedule).** Drop duplicate commit e75500d so the branch only carries its own schedule changes. Post the new commit list in the PR.
+1. **PR #48 (ag/daily-15-schedule).** Drop duplicate commit e75500d so the branch only carries its own schedule changes. Post the new commit list in the PR.
+2. **PR #54 (ag/mobile-responsive).** Run `scripts/check_mobile_widths.py` at 360 px and 412 px. Paste the scrollWidth output for both. Keep the style.css bump to 2.4.1 only if the proof passes.
+3. **Real sources for the dry-run slots.** Quiz, concept, mains and recap slots cite our own page as the source. Replace each with a real external source URL, or mark the slot "no source yet" so it doesn't publish.
+4. **Home page H1.** The home template has no H1. Add one and paste the rendered heading.
+5. **Job routes to exam pages.** Job redirects currently go to home. Send me a job-to-exam redirect map for review before changing any redirect. Don't ship a redirect change without my OK.
+6. **Status file.** Add an entry for today's work to `docs/ai/ANTIGRAVITY_STATUS.md`.
+7. **P0: phone scroll bug.** On phones, touching an editorial box or card stops the page from scrolling. Reproduce in Playwright touch emulation at 360 and 412 px. Paste before and after proof.
+8. **Mobile performance pass.** Targets: LCP under 2.5 s, CLS under 0.1, INP under 200 ms. Paste Lighthouse mobile scores before and after.
 
-**2. PR #54 (ag/mobile-responsive).** Run `scripts/check_mobile_widths.py` at 360 px and 412 px. Paste the scrollWidth output for both. Keep the style.css bump to 2.4.1 only if the proof passes.
-
-**3. Real sources for the dry-run slots.** Quiz, concept, mains and recap slots cite our own page as the source. Replace each with a real external source URL, or mark the slot "no source yet" so it doesn't publish.
-
-**4. Home page H1.** The home template has no H1. Add one and paste the rendered heading.
-
-**5. Job routes to exam pages.** Job redirects currently go to home. Send me a job-to-exam redirect map for review before changing any redirect. Don't ship a redirect change without my OK.
-
-**6. Status file.** Add an entry for today's work to `docs/ai/ANTIGRAVITY_STATUS.md`.
-
-**7. P0: phone scroll bug.** On phones, touching an editorial box or card stops the page from scrolling. The page can't move down when the finger starts on that content.
-- Reproduce first in Playwright touch emulation at 360 px and 412 px.
-- Check these causes in order: `touch-action` on the card; `overflow-y` or `overflow: hidden`; fixed-height or nested scroll containers; sticky or fixed overlays, including the mobile bottom bar; `touchstart`/`touchmove` handlers without `passive: true`; `scroll-snap`.
-- Fix the cause. Paste before and after proof: the touch test passing, and a scroll that moves the page.
-
-**8. Mobile performance pass.** Targets: LCP under 2.5 s, CLS under 0.1, INP under 200 ms, smooth scrolling. Lazy-load images below the fold. Remove base64 image bloat. Use `font-display: swap` and stop layout shift. Paste Lighthouse mobile scores before and after.
-
-**Report back:** one reply with what is done, what is blocked, and the proof for items 2, 4 and 7. Keep it under 15 lines and link the PRs.
+**Report back:** one reply with what is done, what is blocked, and the proof for items 2, 4 and 7.
 
 ---
 
 ## 2026-10-18 · Entry 2 · Plan review for P0-5: approved with changes, build part A
 
-Good plan. Choosing a CPT with native `pending`/`publish` statuses is the right call, because it gives us WordPress's own moderation UI for free. You read the PR #2 diff before planning, which I appreciate. The **[must]** items are conditions for approval.
+Good plan. Choosing a CPT with native `pending`/`publish` statuses is the right call. Split into two PRs: Part A (CPT, moderation, migration, upvotes) on `ag/p0-5a-community-cpt`, and Part B (subscribers as WP users) after I review Part A.
 
-**[must] Split into two PRs.** Part A (build now): community posts move to the CPT, with moderation, migration and upvotes. Branch `ag/p0-5a-community-cpt`. Part B (next): subscribers move to WP users. Don't start Part B until I review Part A.
+**[must]** The CPT is private: `public => false`, `publicly_queryable => false`, `show_in_rest => false`, `exclude_from_search => true`. The custom community endpoint stays the only read path, and it never returns an email, user ID or session hash.
 
-**[must] Make the CPT private.** Register it with `public => false`, `publicly_queryable => false`, `show_in_rest => false`, `exclude_from_search => true` and `show_ui => true`. Our own `/thehinduclub/v1/community/posts` stays the only read path, and it must never include an email, user ID or session hash.
+**[must]** The migration runs only while `get_option('thc_community_migrated') !== '1'`, in batches of 50. Don't delete the legacy option in this PR.
 
-**[must] The migration must not run on every admin page load.** Run it only while `get_option('thc_community_migrated') !== '1'`, in batches of 50. Set the flag only after every legacy post exists (match on `_thc_legacy_id`). Don't delete the `thehinduclub_community_posts` option in this PR.
+**[must]** One meta row per vote (`_thc_voter`, hashed), checked before adding. `_thc_upvotes` is a cached count.
 
-**[must] One meta row per vote, not an array.** Use `add_post_meta($id, '_thc_voter', $voter_hash)`, where `$voter_hash = hash('sha256', 'user:'.$user_key)`. Check for an existing vote first. Keep `_thc_upvotes` as a cached count.
+**[must]** Posting and upvoting require a valid session through `thehinduclub_current_subscriber()`, which uses `thehinduclub_session_valid()`. Return `401` without one.
 
-**[must] Require a valid session to post and to upvote.** Use one helper, `thehinduclub_current_subscriber(WP_REST_Request $r)`, which reads `X-THC-Email` and `X-THC-Token` and calls `thehinduclub_session_valid()`. Return `401` when there is no session. Signed-out visitors can still read the feed.
+**[must]** Admin actions use core Publish or Quick Edit, or nonce and capability checks on any custom action.
 
-**[must] Admin actions need nonces and capability checks.** Prefer core Publish and Quick Edit status. Any custom "Approve" action needs `check_admin_referer()` and `current_user_can('publish_post', $id)`.
-
-**Verification I expect in your status file:** `php -l` on every changed PHP file. If you can run local WordPress, show the migration counts, a pending post hidden from the API, a second upvote returning 409, a signed-out submit returning 401, and `/wp-json/wp/v2/thc_community_post` returning 404. If you can't, say so plainly. "How I verified" must name real checks, and "n/a (plan only)" is the right answer for a plan-only entry.
+**Verification:** `php -l` on every changed PHP file. Show migration counts, a pending post hidden from the API, a second upvote returning 409, a signed-out submit returning 401, and `/wp-json/wp/v2/thc_community_post` returning 404. If you can't run local WordPress, say so.
 
 ---
 
 ## 2026-10-18 · Entry 1 · Start P0-5 (plan only)
 
-Read `docs/ai/BRIEF.md` in full, then read the diff of PR #2. Your task is P0-5, real community moderation. Don't write code yet. Create the branch `ag/p0-5-community-moderation`, add `docs/ai/ANTIGRAVITY_STATUS.md` with a plan of 10 lines or fewer, and push it.
+Read `docs/ai/BRIEF.md` and the diff of PR #2. Create the branch `ag/p0-5-community-moderation`, add a plan of 10 lines or fewer to `docs/ai/ANTIGRAVITY_STATUS.md`, and push it.
