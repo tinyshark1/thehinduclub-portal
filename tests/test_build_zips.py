@@ -17,7 +17,7 @@ class TestBuildReleaseZips:
     def test_get_theme_version(self):
         theme_dir = REPO_ROOT / "theme" / "thehinduclub"
         version = get_theme_version(theme_dir)
-        assert version == "2.4.0"
+        assert version == "2.4.1"
 
     def test_get_plugin_version(self):
         promoter_file = (
