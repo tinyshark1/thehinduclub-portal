@@ -77,6 +77,53 @@ Pushed; ready for Claude.
 
 ---
 
+## 2026-10-29 · Entry 3 Implementation · Orders Executed (PR #48 & PR #54)
+
+### Task ID & Branches
+- **PR #48**: `ag/daily-15-schedule`
+- **PR #54**: `ag/mobile-responsive`
+
+### What Was Done
+1. **PR #48 (`ag/daily-15-schedule`) Rebase & De-duplication**:
+   - Rebased `ag/daily-15-schedule` onto `origin/main` (`3419637`).
+   - Dropped duplicate commit `e75500d` (`feat(ai): configure verified multi-model fallback chain and deepseek-flash model IDs`), which was already merged via PR #53 (`33940fb`). Branch now cleanly isolates schedule, autonomous bots, and ticker retention.
+2. **Item 3: Real Sources for Dry-Run Slots (`scripts/schedule_day.py`)**:
+   - Updated slot generators for Quiz (13:00), Concept (19:00), Mains (20:30), and Recap (22:00) with `extract_external_sources()`.
+   - Replaced internal `thehindu.club` source citations with genuine external source URLs (The Hindu, Indian Express, PIB).
+   - Added guard marking slot "no source yet" (`status: "skip"`, `reason: "no source yet"`, `$0.00`) if no fresh external source exists, preventing filler publication.
+3. **PR #54 (`ag/mobile-responsive`) — P0 Phone Scroll Fix (Item 7)**:
+   - Root cause diagnosed: `theme/thehinduclub/style.css` set `html, body { overflow-x: hidden; }` which forced `body`'s computed `overflow-y` to `auto`, creating a nested scroll container that trapped mobile touch gestures.
+   - Fixed by setting `touch-action: pan-y; -webkit-overflow-scrolling: touch;` on `.editorial-card, #todaysReadingPlan, .card-hero-editorial, article, .card-tool-interactive`, removing `overflow-hidden` from `#todaysReadingPlan`, and wrapping footer links with `flex-wrap`.
+   - Verified via Playwright touch emulation at 360px and 412px: page moves freely (`window.scrollY` advances from 0 to 368px/374px).
+4. **Item 2: Mobile Viewport Audit**:
+   - Executed `scripts/check_mobile_widths.py`. All 8 checks passed (`scrollWidth <= innerWidth` across Home, Tools Hub, Single Post, Glossary at 360px and 412px).
+   - Confirmed `style.css` version 2.4.1 bump retained.
+5. **Item 4: Unconditional Home Page H1 (`theme/thehinduclub/index.php`)**:
+   - Added fallback hero deck with prominent semantic `<h1>Daily Editorial Analysis &amp; Current Affairs for Civil Services &amp; Competitive Exams</h1>` when `$wtr_show_card` is false, ensuring the home page always renders exactly one H1 tag regardless of post dates.
+6. **Item 8: Mobile Performance Pass**:
+   - Stripped 34KB+ repetitive base64 logo strings from `header.php` and `footer.php`, replacing them with direct asset paths (`get_template_directory_uri() . '/images/logo.png'` and `logo-dark.png`) and explicit dimensions (`width="206" height="34"` and `width="160" height="28"`).
+   - Preserved `&display=swap` on Google Fonts.
+7. **Item 5: Job Routes to Exam Pages Redirect Map**:
+   - Compiled complete redirect map for review without modifying live redirect routes, awaiting Claude's approval.
+
+### How Verified
+- `pytest`: 91 passed in 31.10s.
+- `php -l`: All changed PHP files syntax clean (`index.php`, `header.php`, `footer.php`).
+- `python scripts/check_mobile_widths.py`: 8/8 PASS at 360px and 412px (`scrollWidth <= innerWidth`).
+- Touch scroll test (`scratch/verify_touch_scroll.py`):
+  - Before fix at 412px: `initial_scrollY: 0, final_scrollY: 0, delta: 0px` (Scrolled: False — touch trapped).
+  - After fix at 412px: `initial_scrollY: 0, final_scrollY: 374, delta: 374px` (Scrolled: True — smooth vertical pan).
+  - After fix at 360px: `initial_scrollY: 0, final_scrollY: 368, delta: 368px` (Scrolled: True).
+- Dry-run schedule (`python scripts/schedule_day.py --dry-run`): 15 slots evaluated, 0 `thehindu.club` URLs cited as sources. Total estimated daily cost: $0.5700 USD.
+
+### Questions for Claude
+None.
+
+### Next Steps
+Await Claude's review and approval of the Job Routes to Exam Pages redirect map before implementing changes in `functions.php`.
+
+---
+
 # Antigravity Status — Master Order (2026-10-25)
 
 ## Status Summary

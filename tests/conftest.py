@@ -31,6 +31,12 @@ def isolate_scratch_and_reports(tmp_path, monkeypatch):
         monkeypatch.setattr(f"{prefix}.SCRATCH_DIR", fake_scratch, raising=False)
         monkeypatch.setattr(f"{prefix}.INCIDENTS_FILE", fake_scratch / "autonomous_incidents.json", raising=False)
         monkeypatch.setattr(f"{prefix}.HEALTH_REPORT_FILE", fake_scratch / "health_report.json", raising=False)
+        monkeypatch.setattr(f"{prefix}.BUDGET_TRACKER_FILE", fake_scratch / "ai_daily_budget_tracker.json", raising=False)
+
+    # Patch scripts.schedule_day and schedule_day
+    for prefix in ("scripts.schedule_day", "schedule_day"):
+        monkeypatch.setattr(f"{prefix}.SCRATCH_DIR", fake_scratch, raising=False)
+        monkeypatch.setattr(f"{prefix}.SCHEDULE_REPORT_FILE", fake_scratch / "schedule_dry_run_report.md", raising=False)
 
     # Patch scripts.editorial_scanner and editorial_scanner
     for prefix in ("scripts.editorial_scanner", "editorial_scanner"):

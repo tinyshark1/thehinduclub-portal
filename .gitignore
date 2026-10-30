@@ -8,7 +8,6 @@ __pycache__/
 preview_*.html
 debug.log
 dist/
-
 # Local run outputs, not source
 scratch/ai_daily_budget_tracker.json
 scratch/schedule_dry_run_report.md

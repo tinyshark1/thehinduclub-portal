@@ -40,6 +40,8 @@ def publish(
             is_draft=is_draft,
             featured_media_id=featured_media_id,
             meta=kwargs.get("meta"),
+            status=kwargs.get("status"),
+            date=kwargs.get("date"),
         )
     else:
         print("[PUBLISHER] Target Platform: Google Blogger API")
