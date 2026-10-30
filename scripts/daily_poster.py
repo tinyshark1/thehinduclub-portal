@@ -22,6 +22,7 @@ from config import (
     TESTBOOK_LOGO_DATA_URI,
     AMAZON_AFFILIATE_TAG,
     BOOK_AFFILIATE_LINKS,
+    AUTO_PUBLISH,
 )
 from ai_client import generate_text
 from unified_publisher import publish as publish_post
@@ -89,7 +90,10 @@ IMPORTANT: Do NOT include any fake or made-up news. Focus on general topics that
     print(f"[AI ENGINE] Generating current affairs for {date_str}...")
 
     try:
-        content = generate_text(prompt)
+        content = generate_text(prompt, bot_name="daily_poster")
+        if not content or not content.strip():
+            print(f"[DAILY-POSTER] 🛑 All AI models failed. Skipping current affairs post for {date_str} (zero guessed content).")
+            sys.exit(0)
         # Strip potential markdown code blocks like ```html ... ```
         content = re.sub(r"^```(?:html)?\s*", "", content.strip())
         content = re.sub(r"\s*```$", "", content.strip())
@@ -98,7 +102,7 @@ IMPORTANT: Do NOT include any fake or made-up news. Focus on general topics that
     except Exception as e:
         # Never publish canned sample content as today's digest
         print(f"[AI ENGINE] ❌ Generation error: {e}. No current affairs post will be created.")
-        sys.exit(1)
+        sys.exit(0)
 
 
 def inject_affiliate_links(html_content):
@@ -218,7 +222,7 @@ def build_post_html(raw_content, date_str):
         competitive exam aspirants. Some links on this page are affiliate links — if you
         purchase through them, we may earn a small commission at no extra cost to you.
         This helps us keep providing free content. For our full disclaimer, visit our
-        <a href="https://www.thehindu.club/p/mydisclaimer.html">Disclaimer Page</a>.
+        <a href="https://www.thehindu.club/disclaimer/">Disclaimer Page</a>.
     </p>
     """
 
@@ -229,14 +233,17 @@ def build_post_html(raw_content, date_str):
 def run():
     """Main execution: generate → inject affiliates → publish → share."""
     is_preview = "--preview" in sys.argv
-    is_draft = "--draft" in sys.argv
+    # Go-live switch: draft by default (AUTO_PUBLISH=false), live when AUTO_PUBLISH=true
+    is_draft = not AUTO_PUBLISH or ("--draft" in sys.argv)
 
     print("=" * 60)
     print("  TheHindu.Club — Daily Current Affairs Auto-Poster")
     if is_preview:
         print("  [MODE: LOCAL PREVIEW ONLY - No publishing]")
     elif is_draft:
-        print("  [MODE: DRAFT - Saving to Blogger as draft]")
+        print("  [MODE: DRAFT - Saving as draft for editorial review]")
+    else:
+        print("  [MODE: LIVE PUBLISH - AUTO_PUBLISH=true]")
     print("=" * 60)
 
     # Step 1: Generate content

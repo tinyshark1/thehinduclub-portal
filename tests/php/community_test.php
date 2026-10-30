@@ -207,6 +207,7 @@ function add_filter($tag, $callback, $priority = 10, $accepted_args = 1) {}
 function register_post_type($post_type, $args = array()) {}
 function register_nav_menus($locations = array()) {}
 function add_theme_support($feature, ...$args) {}
+function add_shortcode($tag, $callback) {}
 function register_rest_route($namespace, $route, $args = array()) {}
 function __($text, $domain = '') { return $text; }
 function esc_html($str) { return htmlspecialchars((string)$str, ENT_QUOTES, 'UTF-8'); }

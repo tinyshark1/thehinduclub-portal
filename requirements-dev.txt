@@ -1,0 +1,9 @@
+# Development & Testing Dependencies for TheHindu.Club
+-r requirements.txt
+pytest>=7.0.0
+pytest-mock>=3.10.0
+playwright>=1.40.0
+
+# Note for browser automation tests:
+# After pip install -r requirements-dev.txt, run:
+# playwright install chromium

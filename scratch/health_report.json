@@ -1,0 +1,211 @@
+[
+  {
+    "timestamp": "2026-10-25T02:22:30.485753+05:30",
+    "bot": "editorial_scanner",
+    "status": "FAIL",
+    "attempt": 2,
+    "error": "OpenRouter Claude API returned HTTP 404: {\"error\":{\"message\":\"anthropic/claude-3.5-haiku is no longer available on OpenRouter: no provider serves this model anymore. See available models at [URL]\",\"code\":404},\"user_id\""
+  },
+  {
+    "timestamp": "2026-10-25T02:25:31.475585+05:30",
+    "bot": "editorial_scanner",
+    "status": "FAIL",
+    "attempt": 2,
+    "error": "OpenRouter Claude API returned HTTP 404: {\"error\":{\"message\":\"0 endpoints out of 9 requested are available matching your guardrail restrictions and data policy. We removed them for the following reasons (an endpoint may have matched multiple"
+  },
+  {
+    "timestamp": "2026-10-25T03:24:27.292068+05:30",
+    "bot": "editorial_scanner",
+    "status": "FAIL",
+    "attempt": 2,
+    "error": "OpenRouter Claude API returned HTTP 400: {\"error\":{\"message\":\"claude-haiku-5-5 is not a valid model ID\",\"code\":400},\"user_id\":\"[REDACTED_USER]\"}"
+  },
+  {
+    "timestamp": "2026-10-25T04:12:20.250813+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "poolside/laguna-s-2.1:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-10-25T04:12:37.892648+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "poolside/laguna-s-2.1:free",
+    "headlines_analyzed": 6,
+    "post_title": "What to Read in The Hindu Today — 25 October 2026",
+    "post_id": 5276,
+    "post_status": "draft"
+  },
+  {
+    "timestamp": "2026-10-25T12:05:16.402711+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "poolside/laguna-s-2.1:free",
+    "status": "FAIL",
+    "error": "HTTP 429 Rate Limit"
+  },
+  {
+    "timestamp": "2026-10-25T12:05:39.641197+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-10-25T12:05:42.774028+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "headlines_analyzed": 6,
+    "post_title": "What to Read in The Hindu Today — 25 October 2026",
+    "post_id": 5278,
+    "post_status": "draft"
+  },
+  {
+    "timestamp": "2026-10-25T13:50:01.286770+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "poolside/laguna-s-2.1:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-10-25T13:50:04.699356+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "poolside/laguna-s-2.1:free",
+    "headlines_analyzed": 6,
+    "post_title": "What to Read in The Hindu Today — 25 October 2026",
+    "post_id": 5279,
+    "post_status": "draft"
+  },
+  {
+    "timestamp": "2026-10-26T01:38:08.883752+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "poolside/laguna-s-2.1:free",
+    "status": "FAIL",
+    "error": "HTTP 429: Rate limit exceeded"
+  },
+  {
+    "timestamp": "2026-10-26T01:38:09.976132+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "FAIL",
+    "error": "HTTP 429: Rate limit exceeded"
+  },
+  {
+    "timestamp": "2026-10-26T01:38:34.365370+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "deepseek/deepseek-v4-flash",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-10-26T01:38:36.897917+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "deepseek/deepseek-v4-flash",
+    "headlines_analyzed": 6,
+    "post_title": "Editorial Reading Plan — 26 October 2026",
+    "post_id": 5293,
+    "post_status": "draft"
+  },
+  {
+    "timestamp": "2026-10-26T12:15:37.276708+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "claude-3-5-haiku-20241022",
+    "headlines_analyzed": 0,
+    "post_title": "Editorial Reading Plan — 26 October 2026",
+    "post_id": null,
+    "post_status": "draft"
+  },
+  {
+    "timestamp": "2026-10-27T12:08:58.881300+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "claude-3-5-haiku-20241022",
+    "headlines_analyzed": 0,
+    "post_title": "Editorial Reading Plan — 27 October 2026",
+    "post_id": null,
+    "post_status": "draft"
+  },
+  {
+    "timestamp": "2026-10-28T12:41:15.945422+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "poolside/laguna-s-2.1:free",
+    "status": "FAIL",
+    "error": "HTTP 429: Rate limit exceeded"
+  },
+  {
+    "timestamp": "2026-10-28T12:43:45.329320+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-10-28T12:43:51.065843+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "headlines_analyzed": 12,
+    "post_title": "Editorial Reading Plan — 28 October 2026",
+    "post_id": 5299,
+    "post_status": "draft"
+  },
+  {
+    "timestamp": "2026-10-29T13:02:31.503796+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "poolside/laguna-s-2.1:free",
+    "status": "FAIL",
+    "error": "HTTP 429: Rate limit exceeded"
+  },
+  {
+    "timestamp": "2026-10-29T13:08:17.634897+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-10-29T13:08:21.866768+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "headlines_analyzed": 12,
+    "post_title": "Editorial Reading Plan — 29 October 2026",
+    "post_id": 5300,
+    "post_status": "draft"
+  },
+  {
+    "timestamp": "2026-10-30T13:07:58.117052+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "poolside/laguna-s-2.1:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-10-30T13:08:01.254626+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "poolside/laguna-s-2.1:free",
+    "headlines_analyzed": 12,
+    "post_title": "Editorial Reading Plan — 30 October 2026",
+    "post_id": 5303,
+    "post_status": "draft"
+  }
+]

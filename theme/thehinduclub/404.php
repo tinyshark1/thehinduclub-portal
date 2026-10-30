@@ -52,7 +52,7 @@ get_header(); ?>
       <p class="text-[11px] text-slate-500 dark:text-slate-400">Strict 20–50 KB SSC/UPSC compression</p>
     </a>
 
-    <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="p-3.5 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 hover:border-officer-green transition shadow-xs">
+    <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="p-3.5 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 hover:border-officer-green transition shadow-xs">
       <span class="text-xl">⌨️</span>
       <h2 class="text-xs font-bold text-slate-900 dark:text-white mt-1">22 Typing Tests</h2>
       <p class="text-[11px] text-slate-500 dark:text-slate-400">SSC DEST, Banking PO & RRB TST</p>

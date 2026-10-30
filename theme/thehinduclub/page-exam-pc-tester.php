@@ -21,12 +21,18 @@ get_header(); ?>
       <span>🛠️ Free Digital Platform: 100% Client-Side Aspirant Exam PC Diagnostics & Typing Latency Benchmark</span>
     </div>
     <h1 class="text-3xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-      TheHindu Diagnostics — Aspirant Exam PC & Keyboard Latency Tester
+      Exam PC & Browser Diagnostic Tester for CBT Exams
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
       Ensure your computer is 100% ready for <strong>TCS iON Examination Consoles & SSC Typing Tests</strong>. Benchmark your keyboard input latency in milliseconds, verify screen resolution compliance, and follow official Windows optimization tweaks to disable sticky keys and avoid exam hall penalties.
     </p>
   </section>
+
+  <!-- AdSense Ad Slot (Above Tool) -->
+  <div class="adsense-slot-above my-4 flex justify-center text-center">
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
+  </div>
 
   <!-- 3 PILLAR BENCHMARK TABS -->
   <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -185,6 +191,33 @@ get_header(); ?>
 
     </div>
   </section>
+
+  <!-- AdSense Ad Slot (After Tool) -->
+  <div class="adsense-slot-after my-6 flex justify-center text-center">
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
+  </div>
+
+  <!-- Editorial Cross-Link & Preparation Advisory -->
+  <div class="editorial-cross-link mt-6 p-4 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+    <div>
+      <span class="font-bold text-ashoka-900 dark:text-white block font-serif text-sm">📖 Check Today's Editorial Reading Plan</span>
+      <span class="text-slate-500 dark:text-slate-400">Save 90 minutes every morning with syllabus-mapped broadsheet analysis.</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="shrink-0 bg-officer-green hover:bg-officer-emerald text-white font-bold px-3.5 py-2 rounded-lg transition font-mono">
+        Read Editorials &rarr;
+      </a>
+      <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="shrink-0 bg-slate-200 dark:bg-night-800 hover:bg-slate-300 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 font-bold px-3.5 py-2 rounded-lg transition font-mono">
+        All Tools &rarr;
+      </a>
+    </div>
+  </div>
+
+  <!-- FAQ Section -->
+  <?php if (function_exists('thehinduclub_render_tool_faq_accordion')) {
+    thehinduclub_render_tool_faq_accordion('tools/exam-pc-tester');
+  } ?>
 
 </main>
 

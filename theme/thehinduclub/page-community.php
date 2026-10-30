@@ -35,7 +35,7 @@ get_header(); ?>
         <span>✏️ Submit Study Request / Topic</span>
       </button>
       <a 
-        href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" 
+        href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" 
         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-night-border font-bold text-xs transition"
       >
         <span>⌨️ 22 Typing Simulator</span>
