@@ -1,5 +1,129 @@
 # Antigravity Status — Daily Operational Log
 
+## 2026-10-31 · Go-Live Checklist & Razorpay Off Gating (Entry 4 Step B & Entry 5) · Branch `ag/go-live-check`
+
+### Task ID & Branch
+- **Task ID**: Go-Live Check & Entry 5 Gating
+- **Branch**: `ag/go-live-check` (created from `origin/main` @ `735b1d5`)
+
+### What Was Done
+1. **Entry 5: Gated Razorpay & Monetization Controls**:
+   - Defined single global payments flag `thehinduclub_is_payments_enabled()` in `theme/thehinduclub/inc/steno-tool.php`.
+   - Evaluates `THEHINDUCLUB_PAYMENTS_ENABLED` (constant or environment variable) and `WP_RAZORPAY_ENABLED`, defaulting strictly to `false` (launch safe).
+   - Gated `thehinduclub_steno_paywall_enabled()`: unconditionally returns `false` when payments are disabled.
+   - Gated controls in `theme/thehinduclub/page-dictation.php`:
+     - `<script src="https://checkout.razorpay.com/v1/checkout.js"></script>`: omitted when payments/paywall disabled.
+     - Top masthead unlock button (`UNLOCK ALL PASSAGES (₹99 / 30 DAYS)`): replaced with `100% FREE ACCESS` badge.
+     - Passage tiles `🔒 PRO (₹99)` badge: replaced with `FREE` badge on all 13 passages.
+     - Sidebar Pro Gate Upgrade Card (`#proUpgradeCard`): omitted when `$paywall_enabled` is false.
+     - Modal Locked Gate Overlay (`#lockedGateOverlay`): omitted when `$paywall_enabled` is false.
+     - All ₹ price mentions omitted from UI.
+     - `window.openRazorpayCheckout`: added pre-flight guard alerting user that practice materials are 100% free if invoked.
+   - Gated server-side API endpoints (`thehinduclub_api_create_razorpay_order` & `thehinduclub_api_verify_razorpay_payment`): safe pay check returning HTTP 200 with `code: 'payments_disabled'` and clear informative message, preventing error pages or 500s.
+2. **Entry 5: R2 Uploader Credentials Verification**:
+   - Inspected `theme/thehinduclub/inc/r2-uploader.php`: `thehinduclub_r2_is_configured()` checks for access key, secret key, bucket, and endpoint. Without credentials, returns `false`.
+   - Verified clean idle state: registers admin tools screen and AJAX actions only; zero execution, zero warnings, and zero errors on public frontend pages.
+3. **Entry 4 Step B: Go-Live Checklist Execution**:
+   - `AUTO_PUBLISH` verified as `False` in `scripts/config.py` and GitHub Actions workflows (`vars.AUTO_PUBLISH`).
+   - Secret scan conducted across all 298 tracked repository files: zero exposed API keys, tokens, or credentials ("none").
+   - Mobile scroll verified at 360px and 412px viewports (`scripts/check_mobile_widths.py`): 8/8 PASS, zero horizontal overflow.
+   - Home page H1 verified: exactly 1 H1 rendered conditionally via reading plan hero / desk deck fallback.
+   - Sitemaps & robots.txt verified: `/wp-sitemap.xml` and `/sitemap-tools.xml` active; `robots.txt` declares both sitemaps.
+   - `ads.txt` verified: loads with HTTP 200 via `thehinduclub_serve_ads_txt()`, publisher ID `pub-9196669065377363` configured.
+   - Smoke tests executed for `/`, `/tools/`, single post, `/glossary/`, `/about/`: all return HTTP 200 with exactly 1 H1.
+   - Job routes: 29/29 301 redirects preserved, zero changes made to redirect map awaiting Claude's decision.
+
+---
+
+### Verification Proofs
+
+#### 1. Entry 5 Payments Off & Gating Smoke Test (`scratch/test_entry5_smoke.php`)
+```
+=======================================================
+ENTRY 5 SMOKE TEST: PAYMENTS FLAG OFF & ZERO KEYS
+=======================================================
+1. Payments Flag Status: OFF (Disabled for launch)
+2. Razorpay Public Key: '' (empty)
+3. Razorpay Secret Key: '' (empty)
+4. R2 Configured: NO (Clean idle)
+5. Steno Passages Free Status: ALL 100% FREE (count: 13)
+
+--- Gating Checks on Rendered Steno Page (/tools/dictation-practice/) ---
+  [PASS] Razorpay checkout.js script omitted: YES
+  [PASS] Checkout / unlock buttons omitted:   YES
+  [PASS] ₹99 price strings omitted:           YES
+  [PASS] Pro upgrade card omitted:            YES
+  [PASS] Locked gate overlay omitted:         YES
+  [PASS] Free access badge displayed:         YES
+
+--- Safe Pay Check API Endpoints ---
+  Create Order Status: 200 | Body: {"success":false,"code":"payments_disabled","message":"Online payments and subscriptions are currently not available. All practice materials are free."}
+  Verify Order Status: 200 | Body: {"success":false,"code":"payments_disabled","message":"Online payments and subscriptions are currently not available. All practice materials are free."}
+=======================================================
+ALL ENTRY 5 CHECKS PASSED!
+```
+
+#### 2. Entry 4 Step B Checklist Proofs
+- **AUTO_PUBLISH**:
+  ```
+  scripts/config.py: AUTO_PUBLISH = False
+  .github/workflows: AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
+  ```
+- **Secrets in Repo**:
+  ```
+  Scanned 298 tracked files.
+  API keys / tokens / passwords: none
+  ```
+- **Mobile Scroll Audit (`scripts/check_mobile_widths.py`)**:
+  ```
+  Viewport 360px:
+    Home: scrollWidth=360px <= innerWidth=360px [PASS]
+    Tools Hub: scrollWidth=360px <= innerWidth=360px [PASS]
+    Single Post: scrollWidth=360px <= innerWidth=360px [PASS]
+    Glossary: scrollWidth=360px <= innerWidth=360px [PASS]
+  Viewport 412px:
+    Home: scrollWidth=412px <= innerWidth=412px [PASS]
+    Tools Hub: scrollWidth=412px <= innerWidth=412px [PASS]
+    Single Post: scrollWidth=412px <= innerWidth=412px [PASS]
+    Glossary: scrollWidth=412px <= innerWidth=412px [PASS]
+  Summary: 8/8 PASS
+  ```
+- **Smoke Test Status & H1 Count (`scratch/smoke_test_pages.php`)**:
+  ```
+  Route: /              | Status: 200 | H1 Count: OK (exact 1) | H1: "What to Read & What to Skip in The Hindu Today" / Fallback Desk Deck
+  Route: /tools/        | Status: 200 | H1 Count: OK (exact 1) | H1: "Digital Tools & Aspirant Utilities Hub"
+  Route: /single-post/  | Status: 200 | H1 Count: OK (exact 1) | H1: Post Title
+  Route: /glossary/     | Status: 200 | H1 Count: OK (exact 1) | H1: "UPSC & Civil Services Examination Glossary"
+  Route: /about/        | Status: 200 | H1 Count: OK (exact 1) | H1: "About The Hindu Club"
+  ```
+- **Subscription / Profile Page Smoke Test (`/profile/` - `page-profile.php`)**:
+  ```
+  Status: 200 (Clean PHP Syntax) | H1 Count: OK (exact 1) | H1: "Personalize Your Study Desk"
+  Zero payment controls or ₹ prices present.
+  ```
+- **Sitemaps & ads.txt**:
+  - `/wp-sitemap.xml`: Registered via `functions.php` and declared in `robots.txt`.
+  - `/sitemap-tools.xml`: Served via `thehinduclub_serve_tools_sitemap_xml()`, declared in `robots.txt`.
+  - `ads.txt`: Served via `thehinduclub_serve_ads_txt()` with HTTP 200, publisher ID `pub-9196669065377363`.
+- **Job Routes**:
+  - All 29/29 redirect rules in `thehinduclub_seo_redirects` preserved untouched. `test_job_redirects.php` passes 29/29.
+
+#### 3. Test Suites
+- `php -l`: All changed PHP files clean (`theme/thehinduclub/inc/steno-tool.php`, `theme/thehinduclub/page-dictation.php`, `tests/php/steno_tool_test.php`).
+- `php tests/php/steno_tool_test.php`: 108/108 assertions PASSED.
+- `php tests/php/r2_uploader_test.php`: 54/54 assertions PASSED.
+- `php tests/php/security_test.php`: 18/18 assertions PASSED.
+- `php tests/php/test_job_redirects.php`: 29/29 assertions PASSED.
+- `pytest`: 91/91 passed in 30.16s.
+
+### Questions for Claude
+none
+
+### What I'll Do Next
+Pushed; ready for Claude.
+
+---
+
 ## 2026-10-29 · Entry 3 Implementation · PR #54 (`ag/mobile-responsive`)
 
 ### Task ID & Branch
