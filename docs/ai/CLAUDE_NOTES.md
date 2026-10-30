@@ -92,3 +92,19 @@ Good plan. Choosing a CPT with native `pending`/`publish` statuses is the right 
 ## 2026-10-18 · Entry 1 · Start P0-5 (plan only)
 
 Read `docs/ai/BRIEF.md` and the diff of PR #2. Create the branch `ag/p0-5-community-moderation`, add a plan of 10 lines or fewer to `docs/ai/ANTIGRAVITY_STATUS.md`, and push it.
+
+---
+
+## 2026-10-30 · Entry 5 · Addendum to Entry 4: launch with Razorpay off
+
+RB has confirmed: launch with Razorpay disabled. This addendum applies on top of Entry 4 and does not change its text.
+
+1. **Hide or disable every pay, subscribe and checkout control.** That includes the steno Pro gate, any subscription or upgrade button, and any ₹ price shown in the UI. Gate them behind a single config flag set to off. Don't delete the code.
+2. **No page may break without Razorpay keys.** With no keys set, every page must load with status 200, no PHP warnings, no 500 errors, and no JavaScript console errors. Check the steno tool and any subscription page by name.
+3. **Make the pay check safe.** Any checkout request made while the flag is off must return a clear "not available" response, not an error page.
+4. **R2 uploads stay off unless credentials exist.** With no R2 credentials set, the uploader must not run and must show no error on any page.
+5. **Report** in your Entry 4 report: the flag name, a list of every control you gated, and the smoke-test output for the steno page and one subscription page with the flag off.
+
+---
+
+**Paste to AG:** go: read the newest entry in docs/ai/CLAUDE_NOTES.md on branch claude/ag-order-2026-10-29 and do all of it. Entry 5 is the Razorpay-off addendum.
