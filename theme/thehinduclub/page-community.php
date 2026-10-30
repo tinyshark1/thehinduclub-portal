@@ -35,7 +35,7 @@ get_header(); ?>
         <span>✏️ Submit Study Request / Topic</span>
       </button>
       <a 
-        href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" 
+        href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" 
         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-night-border font-bold text-xs transition"
       >
         <span>⌨️ 22 Typing Simulator</span>
@@ -335,14 +335,30 @@ get_header(); ?>
     renderCommunityFeed();
   }
 
+  function thcSession() {
+    try {
+      const raw = localStorage.getItem('thc_subscriber');
+      if (!raw) return null;
+      const sub = JSON.parse(raw);
+      if (sub && typeof sub === 'object' && sub.email && sub.token) {
+        return sub;
+      }
+    } catch (e) {
+      console.warn('Failed to parse thc_subscriber', e);
+    }
+    return null;
+  }
+
   function openNewPostModal() {
-    const sub = JSON.parse(localStorage.getItem('thc_subscriber') || 'null');
-    if (!sub || !sub.verified) {
-      if (typeof openAuthModal === 'function') {
+    const session = thcSession();
+    if (!session) {
+      if (typeof handleHeaderUserClick === 'function') {
+        handleHeaderUserClick();
+      } else if (typeof openAuthModal === 'function') {
         openAuthModal();
-        if (typeof showToast === 'function') {
-          showToast('Please sign in or verify OTP to submit a request.');
-        }
+      }
+      if (typeof showToast === 'function') {
+        showToast('Please sign in to submit a study request.');
       }
       return;
     }
@@ -362,10 +378,17 @@ get_header(); ?>
   async function handlePostSubmit(e) {
     e.preventDefault();
 
-    const sub = JSON.parse(localStorage.getItem('thc_subscriber') || 'null');
-    const authorName = (sub && sub.name) ? sub.name : 'Candidate';
-    const authorAvatar = (sub && sub.avatar) ? sub.avatar : 'avatar_1';
-    const authorEmail = (sub && sub.email) ? sub.email : '';
+    const session = thcSession();
+    if (!session) {
+      if (typeof handleHeaderUserClick === 'function') {
+        handleHeaderUserClick();
+      }
+      alert('Please sign in to submit a study request.');
+      return;
+    }
+
+    const authorName = session.name || 'Candidate';
+    const authorAvatar = session.avatar || 'avatar_1';
 
     const category = document.getElementById('postCategorySelect').value;
     const exam = document.getElementById('postExamInput').value.trim();
@@ -388,31 +411,41 @@ get_header(); ?>
     const submitBtn = document.getElementById('submitPostBtn');
     const origText = submitBtn.innerHTML;
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span>Publishing... ⏳</span>';
+    submitBtn.innerHTML = '<span>Submitting... ⏳</span>';
 
     try {
       const resp = await fetch('<?php echo esc_url(rest_url('thehinduclub/v1/community/submit-post')); ?>', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-THC-Token': session.token,
+          'X-THC-Email': session.email
+        },
         body: JSON.stringify({
           title: title,
           content: content,
           category: category,
           exam: exam,
           author_name: authorName,
-          author_avatar: authorAvatar,
-          author_email: authorEmail
+          author_avatar: authorAvatar
         })
       });
       const data = await resp.json();
 
-      if (data.success && data.post) {
-        allCommunityPosts.unshift(data.post);
-        renderCommunityFeed();
+      if (resp.status === 401) {
+        alert('Your session has expired or is invalid. Please sign in again.');
+        if (typeof handleHeaderUserClick === 'function') handleHeaderUserClick();
+        return;
+      }
+
+      if (data.success) {
         closeNewPostModal();
         document.getElementById('communityPostForm').reset();
+        const msg = data.message || 'Thanks, your post is waiting for review.';
         if (typeof showToast === 'function') {
-          showToast('✓ Your topic has been published to the community!');
+          showToast('✓ ' + msg);
+        } else {
+          alert(msg);
         }
       } else {
         alert(data.message || 'Failed to submit post.');
@@ -427,6 +460,19 @@ get_header(); ?>
   }
 
   async function handleUpvote(postId, btn) {
+    const session = thcSession();
+    if (!session) {
+      if (typeof showToast === 'function') {
+        showToast('Please sign in to upvote topics.');
+      } else {
+        alert('Please sign in to upvote topics.');
+      }
+      if (typeof handleHeaderUserClick === 'function') {
+        handleHeaderUserClick();
+      }
+      return;
+    }
+
     if (localStorage.getItem('thc_upvoted_' + postId) === 'true') {
       if (typeof showToast === 'function') {
         showToast('You have already upvoted this topic.');
@@ -437,14 +483,34 @@ get_header(); ?>
     try {
       const resp = await fetch('<?php echo esc_url(rest_url('thehinduclub/v1/community/upvote')); ?>', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-THC-Token': session.token,
+          'X-THC-Email': session.email
+        },
         body: JSON.stringify({ post_id: postId })
       });
       const data = await resp.json();
 
+      if (resp.status === 401) {
+        if (typeof showToast === 'function') {
+          showToast('Please sign in to upvote topics.');
+        }
+        if (typeof handleHeaderUserClick === 'function') handleHeaderUserClick();
+        return;
+      }
+
+      if (resp.status === 409) {
+        localStorage.setItem('thc_upvoted_' + postId, 'true');
+        if (typeof showToast === 'function') {
+          showToast(data.message || 'You have already upvoted this topic.');
+        }
+        return;
+      }
+
       if (data.success) {
         localStorage.setItem('thc_upvoted_' + postId, 'true');
-        const post = allCommunityPosts.find(p => p.id === postId);
+        const post = allCommunityPosts.find(p => String(p.id) === String(postId));
         if (post) post.upvotes = data.upvotes;
         renderCommunityFeed();
         if (typeof showToast === 'function') {

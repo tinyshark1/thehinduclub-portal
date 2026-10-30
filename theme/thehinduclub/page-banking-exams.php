@@ -30,12 +30,7 @@ get_header(); ?>
         <a href="https://ibps.in" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 bg-white text-emerald-950 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-bold transition shadow">
           <span>Official ibps.in Portal ↗</span>
         </a>
-        <a href="https://ibps.in/wp-content/uploads/Tentative_Calendar_CRP_2026_27.pdf" 
-           download="IBPS-Banking-Annual-Calendar-2026-2027-[thehindu.club].pdf"
-           onclick="thcBrandedPdf(event, this.href, 'IBPS-Banking-Annual-Calendar-2026-2027-[thehindu.club].pdf')"
-           class="inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold font-mono transition shadow">
-          <span>📥 Download Banking Calendar PDF [thehindu.club]</span>
-        </a>
+        <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_IBPS_Banking_Annual_Calendar_2026_2027.pdf', '📥 Download Banking Calendar PDF [thehindu.club]', 'inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold font-mono transition shadow'); ?>
       </div>
     </div>
   </div>
@@ -118,12 +113,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://sbi.co.in/careers" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">SBI Portal ↗</a>
-              <a href="https://sbi.co.in/web/careers/current-openings" 
-                 download="SBI-PO-Recruitment-Guidelines-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'SBI-PO-Recruitment-Guidelines-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 Guidelines [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SBI_PO_2026_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -147,12 +137,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://ibps.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">IBPS Portal ↗</a>
-              <a href="https://ibps.in/wp-content/uploads/Detailed_Advt_CRP_PO_XVI.pdf" 
-                 download="IBPS-PO-XVI-Official-Notification-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'IBPS-PO-XVI-Official-Notification-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 PDF [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_IBPS_PO_XVI_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -176,12 +161,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://ibps.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">IBPS Portal ↗</a>
-              <a href="https://ibps.in/wp-content/uploads/Detailed_Advt_CRP_Clerk_XVI.pdf" 
-                 download="IBPS-Clerk-XVI-Official-Notification-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'IBPS-Clerk-XVI-Official-Notification-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 PDF [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_IBPS_Clerk_XVI_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -205,12 +185,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://rbi.org.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">RBI Portal ↗</a>
-              <a href="https://rbi.org.in/opportunities/recruitment.aspx" 
-                 download="RBI-Grade-B-2026-Official-Notification-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'RBI-Grade-B-2026-Official-Notification-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 PDF [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_RBI_Grade_B_2026_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -234,12 +209,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://newindia.co.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">NIACL Portal ↗</a>
-              <a href="https://newindia.co.in/portal/careers" 
-                 download="NIACL-AO-2026-Official-Notification-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'NIACL-AO-2026-Official-Notification-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 PDF [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_NIACL_AO_2026_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -263,12 +233,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://esic.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">ESIC Portal ↗</a>
-              <a href="https://esic.gov.in/recruitments" 
-                 download="ESIC-SSO-Recruitment-Circular-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'ESIC-SSO-Recruitment-Circular-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 Circular [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_ESIC_SSO_2027_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -320,28 +285,6 @@ get_header(); ?>
         row.style.display = 'none';
       }
     });
-  }
-
-  function thcBrandedPdf(e, url, filename) {
-    if (window.fetch && window.Blob && url.startsWith('http')) {
-      fetch(url, { mode: 'cors' })
-        .then(res => {
-          if (!res.ok) throw new Error('CORS');
-          return res.blob();
-        })
-        .then(blob => {
-          e.preventDefault();
-          const u = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = u;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(u);
-        })
-        .catch(() => {});
-    }
   }
 </script>
 

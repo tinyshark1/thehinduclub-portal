@@ -39,7 +39,14 @@ if _env_path.exists():
 PUBLISH_PLATFORM = os.environ.get("PUBLISH_PLATFORM", "wordpress").lower()
 
 # WordPress REST API Settings
-WP_URL = os.environ.get("WP_URL") or "https://mediumturquoise-dog-510606.hostingersite.com"
+WP_URL = (os.environ.get("WP_URL") or "").rstrip("/")
+if (
+    PUBLISH_PLATFORM == "wordpress"
+    and not WP_URL
+    and "unittest" not in sys.modules
+    and not any("test" in arg or "dry-run" in arg or "preview" in arg or "help" in arg or "-h" in arg for arg in sys.argv)
+):
+    raise RuntimeError("Missing required environment variable: WP_URL must be configured when PUBLISH_PLATFORM is 'wordpress'.")
 WP_USERNAME = os.environ.get("WP_USERNAME", "")
 WP_APP_PASSWORD = os.environ.get("WP_APP_PASSWORD", "")
 
@@ -49,18 +56,32 @@ BLOG_URL = os.environ.get("BLOG_URL", "https://www.thehindu.club")
 BLOG_FEED_URL = f"{BLOG_URL}/feeds/posts/default"
 
 # ---------------------------------------------------------------------------
-# Multi-Model AI Engine Settings
+# Multi-Model AI Engine Settings (Provider-Agnostic)
 # ---------------------------------------------------------------------------
-AI_PROVIDER = os.environ.get("AI_PROVIDER", "auto").lower()  # auto, deepseek, openai, claude, gemini, openrouter, groq
-AI_MODEL = os.environ.get("AI_MODEL", "")
+AI_PROVIDER_ORDER = os.environ.get("AI_PROVIDER_ORDER", "gemini,openrouter,deepseek,claude").strip().lower()
+AI_PROVIDER = os.environ.get("AI_PROVIDER", "").strip().lower()
+AI_MODEL = os.environ.get("AI_MODEL", "").strip()
 
-# API Keys
-DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
-ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
+# Per-Provider Model Configurations
+DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash").strip()
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free,poolside/laguna-s-2.1:free").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash").strip()
+CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-3-5-haiku-20241022").strip()
+
+# Autonomous Editorial Scanner Bot Model (legacy alias)
+EDITORIAL_BOT_MODEL = os.environ.get("EDITORIAL_BOT_MODEL", "claude-3-5-haiku-20241022")
+
+# API Call Limits per run
+MAX_AI_CALLS_PER_RUN = int(os.environ.get("MAX_AI_CALLS_PER_RUN", "50"))
+DAILY_AI_BUDGET_USD = float(os.environ.get("DAILY_AI_BUDGET_USD", "1.00"))
+
+# API Keys (strictly from environment / GitHub Secrets)
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "").strip()
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+ANTHROPIC_API_KEY = (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("CLAUDE_API_KEY", "")).strip()
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "").strip()
 
 # Path to legacy OAuth2 credentials for Blogger (if used)
 CREDENTIALS_FILE = os.environ.get(
@@ -78,6 +99,17 @@ TOKEN_FILE = os.environ.get(
 BLOGGER_SCOPES = ["https://www.googleapis.com/auth/blogger"]
 
 # ---------------------------------------------------------------------------
+# Go-Live Switch & Telegram Broadcasting (Repository Variables)
+# ---------------------------------------------------------------------------
+# AUTO_PUBLISH: When false (default), bots save posts as status='draft'.
+# When true, bots publish posts live (status='publish').
+AUTO_PUBLISH = os.environ.get("AUTO_PUBLISH", "false").strip().lower() in ("true", "1", "yes")
+
+# TELEGRAM_ENABLED: When false (default), Telegram broadcasting is skipped.
+# When true, posts are shared to TELEGRAM_CHANNEL_ID.
+TELEGRAM_ENABLED = os.environ.get("TELEGRAM_ENABLED", "false").strip().lower() in ("true", "1", "yes")
+
+# ---------------------------------------------------------------------------
 # Telegram Bot
 # ---------------------------------------------------------------------------
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
@@ -89,9 +121,19 @@ TELEGRAM_CHANNEL_ID = os.environ.get("TELEGRAM_CHANNEL_ID", "@thehindubackups")
 AMAZON_AFFILIATE_TAG = os.environ.get("AMAZON_AFFILIATE_TAG", "thehinduclub-21")
 TESTBOOK_AFFILIATE_URL = os.environ.get(
     "TESTBOOK_AFFILIATE_URL",
-    "https://testbook.com/?ref=thehinduclub",
+    "https://testbook.com/invite/P39A74",
 )
+TESTBOOK_COUPON_CODE = os.environ.get("TESTBOOK_COUPON_CODE", "P39A74")
 CUELINKS_ID = os.environ.get("CUELINKS_ID", "")
+
+# Official Testbook Pass Logo Data URI
+_logo_file = Path(__file__).resolve().parent.parent / "theme" / "thehinduclub" / "assets" / "img" / "testbook-pass-logo.png"
+if _logo_file.exists():
+    import base64
+    TESTBOOK_LOGO_DATA_URI = "data:image/png;base64," + base64.b64encode(_logo_file.read_bytes()).decode("utf-8")
+else:
+    TESTBOOK_LOGO_DATA_URI = "https://thehindu.club/wp-content/themes/thehinduclub/assets/img/testbook-pass-logo.png"
+
 
 # ---------------------------------------------------------------------------
 # Content Settings

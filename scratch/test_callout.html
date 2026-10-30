@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html class="dark">
+<head>
+  <link rel="stylesheet" href="https://mediumturquoise-dog-510606.hostingersite.com/wp-content/themes/TheHinduClub_Root_V-1.1.4/style.css?ver=1.1.4">
+</head>
+<body style="background:#111; color:#fff;">
+  <div class="space-y-4 text-base text-slate-800 dark:text-slate-200 leading-relaxed font-sans entry-content">
+    <div id="callout" style="background: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin: 0 0 25px;">
+      <p style="font-size: 16px; margin: 0;"><strong>Daily Current Affairs — 15 October 2026</strong><br>Compiled by TheHindu.Club for UPSC, SSC, Railways, Banking & all competitive exams.</p>
+    </div>
+  </div>
+  <script>
+    window.addEventListener('load', () => {
+      const el = document.getElementById('callout');
+      const comp = window.getComputedStyle(el);
+      console.log('COMPUTED_BG:', comp.backgroundColor);
+      console.log('COMPUTED_COLOR:', comp.color);
+      const res = document.createElement('div');
+      res.id = 'result';
+      res.innerText = 'BG: ' + comp.backgroundColor + ' | COLOR: ' + comp.color;
+      document.body.appendChild(res);
+    });
+  </script>
+</body>
+</html>

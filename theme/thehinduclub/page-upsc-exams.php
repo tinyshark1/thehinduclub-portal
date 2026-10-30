@@ -30,12 +30,7 @@ get_header(); ?>
         <a href="https://upsc.gov.in" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 bg-white text-ashoka-900 hover:bg-slate-100 px-4 py-2.5 rounded-xl text-xs font-bold transition shadow">
           <span>Official upsc.gov.in Portal ↗</span>
         </a>
-        <a href="https://upsc.gov.in/sites/default/files/Annual-Calendar-2026-engl-270524.pdf" 
-           download="UPSC-Annual-Calendar-2026-2027-[thehindu.club].pdf"
-           onclick="thcBrandedPdf(event, this.href, 'UPSC-Annual-Calendar-2026-2027-[thehindu.club].pdf')"
-           class="inline-flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold font-mono transition shadow">
-          <span>📥 Download UPSC Calendar PDF [thehindu.club]</span>
-        </a>
+        <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_UPSC_Annual_Calendar_2026_2027.pdf', '📥 Download UPSC Calendar PDF [thehindu.club]', 'inline-flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold font-mono transition shadow'); ?>
       </div>
     </div>
   </div>
@@ -118,12 +113,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://upsc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">UPSC Portal ↗</a>
-              <a href="https://upsc.gov.in/sites/default/files/Notice-CSP-2026-engl-140224.pdf" 
-                 download="UPSC-CSE-2026-Official-Notification-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'UPSC-CSE-2026-Official-Notification-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 PDF [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_UPSC_CSE_2026_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -147,12 +137,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://upsc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">UPSC Portal ↗</a>
-              <a href="https://upsc.gov.in/examinations/annual-calendar" 
-                 download="UPSC-Calendar-2027-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'UPSC-Calendar-2027-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 Calendar [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_UPSC_Annual_Calendar_2026_2027.pdf', '📥 Calendar [thehindu.club]'); ?>
             </td>
           </tr>
 
@@ -176,12 +161,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://upsc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">UPSC Portal ↗</a>
-              <a href="https://upsc.gov.in/examinations/active-examinations" 
-                 download="UPSC-CDS-I-2027-Notice-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'UPSC-CDS-I-2027-Notice-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 Notice [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_UPSC_CDS_I_2027_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -205,12 +185,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://upsc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">UPSC Portal ↗</a>
-              <a href="https://upsc.gov.in/examinations/active-examinations" 
-                 download="UPSC-NDA-II-2026-Notification-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'UPSC-NDA-II-2026-Notification-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 PDF [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_UPSC_NDA_II_2026_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -234,12 +209,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://upsc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">UPSC Portal ↗</a>
-              <a href="https://upsc.gov.in/examinations/active-examinations" 
-                 download="UPSC-CAPF-AC-2026-Notification-[thehindu.club].pdf"
-                 onclick="thcBrandedPdf(event, this.href, 'UPSC-CAPF-AC-2026-Notification-[thehindu.club].pdf')"
-                 class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition">
-                📥 PDF [thehindu.club]
-              </a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_UPSC_CAPF_AC_2026_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -291,28 +261,6 @@ get_header(); ?>
         row.style.display = 'none';
       }
     });
-  }
-
-  function thcBrandedPdf(e, url, filename) {
-    if (window.fetch && window.Blob && url.startsWith('http')) {
-      fetch(url, { mode: 'cors' })
-        .then(res => {
-          if (!res.ok) throw new Error('CORS');
-          return res.blob();
-        })
-        .then(blob => {
-          e.preventDefault();
-          const u = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = u;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(u);
-        })
-        .catch(() => {});
-    }
   }
 </script>
 

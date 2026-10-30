@@ -23,12 +23,18 @@ get_header(); ?>
       <span>💻 Free Digital Platform: 100% Client-Side SSC Computer Knowledge Test (CKT) & CPT Simulator</span>
     </div>
     <h1 class="text-2xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-      TheHindu CPT — SSC Computer Proficiency & CKT Exam Simulator
+      Computer Proficiency Test (CPT) Simulator for SSC CGL & Court Exams
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
       In SSC CGL Tier-II, <strong>Computer Knowledge is MANDATORY QUALIFYING</strong> (20 Questions • 60 Marks • 15 Minutes • -1 Negative Marking). Candidates scoring 320+ marks get disqualified if they fail the 18-mark UR computer cutoff! Practice authentic TCS iON mock sets and revise high-yield computer shortcuts for free.
     </p>
   </section>
+
+  <!-- AdSense Ad Slot (Above Tool) -->
+  <div class="adsense-slot-above my-4 flex justify-center text-center">
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
+  </div>
 
   <!-- MODE SELECTOR BAR -->
   <div class="bg-white dark:bg-night-900 p-2.5 rounded-2xl border border-slate-200 dark:border-night-border shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -415,6 +421,33 @@ get_header(); ?>
     </div>
 
   </div>
+
+  <!-- AdSense Ad Slot (After Tool) -->
+  <div class="adsense-slot-after my-6 flex justify-center text-center">
+    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
+    <?php thehinduclub_ad_slot(''); ?>
+  </div>
+
+  <!-- Editorial Cross-Link & Preparation Advisory -->
+  <div class="editorial-cross-link mt-6 p-4 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+    <div>
+      <span class="font-bold text-ashoka-900 dark:text-white block font-serif text-sm">📖 Check Today's Editorial Reading Plan</span>
+      <span class="text-slate-500 dark:text-slate-400">Save 90 minutes every morning with syllabus-mapped broadsheet analysis.</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="shrink-0 bg-officer-green hover:bg-officer-emerald text-white font-bold px-3.5 py-2 rounded-lg transition font-mono">
+        Read Editorials &rarr;
+      </a>
+      <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="shrink-0 bg-slate-200 dark:bg-night-800 hover:bg-slate-300 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 font-bold px-3.5 py-2 rounded-lg transition font-mono">
+        All Tools &rarr;
+      </a>
+    </div>
+  </div>
+
+  <!-- FAQ Section -->
+  <?php if (function_exists('thehinduclub_render_tool_faq_accordion')) {
+    thehinduclub_render_tool_faq_accordion('tools/computer-proficiency');
+  } ?>
 
 </main>
 

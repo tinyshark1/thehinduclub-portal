@@ -1,514 +1,71 @@
 <?php
 /**
- * Template Name: SSC Typing Speed Simulator (DEST)
+ * Template Name: SSC Typing Speed Simulator (Redirects to Master Suite)
  *
  * @package TheHinduClub
- * @version 1.0.5
+ * @version 1.1.0
  */
 
-get_header(); ?>
-
-<style>
-    .typing-container {
-        max-width: 900px;
-        margin: 0 auto;
-        padding: 24px 16px;
+if (!headers_sent()) {
+    wp_redirect(home_url('/tools/typing-test/'), 301);
+    exit;
+}
+?>
+<!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+  <meta charset="<?php bloginfo('charset'); ?>">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirecting to TheHindu Typing Suite...</title>
+  <meta http-equiv="refresh" content="0;url=<?php echo esc_url(home_url('/tools/typing-test/')); ?>">
+  <script>window.location.replace("<?php echo esc_url(home_url('/tools/typing-test/')); ?>");</script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      text-align: center;
+      padding: 60px 20px;
+      background: #f8fafc;
+      color: #0f172a;
     }
-    .typing-card {
-        background: #ffffff;
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 16px;
-        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.08);
-        border: 1px solid #e2e8f0;
+    .redirect-card {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.06);
     }
-    .dark .typing-card {
-        background: #0B1424;
-        border-color: #1F3154;
-        color: #f1f5f9;
+    .brand-logo { height: 34px; margin-bottom: 8px; }
+    .brand-slogan { font-size: 11px; color: #64748b; font-weight: 500; margin-bottom: 24px; }
+    a.btn {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 10px 20px;
+      background: #046A38;
+      color: #ffffff;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
     }
-    .controls-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: 12px;
-    }
-    .form-group label {
-        display: block;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        color: #64748b;
-        margin-bottom: 4px;
-    }
-    .dark .form-group label { color: #94a3b8; }
-    .form-group select {
-        width: 100%;
-        padding: 9px 12px;
-        border-radius: 8px;
-        border: 1px solid #cbd5e1;
-        font-size: 13px;
-        background: #f8fafc;
-        color: #0f172a;
-        outline: none;
-    }
-    .dark .form-group select {
-        background: #0E1A2F;
-        border-color: #1F3154;
-        color: #f1f5f9;
-    }
-    .btn-action {
-        width: 100%;
-        padding: 10px 16px;
-        background: #059669;
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-weight: 700;
-        font-size: 13px;
-        cursor: pointer;
-        transition: opacity 0.2s;
-    }
-    .btn-action:hover { opacity: 0.9; }
-    .btn-reset {
-        width: 100%;
-        padding: 10px 16px;
-        background: #f1f5f9;
-        color: #475569;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font-weight: 700;
-        font-size: 13px;
-        cursor: pointer;
-    }
-    .dark .btn-reset {
-        background: #0E1A2F;
-        color: #cbd5e1;
-        border-color: #1F3154;
-    }
-    .hud-grid {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 10px;
-        margin-bottom: 16px;
-    }
-    .hud-box {
-        background: #ffffff;
-        border-radius: 12px;
-        padding: 14px 10px;
-        text-align: center;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.04);
-    }
-    .dark .hud-box {
-        background: #0B1424;
-        border-color: #1F3154;
-    }
-    .hud-val {
-        font-size: 20px;
-        font-weight: 800;
-        color: #0284c7;
-        line-height: 1.2;
-    }
-    .dark .hud-val { color: #38bdf8; }
-    .hud-lbl {
-        font-size: 10px;
-        font-weight: 700;
-        color: #64748b;
-        text-transform: uppercase;
-        margin-top: 3px;
-    }
-    .dark .hud-lbl { color: #94a3b8; }
-    .passage-card {
-        background: #fafafa;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 16px;
-        max-height: 220px;
-        overflow-y: auto;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 14px;
-        line-height: 1.8;
-        user-select: none;
-        margin-bottom: 16px;
-        white-space: pre-wrap;
-    }
-    .dark .passage-card {
-        background: #070D18;
-        border-color: #1F3154;
-        color: #e2e8f0;
-    }
-    .typing-input {
-        width: 100%;
-        height: 180px;
-        padding: 16px;
-        border-radius: 8px;
-        border: 2px solid #cbd5e1;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 14px;
-        line-height: 1.8;
-        outline: none;
-        resize: vertical;
-        background: #ffffff;
-        color: #0f172a;
-        transition: border-color 0.2s;
-    }
-    .dark .typing-input {
-        background: #0E1A2F;
-        border-color: #1F3154;
-        color: #f1f5f9;
-    }
-    .typing-input:focus {
-        border-color: #0284c7;
-    }
-    .scorecard-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin: 16px 0;
-        font-size: 14px;
-    }
-    .scorecard-table td {
-        padding: 10px 12px;
-        border-bottom: 1px solid #f1f5f9;
-    }
-    .dark .scorecard-table td { border-bottom-color: #1F3154; }
-    .scorecard-table td:last-child {
-        text-align: right;
-        font-weight: 700;
-    }
-    .modal-overlay {
-        display: none;
-        position: fixed;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background: rgba(15, 23, 42, 0.7);
-        z-index: 999;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-    }
-    .modal-card {
-        background: white;
-        border-radius: 16px;
-        padding: 24px;
-        width: 100%;
-        max-width: 460px;
-        box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
-    }
-    .dark .modal-card {
-        background: #0B1424;
-        color: #f1f5f9;
-        border: 1px solid #1F3154;
-    }
-    .status-badge {
-        display: inline-block;
-        padding: 6px 16px;
-        border-radius: 20px;
-        font-size: 13px;
-        font-weight: 700;
-        margin-bottom: 12px;
-    }
-    .status-pass { background: #dcfce7; color: #15803d; }
-    .status-fail { background: #fee2e2; color: #b91c1c; }
-    @media (max-width: 600px) {
-        .hud-grid { grid-template-columns: repeat(3, 1fr); }
-        .hud-grid .hud-box:last-child { grid-column: span 3; }
-    }
-</style>
-
-<main class="typing-container flex-1">
-
-    <div class="text-center mb-6">
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-ashoka-900 dark:text-white tracking-tight">
-            ⌨️ SSC Typing Speed Simulator (DEST 2026)
-        </h1>
-        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Official exam pattern evaluation for SSC CGL, CHSL, MTS & Railway RRB NTPC.
-        </p>
+  </style>
+</head>
+<body>
+  <div class="redirect-card">
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;">
+      <a href="<?php echo esc_url(home_url('/')); ?>">
+        <img src="data:image/png;base64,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" alt="theHINDU.club" class="brand-logo" style="height:34px; width:auto; display:block; margin:0 auto;">
+      </a>
+      <div class="brand-slogan">Read Smart. Rank Higher.</div>
     </div>
-
-    <!-- Controls Card -->
-    <div class="typing-card">
-        <div class="controls-grid">
-            <div class="form-group">
-                <label>Exam Mode</label>
-                <select id="examMode" onchange="changeMode()">
-                    <option value="15">SSC CGL DEST — 15 Mins (2000 Depressions)</option>
-                    <option value="10">SSC CHSL — 10 Mins (1750 Depressions)</option>
-                    <option value="5">Warm-up — 5 Minutes Practice</option>
-                    <option value="2">Speed Test — 2 Minutes Sprint</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>Passage Topic</label>
-                <select id="topicSelect" onchange="changeTopic()">
-                    <option value="admin">Good Governance & Public Administration</option>
-                    <option value="economy">Indian Economy & Digital Transformation</option>
-                    <option value="editorial">The Hindu Editorial: Sustainable Development</option>
-                    <option value="history">Modern Indian History & Constitution</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label>&nbsp;</label>
-                <button class="btn-action" id="startBtn" onclick="toggleTest()">🚀 Start Test</button>
-            </div>
-
-            <div class="form-group">
-                <label>&nbsp;</label>
-                <button class="btn-reset" onclick="resetTest()">🔄 Reset</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Live Metrics HUD -->
-    <div class="hud-grid">
-        <div class="hud-box">
-            <div class="hud-val" id="timeDisplay">15:00</div>
-            <div class="hud-lbl">Time Left</div>
-        </div>
-        <div class="hud-box">
-            <div class="hud-val" id="keystrokesDisplay">0</div>
-            <div class="hud-lbl">Depressions</div>
-        </div>
-        <div class="hud-box">
-            <div class="hud-val" id="wpmDisplay">0</div>
-            <div class="hud-lbl">Net WPM</div>
-        </div>
-        <div class="hud-box">
-            <div class="hud-val" id="accuracyDisplay">100%</div>
-            <div class="hud-lbl">Accuracy</div>
-        </div>
-        <div class="hud-box">
-            <div class="hud-val" id="errorRateDisplay">0.0%</div>
-            <div class="hud-lbl">Error Rate</div>
-        </div>
-    </div>
-
-    <!-- Passage Card -->
-    <div class="typing-card" style="padding-bottom: 12px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-            <span style="font-size: 12px; font-weight: 700; text-transform: uppercase;" class="text-slate-500 dark:text-slate-400">Official Exam Passage</span>
-            <span style="font-size: 12px;" class="text-slate-400" id="passageStats">Words: ~350 • Characters: ~2100</span>
-        </div>
-        <div class="passage-card" id="passageText">Loading passage...</div>
-
-        <textarea
-            class="typing-input"
-            id="typeInput"
-            placeholder="Click 'Start Test' or simply start typing here to begin the countdown..."
-            disabled
-            oninput="handleTyping()"
-        ></textarea>
-    </div>
-
-    <!-- Examination Rules Guidance -->
-    <div class="typing-card" style="font-size: 13px;">
-        <strong class="text-slate-900 dark:text-white">SSC Typing Evaluation Criteria:</strong>
-        <ul style="padding-left: 20px; margin-top: 6px;" class="list-disc space-y-1 text-slate-600 dark:text-slate-400">
-            <li><strong>SSC CGL:</strong> Minimum speed of 27 WPM (approx 2000 key depressions in 15 mins). Allowed error limit: UR 5%, OBC/EWS 7%, SC/ST 10%.</li>
-            <li><strong>SSC CHSL:</strong> English typing requires 35 WPM (10,500 KDPH / ~1750 key depressions in 10 mins).</li>
-            <li>Backspace and Arrow keys are allowed during the test, exactly mirroring the real SSC exam interface.</li>
-        </ul>
-    </div>
-
-</main>
-
-<!-- Results Modal -->
-<div class="modal-overlay" id="resultModal">
-    <div class="modal-card">
-        <div id="modalBadge" class="status-badge status-pass">QUALIFIED</div>
-        <h2 class="text-xl font-bold text-slate-900 dark:text-white">Performance Scorecard</h2>
-        <p style="font-size: 13px;" class="text-slate-500 dark:text-slate-400 mb-2">Evaluation based on official SSC DEST criteria</p>
-
-        <table class="scorecard-table">
-            <tr><td>Total Key Depressions</td><td id="resDepressions">0</td></tr>
-            <tr><td>Gross Speed</td><td id="resGrossWpm">0 WPM</td></tr>
-            <tr><td>Net Speed</td><td id="resNetWpm">0 WPM</td></tr>
-            <tr><td>Accuracy</td><td id="resAccuracy">0%</td></tr>
-            <tr><td>Total Errors Count</td><td id="resErrors">0</td></tr>
-            <tr><td>Error Percentage</td><td id="resErrorPct">0%</td></tr>
-        </table>
-
-        <div style="display: flex; gap: 10px;">
-            <button class="btn-action" style="flex: 1;" onclick="closeModalAndReset()">Practice Again</button>
-            <a href="https://t.me/thehindubackups" target="_blank" style="flex: 1; text-decoration: none;">
-                <button class="btn-reset" style="width: 100%; background: #0284c7; color: white;">Join Telegram</button>
-            </a>
-        </div>
-    </div>
-</div>
-
-<script>
-    const PASSAGES = {
-        admin: "Good governance is the cornerstone of a vibrant democracy and effective public administration. In recent decades, administrative reforms in India have laid immense emphasis on transparency, accountability, and citizen-centric delivery mechanisms. The implementation of modern digital portals, single-window clearances, and direct benefit transfers has substantially minimized leakages in government welfare schemes. Furthermore, public servants are expected to balance administrative efficiency with institutional empathy, ensuring that the most marginalized sections of society receive timely justice and welfare benefits. Continuous capacity building and technological upgradation among administrative personnel remain essential to navigate complex modern challenges.",
-        economy: "India's journey toward becoming a multi-trillion dollar economy is driven by robust macroeconomic fundamentals, demographic dividends, and rapid technological adoption. The expansion of digital public infrastructure such as unified payments, open networks, and biometric identification has established an unprecedented formalization of the informal sector. Simultaneously, strategic initiatives focusing on domestic manufacturing, semiconductor development, and renewable energy integration are enhancing India's resilience against external economic shocks. Maintaining sustained capital expenditure while balancing fiscal discipline will be pivotal in elevating millions out of poverty and ensuring inclusive, sustainable economic prosperity.",
-        editorial: "Sustainable development necessitates a balanced equilibrium between economic growth, environmental stewardship, and social justice. As climate variability poses severe threats to agricultural productivity and water security, policymakers must embrace resilient farming methodologies, renewable energy transitions, and comprehensive urban planning. Environmental degradation cannot be treated as an acceptable cost of industrial advancement. Instead, forward-looking economic policies must incentivize green technologies, protect indigenous biodiversity, and ensure that developmental benefits are distributed equitably across all demographic segments of society.",
-        history: "The Indian national movement witnessed extraordinary dedication and philosophical diversity, culminating in the attainment of freedom in nineteen forty-seven. The drafting of the Indian Constitution under the visionary leadership of Dr. B. R. Ambedkar laid the democratic bedrock of the republic. By guaranteeing fundamental rights, establishing an independent judiciary, and mandating universal adult suffrage, the Constitution empowered millions of citizens across diverse linguistic, regional, and cultural identities, ensuring lasting stability, sovereignty, and constitutional fraternity."
-    };
-
-    let timer = null;
-    let totalDuration = 15 * 60;
-    let remainingSeconds = totalDuration;
-    let isRunning = false;
-    let testStarted = false;
-
-    function changeTopic() {
-        if (isRunning) resetTest();
-        const topic = document.getElementById('topicSelect').value;
-        const text = PASSAGES[topic] || PASSAGES.admin;
-        document.getElementById('passageText').textContent = text;
-        const words = text.trim().split(/\s+/).length;
-        document.getElementById('passageStats').textContent = `Words: ~${words} • Characters: ~${text.length}`;
-    }
-
-    function changeMode() {
-        if (isRunning) resetTest();
-        totalDuration = parseInt(document.getElementById('examMode').value) * 60;
-        remainingSeconds = totalDuration;
-        updateTimerDisplay();
-    }
-
-    function updateTimerDisplay() {
-        const mins = Math.floor(remainingSeconds / 60);
-        const secs = remainingSeconds % 60;
-        document.getElementById('timeDisplay').textContent =
-            `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-    }
-
-    function toggleTest() {
-        if (!isRunning) {
-            startTest();
-        } else {
-            finishTest();
-        }
-    }
-
-    function startTest() {
-        isRunning = true;
-        testStarted = true;
-        document.getElementById('startBtn').textContent = '⏹️ Submit Test';
-        document.getElementById('startBtn').style.background = '#dc2626';
-        const input = document.getElementById('typeInput');
-        input.disabled = false;
-        input.focus();
-
-        timer = setInterval(() => {
-            remainingSeconds--;
-            updateTimerDisplay();
-            updateMetrics();
-            if (remainingSeconds <= 0) {
-                clearInterval(timer);
-                finishTest();
-            }
-        }, 1000);
-    }
-
-    function handleTyping() {
-        if (!testStarted && !isRunning) {
-            startTest();
-        }
-        updateMetrics();
-    }
-
-    function updateMetrics() {
-        const orig = document.getElementById('passageText').textContent;
-        const typed = document.getElementById('typeInput').value;
-
-        const depressions = typed.length;
-        document.getElementById('keystrokesDisplay').textContent = depressions;
-
-        const timeSpent = Math.max(1, totalDuration - remainingSeconds);
-        const minutesSpent = timeSpent / 60;
-
-        const grossWpm = Math.round((depressions / 5) / minutesSpent);
-
-        let errors = 0;
-        const minLen = Math.min(orig.length, typed.length);
-        for (let i = 0; i < minLen; i++) {
-            if (orig[i] !== typed[i]) errors++;
-        }
-        if (typed.length > orig.length) {
-            errors += (typed.length - orig.length);
-        }
-
-        const errorPct = typed.length > 0 ? ((errors / typed.length) * 100).toFixed(1) : '0.0';
-        const netWpm = Math.max(0, Math.round(grossWpm - (errors / minutesSpent)));
-        const accuracy = typed.length > 0 ? Math.max(0, (100 - (errors / typed.length) * 100)).toFixed(1) : '100';
-
-        document.getElementById('wpmDisplay').textContent = netWpm;
-        document.getElementById('accuracyDisplay').textContent = accuracy + '%';
-        document.getElementById('errorRateDisplay').textContent = errorPct + '%';
-    }
-
-    function finishTest() {
-        clearInterval(timer);
-        isRunning = false;
-        document.getElementById('typeInput').disabled = true;
-        document.getElementById('startBtn').textContent = '🚀 Start Test';
-        document.getElementById('startBtn').style.background = '#059669';
-
-        const orig = document.getElementById('passageText').textContent;
-        const typed = document.getElementById('typeInput').value;
-        const timeSpent = Math.max(1, totalDuration - remainingSeconds);
-        const minutesSpent = timeSpent / 60;
-        const depressions = typed.length;
-
-        let errors = 0;
-        const minLen = Math.min(orig.length, typed.length);
-        for (let i = 0; i < minLen; i++) {
-            if (orig[i] !== typed[i]) errors++;
-        }
-        if (typed.length > orig.length) errors += (typed.length - orig.length);
-
-        const grossWpm = Math.round((depressions / 5) / minutesSpent);
-        const netWpm = Math.max(0, Math.round(grossWpm - (errors / minutesSpent)));
-        const errorPct = typed.length > 0 ? ((errors / typed.length) * 100).toFixed(2) : '0.00';
-        const accuracy = typed.length > 0 ? Math.max(0, (100 - (errors / typed.length) * 100)).toFixed(1) : '100';
-
-        document.getElementById('resDepressions').textContent = depressions;
-        document.getElementById('resGrossWpm').textContent = grossWpm + ' WPM';
-        document.getElementById('resNetWpm').textContent = netWpm + ' WPM';
-        document.getElementById('resAccuracy').textContent = accuracy + '%';
-        document.getElementById('resErrors').textContent = errors;
-        document.getElementById('resErrorPct').textContent = errorPct + '%';
-
-        const badge = document.getElementById('modalBadge');
-        if (netWpm >= 27 && parseFloat(errorPct) <= 7.0) {
-            badge.textContent = '✅ QUALIFIED (DEST Cleared)';
-            badge.className = 'status-badge status-pass';
-        } else {
-            badge.textContent = '⚠️ NEEDS PRACTICE';
-            badge.className = 'status-badge status-fail';
-        }
-
-        document.getElementById('resultModal').style.display = 'flex';
-    }
-
-    function closeModalAndReset() {
-        document.getElementById('resultModal').style.display = 'none';
-        resetTest();
-    }
-
-    function resetTest() {
-        clearInterval(timer);
-        isRunning = false;
-        testStarted = false;
-        remainingSeconds = totalDuration;
-        updateTimerDisplay();
-        document.getElementById('typeInput').value = '';
-        document.getElementById('typeInput').disabled = true;
-        document.getElementById('startBtn').textContent = '🚀 Start Test';
-        document.getElementById('startBtn').style.background = '#059669';
-        document.getElementById('keystrokesDisplay').textContent = '0';
-        document.getElementById('wpmDisplay').textContent = '0';
-        document.getElementById('accuracyDisplay').textContent = '100%';
-        document.getElementById('errorRateDisplay').textContent = '0.0%';
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-        changeTopic();
-        changeMode();
-    });
-</script>
-
-<?php get_footer(); ?>
+    <h2>Redirecting to Master Typing Suite</h2>
+    <p style="font-size:13px; color:#64748b; line-height:1.6;">
+      We have upgraded the single typing test to our comprehensive <strong>22-Exam Multi-Exam Typing & Descriptive Simulator</strong> (featuring authentic TCS iON Exam Console, Backspace rules, and live WPM scoring).
+    </p>
+    <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="btn">
+      Launch 22-Exam Typing Suite &rarr;
+    </a>
+  </div>
+</body>
+</html>

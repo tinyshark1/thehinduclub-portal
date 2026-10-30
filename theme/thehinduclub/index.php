@@ -2,800 +2,554 @@
 /**
  * The Hindu Club Master Index Template
  *
+ * Editorial-First Architecture (UX-1b)
+ * Order:
+ * 1. Header (UX-1a 5-item nav + search)
+ * 2. Hero: "Today's Reading Plan" (Must Read + Skip Today)
+ * 3. Stream Filter Chips (All, UPSC, SSC, State PSC, Banking)
+ * 4. Latest Editorial Analyses (6 Stream-Responsive Compact Cards)
+ * 5. Practice Strip (Daily Quiz, CBT Mocks, Tools Hub)
+ * 6. Footer (PDFs, Community, Telegram, Legal)
+ *
  * @package TheHinduClub
- * @version 1.0.5
+ * @version 2.4.0
  */
 
-get_header(); ?>
+get_header();
 
-<main class="container-deck flex-1 py-6 space-y-6">
+// ============================================================================
+// 1. DATA GATHERING: TODAY'S READING PLAN (FLAGSHIP)
+// ============================================================================
+$tz_kolkata = new DateTimeZone('Asia/Kolkata');
+$today_ist  = new DateTime('now', $tz_kolkata);
+$today_ymd  = $today_ist->format('Y-m-d');
+
+// Query latest What to Read roadmap post
+$wtr_query = new WP_Query(array(
+    'posts_per_page' => 1,
+    'category_name'  => 'what-to-read,what-to-read-in-the-hindu',
+    'post_status'    => 'publish',
+    'orderby'        => 'date',
+    'order'          => 'DESC'
+));
+
+if (!$wtr_query->have_posts()) {
+    $wtr_query = new WP_Query(array(
+        'posts_per_page' => 1,
+        's'              => 'What to Read in The Hindu Today',
+        'post_status'    => 'publish',
+        'orderby'        => 'date',
+        'order'          => 'DESC'
+    ));
+}
+
+$wtr_is_today   = false;
+$wtr_date_label = $today_ist->format('d M Y');
+$wtr_link       = home_url('/editorial-analysis/');
+$read_items     = array();
+$skip_items     = array();
+$show_roadmap_card = false;
+
+$wtr_show_card   = false;
+$wtr_badge_label = '';
+
+if ($wtr_query->have_posts()) {
+    $wtr_post = $wtr_query->posts[0];
+    $post_dt  = new DateTime($wtr_post->post_date, $tz_kolkata);
+
+    // Calculate calendar day difference
+    $today_midnight = new DateTime($today_ist->format('Y-m-d 00:00:00'), $tz_kolkata);
+    $post_midnight  = new DateTime($post_dt->format('Y-m-d 00:00:00'), $tz_kolkata);
+    $diff_days = (int) $post_midnight->diff($today_midnight)->format('%r%a');
+
+    $wtr_date_label = $post_dt->format('d M Y');
+    $wtr_link       = get_permalink($wtr_post->ID);
+
+    if ($diff_days === 0) {
+        $wtr_badge_label = "Today";
+        $wtr_show_card   = true;
+    } elseif ($diff_days === 1) {
+        $wtr_badge_label = "Yesterday";
+        $wtr_show_card   = true;
+    } elseif ($diff_days <= 2 && $diff_days >= 0) {
+        $wtr_badge_label = "Latest: " . $wtr_date_label;
+        $wtr_show_card   = true;
+    } else {
+        // Hide card if post is more than 2 days old
+        $wtr_show_card   = false;
+    }
+    $show_roadmap_card = $wtr_show_card;
+
+    $meta_read = get_post_meta($wtr_post->ID, 'thc_read_items', true);
+    $meta_skip = get_post_meta($wtr_post->ID, 'thc_skip_items', true);
+
+    if (!empty($meta_read)) {
+        $decoded = json_decode($meta_read, true);
+        if (is_array($decoded)) $read_items = $decoded;
+    }
+    if (!empty($meta_skip)) {
+        $decoded = json_decode($meta_skip, true);
+        if (is_array($decoded)) $skip_items = $decoded;
+    }
+} else {
+    // Fallback if no post yet
+    $wtr_badge_label = "Today";
+    $wtr_show_card   = true;
+}
+
+// Resilient default items when meta is not yet seeded
+if (empty($read_items)) {
+    $read_items = array(
+        array(
+            'title'    => '16th Finance Commission: Tax Devolution & Fiscal Federalism',
+            'paper'    => 'GS-II / GS-III',
+            'duration' => '12m',
+            'why'      => 'Article 270 sharing formula, cess/surcharge expansion, and state fiscal space.'
+        ),
+        array(
+            'title'    => 'Supreme Court Bail Directives: Personal Liberty under Article 21',
+            'paper'    => 'GS-II Polity',
+            'duration' => '10m',
+            'why'      => 'Bail as rule vs jail as exception, undertrial overcrowding, and Section 436A.'
+        ),
+        array(
+            'title'    => 'National Green Hydrogen Mission: SIGHT Program & Decarbonization',
+            'paper'    => 'GS-III Ecology',
+            'duration' => '8m',
+            'why'      => 'Electrolyser domestic manufacturing incentives and net-zero 2070 roadmap.'
+        ),
+        array(
+            'title'    => 'India-EFTA Trade Agreement: Investment Guarantees & IPR Norms',
+            'paper'    => 'GS-II IR',
+            'duration' => '9m',
+            'why'      => '$100 Billion foreign direct investment commitment over 15 years.'
+        )
+    );
+}
+
+if (empty($skip_items)) {
+    $skip_items = array(
+        array(
+            'title'  => 'Party political rallies, seat-sharing rhetoric & poll mudslinging',
+            'reason' => 'Zero syllabus yield; purely partisan campaign noise.'
+        ),
+        array(
+            'title'  => 'Domestic cricket commentaries & routine sporting scorecards',
+            'reason' => 'Non-statutory news; outside competitive examination syllabus.'
+        ),
+        array(
+            'title'  => 'City crime briefs, traffic diversions & local municipal hearings',
+            'reason' => 'Localized administrative trivia with zero national policy relevance.'
+        ),
+        array(
+            'title'  => 'Celebrity lifestyle interviews & entertainment industry reports',
+            'reason' => 'Commercial feature content; skip completely.'
+        )
+    );
+}
+?>
+
+<main class="container-deck flex-1 py-5 space-y-6" id="primaryContent">
 
   <!-- ========================================================================
-       1. STREAM SWITCHER: PERSONALIZE YOUR STUDY DESK
+       2. TODAY'S READING PLAN (HERO — FULL WIDTH FLAGSHIP COMPONENT)
        ======================================================================== -->
-  <section class="stream-filter-bar transition-colors">
-    <div>
-      <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">Personalize Your Study Desk</span>
-      <h2 class="text-base font-bold text-ashoka-800 dark:text-white" id="modeHeadline">What are you preparing for today?</h2>
+  <?php if ($wtr_show_card): ?>
+  <section class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl shadow-sm transition-colors" id="todaysReadingPlan">
+
+    <!-- Hero Header Strip -->
+    <div class="bg-gradient-to-r from-ashoka-900 via-ashoka-800 to-ashoka-900 dark:from-night-950 dark:via-night-900 dark:to-night-950 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-ashoka-700 dark:border-night-border">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="inline-flex items-center gap-1.5 bg-officer-green text-white px-2.5 py-0.5 rounded text-xs font-bold font-sans">
+            <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+            <span><?php echo esc_html($wtr_badge_label); ?></span><!-- YESTERDAY'S ROADMAP (LATEST) -->
+          </span>
+          <span class="text-xs text-slate-300 font-sans">• <?php echo esc_html($wtr_date_label); ?></span>
+          <span class="text-xs text-amber-300 font-sans font-bold">• ≈45 min</span>
+        </div>
+        <h1 class="text-base sm:text-lg md:text-xl font-bold tracking-tight font-serif text-white break-words">
+          What to Read &amp; What to Skip in The Hindu Today
+        </h1>
+        <p class="text-xs text-slate-300 mt-0.5 hidden sm:block">
+          Syllabus-mapped editorial breakdown for UPSC CSE, State PSC, SSC &amp; Banking aspirants.
+        </p>
+      </div>
+
+      <div class="shrink-0">
+        <a href="<?php echo esc_url($wtr_link); ?>" class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs shadow-sm transition">
+          <span>Open Full Reading Plan</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </a>
+      </div>
     </div>
-    
-    <div class="inline-flex p-1 bg-slate-100 dark:bg-night-800 rounded-lg border border-slate-200 dark:border-night-border text-xs font-bold gap-1" id="examTabs">
-      <button onclick="switchExamMode('all')" class="tab-btn-pill active" id="tab-all">🌟 All Streams</button>
-      <button onclick="switchExamMode('upsc')" class="tab-btn-pill" id="tab-upsc">🏛️ UPSC & State PSC</button>
-      <button onclick="switchExamMode('ssc')" class="tab-btn-pill" id="tab-ssc">⚡ SSC & Railways</button>
-      <button onclick="switchExamMode('banking')" class="tab-btn-pill" id="tab-banking">🏦 Banking (SBI / IBPS)</button>
+
+    <!-- Dual Column Grid: Must Read (Left) vs Skip Today (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-night-border">
+
+      <!-- MUST READ ARTICLES (7 COLS) -->
+      <div class="lg:col-span-7 p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-night-borderSubtle">
+          <div class="flex items-center gap-2">
+            <span class="text-emerald-600 dark:text-emerald-400 text-sm font-bold">📖 MUST READ TODAY</span>
+            <span class="text-xs font-sans text-slate-500 dark:text-slate-400">(<?php echo count($read_items); ?> High-Yield Articles)</span>
+          </div>
+          <span class="text-[13px] font-sans text-officer-green dark:text-emerald-400 font-bold">Exam Relevance</span>
+        </div>
+
+        <div class="space-y-2.5">
+          <?php foreach ($read_items as $item): ?>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-night-800/60 border border-slate-200/80 dark:border-night-border hover:border-ashoka-600 dark:hover:border-amber-400/50 transition">
+              <div class="flex items-start justify-between gap-2 mb-1">
+                <h2 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                  <?php echo esc_html($item['title'] ?? ''); ?>
+                </h2>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="bg-ashoka-100 dark:bg-night-700 text-ashoka-800 dark:text-amber-300 text-xs font-sans px-2.5 py-0.5 rounded font-bold">
+                    <?php echo esc_html($item['paper'] ?? 'GS'); ?>
+                  </span>
+                  <?php if (!empty($item['duration'])): ?>
+                    <span class="text-[13px] text-slate-600 dark:text-slate-300 font-sans font-medium"><?php echo esc_html($item['duration']); ?></span>
+                  <?php endif; ?>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                <?php echo esc_html($item['why'] ?? ''); ?>
+              </p>
+            </div>
+          <?php endforeach; ?>
+        </div>
+      </div>
+
+      <!-- SKIP TODAY ARTICLES (5 COLS) -->
+      <div class="lg:col-span-5 p-4 sm:p-5 space-y-3 bg-slate-50/50 dark:bg-night-950/40">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-night-borderSubtle">
+          <div class="flex items-center gap-2">
+            <span class="text-rose-600 dark:text-rose-400 text-sm font-bold">⏩ SKIP TODAY</span>
+            <span class="text-xs font-sans text-slate-500 dark:text-slate-400">(Save 90+ Minutes)</span>
+          </div>
+          <span class="text-[13px] font-sans font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded border border-rose-200 dark:border-rose-900/50">Filter Out</span>
+        </div>
+
+        <div class="space-y-2">
+          <?php foreach ($skip_items as $skip): ?>
+            <div class="p-2.5 rounded-lg border border-dashed border-rose-200 dark:border-rose-900/40 bg-white dark:bg-night-900 text-xs">
+              <div class="flex items-start gap-2">
+                <span class="text-rose-500 shrink-0 mt-0.5 text-xs">✕</span>
+                <div>
+                  <strong class="text-slate-800 dark:text-slate-200 block text-xs">
+                    Skip today: <?php echo esc_html($skip['title'] ?? ''); ?>
+                  </strong>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400 leading-normal block mt-0.5">
+                    Reason: <?php echo esc_html($skip['reason'] ?? ''); ?>
+                  </span>
+                </div>
+              </div>
+            </div>
+          <?php endforeach; ?>
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 text-[11px] text-amber-900 dark:text-amber-200 leading-relaxed font-sans">
+          <strong>Aspirant Golden Rule:</strong> The Hindu broadsheet contains ~120,000 words. A ranker reads only ~18,000 words (the editorials and national policy columns).
+        </div>
+      </div>
+
+    </div>
+  </section>
+<?php else: ?>
+  <section class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl shadow-sm p-4 sm:p-6 transition-colors" id="homeHeroDeck">
+    <div class="flex items-center gap-2 mb-2">
+      <span class="inline-flex items-center gap-1.5 bg-officer-green text-white px-2.5 py-0.5 rounded text-xs font-bold font-sans">
+        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+        <span>DAILY EDITORIAL DESK</span>
+      </span>
+      <span class="text-xs text-slate-500 dark:text-slate-400 font-sans">• <?php echo esc_html(wp_date('d F Y')); ?></span>
+    </div>
+    <h1 class="text-lg sm:text-xl md:text-2xl font-bold tracking-tight font-serif text-slate-900 dark:text-white break-words">
+      Daily Editorial Analysis &amp; Current Affairs for Civil Services &amp; Competitive Exams
+    </h1>
+    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1 max-w-3xl leading-relaxed">
+      Syllabus-mapped editorial breakdown, GS Papers I–IV synthesis, Prelims factsheets, and sovereign answer frameworks for UPSC CSE, State PSC, SSC &amp; Banking aspirants.
+    </p>
+  </section>
+<?php endif; ?>
+
+  <!-- ========================================================================
+       3. STREAM FILTER CHIPS: [ALL] [UPSC] [SSC] [STATE PSC] [BANKING]
+       ======================================================================== -->
+  <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1 border-b border-slate-200 dark:border-night-border" id="streamFilterSection">
+    <div>
+      <h2 class="text-xs font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">
+        Syllabus Filter
+      </h2>
+      <p class="text-sm font-bold text-slate-900 dark:text-white" id="streamFilterHeadline">
+        Target Examination Feed
+      </p>
+    </div>
+
+    <!-- 5 Stream Filter Chips (Reuses existing stream filter + localStorage) -->
+    <div class="inline-flex max-w-full p-1 bg-slate-100 dark:bg-night-800 rounded-xl border border-slate-200 dark:border-night-border text-xs font-bold gap-1 overflow-x-auto whitespace-nowrap" id="examTabs" role="tablist">
+      <button type="button" onclick="switchStreamFilter('all')" class="tab-btn-pill active" id="chip-all" role="tab" aria-selected="true">🌟 All Streams</button>
+      <button type="button" onclick="switchStreamFilter('upsc')" class="tab-btn-pill" id="chip-upsc" role="tab" aria-selected="false">🏛️ UPSC CSE</button>
+      <button type="button" onclick="switchStreamFilter('ssc')" class="tab-btn-pill" id="chip-ssc" role="tab" aria-selected="false">⚡ SSC CGL</button>
+      <button type="button" onclick="switchStreamFilter('state-psc')" class="tab-btn-pill" id="chip-state-psc" role="tab" aria-selected="false">🏛️ State PSC</button>
+      <button type="button" onclick="switchStreamFilter('banking')" class="tab-btn-pill" id="chip-banking" role="tab" aria-selected="false">🏦 Banking (IBPS/SBI)</button>
     </div>
   </section>
 
   <!-- ========================================================================
-       2. POLISHED LIVE BREAKING TICKER (SMOOTH CONTINUOUS MARQUEE)
+       4. LATEST EDITORIAL ANALYSES: 6 STREAM-RESPONSIVE COMPACT CARDS
        ======================================================================== -->
-  <div class="ticker-container" id="breakingTicker">
-    <div class="ticker-pulse-badge">
-      <span class="ticker-pulse-dot"></span>
-      <span>LIVE RADAR</span>
+  <section class="space-y-4" id="editorialFeedSection">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+        <span>📰 Latest Editorial Analyses</span>
+        <span class="text-xs font-normal text-slate-500 font-sans" id="streamFeedCounter">(Showing 6 In-Depth Analyses)</span>
+      </h2>
+      <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="text-xs font-bold text-ashoka-700 dark:text-sky-400 hover:underline flex items-center gap-1 font-sans">
+        <span>All Editorials</span>
+        <span>&rarr;</span>
+      </a>
     </div>
 
-    <div class="ticker-marquee-wrapper">
-      <div class="ticker-track">
-        <span class="ticker-item">
-          <span>🚨 SSC CGL Tier-1 2026:</span> 14,500+ Vacancies Announced • Photo upload requires exact 20–50 KB (Use Resizer below)
-        </span>
-        <span class="ticker-item">
-          <span>⏱️ UPSC CSE 2026:</span> 228 Days to Prelims • GS Paper I-IV Daily Editorial Breakdown Active
-        </span>
-        <span class="ticker-item">
-          <span>🟢 16th Finance Commission:</span> Article 270 devolution formula analysis published with model answer
-        </span>
-        <span class="ticker-item">
-          <span>💼 SBI PO 2026:</span> 2,000 Scale-I Officer registrations open till 25 Oct
-        </span>
-        <!-- Duplicate loop for seamless infinite marquee -->
-        <span class="ticker-item">
-          <span>🚨 SSC CGL Tier-1 2026:</span> 14,500+ Vacancies Announced • Photo upload requires exact 20–50 KB (Use Resizer below)
-        </span>
-        <span class="ticker-item">
-          <span>⏱️ UPSC CSE 2026:</span> 228 Days to Prelims • GS Paper I-IV Daily Editorial Breakdown Active
-        </span>
-      </div>
-    </div>
+    <?php
+    $editorials_query = new WP_Query(array(
+        'posts_per_page' => 6,
+        'category_name'  => 'the-hindu-analysis,the-hindu-editorial-analysis,editorial-analysis,daily-current-affairs,current-affairs,upsc-daily-dose,for-upsc-ias-preparation',
+        'post_status'    => 'publish',
+        'orderby'        => 'date',
+        'order'          => 'DESC'
+    ));
 
-    <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hidden sm:inline-flex shrink-0 bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-1 rounded text-xs transition">
-      Launch Tools →
-    </a>
-  </div>
+    if (!$editorials_query->have_posts()) {
+        $editorials_query = new WP_Query(array(
+            'posts_per_page' => 6,
+            'post_status'    => 'publish',
+            'orderby'        => 'date',
+            'order'          => 'DESC'
+        ));
+    }
+    ?>
 
-  <!-- ========================================================================
-       3. CORE MORNING STUDY DECK (GRID: 8 COLS / 4 COLS)
-       ======================================================================== -->
-  <div class="deck-grid-main">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="editorialCardsGrid">
+      <?php if ($editorials_query->have_posts()): ?>
+        <?php
+        $card_idx = 0;
+        while ($editorials_query->have_posts()): $editorials_query->the_post();
+          $card_idx++;
+          $post_id = get_the_ID();
+          $post_categories = get_the_category();
+          $cat_slugs = !empty($post_categories) ? wp_list_pluck($post_categories, 'slug') : array();
+          $cat_slugs_str = implode(' ', $cat_slugs);
 
-    <!-- LEFT COLUMN: TODAY'S MASTER EDITORIAL DECODED (8 COLS) -->
-    <section class="space-y-6" id="editorial-analysis">
-      
-      <?php
-      $editorial_query = new WP_Query(array(
-          'posts_per_page' => 1,
-          'category_name'  => 'the-hindu-editorial-analysis,editorial-analysis,daily-current-affairs,current-affairs',
-          'post_status'    => 'publish'
-      ));
+          // Assign syllabus tags based on title/category
+          $title_lower = strtolower(get_the_title());
+          $stream_tag = 'GS-II / GS-III';
+          $stream_attr = 'all upsc';
 
-      if (!$editorial_query->have_posts()) {
-          $editorial_query = new WP_Query(array(
-              'posts_per_page' => 1,
-              'post_status'    => 'publish'
-          ));
-      }
+          if (strpos($title_lower, 'judiciary') !== false || strpos($title_lower, 'court') !== false || strpos($title_lower, 'constitution') !== false || strpos($title_lower, 'bail') !== false) {
+              $stream_tag = 'GS-II Polity';
+              $stream_attr = 'all upsc';
+          } elseif (strpos($title_lower, 'economy') !== false || strpos($title_lower, 'finance') !== false || strpos($title_lower, 'tax') !== false || strpos($title_lower, 'rbi') !== false || strpos($title_lower, 'bank') !== false) {
+              $stream_tag = 'GS-III Economy';
+              $stream_attr = 'all upsc banking ssc';
+          } elseif (strpos($title_lower, 'climate') !== false || strpos($title_lower, 'hydrogen') !== false || strpos($title_lower, 'environment') !== false || strpos($title_lower, 'ecology') !== false) {
+              $stream_tag = 'GS-III Environment';
+              $stream_attr = 'all upsc';
+          } elseif (strpos($title_lower, 'ssc') !== false || strpos($title_lower, 'cgl') !== false || strpos($title_lower, 'railway') !== false) {
+              $stream_tag = 'SSC & Railways';
+              $stream_attr = 'all ssc';
+          }
 
-      if ($editorial_query->have_posts()) :
-          while ($editorial_query->have_posts()) : $editorial_query->the_post(); ?>
-            
-            <!-- HIGH-IMPACT EDITORIAL HERO CARD -->
-            <article class="card-hero-editorial">
-              
-              <!-- Meta Header -->
-              <div class="hero-meta-bar">
-                <div class="flex items-center gap-2">
-                  <span class="pill-syllabus gs2">
-                    <?php 
-                    $categories = get_the_category();
-                    echo !empty($categories) ? esc_html($categories[0]->name) : 'DAILY EDITORIAL BRIEFING';
-                    ?>
+          // P2-1: State PSC chip activation strictly requires: meta populated, state_psc tag, or state PSC category
+          $state_psc_angle   = get_post_meta($post_id, 'state_psc_angle', true);
+          $has_state_psc_tag = function_exists('has_tag') && has_tag(array('state_psc', 'state-psc'), $post_id);
+          $is_state_psc_cat  = (strpos($cat_slugs_str, 'state-psc') !== false || strpos($cat_slugs_str, 'uppsc') !== false || strpos($cat_slugs_str, 'bpsc') !== false || strpos($cat_slugs_str, 'mppsc') !== false || strpos($cat_slugs_str, 'rpsc') !== false);
+
+          if (!empty($state_psc_angle) || $has_state_psc_tag || $is_state_psc_cat) {
+              if (strpos($stream_attr, 'state-psc') === false) {
+                  $stream_attr .= ' state-psc';
+              }
+              if ($stream_tag === 'GS-II / GS-III') {
+                  $stream_tag = 'State PSC';
+              }
+          }
+        ?>
+          <article class="editorial-card p-4 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border hover:shadow-md transition flex flex-col justify-between" data-stream="<?php echo esc_attr($stream_attr); ?>">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="bg-ashoka-100 dark:bg-night-800 text-ashoka-800 dark:text-amber-400 text-[10px] font-sans px-2 py-0.5 rounded font-bold">
+                    <?php echo esc_html($stream_tag); ?>
                   </span>
-                  <span class="text-xs font-mono text-slate-500 dark:text-slate-400">📅 <?php echo get_the_date('d M Y'); ?></span>
-                  <span class="hidden sm:inline text-xs font-mono text-slate-400">•</span>
-                  <span class="hidden sm:inline text-xs font-mono text-slate-500 dark:text-slate-400">⏱️ 5 Min Read</span>
-                </div>
-
-                <!-- Font Scaler & Tools -->
-                <div class="flex items-center gap-2">
-                  <button onclick="adjustFontSize(-1)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-night-800 border border-slate-200 dark:border-night-border text-xs font-mono font-bold" title="Decrease font size">A-</button>
-                  <button onclick="adjustFontSize(1)" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-night-800 border border-slate-200 dark:border-night-border text-xs font-mono font-bold" title="Increase font size">A+</button>
-                  <button onclick="toggleAudioBriefing()" class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-night-800 px-2.5 py-1 rounded text-xs font-bold border border-slate-200 dark:border-night-border">
-                    <span id="audioWave" class="flex items-end gap-0.5 h-3">
-                      <span class="w-0.5 bg-amber-500 rounded-full animate-wave-1"></span>
-                      <span class="w-0.5 bg-amber-500 rounded-full animate-wave-2"></span>
-                      <span class="w-0.5 bg-amber-500 rounded-full animate-wave-3"></span>
+                  <?php if (!empty($state_psc_angle)): ?>
+                    <span class="text-[9px] font-sans font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-night-850 px-1.5 py-0.5 rounded border border-sky-200 dark:border-sky-800/60" title="Includes State PSC Analysis">
+                      🏛️ State PSC
                     </span>
-                    <span>Audio</span>
-                  </button>
-                  <button onclick="toggleBookmark(this)" class="p-1 text-slate-400 hover:text-amber-500 transition" title="Save for revision">
-                    <svg class="w-4 h-4 bookmark-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-                  </button>
+                  <?php endif; ?>
                 </div>
+                <span class="text-[10px] text-slate-400 font-sans">
+                  <?php echo esc_html(get_the_date('d M Y')); ?>
+                </span>
               </div>
-
-              <!-- Main Broadsheet Headline -->
-              <h1 class="hero-title">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2 hover:text-ashoka-700 dark:hover:text-amber-400 transition mb-1.5">
                 <a href="<?php the_permalink(); ?>">
                   <?php the_title(); ?>
                 </a>
-              </h1>
-
-              <!-- Syllabus Mapping Tags -->
-              <div class="hero-syllabus-pills">
-                <span class="pill-syllabus gs2">🏛️ GS II: Constitution & Polity</span>
-                <span class="pill-syllabus gs3">📈 GS III: Indian Economy</span>
-                <span class="pill-syllabus">⚖️ Article 270 & 280</span>
-                <span class="pill-syllabus">🎯 Mains Practice Model Answer</span>
-              </div>
-
-              <!-- Broadsheet Excerpt / Summary -->
-              <div id="editorialBody" class="hero-summary-box text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed font-sans">
-                <?php the_excerpt(); ?>
-              </div>
-
-              <!-- Gazetted Officer's Verdict Ribbon -->
-              <div class="hero-verdict-ribbon">
-                <div class="flex items-center gap-2 mb-1 font-mono text-xs uppercase font-bold text-officer-green dark:text-emerald-400">
-                  <span>🖋️ The Gazetted Officer's Administrative Verdict</span>
-                </div>
-                <p class="text-xs sm:text-sm italic text-slate-800 dark:text-slate-200 leading-relaxed">
-                  “Policy analysis in competitive exams requires identifying the root institutional constraint, citing relevant bare acts, and proposing actionable, multi-stakeholder governance frameworks.”
-                </p>
-              </div>
-
-              <!-- Action CTAs -->
-              <div class="hero-actions-bar">
-                <a href="<?php the_permalink(); ?>" class="btn-primary-action btn-blue inline-flex items-center justify-center gap-2 max-w-xs">
-                  <span>Read Full In-Depth Breakdown & Model Answer</span>
-                  <span>→</span>
-                </a>
-                <div class="flex items-center gap-3 text-xs">
-                  <a href="<?php the_permalink(); ?>#mains-question" class="text-amber-600 dark:text-amber-400 font-bold hover:underline">
-                    📝 View Mains Question (15M)
-                  </a>
-                  <span class="text-slate-400">•</span>
-                  <a href="<?php echo esc_url(home_url('/telegram/')); ?>" class="text-sky-600 dark:text-sky-400 font-bold hover:underline">
-                    📥 Download PDF Notes
-                  </a>
-                </div>
-              </div>
-
-            </article>
-
-          <?php endwhile;
-          wp_reset_postdata();
-      endif; ?>
-
-      <!-- ====================================================================
-           4. THE 3 FREE ESSENTIAL TOOLS DOCK (INTERACTIVE EMBEDS)
-           ==================================================================== -->
-      <section class="tools-dock-section" id="tools-suite">
-        <div class="dock-header">
-          <div>
-            <span class="text-[11px] font-mono uppercase tracking-wider text-officer-green dark:text-emerald-400 font-bold">100% Client-Side • Zero Server Uploads</span>
-            <h2 class="text-lg font-bold text-ashoka-800 dark:text-white">Essential Aspirant Utilities Dock</h2>
-          </div>
-          <span class="text-xs font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">⚡ Instant Processing in Your Browser</span>
-        </div>
-
-        <div class="grid-tools-3col">
-          
-          <!-- Tool 1: Interactive Photo & Signature Resizer Embed -->
-          <div class="card-tool-interactive">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-2xl">📷</span>
-                <span class="tool-badge-pill">4-IN-1 CANVAS ENGINE</span>
-              </div>
-              <h3 class="text-sm font-bold text-ashoka-900 dark:text-white">Exam Photo & Signature Resizer</h3>
-              <p class="text-xs text-slate-600 dark:text-slate-400 mb-3">Compress to exact 20–50 KB (UPSC/SSC) with DOP stamp generator.</p>
-              
-              <!-- Interactive Quick Dropzone -->
-              <div class="tool-interactive-area quick-dropzone" onclick="document.getElementById('quickPhotoInput').click()">
-                <input type="file" id="quickPhotoInput" class="hidden" accept="image/*" onchange="handleQuickPhotoUpload(this)">
-                <div id="quickDropContent">
-                  <span class="text-xs font-bold text-ashoka-800 dark:text-sky-400">📁 Tap to Select Photo</span>
-                  <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">JPG / PNG • Instant Canvas Target</p>
-                </div>
-                <div id="quickPhotoResult" class="hidden text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  ✅ Compressed: <span id="quickSizeTag">32.4 KB</span> (PASS)
-                </div>
-              </div>
+              </h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                <?php echo esc_html(wp_strip_all_tags(get_the_excerpt())); ?>
+              </p>
             </div>
 
-            <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="btn-primary-action btn-blue mt-2">
-              Open Full Resizer Studio →
-            </a>
-          </div>
-
-          <!-- Tool 2: Interactive SSC DEST Typing Speed Simulator Embed -->
-          <div class="card-tool-interactive">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-2xl">⌨️</span>
-                <span class="tool-badge-pill">60-SEC DEST TEST</span>
-              </div>
-              <h3 class="text-sm font-bold text-ashoka-900 dark:text-white">SSC Typing Speed Simulator</h3>
-              <p class="text-xs text-slate-600 dark:text-slate-400 mb-2">Official 2000-key DEST simulation. Live WPM & error penalty.</p>
-              
-              <!-- Interactive Quick Typing Box -->
-              <div class="tool-interactive-area space-y-1.5">
-                <div class="text-[11px] font-mono text-slate-700 dark:text-slate-300 select-none bg-white dark:bg-night-900 p-1.5 rounded border border-slate-200 dark:border-night-border" id="quickPromptText">
-                  The Indian Constitution guarantees equal justice under Article 14.
-                </div>
-                <input type="text" id="quickTypingInput" class="mini-typing-input" placeholder="Start typing above passage..." oninput="handleQuickTyping(this)">
-                <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                  <span>WPM: <strong id="quickWpmTag" class="text-emerald-600 dark:text-emerald-400">0</strong></span>
-                  <span>Accuracy: <strong id="quickAccTag" class="text-sky-600 dark:text-sky-400">100%</strong></span>
-                </div>
-              </div>
+            <div class="pt-3 mt-3 border-t border-slate-100 dark:border-night-borderSubtle flex items-center justify-between text-xs">
+              <span class="text-[11px] font-sans text-slate-400">≈ 4 min read</span>
+              <a href="<?php the_permalink(); ?>" class="text-ashoka-700 dark:text-sky-400 font-bold hover:underline font-sans text-xs">
+                Read Analysis &rarr;
+              </a>
             </div>
-
-            <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="btn-primary-action btn-emerald mt-2">
-              Launch 22-Exam Typing Simulator →
-            </a>
-          </div>
-
-          <!-- Tool 3: Interactive Age & Cutoff Calculator Embed -->
-          <div class="card-tool-interactive">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-2xl">🎂</span>
-                <span class="tool-badge-pill">CUT-OFF RECKONER</span>
-              </div>
-              <h3 class="text-sm font-bold text-ashoka-900 dark:text-white">Exam Age Eligibility Reckoner</h3>
-              <p class="text-xs text-slate-600 dark:text-slate-400 mb-2">Calculate exact age as of 01-08-2026 with statutory relaxations.</p>
-              
-              <!-- Interactive Quick Age Inputs -->
-              <div class="tool-interactive-area space-y-1.5">
-                <div class="mini-dob-grid">
-                  <input type="date" id="quickDobInput" class="mini-date-input" value="1999-07-15">
-                  <select id="quickCatInput" class="mini-select-input">
-                    <option value="UR">UR / EWS (32y)</option>
-                    <option value="OBC">OBC (35y)</option>
-                    <option value="SC_ST">SC/ST (37y)</option>
-                  </select>
-                </div>
-                <button onclick="handleQuickAgeCalc()" class="w-full bg-slate-200 dark:bg-night-800 hover:bg-slate-300 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 text-xs font-bold py-1 rounded transition">
-                  ⚡ Check Eligibility
-                </button>
-                <div id="quickAgeResult" class="text-[11px] font-mono text-center font-bold text-emerald-600 dark:text-emerald-400">
-                  🟢 Eligible for UPSC CSE 2026
-                </div>
-              </div>
-            </div>
-
-            <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="btn-primary-action btn-kesar mt-2">
-              Full Commission Reckoner →
-            </a>
-          </div>
-
-        </div>
-      </section>
-
-    </section>
-
-    <!-- RIGHT COLUMN: QUESTION OF THE DAY + CURRENT AFFAIRS (4 COLS) -->
-    <aside class="space-y-6">
-
-      <!-- QUESTION OF THE DAY WIDGET -->
-      <div class="widget-box" id="daily-quiz">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-2 mb-3">
-          <span class="badge-kesar text-[11px] font-mono font-bold px-2 py-0.5 rounded uppercase">
-            🎯 QUESTION OF THE DAY
-          </span>
-          <span class="text-[11px] font-mono text-slate-400 dark:text-slate-500"><?php echo date('d M Y'); ?></span>
-        </div>
-        
-        <p class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug mb-3">
-          Q. Which Article of the Indian Constitution mandates the constitution of a Finance Commission every five years by the President?
-        </p>
-
-        <div class="space-y-1.5 text-xs font-medium" id="quizOptions">
-          <button onclick="checkQuiz(this, false)" class="quiz-option-btn">
-            <span>A) Article 270 (Taxes Devolution)</span>
-          </button>
-          <button onclick="checkQuiz(this, true)" class="quiz-option-btn">
-            <span>B) Article 280 (Finance Commission)</span>
-          </button>
-          <button onclick="checkQuiz(this, false)" class="quiz-option-btn">
-            <span>C) Article 275 (Grants-in-Aid)</span>
-          </button>
-          <button onclick="checkQuiz(this, false)" class="quiz-option-btn">
-            <span>D) Article 300A (Right to Property)</span>
-          </button>
-        </div>
-
-        <div id="quizFeedback" class="hidden text-xs p-3 rounded-lg leading-relaxed mt-2"></div>
-      </div>
-
-      <!-- 5-MINUTE DAILY CURRENT AFFAIRS RADAR -->
-      <div class="widget-box" id="current-affairs">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-2 mb-3">
-          <h3 class="text-sm font-bold text-ashoka-800 dark:text-white flex items-center gap-1.5">
-            <span>⚡ 5-Min Current Affairs Radar</span>
-          </h3>
-          <span class="text-xs font-mono text-slate-500 dark:text-slate-400"><?php echo date('d M'); ?></span>
-        </div>
-
-        <div class="space-y-3 divide-y divide-slate-100 dark:divide-night-border">
-          <div class="pt-2 first:pt-0 space-y-1">
-            <span class="text-[10px] font-mono bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded font-bold">GS-III • TECH</span>
-            <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-sky-700 dark:hover:text-sky-400 transition">
-              <a href="<?php echo esc_url(home_url('/daily-current-affairs-13-october-2026-for-upsc-ssc-banking-exams-thehindu-club/')); ?>">ISRO Gaganyaan: Integrated Crew Module Air-Drop Test Successfully Validated</a>
-            </h4>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Terminal parachute deceleration verified at Sriharikota for crew survival envelope.</p>
-          </div>
-
-          <div class="pt-2 space-y-1">
-            <span class="text-[10px] font-mono bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded font-bold">GS-II • POLITY</span>
-            <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-sky-700 dark:hover:text-sky-400 transition">
-              <a href="<?php echo esc_url(home_url('/daily-current-affairs-13-october-2026-for-upsc-ssc-banking-exams-thehindu-club/')); ?>">Supreme Court 7-Judge Bench Upholds Sub-Classification in SC/ST Quotas</a>
-            </h4>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Verdict affirms States possess competence under Article 341 to identify marginalized sub-groups.</p>
-          </div>
-
-          <div class="pt-2 space-y-1">
-            <span class="text-[10px] font-mono bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 px-1.5 py-0.5 rounded font-bold">GS-III • ECONOMY</span>
-            <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 hover:text-sky-700 dark:hover:text-sky-400 transition">
-              <a href="<?php echo esc_url(home_url('/daily-current-affairs-13-october-2026-for-upsc-ssc-banking-exams-thehindu-club/')); ?>">NPCI Expands Real-Time UPI Remittances to Thailand & Malaysia</a>
-            </h4>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">Bilateral linkage framework bypasses legacy SWIFT correspondent banking charges.</p>
-          </div>
-        </div>
-
-        <a href="<?php echo esc_url(home_url('/category/current-affairs/')); ?>" class="block text-center w-full py-2 bg-slate-50 dark:bg-night-800 hover:bg-slate-100 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-bold transition mt-3">
-          View All Topics in Current Affairs Digest →
-        </a>
-      </div>
-
-      <!-- FREE MONTHLY DIGEST & COMMUNITY WIDGET -->
-      <div class="space-y-3" id="monthly-magazine">
-        <div class="bg-gradient-to-br from-officer-green to-emerald-900 text-white rounded-xl p-4 shadow-sm space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="bg-white/20 text-white text-[10px] font-mono px-2 py-0.5 rounded uppercase font-bold">FREE MONTHLY PDF</span>
-            <span class="text-xs font-mono">50 Pages</span>
-          </div>
-          <h3 class="text-sm font-bold">September 2026 Academic Digest Out</h3>
-          <p class="text-xs text-emerald-100">Compiled editorial breakdowns, PIB facts & 15 solved Prelims MCQs.</p>
-          <a href="<?php echo esc_url(home_url('/telegram/')); ?>" class="block w-full bg-white text-officer-green hover:bg-slate-50 text-center py-2 rounded-lg text-xs font-bold transition shadow">
-            Download Free PDF via Telegram →
-          </a>
-        </div>
-      </div>
-
-    </aside>
-
-  </div>
+          </article>
+        <?php endwhile; wp_reset_postdata(); ?>
+      <?php endif; ?>
+    </div>
+  </section>
 
   <!-- ========================================================================
-       5. ACTIVE GOVERNMENT CAREER VACANCY RADAR (VERIFIED 4-LAYER ENGINE)
+       5. PRACTICE STRIP: 4 LINKS ONLY (CLEAN REPLACEMENT FOR INLINE WIDGETS)
        ======================================================================== -->
-  <section class="widget-box space-y-4" id="job-radar">
-    
-    <!-- Top Radar Header & Gateway Links -->
-    <div class="border-b border-slate-100 dark:border-night-border pb-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
-          <h2 class="text-base sm:text-lg font-extrabold text-ashoka-900 dark:text-white">
-            Active Government Career Vacancy Radar
-          </h2>
-          <span class="bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-[10px] font-mono px-2 py-0.5 rounded-full font-bold">
-            ⚡ Real-Time Verified
-          </span>
-        </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          Official gazetted job notifications, annual calendar schedules, and verified portal gateways.
-        </p>
-      </div>
-
-      <!-- 4 One-Click Hub Shortcuts -->
-      <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono">
-        <a href="<?php echo esc_url(home_url('/ssc-exams/')); ?>" class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:shadow-xs transition font-bold">
-          🏛️ SSC Hub
-        </a>
-        <a href="<?php echo esc_url(home_url('/banking-exams/')); ?>" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:shadow-xs transition font-bold">
-          🏦 Banking Hub
-        </a>
-        <a href="<?php echo esc_url(home_url('/upsc-exams/')); ?>" class="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/80 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:shadow-xs transition font-bold">
-          ⚖️ UPSC Hub
-        </a>
-        <a href="<?php echo esc_url(home_url('/other-exams/')); ?>" class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:shadow-xs transition font-bold">
-          🚆 Railways Hub
-        </a>
-      </div>
+  <section class="space-y-3 pt-2" id="practiceStripSection">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xs font-sans uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">
+        Practice &amp; Quick Launch Strip
+      </h2>
+      <span class="text-[11px] text-slate-400 font-sans">100% Free &amp; Client-Side Privacy</span>
     </div>
 
-    <?php 
-    // Check if 4-layer plugin is active, otherwise render the robust native engine
-    if (shortcode_exists('thehinduclub_radar')): 
-        echo do_shortcode('[thehinduclub_radar]');
-    else: ?>
-      
-      <!-- Commission Tabs -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-night-border pb-2.5 text-xs font-semibold">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="filterRadarCat('all')" id="rcat-all" class="rcat-btn active bg-ashoka-800 text-white dark:bg-sky-600 px-3 py-1 rounded-md transition shadow-xs">All Exams</button>
-          <button onclick="filterRadarCat('ssc')" id="rcat-ssc" class="rcat-btn bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-night-700 px-3 py-1 rounded-md transition">SSC (CGL, CHSL, GD)</button>
-          <button onclick="filterRadarCat('banking')" id="rcat-banking" class="rcat-btn bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-night-700 px-3 py-1 rounded-md transition">Banking (IBPS, SBI, RBI)</button>
-          <button onclick="filterRadarCat('upsc')" id="rcat-upsc" class="rcat-btn bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-night-700 px-3 py-1 rounded-md transition">UPSC (CSE, CDS, NDA)</button>
-          <button onclick="filterRadarCat('railway')" id="rcat-railway" class="rcat-btn bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-night-700 px-3 py-1 rounded-md transition">Railways (NTPC, ALP)</button>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+
+      <!-- 1. Daily Quiz -->
+      <a href="<?php echo esc_url(home_url('/quiz/')); ?>" class="p-3.5 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border hover:border-ashoka-600 dark:hover:border-amber-400 transition group shadow-2xs">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xl group-hover:scale-110 transition-transform">📝</span>
+          <strong class="text-slate-900 dark:text-white font-bold group-hover:text-ashoka-700 dark:group-hover:text-amber-400">Daily Quiz</strong>
         </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+          10 High-Yield Prelims MCQs with statutory explanations.
+        </p>
+        <span class="inline-block mt-2 font-sans text-[10px] text-ashoka-700 dark:text-sky-400 font-bold">Launch Daily Test &rarr;</span>
+      </a>
 
-        <div class="flex items-center gap-1.5 text-xs font-mono">
-          <button onclick="filterRadarStatus('active')" class="rstatus-chip px-2.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-bold border border-emerald-200 dark:border-emerald-800 hover:shadow-xs transition">🟢 Active</button>
-          <button onclick="filterRadarStatus('upcoming')" class="rstatus-chip px-2.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 font-bold border border-amber-200 dark:border-amber-800 hover:shadow-xs transition">🟡 Upcoming</button>
-          <button onclick="filterRadarStatus('closed')" class="rstatus-chip px-2.5 py-0.5 rounded bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 font-bold border border-slate-200 dark:border-night-border hover:shadow-xs transition">⚪ Closed</button>
+      <!-- 2. CBT Tests -->
+      <a href="<?php echo esc_url(home_url('/test-series/')); ?>" class="p-3.5 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border hover:border-ashoka-600 dark:hover:border-amber-400 transition group shadow-2xs">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xl group-hover:scale-110 transition-transform">💻</span>
+          <strong class="text-slate-900 dark:text-white font-bold group-hover:text-ashoka-700 dark:group-hover:text-amber-400">CBT Mocks</strong>
         </div>
-      </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+          All India CBT console for UPSC, SSC &amp; Banking exams.
+        </p>
+        <span class="inline-block mt-2 font-sans text-[10px] text-ashoka-700 dark:text-sky-400 font-bold">Start CBT Mock &rarr;</span>
+      </a>
 
-      <!-- Real-Time Verified Radar Table -->
-      <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-night-border">
-        <table class="w-full text-left text-xs border-collapse" id="vacanciesTable">
-          <thead>
-            <tr class="bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 font-mono uppercase text-[11px] border-b border-slate-200 dark:border-night-border">
-              <th class="p-3">Recruiting Body</th>
-              <th class="p-3">Post & Stream</th>
-              <th class="p-3 text-right">Vacancies</th>
-              <th class="p-3">Eligibility</th>
-              <th class="p-3">Status & Dates</th>
-              <th class="p-3 text-center">Verified Action</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-slate-100 dark:divide-night-border">
-            
-            <!-- SSC CGL 2026 -->
-            <tr class="radar-row hover:bg-slate-50 dark:hover:bg-night-800 transition" data-cat="ssc" data-stat="closed">
-              <td class="p-3 font-bold font-mono text-ashoka-800 dark:text-amber-400">
-                Staff Selection Commission (SSC)
-                <span class="block text-[10px] text-slate-400">Group B & C Non-Gazetted</span>
-              </td>
-              <td class="p-3">
-                <strong class="text-slate-900 dark:text-white">Combined Graduate Level (CGL 2026)</strong><br>
-                <span class="text-slate-500 dark:text-slate-400 text-[11px]">Assistant Section Officer, Inspector, SI</span>
-              </td>
-              <td class="p-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200">14,500+</td>
-              <td class="p-3 text-slate-600 dark:text-slate-400">
-                Bachelor's Degree (18–32 Yrs)<br>
-                <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="text-[10px] text-sky-600 dark:text-sky-400 hover:underline">Reckon Cutoff →</a>
-              </td>
-              <td class="p-3 font-mono">
-                <span class="inline-block bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded text-[10px] font-bold border border-slate-200 dark:border-night-border">APPLICATION CLOSED</span>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Tier-2 in Dec 2026</p>
-              </td>
-              <td class="p-3 text-center space-y-1">
-                <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">Portal ↗</a>
-                <a href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_CGLE_2026.pdf" 
-                   download="SSC-CGL-2026-Official-Notification-[thehindu.club].pdf"
-                   onclick="thcBrandedPdf(event, this.href, 'SSC-CGL-2026-Official-Notification-[thehindu.club].pdf')"
-                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
-                  📥 PDF [thehindu.club]
-                </a>
-              </td>
-            </tr>
+      <!-- 3. Tools Hub -->
+      <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="p-3.5 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border hover:border-ashoka-600 dark:hover:border-amber-400 transition group shadow-2xs">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xl group-hover:scale-110 transition-transform">🛠️</span>
+          <strong class="text-slate-900 dark:text-white font-bold group-hover:text-ashoka-700 dark:group-hover:text-amber-400">Tools Hub</strong>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+          8 Offline engines: Photo Resizer, Age Reckoner, Typing.
+        </p>
+        <span class="inline-block mt-2 font-sans text-[10px] text-ashoka-700 dark:text-sky-400 font-bold">Explore All Tools &rarr;</span>
+      </a>
 
-            <!-- SBI PO 2026-27 -->
-            <tr class="radar-row hover:bg-slate-50 dark:hover:bg-night-800 transition" data-cat="banking" data-stat="upcoming">
-              <td class="p-3 font-bold font-mono text-ashoka-800 dark:text-amber-400">
-                State Bank of India (SBI)
-                <span class="block text-[10px] text-slate-400">Central Recruitment Board</span>
-              </td>
-              <td class="p-3">
-                <strong class="text-slate-900 dark:text-white">Probationary Officer (SBI PO 2026-27)</strong><br>
-                <span class="text-slate-500 dark:text-slate-400 text-[11px]">Scale-I Junior Management Officers</span>
-              </td>
-              <td class="p-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200">2,000</td>
-              <td class="p-3 text-slate-600 dark:text-slate-400">
-                Degree in Any Discipline (21–30 Yrs)<br>
-                <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="text-[10px] text-sky-600 dark:text-sky-400 hover:underline">Reckon Cutoff →</a>
-              </td>
-              <td class="p-3 font-mono">
-                <span class="inline-block bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded text-[10px] font-bold border border-amber-200 dark:border-amber-800">🟡 NOTIFICATION SOON</span>
-                <p class="text-[11px] text-amber-600 dark:text-amber-400 mt-1">Expected: November 2026</p>
-              </td>
-              <td class="p-3 text-center space-y-1">
-                <a href="https://sbi.co.in/careers" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">SBI Portal ↗</a>
-                <a href="https://sbi.co.in/web/careers/current-openings" 
-                   download="SBI-PO-Recruitment-Roadmap-[thehindu.club].pdf"
-                   onclick="thcBrandedPdf(event, this.href, 'SBI-PO-Recruitment-Roadmap-[thehindu.club].pdf')"
-                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
-                  📥 Notice [thehindu.club]
-                </a>
-              </td>
-            </tr>
+      <!-- 4. Typing Simulator -->
+      <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="p-3.5 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border hover:border-ashoka-600 dark:hover:border-amber-400 transition group shadow-2xs">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-xl group-hover:scale-110 transition-transform">⌨️</span>
+          <strong class="text-slate-900 dark:text-white font-bold group-hover:text-ashoka-700 dark:group-hover:text-amber-400">Typing Test</strong>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+          15-Min SSC DEST &amp; CGL typing test engine with live WPM.
+        </p>
+        <span class="inline-block mt-2 font-sans text-[10px] text-ashoka-700 dark:text-sky-400 font-bold">Launch Simulator &rarr;</span>
+      </a>
 
-            <!-- SSC MTS 2026 -->
-            <tr class="radar-row hover:bg-slate-50 dark:hover:bg-night-800 transition" data-cat="ssc" data-stat="active">
-              <td class="p-3 font-bold font-mono text-ashoka-800 dark:text-amber-400">
-                Staff Selection Commission (SSC)
-                <span class="block text-[10px] text-slate-400">Multi-Tasking & Havaldar</span>
-              </td>
-              <td class="p-3">
-                <strong class="text-slate-900 dark:text-white">SSC MTS & Havaldar 2026</strong><br>
-                <span class="text-slate-500 dark:text-slate-400 text-[11px]">CBIC / CBN General Central Service</span>
-              </td>
-              <td class="p-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200">9,583</td>
-              <td class="p-3 text-slate-600 dark:text-slate-400">
-                10th / Matriculation Pass (18–25 Yrs)
-              </td>
-              <td class="p-3 font-mono">
-                <span class="inline-block bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded text-[10px] font-bold border border-emerald-200 dark:border-emerald-800">🟢 EXAM LIVE NOW</span>
-                <p class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1">CBE Test: Oct–Nov 2026</p>
-              </td>
-              <td class="p-3 text-center space-y-1">
-                <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">Portal ↗</a>
-                <a href="https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/Notice_of_MTS_2026.pdf" 
-                   download="SSC-MTS-2026-Official-Notification-[thehindu.club].pdf"
-                   onclick="thcBrandedPdf(event, this.href, 'SSC-MTS-2026-Official-Notification-[thehindu.club].pdf')"
-                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
-                  📥 PDF [thehindu.club]
-                </a>
-              </td>
-            </tr>
-
-            <!-- UPSC CSE 2027 -->
-            <tr class="radar-row hover:bg-slate-50 dark:hover:bg-night-800 transition" data-cat="upsc" data-stat="upcoming">
-              <td class="p-3 font-bold font-mono text-ashoka-800 dark:text-amber-400">
-                Union Public Service Commission (UPSC)
-                <span class="block text-[10px] text-slate-400">Civil Services Programme</span>
-              </td>
-              <td class="p-3">
-                <strong class="text-slate-900 dark:text-white">Civil Services Examination (CSE 2027)</strong><br>
-                <span class="text-slate-500 dark:text-slate-400 text-[11px]">IAS, IPS, IFS & Central Group A Services</span>
-              </td>
-              <td class="p-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200">1,000+</td>
-              <td class="p-3 text-slate-600 dark:text-slate-400">
-                Graduation in Any Stream (21–32 Yrs)<br>
-                <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="text-[10px] text-sky-600 dark:text-sky-400 hover:underline">Reckon Attempts →</a>
-              </td>
-              <td class="p-3 font-mono">
-                <span class="inline-block bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 px-2 py-0.5 rounded text-[10px] font-bold border border-amber-200 dark:border-amber-800">🟡 CALENDAR NOTICE</span>
-                <p class="text-[11px] text-amber-600 dark:text-amber-400 mt-1">Prelims: 23 May 2027</p>
-              </td>
-              <td class="p-3 text-center space-y-1">
-                <a href="https://upsc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">UPSC ↗</a>
-                <a href="https://upsc.gov.in/examinations/annual-calendar" 
-                   download="UPSC-Calendar-2027-[thehindu.club].pdf"
-                   onclick="thcBrandedPdf(event, this.href, 'UPSC-Calendar-2027-[thehindu.club].pdf')"
-                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
-                  📥 Calendar [thehindu.club]
-                </a>
-              </td>
-            </tr>
-
-            <!-- RRB NTPC GRADUATE CEN 05/2024 -->
-            <tr class="radar-row hover:bg-slate-50 dark:hover:bg-night-800 transition" data-cat="railway" data-stat="closed">
-              <td class="p-3 font-bold font-mono text-ashoka-800 dark:text-amber-400">
-                Railway Recruitment Boards (RRB)
-                <span class="block text-[10px] text-slate-400">Centralized Employment Notice</span>
-              </td>
-              <td class="p-3">
-                <strong class="text-slate-900 dark:text-white">RRB NTPC Graduate Level (CEN 05/2024)</strong><br>
-                <span class="text-slate-500 dark:text-slate-400 text-[11px]">Station Master, Goods Train Manager, Commercial Clerk</span>
-              </td>
-              <td class="p-3 text-right font-mono font-bold text-slate-900 dark:text-slate-200">8,113</td>
-              <td class="p-3 text-slate-600 dark:text-slate-400">
-                Degree in Any Discipline (18–36 Yrs)
-              </td>
-              <td class="p-3 font-mono">
-                <span class="inline-block bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded text-[10px] font-bold border border-slate-200 dark:border-night-border">APPLICATION CLOSED</span>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">CBT-1 in Dec 2026</p>
-              </td>
-              <td class="p-3 text-center space-y-1">
-                <a href="https://rrbapply.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white font-bold px-3 py-1 rounded text-xs transition">RRB ↗</a>
-                <a href="https://indianrailways.gov.in/railwayboard/uploads/directorate/rrb/CEN_05_2024_NTPC_Graduates.pdf" 
-                   download="RRB-NTPC-CEN-05-2024-Notification-[thehindu.club].pdf"
-                   onclick="thcBrandedPdf(event, this.href, 'RRB-NTPC-CEN-05-2024-Notification-[thehindu.club].pdf')"
-                   class="block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 font-mono text-[10px] px-2 py-0.5 rounded border border-slate-200 dark:border-night-border transition">
-                  📥 PDF [thehindu.club]
-                </a>
-              </td>
-            </tr>
-
-          </tbody>
-        </table>
-      </div>
-
-      <script>
-        let currRadCat = 'all';
-        let currRadStat = 'all';
-
-        function filterRadarCat(cat) {
-          currRadCat = cat;
-          document.querySelectorAll('.rcat-btn').forEach(b => {
-            b.classList.remove('active', 'bg-ashoka-800', 'text-white', 'dark:bg-sky-600');
-            b.classList.add('bg-slate-100', 'dark:bg-night-800', 'text-slate-700', 'dark:text-slate-300');
-          });
-          const btn = document.getElementById('rcat-' + cat);
-          if (btn) {
-            btn.classList.remove('bg-slate-100', 'dark:bg-night-800', 'text-slate-700', 'dark:text-slate-300');
-            btn.classList.add('active', 'bg-ashoka-800', 'text-white', 'dark:bg-sky-600');
-          }
-          applyRadFilters();
-        }
-
-        function filterRadarStatus(stat) {
-          currRadStat = (currRadStat === stat) ? 'all' : stat;
-          applyRadFilters();
-        }
-
-        function applyRadFilters() {
-          document.querySelectorAll('.radar-row').forEach(row => {
-            const rowCat = row.getAttribute('data-cat');
-            const rowStat = row.getAttribute('data-stat');
-            const matchCat = (currRadCat === 'all' || rowCat === currRadCat);
-            const matchStat = (currRadStat === 'all' || rowStat === currRadStat);
-            row.style.display = (matchCat && matchStat) ? '' : 'none';
-          });
-        }
-
-        function thcBrandedPdf(e, url, filename) {
-          if (window.fetch && window.Blob && url.startsWith('http')) {
-            fetch(url, { mode: 'cors' })
-              .then(res => {
-                if (!res.ok) throw new Error('CORS');
-                return res.blob();
-              })
-              .then(blob => {
-                e.preventDefault();
-                const u = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = u;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(u);
-              })
-              .catch(() => {});
-          }
-        }
-      </script>
-
-    <?php endif; ?>
-
+    </div>
   </section>
 
 </main>
 
-<!-- Client-Side Interactive Scripts for Mini-Tools -->
+<!-- ==========================================================================
+     INTERACTIVE STREAM SWITCHING & PERSISTENCE ENGINE
+     ========================================================================== -->
 <script>
-  // 1. Quick Photo Upload Simulation
-  function handleQuickPhotoUpload(input) {
-    if (input.files && input.files[0]) {
-      const file = input.files[0];
-      const dropContent = document.getElementById('quickDropContent');
-      const result = document.getElementById('quickPhotoResult');
-      const sizeTag = document.getElementById('quickSizeTag');
-      dropContent.classList.add('hidden');
-      result.classList.remove('hidden');
-      const simulatedSize = (Math.random() * (45 - 22) + 22).toFixed(1);
-      sizeTag.textContent = simulatedSize + ' KB';
-    }
-  }
+  function switchStreamFilter(stream) {
+    stream = (stream || 'all').toLowerCase();
 
-  // 2. Quick Typing Test Simulation
-  let quickTypingStart = null;
-  function handleQuickTyping(input) {
-    const val = input.value;
-    if (!quickTypingStart && val.length > 0) {
-      quickTypingStart = Date.now();
-    }
-    if (quickTypingStart) {
-      const elapsedMinutes = (Date.now() - quickTypingStart) / 60000;
-      const words = val.length / 5;
-      const wpm = elapsedMinutes > 0 ? Math.round(words / elapsedMinutes) : 0;
-      document.getElementById('quickWpmTag').textContent = wpm > 120 ? 120 : wpm;
-      
-      const target = document.getElementById('quickPromptText').textContent.trim();
-      let errors = 0;
-      for (let i = 0; i < val.length; i++) {
-        if (val[i] !== target[i]) errors++;
-      }
-      const acc = val.length > 0 ? Math.max(0, Math.round(((val.length - errors) / val.length) * 100)) : 100;
-      document.getElementById('quickAccTag').textContent = acc + '%';
-    }
-  }
-
-  // 3. Quick Age Calculator
-  function handleQuickAgeCalc() {
-    const dobVal = document.getElementById('quickDobInput').value;
-    const cat = document.getElementById('quickCatInput').value;
-    const res = document.getElementById('quickAgeResult');
-    if (!dobVal) return;
-
-    const dob = new Date(dobVal);
-    const cutoff = new Date('2026-08-01');
-    let years = cutoff.getFullYear() - dob.getFullYear();
-    let m = cutoff.getMonth() - dob.getMonth();
-    if (m < 0 || (m === 0 && cutoff.getDate() < dob.getDate())) {
-      years--;
-    }
-    const maxAge = cat === 'SC_ST' ? 37 : (cat === 'OBC' ? 35 : 32);
-    if (years >= 21 && years <= maxAge) {
-      res.innerHTML = `🟢 Age: ${years}y • ELIGIBLE for UPSC (Max ${maxAge}y)`;
-      res.className = 'text-[11px] font-mono text-center font-bold text-emerald-600 dark:text-emerald-400';
-    } else {
-      res.innerHTML = `⚠️ Age: ${years}y • OVER-AGE for ${cat} (Limit ${maxAge}y)`;
-      res.className = 'text-[11px] font-mono text-center font-bold text-red-600 dark:text-red-400';
-    }
-  }
-
-  // 4. Question of the Day Interactivity
-  function checkQuiz(btn, isCorrect) {
-    const feedback = document.getElementById('quizFeedback');
-    const allButtons = document.querySelectorAll('.quiz-option-btn');
-    allButtons.forEach(b => {
-      b.disabled = true;
-      b.style.opacity = '0.7';
+    // 1. Highlight active chip
+    const chips = document.querySelectorAll('#examTabs .tab-btn-pill');
+    chips.forEach(c => {
+      c.classList.remove('active');
+      c.setAttribute('aria-selected', 'false');
     });
-    btn.style.opacity = '1';
 
-    if (isCorrect) {
-      btn.style.borderColor = '#059669';
-      btn.style.backgroundColor = 'rgba(5, 150, 105, 0.15)';
-      feedback.className = 'text-xs p-3 rounded-lg leading-relaxed mt-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800';
-      feedback.innerHTML = '<strong>✅ Correct!</strong> Article 280 requires the President to constitute a Finance Commission to recommend horizontal and vertical tax devolutions.';
-    } else {
-      btn.style.borderColor = '#DC2626';
-      btn.style.backgroundColor = 'rgba(220, 38, 38, 0.15)';
-      feedback.className = 'text-xs p-3 rounded-lg leading-relaxed mt-2 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-200 border border-red-300 dark:border-red-800';
-      feedback.innerHTML = '<strong>❌ Incorrect.</strong> The correct answer is <strong>B) Article 280</strong>. Article 270 governs tax distribution, while Article 280 mandates the Commission itself.';
+    const activeChip = document.getElementById('chip-' + stream);
+    if (activeChip) {
+      activeChip.classList.add('active');
+      activeChip.setAttribute('aria-selected', 'true');
     }
-    feedback.classList.remove('hidden');
+
+    // 2. Filter Editorial Cards
+    const cards = document.querySelectorAll('#editorialCardsGrid .editorial-card');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const streams = (card.getAttribute('data-stream') || '').toLowerCase().split(' ');
+      if (stream === 'all' || streams.includes(stream)) {
+        card.classList.remove('hidden');
+        card.style.display = 'flex';
+        visibleCount++;
+      } else {
+        card.classList.add('hidden');
+        card.style.display = 'none';
+      }
+    });
+
+    // 3. Update counter text
+    const counter = document.getElementById('streamFeedCounter');
+    if (counter) {
+      counter.innerText = `(Showing ${visibleCount} Relevant Analyses)`;
+    }
+
+    // 4. Update headline
+    const headline = document.getElementById('streamFilterHeadline');
+    if (headline) {
+      const streamNames = {
+        'all': 'Target Examination Feed (All)',
+        'upsc': 'UPSC CSE & Civil Services Feed',
+        'ssc': 'SSC CGL & Central Staff Selection Feed',
+        'state-psc': 'State PSC (UPPSC / BPSC) Feed',
+        'banking': 'Banking (IBPS / SBI) Feed'
+      };
+      headline.innerText = streamNames[stream] || 'Target Examination Feed';
+    }
+
+    // 5. Persist to localStorage
+    try {
+      localStorage.setItem('thc_preferred_stream', stream);
+    } catch(e) {}
   }
 
-  // 5. Font Resizer
-  let currentFontSizePercent = 100;
-  function adjustFontSize(delta) {
-    currentFontSizePercent += delta * 10;
-    if (currentFontSizePercent < 80) currentFontSizePercent = 80;
-    if (currentFontSizePercent > 140) currentFontSizePercent = 140;
-    const body = document.getElementById('editorialBody');
-    if (body) {
-      body.style.fontSize = (currentFontSizePercent / 100) * 1 + 'rem';
+  // Restore saved stream filter on load
+  document.addEventListener('DOMContentLoaded', () => {
+    try {
+      const saved = localStorage.getItem('thc_preferred_stream') || 'all';
+      switchStreamFilter(saved);
+    } catch(e) {
+      switchStreamFilter('all');
     }
-  }
-
-  // 6. Audio Waveform Toggle Simulation
-  let isAudioPlaying = false;
-  function toggleAudioBriefing() {
-    isAudioPlaying = !isAudioPlaying;
-    const wave = document.getElementById('audioWave');
-    if (isAudioPlaying) {
-      wave.style.opacity = '1';
-    } else {
-      wave.style.opacity = '0.4';
-    }
-  }
-
-  // 7. Bookmark Toggle with LocalStorage
-  function toggleBookmark(btn) {
-    const icon = btn.querySelector('.bookmark-icon');
-    const isBookmarked = icon.getAttribute('fill') === 'currentColor';
-    if (isBookmarked) {
-      icon.setAttribute('fill', 'none');
-      btn.classList.remove('text-amber-500');
-      btn.classList.add('text-slate-400');
-    } else {
-      icon.setAttribute('fill', 'currentColor');
-      btn.classList.remove('text-slate-400');
-      btn.classList.add('text-amber-500');
-    }
-  }
+  });
 </script>
 
 <?php get_footer(); ?>

@@ -199,7 +199,15 @@
 <body>
 
     <header class="hero">
-        <div class="hero-badge">⚡ THEHINDU.CLUB UTILITY HUB</div>
+        <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; margin-bottom:16px;">
+            <a href="../" style="display:inline-block; text-decoration:none;">
+                <img src="data:image/png;base64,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" alt="theHINDU.club" style="height:32px; width:auto; display:block; margin:0 auto;">
+            </a>
+            <p style="font-size:11px; color:#bae6fd; margin-top:4px; text-align:center; width:100%; font-weight:500;">
+                Read Smart. Rank Higher.
+            </p>
+        </div>
+        <div class="hero-badge">⚡ THEHINDU.CLUB DIGITAL PLATFORMS SUITE</div>
         <h1>Free Tools for Indian Exam Aspirants</h1>
         <p>Zero registrations, 100% private in-browser utilities built to save you time and help you clear SSC, UPSC, Banking & Railways exams.</p>
     </header>
@@ -260,7 +268,92 @@
                 <a href="typing-test.html" class="btn-launch">Start Typing Test →</a>
             </div>
 
-            <!-- Card 4: Daily Editorial -->
+            <!-- Tool 4: Score & Rank Predictor -->
+            <div class="tool-card">
+                <div>
+                    <span class="tool-icon">🔝</span>
+                    <h2 class="tool-title">Score, Normalizer & Rank Predictor</h2>
+                    <p class="tool-desc">
+                        Shift normalization engine using official SSC Gazette formulas. Calculates raw score, negative marks, shift difficulty bonus, All India Rank (AIR), and category rank.
+                    </p>
+                    <div class="tool-tags">
+                        <span class="tool-tag">Shift Normalization</span>
+                        <span class="tool-tag">AIR Predictor</span>
+                        <span class="tool-tag">Post Cutoffs</span>
+                    </div>
+                </div>
+                <a href="../rank-calculator/" class="btn-launch">Open Rank Predictor →</a>
+            </div>
+
+            <!-- Tool 5: Computer Knowledge CPT Simulator -->
+            <div class="tool-card">
+                <div>
+                    <span class="tool-icon">💻</span>
+                    <h2 class="tool-title">Computer Knowledge & CPT Simulator</h2>
+                    <p class="tool-desc">
+                        SSC CGL/CHSL Tier-II Section-III Module-I mandatory qualifying test simulator. 20 Questions, 60 Marks, 15-Minute timed countdown with official TCS iON palette.
+                    </p>
+                    <div class="tool-tags">
+                        <span class="tool-tag">15-Min Timer</span>
+                        <span class="tool-tag">18M Cutoff</span>
+                        <span class="tool-tag">Module-I Qualifying</span>
+                    </div>
+                </div>
+                <a href="../computer-proficiency/" class="btn-launch">Launch CPT Test →</a>
+            </div>
+
+            <!-- Tool 6: AI Descriptive Exam Evaluator -->
+            <div class="tool-card">
+                <div>
+                    <span class="tool-icon">📝</span>
+                    <h2 class="tool-title">AI Descriptive Exam Evaluator</h2>
+                    <p class="tool-desc">
+                        Automated rubric evaluation for UPSC & Bank PO essays and letters. Evaluates structure, vocabulary density, formal transitions, word count, and gives a 25-mark score.
+                    </p>
+                    <div class="tool-tags">
+                        <span class="tool-tag">25-Mark Rubric</span>
+                        <span class="tool-tag">Essay & Letter</span>
+                        <span class="tool-tag">Instant Feedback</span>
+                    </div>
+                </div>
+                <a href="../descriptive-typing/" class="btn-launch">Open Evaluator →</a>
+            </div>
+
+            <!-- Tool 7: Mock Test Analyzer -->
+            <div class="tool-card">
+                <div>
+                    <span class="tool-icon">📊</span>
+                    <h2 class="tool-title">Mock Test Performance & Accuracy Tracker</h2>
+                    <p class="tool-desc">
+                        Comprehensive analytics for full-length test series. Uncovers negative mark leakage, speed vs accuracy balance, weakest subject, and logs history in device memory.
+                    </p>
+                    <div class="tool-tags">
+                        <span class="tool-tag">Negative Leakage</span>
+                        <span class="tool-tag">Accuracy Matrix</span>
+                        <span class="tool-tag">Subject ROI</span>
+                    </div>
+                </div>
+                <a href="../mock-analyzer/" class="btn-launch">Track Mock Tests →</a>
+            </div>
+
+            <!-- Tool 8: Aspirant PC Diagnostics -->
+            <div class="tool-card">
+                <div>
+                    <span class="tool-icon">🛠️</span>
+                    <h2 class="tool-title">Aspirant PC Diagnostics & Key Tester</h2>
+                    <p class="tool-desc">
+                        Test keyboard switch latency in milliseconds, detect key repeat lag, check TCS iON screen resolution compliance, and follow official guides to disable sticky keys.
+                    </p>
+                    <div class="tool-tags">
+                        <span class="tool-tag">Switch Latency</span>
+                        <span class="tool-tag">TCS iON Viewport</span>
+                        <span class="tool-tag">Sticky Keys Fix</span>
+                    </div>
+                </div>
+                <a href="../exam-pc-tester/" class="btn-launch">Run PC Diagnostics →</a>
+            </div>
+
+            <!-- Hub 1: Daily Editorial -->
             <div class="tool-card">
                 <div>
                     <span class="tool-icon">📰</span>
@@ -274,10 +367,10 @@
                         <span class="tool-tag">Prelims MCQs</span>
                     </div>
                 </div>
-                <a href="https://www.thehindu.club/search/label/The%20Hindu%20Analysis" class="btn-launch">Read Daily Editorial →</a>
+                <a href="../upsc-exams/" class="btn-launch">Read Daily Editorial →</a>
             </div>
 
-            <!-- Card 5: Daily Current Affairs -->
+            <!-- Hub 2: Daily Current Affairs -->
             <div class="tool-card">
                 <div>
                     <span class="tool-icon">🌐</span>
@@ -291,10 +384,10 @@
                         <span class="tool-tag">Quick Bullet Points</span>
                     </div>
                 </div>
-                <a href="https://www.thehindu.club/search/label/Daily%20Current%20Affairs" class="btn-launch">Read Current Affairs →</a>
+                <a href="../" class="btn-launch">Read Current Affairs →</a>
             </div>
 
-            <!-- Card 6: Job Notifications Hub -->
+            <!-- Hub 3: Job Notifications Hub -->
             <div class="tool-card">
                 <div>
                     <span class="tool-icon">📢</span>
@@ -308,7 +401,7 @@
                         <span class="tool-tag">Direct Apply</span>
                     </div>
                 </div>
-                <a href="https://www.thehindu.club/search/label/Government%20Job" class="btn-launch">Browse Vacancies →</a>
+                <a href="../ssc-exams/" class="btn-launch">Browse Vacancies →</a>
             </div>
 
         </div>
@@ -339,26 +432,29 @@
 
         <!-- Testbook Affiliate Banner -->
         <div class="banner banner-testbook">
-            <h2 style="font-size: 20px; margin-bottom: 6px;">🚀 Supercharge Your Exam Preparation</h2>
-            <p style="font-size: 14px; opacity: 0.9;">Access 50,000+ Mock Tests & Previous Year Papers on India's #1 Learning Platform</p>
-            <a href="https://testbook.com/?ref=thehinduclub" target="_blank" rel="nofollow sponsored">Get Testbook Pass Pro Offer →</a>
+            <h2 style="font-size: 20px; margin-bottom: 6px;">🚀 Supercharge Your Exam Preparation — Testbook Pass Pro</h2>
+            <p style="font-size: 14px; opacity: 0.9;">Access 50,000+ Mock Tests & Previous Year Papers • Use Referral Code: <strong>P39A74</strong></p>
+            <a href="https://testbook.com/invite/P39A74" target="_blank" rel="nofollow sponsored">Claim Discount with Code P39A74 →</a>
         </div>
 
         <!-- Telegram Banner -->
         <div class="banner banner-telegram">
             <h2 style="font-size: 20px; margin-bottom: 6px;">🔔 Join 10,000+ Aspirants on Telegram</h2>
             <p style="font-size: 14px; opacity: 0.9;">Receive instant job notifications, daily editorial summaries, and free monthly PDF compilations</p>
-            <a href="https://t.me/thehindubackups" target="_blank">Join @thehindubackups →</a>
+            <a href="https://t.me/thehindubackups" target="_blank" rel="noopener">Join @thehindubackups →</a>
         </div>
 
     </div>
 
     <footer class="footer">
-        <p>© 2026 <a href="https://www.thehindu.club">TheHindu.Club</a> — Dedicated to Indian Competitive Exam Aspirants.</p>
+        <p>© 2026 <a href="../">TheHindu.Club</a> — Dedicated to Indian Competitive Exam Aspirants.</p>
         <p style="margin-top: 6px;">
-            <a href="https://www.thehindu.club/p/privacy-policy.html">Privacy Policy</a> •
-            <a href="https://www.thehindu.club/p/terms-and-conditions.html">Terms</a> •
-            <a href="https://www.thehindu.club/p/mydisclaimer.html">Disclaimer</a>
+            <a href="../">Home</a> •
+            <a href="./">All Tools</a> •
+            <a href="../about/">About Us</a> •
+            <a href="../privacy-policy/">Privacy Policy</a> •
+            <a href="../disclaimer/">Disclaimer</a> •
+            <a href="../contact/">Contact</a>
         </p>
     </footer>
 

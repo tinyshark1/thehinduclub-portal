@@ -3,7 +3,7 @@
  * The Hindu Club Footer Template
  *
  * @package TheHinduClub
- * @version 1.0.8
+ * @version 1.1.2
  */
 ?>
   <!-- DIGNIFIED SOVEREIGN FOOTER (COMPLETELY LEGALLY INDEPENDENT) -->
@@ -14,11 +14,11 @@
         <div>
           <div class="flex items-center gap-2">
             <div class="flex items-center gap-2">
-              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAAiCAYAAAAah5Z6AAAPVElEQVR4nO1bC3CcV3X+zr70sCy7lizbetiWvY5jqYUkTghJJjwCDUwhEB6xwyR1m3QySVNKp6Sd0E47DbQDA3SgLYXSKaSThDDgNpkUQogToDS4tAmiwa7XTvASGVtyJFux7Egr7a5293TOr3Ptq597/13bcjvT+b+Z1a7+e/fec88973sXiBEjRowYMWLEiBEjRowYMWLEiBEjRowY/x/w6M3bbp8e3Dhc3bjmxOxFvSePbVk39bK+RgfWTR3ubJspv/tt48x87zeHhloXa15mbmPmtzLzDQDSizVujBgR8vY2Zn4dGkDKfBgY3v8HLcePrk+kUmhmoJlrAGi+kQg4NQ2USy0APvHOrVv7du7c+Yfbtm2bxVmgu7u7dXR09GIAlwHYCGATACG0D8B/ZLPZp/L5PBYZSWb+ZQBLQ89JXzkiekUeDAwMZHK53EUAOgBU7TEATPX09LwwOjoqxuFi/S6H+pwgohyAmjV3m84taywQ0V6bBmbu1PHssQQJAAcGBwdP5XK51wJoilij9B2TFxFNW/MvADN3KN+bQ33k+8eJ6IC1R22hPrLe2f7+/n2HDh0qYpHAzJsBdJ4RttP0iGy9SESvnsfYywBsUTmXMWVvbwcg/Pw0gOcaHuyFrQPPV1vBtXZa+FoKrnU0MWfA1euvZQv3M/MSi5j3MPPHmPnNzLw0tGDTZwszf5fd+CYuAGTDmXk/+3GTRV8PMz/j6Zdn5tcz8y0RY32vt7e3hZnfzsyPM/M3mHkfM/9c28UDX2eRl2bmuyLG28HMa5n5GNfHcWbOMfMj+r1fcvB/OzNPeL7/tCr0rzDzTz19hplZFGzRwMyPMnPNMdfPmPmq8xxbPEXZMfYkM9/dyBgpYRqA1QBW1bbdCLQ2A6USkEgAqSRQrQGjI+AfPotEoISncZtYIma+k4imAFwO4CMA/hTAS8z8PABxB08Q0TP6nUkA4x5aZnDhUPA8F0t40vp/DkDJ05fVqxT0Pekab2RkpALgNQDe4WhfCeDjzPwWIiromFHrrqoVL6M+OvU1AOC9AIaY+feJaLfVp6JrdGHGmtPHA4Q862JgSukKh9dj2nY+mFaZ6wo9l/mCqKEexPV8GUDgCRI7H/N2LHevQmbvT8KPPyBN9827rVeV+RIKbNAX9H+jIGUP80UIztmVRuHo0aMzERt+KqQ8MxECW9S2SoSCVOsIIVnu/W5VkGMR5M8ojb7xoiAG60FmvoOIvqvPDO3w7IGJq3/B+1vftw3KYqDoCC+h8nC+oVxRlSysIA0jYfIQvu1W4IN3nmn5zVsWdKwtSYFnplDrasXh3g7s7e3EwdXL8dw1V179Z8yrdRNdCx2xPrMnPjbW+UKh6qFt0rZSRFSK2BQjQEYJXJhtwCtI/C9h2vt0LJ9HFRSJqOjLKRpAP4B7Nc4XlCKMhdm/ah3BrGBx8apnzMI5GgY0GBE0hCB5Of4bt2DlAw8vaDg2MbFA7ao1xlwmg2Q6hTVzs6hVgelSEbNzxap6hrTDqtrCREqwK9yhkBCkstlsMp/Pz0UIR4KZLwXwRg1dZIwfAXhSwxcbPiadDIUvc2qxXShpX7NeVyXPKEa9kKhdQ61/l+RYBdNltatKk09Q2OL9gvjXwq8CeJd6rWIEbUYpohSk2NfXd9aGjJkl7LteLXlKw6fdRPScFbKGUbZkJ5AHuzGfz9dM+8DAQLpcLi/gXz6fLynfZiL4hmw2GxQ/fLImxKbCyiHoenzXgv/niAPprySSSKYTWJMGJsA4ygERvwVghyOOlK9I4v7HkO7A33kIDmJQZt4K4A7dVLG0LwD4EhF93SJeFEOqER8H8HYAUlmzsVfmI6JdFoONFQ4rcA+AG5h5UNtkrEsc9BkajXJ4BUjfZxu07p8H8GG1olJxgUexfUL9CIA/kfwRwEcBvMGjKNcw85dUGH0ewAhpLcKglJqbmxv2ZswslbuPAXg3AFfRQPbaeO1wlVHkZIrno5O/BfBWy7hKhe3fAHwQwBUA/j4UPorsPA7gMx4PLe03MvONOq6s6SUAUih6iIjGbQU5BGCFTuqKqwPMFQpIgVBjoMKEJAErkwmsSCZEG0VguyOsZbtVUnYlXrKpN2lOc7oypmNK5egKIvqwKocwZCeAtZ75JEGW6tHNRCRJlSiwKX2G19enlrURFC0FcIVrtuVtJKkWY/JOpc9nlUsWz1xeRizxBBG9yMziJb6qY4YhSi+l2xMRwm+UuhJR1Cjk8/mGQiyphgH4J5UNX04zpXxwrb8kJWtmvlbzqWUhI9KpMrtOy/Jw7C155G2pGnQbvQBkrtuY+QOmHC+CmT0ErB669soDx5enMdaewFjPMhwbXI/xLWvxclcrxrNrkOjpRamrK9j5MjjgZuDbiUzMXS9eLGg44dqglC7eVg4DCWVuYuZuLR//TYRyGMi6Pq+eZrFAVn2+UEdBGo2dMwC2q4EKgy1F9AlYyrRpJfERVRqXsKxW2n20NSL47DEOCzvN79P9dZRDxvmxhrmuPiZf7VBFCGNaw2GfcZnWsc8mByE9N/kyM4tRR4KIav2SCHKlxpk0qLsXtbkKunKHsOrAYdRKNaQuvQIdQ/vBazdgbraIUrGEUqmEkniTMwPXQ0ItuC9Wrod2Db1e52DkvwD4fiiGlLzkZqvPYsGsI4yo6s//Fn7uyaFMMSaKD4Z2E0aeK2QcKUBcWocf+9WjReVPxkCKIQnDVBx9cxTrhJRR9F+ipfIzhJWKRcIVV2HVC4cx1748eDZxxw6UChWUXp43SsWRUZRTGSSufgNwyVaUMhmUuMoau7sWEV5o+zkKa03jxnc4nv8rEd2o5eqwNXmjCsZiVchY6QjnPdB52i6AQp4Nuj3WFsqDKIE1ShG+IeCD3AJYwcyS31ytuULwXBNy31wHAMgZ2ReJ6IR9myMErqMgvoqogSlIeNOGCCQ0v7UUpFJDtVOMLjCXnL/V0PkPDyJ91eXo3j1/Il9pXYLM+7ej0tGBnqd/ABp8Dea4JsRLlv+QIzmtqeBKknYrgKc9yajgWQB/oa7RhbTG0TZkEzYw85NS83cUCVZp9WMxBNaEF76xqM5mCC9OqJU/m/nMZ9+YdtuvaeEhjDE9GIuy1tUGw6iaXMlh5l/XquFufckNhDv1ux0eBTkI4DoiuoyIJPFGBD2GhqSHr0368hk/k7S76JCw6zHNeyWfDYM0xzmjvZVEAoWRI8HnqeHDp3vOzsziyF23oe+L/4j1z/5X8GxPdiOOr16B1uYEmns3ykL+Wzdme8i6yuIniegJJVhO7l13iqrKZFGyOxxW0BeLy//r9RU+r5C1Pa/lviURjHpUKxisucC7NGELI6MC1qRexAWzNtelS5n/RQD36TrrHV4VrFynxUO/xPpVuSKj1SLxpC7s0blXRFh22wP4ooGa/MnlclL5eSC0NrlX9zlmNodzLiS1Win7tVZvWPi8QNrao0B2Qu1ZvdPX1KDxsCE0/oCI/pmZJVza5ugTVNVSC/xR0/y+F5vmlXr47tvxyt59aF82nzu/uONmbH7wa8DFG5AeG0fLqSnsbc8svXJeOXw3cT8k95c0Nn7YkySyMi/jsQikTDrqaJP+cp7wPSFZql5aUv4agFHt0+6xQjLeJ4lIBCjgh4YKLgVJK78MnS6Yzcr4cpTBwcHv53K5u1Qx68FssKt4IXg/gKtV8JdHCP8PiWiMmbsiLO6bmPkebb/OQ8u03DUD8DueMZJq4PZ7qm4bdK9E+E7I3baIHGGJ8tzUg5odCvKVqPylp6eHR0dHXUoiUcxH5R4cgDWetb6yQEHmUmmcHJn3HK03zIf6/V+4H8OP7kTLysDbYPKl+Zu2r31cIqV5rJuvKO1SpriQUSK6lDGuM4SEElXwVB1ImfSfAN4TUX24TF+SvP01EZmE1SfQKdsCqTXxxfBpK0Txxc1GkF05iqA9l8u1bdq06YmDBw/KOY6cD6FeOBMxn8xT7/KgVIq+rZ9LEaf8Uun6y4hxKmJ4jhw5klFvAc8+9Oi5xK0ePsg8guUqqC0eIU+sX78+qfSWPXO5yrsG6dHRUdkP308z2iLWIbK4LyDCPCk3NdGpiQns2rIe4z/Zg12b12HXln4UW5dibM+e4PPk+DieXLkMz2wW5V2ALk2If+EwyEJBLbvLYhhr0+wR5oRu7k7HBie1fr3dCo+kvPi7au1MH5d1Dc/XGsHQ4FA1Yn1mHjOuCzJXRsO+z6o1jQLncrmm86j8ibf+AhFJrgDNgSbPY6zjfX195Tr3x8rqHR9uoDiyVo2Oy8onhoeHUxoFnAvNCcvrny2m1TudYfwcg0qJJKanpjE9NYXpQiF4L1ZrKBRmgs8z5RJqFcIIOY1QI2VOc5cpSkFcoZrQmSEiSXB/u8Ha9keOHDnSWyckagnFsEvqhE+tVpjlAmm7T8lMHiPnFiKsH4ooSkB51d5AhdAF2aR7iOih08QRyTmU/XuUs8EkgO+MjIzMGuHx0PsgUSAg9+jJdJSSXKx74MtDWjVP8dE8pUbXpWDN6qV84WmUIbjPPigMsGP3s09ONLcVTza3ViebWqryHnxON1VPmv8zzdWJtiXVQolcFxNlw/9K322Yg8Svq2VxbXZKGWVKxi4EdXwi+qqWEb/lsWRiwQ5rMjyWzWZTEZ6tLTTfkoikL7D+dW4cNDFzc0R70hq/RkRS3Pg9T9+l1rnR2SiIeOqnpCRORJ9z5HwPeCo3URiRqz1EZGLrryh/7RvYcij3aSL6pO7Tq5s2bZJzqD8C8NOQEhRVTkaUH6mI8Fe+9wlRzlD7Pk2uP+UxzBK+dVrFBxtVVSz7yntNrzbJTwREjgOcHnjr1q3poaEhUxWoVxYtavx2r8b+Utv+c60KbNbDPPOjKbFaPyKiYY3zZY5rrNujpATv1TzmBtV8Y3kSaim+Efp1mdThN+iBVEeoUvS85h/B+HrnJlw1Sug6dhFRkPzrj4zerOcJc6HNEoY+rRb9ehVee9PFMwwT0bf1msWbQvmWufbwWOgypRQG3utQYpn/kf7+/tLw8PD7lJ9R+5JQ4zBERPujTvM115KS8FsACK2brfKu4cvPpGClFbCniEiE3Ib8uOoivf9VVZ7/2DOfFBGu0vwk+KWk7LV4NP215+UhTyIyuKevr+859ViGZpGbrIZdu7Xw8Hrdj5ctgy/veZWpa/WuWsVqm9Z8tknHZB1TKlsX5GcXMWLEiBEjRowYMWLEiBEjRowYMWLEiBED/xf4H9Nq6ZDi6fXCAAAAAElFTkSuQmCC" alt="theHINDU.club" class="h-7 w-auto object-contain">
+              <img src="<?php echo esc_url(get_template_directory_uri() . '/images/logo.png'); ?>" alt="theHINDU.club" class="h-7 w-auto object-contain" width="160" height="28">
             </div>
           </div>
-          <p class="text-xs text-slate-400 mt-1 font-medium">
-            From Newspaper to Officer
+          <p class="text-xs text-slate-400 mt-1 font-medium tracking-tight">
+            Read Smart. Rank Higher.
           </p>
         </div>
         <div class="text-xs font-mono text-slate-400">
@@ -31,7 +31,7 @@
           <h4 class="font-bold text-amber-400 uppercase font-mono mb-2">Digital Platforms Suite</h4>
           <ul class="space-y-1.5 text-slate-300">
             <li><a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hover:text-white transition">📷 Photo & Sign Resizer (20–70 KB)</a></li>
-            <li><a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="hover:text-white transition">⌨️ 22 Typing Tests & AI Evaluator</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="hover:text-white transition">⌨️ 22 Typing Tests & AI Evaluator</a></li>
             <li><a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" class="hover:text-white transition">🔝 Score & Rank Predictor</a></li>
             <li><a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" class="hover:text-white transition">💻 Computer CPT Exam Simulator</a></li>
             <li><a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" class="hover:text-white transition">📊 Mock Performance & Leakage Tracker</a></li>
@@ -47,15 +47,16 @@
             <li><a href="<?php echo esc_url(home_url('/banking-exams/')); ?>" class="hover:text-white transition">🏦 Banking & Insurance Hub</a></li>
             <li><a href="<?php echo esc_url(home_url('/upsc-exams/')); ?>" class="hover:text-white transition">⚖️ UPSC Civil Services Hub</a></li>
             <li><a href="<?php echo esc_url(home_url('/other-exams/')); ?>" class="hover:text-white transition">🚆 Railways & Defence Hub</a></li>
+            <li><a href="<?php echo esc_url(home_url('/glossary/')); ?>" class="hover:text-white transition">📖 Civil Services Exam Glossary</a></li>
           </ul>
         </div>
         <div>
           <h4 class="font-bold text-amber-400 uppercase font-mono mb-2">Daily Study Cadence</h4>
           <ul class="space-y-1.5 text-slate-300">
-            <li><span class="text-slate-400">07:00 IST:</span> Daily Current Affairs Digest</li>
-            <li><span class="text-slate-400">08:00 IST:</span> Editorial Analysis & Mains Framework</li>
-            <li><span class="text-slate-400">11:00 IST:</span> Government Job Vacancy Radar</li>
-            <li><span class="text-slate-400">21:00 IST:</span> Daily Prelims Revision MCQ</li>
+            <li><a href="<?php echo esc_url(home_url('/current-affairs/')); ?>" class="hover:text-white transition"><span class="text-slate-400">07:00 IST:</span> Daily Current Affairs Digest</a></li>
+            <li><a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="hover:text-white transition"><span class="text-slate-400">08:00 IST:</span> Editorial Analysis & Mains Framework</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hover:text-white transition"><span class="text-slate-400">Tools:</span> Civil Services Digital Utilities Hub</a></li>
+            <li><a href="<?php echo esc_url(home_url('/quiz/')); ?>" class="hover:text-white transition"><span class="text-slate-400">21:00 IST:</span> Daily Prelims Revision Quiz</a></li>
           </ul>
         </div>
         <div>
@@ -67,9 +68,11 @@
       </div>
 
       <div class="border-t border-ashoka-700 dark:border-night-border pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 font-mono gap-3">
-        <p>© 2026 TheHindu.Club — All Rights Reserved.</p>
-        <div class="flex items-center gap-3">
+        <p>© <?php echo esc_html(date('Y')); ?> TheHindu.Club — All Rights Reserved.</p>
+        <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
           <a href="<?php echo esc_url(home_url('/about/')); ?>" class="hover:text-white transition">About</a>
+          <span>•</span>
+          <a href="<?php echo esc_url(home_url('/glossary/')); ?>" class="hover:text-white transition">Exam Glossary</a>
           <span>•</span>
           <a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>" class="hover:text-white transition">Privacy Policy</a>
           <span>•</span>
@@ -94,7 +97,7 @@
           type="text" 
           id="omniSearchInput"
           oninput="handleOmniSearch(this.value)"
-          placeholder="Search by topic, article, tool or job vacancy..." 
+          placeholder="Search by topic, article, or tool..." 
           class="w-full pl-11 pr-12 py-3 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-ashoka-800 dark:focus:ring-sky-500"
         >
         <button onclick="closeSearchModal()" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-mono text-slate-400 hover:text-slate-600 dark:hover:text-white">
@@ -113,20 +116,20 @@
           <div class="font-bold text-sky-600 dark:text-sky-400">📷 SSC / UPSC Photo Resizer (20–50 KB)</div>
           <div class="text-slate-500 dark:text-slate-400">Client-side offline image compressor with DOP stamp</div>
         </a>
-        <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+        <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
           <div class="font-bold text-emerald-600 dark:text-emerald-400">⌨️ Multi-Exam Typing & Descriptive Simulator (22 Tests)</div>
           <div class="text-slate-500 dark:text-slate-400">SSC DEST, Banking PO Essay & Letter, RRB NTPC 10x penalty</div>
         </a>
-        <a href="#job-radar" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
-          <div class="font-bold text-amber-600 dark:text-amber-400">💼 SSC CGL 2026 (14,500+ Vacancies)</div>
-          <div class="text-slate-500 dark:text-slate-400">Application deadline: 30 Oct 2026</div>
+        <a href="<?php echo esc_url(home_url('/ssc-exams/')); ?>" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+          <div class="font-bold text-amber-600 dark:text-amber-400">🏛️ SSC CGL & CHSL Syllabus & Format</div>
+          <div class="text-slate-500 dark:text-slate-400">Exam pattern, tiers, and qualifying criteria</div>
         </a>
       </div>
     </div>
   </div>
 
   <!-- AUDIO BRIEFING FLOATING DOCK -->
-  <div id="audioDock" class="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 z-40 hidden bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-4 shadow-2xl animate-in slide-in-from-bottom duration-200">
+  <div id="audioDock" class="fixed bottom-20 md:bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-96 z-40 hidden bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-4 shadow-2xl animate-in slide-in-from-bottom duration-200">
     <div class="flex items-center justify-between gap-3 mb-2">
       <div class="flex items-center gap-2">
         <div class="w-8 h-8 rounded-lg bg-ashoka-800 dark:bg-night-800 text-amber-400 flex items-center justify-center font-bold text-xs">
@@ -170,16 +173,20 @@
   <!-- ASPIRANT MEMBERSHIP & OTP VERIFICATION VAULT MODAL -->
   <div id="authModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm transition-opacity" onclick="handleBackdropClick(event)">
     <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl max-w-lg w-full p-6 shadow-2xl relative space-y-4 animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] overflow-y-auto custom-scroll" onclick="event.stopPropagation()">
-      
       <!-- Close Button (Always accessible to guarantee user never gets trapped) -->
       <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 dark:hover:text-white transition p-1 z-10" aria-label="Close modal">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
       </button>
 
-      <!-- Modal Brand Header -->
-      <div class="text-center space-y-1">
-        <div class="w-12 h-12 mx-auto rounded-xl bg-ashoka-800 dark:bg-night-800 text-amber-400 flex items-center justify-center border border-ashoka-700 dark:border-night-border mb-2 shadow-sm text-lg font-bold font-cinzel">
-          THC
+      <!-- Modal Header with Proper 44px Responsive Logo -->
+      <div class="text-center pt-2">
+        <div class="modal-logo-container flex flex-col items-center justify-center text-center leading-none shrink-0 mb-3" id="authModalBrandBlock" style="display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; text-align:center !important; margin:0 auto 12px auto !important; overflow:visible !important;">
+          <a href="<?php echo esc_url(home_url('/')); ?>" class="inline-flex items-center justify-center mx-auto" aria-label="The Hindu Club Home" style="display:inline-flex !important; align-items:center !important; justify-content:center !important; margin:0 auto !important; overflow:visible !important;">
+            <!-- Light Mode Website Logo: Deep Black text + Red PDF Icon (for light background) -->
+            <img src="<?php echo esc_url(get_template_directory_uri() . '/images/logo.png'); ?>" alt="The Hindu Club" class="modal-logo light-logo block dark:hidden mx-auto" style="height:44px !important; width:auto !important; max-width:100% !important; max-height:44px !important; object-fit:contain !important;" />
+            <!-- Dark Mode Website Logo: Pure White text + Red PDF Icon (for dark modal) -->
+            <img src="<?php echo esc_url(get_template_directory_uri() . '/images/logo-dark.png'); ?>" alt="The Hindu Club" class="modal-logo dark-logo hidden dark:block mx-auto" style="height:44px !important; width:auto !important; max-width:100% !important; max-height:44px !important; object-fit:contain !important;" />
+          </a>
         </div>
         <h3 class="text-lg font-bold text-ashoka-900 dark:text-white font-cinzel" id="authModalTitle">The Hindu Club Aspirant Vault</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400" id="otpModalSubtext">Instant email verification for unrestricted access to all current affairs PDFs & tools.</p>
@@ -196,6 +203,16 @@
           <button type="button" id="tabPasswordMode" onclick="switchLoginMode('password')" class="flex-1 py-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
             🔑 Password Sign In
           </button>
+        </div>
+
+        <div class="space-y-1.5 text-xs" id="nameInputContainer">
+          <label class="block font-bold text-slate-700 dark:text-slate-300">Aspirant Full Name</label>
+          <input 
+            type="text" 
+            id="otpNameInput" 
+            placeholder="e.g. Rahul Sharma" 
+            class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-ashoka-800"
+          >
         </div>
 
         <div class="space-y-1.5 text-xs">
@@ -216,7 +233,7 @@
             <option value="SSC CGL / CHSL DEST">🏛️ SSC CGL / CHSL Tier-II DEST</option>
             <option value="Banking (SBI PO / IBPS PO Mains)">🏦 Banking (SBI PO / IBPS PO / RBI Grade B)</option>
             <option value="Railways (RRB NTPC / ALP / Tech)">🚆 Railways (RRB NTPC / ALP / Tech)</option>
-            <option value="State PSC & High Court Recruitment">⚖️ State PSC & High Court Recruitment</option>
+            <option value="State PSC & High Court Exams">⚖️ State PSC & High Court Exams</option>
           </select>
         </div>
 
@@ -368,7 +385,7 @@
             <option value="SSC CGL / CHSL Tier-II DEST">🏛️ SSC CGL / CHSL Tier-II DEST</option>
             <option value="Banking (SBI PO / IBPS PO Mains)">🏦 Banking (SBI PO / IBPS PO / RBI Grade B)</option>
             <option value="Railways (RRB NTPC / ALP / Tech)">🚆 Railways (RRB NTPC / ALP / Tech)</option>
-            <option value="State PSC & High Court Recruitment">⚖️ State PSC & High Court Recruitment</option>
+            <option value="State PSC & High Court Exams">⚖️ State PSC & High Court Exams</option>
           </select>
         </div>
 
@@ -418,16 +435,16 @@
             <span class="text-[11px] text-officer-green dark:text-emerald-400 font-mono font-bold">PDF ↓</span>
           </a>
 
-          <!-- Bundled Theme Project Masterplan & Calendars PDF -->
-          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Project_Masterplan.pdf'); ?>" download="TheHinduClub_Examination_Blueprint_2026_2027-[thehindu.club].pdf" target="_blank" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
+          <!-- Bundled Theme Solved PYQ Vault PDF -->
+          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_UPSC_SSC_PYQ_Vault_2026.pdf'); ?>" download="TheHinduClub_UPSC_SSC_PYQ_Vault_2026-[thehindu.club].pdf" target="_blank" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
             <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span>🗺️</span> 2026-2027 Examination Blueprint & Calendars
+              <span>📚</span> UPSC & SSC Solved PYQ Vault (10-Year Papers)
             </span>
             <span class="text-[11px] text-officer-green dark:text-emerald-400 font-mono font-bold">PDF ↓</span>
           </a>
 
           <!-- 22 Real Exam Typing Simulator (Virtual Page Router Active) -->
-          <a href="<?php echo esc_url(home_url('/descriptive-typing/')); ?>" onclick="closeAuthModal()" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
+          <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" onclick="closeAuthModal()" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
             <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <span>⌨️</span> 22 Real Exam Typing & Descriptive Simulator
             </span>
@@ -459,7 +476,7 @@
           <span>🔒</span> 100% Free Aspirant Privacy Promise:
         </div>
         <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-normal">
-          Direct PDF downloads carry <code>[thehindu.club]</code> • Instant unblocking • Ad-free study deck.
+          Direct PDF downloads with official TheHindu.Club seal • Instant access unblocked • 100% ad-free study deck.
         </p>
       </div>
 
@@ -470,109 +487,205 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="appToast" class="fixed bottom-5 right-5 z-50 hidden bg-ashoka-800 dark:bg-night-800 text-white border border-ashoka-700 dark:border-amber-400/30 px-4 py-3 rounded-xl shadow-xl text-xs flex items-center gap-2">
+  <div id="appToast" class="fixed bottom-20 md:bottom-5 right-5 z-50 hidden bg-ashoka-800 dark:bg-night-800 text-white border border-ashoka-700 dark:border-amber-400/30 px-4 py-3 rounded-xl shadow-xl text-xs flex items-center gap-2 transition-all duration-300">
     <span class="text-emerald-400 font-bold" id="toastIcon">✓</span>
     <span id="toastMsg">Welcome! Study account verified.</span>
   </div>
 
   <!-- JAVASCRIPT: INSTANT INTERACTION LOGIC & SYSTEM CONTROLLERS -->
   <script>
-    const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-
-    function applyTheme(themeName) {
-      if (themeName === 'dark') {
-        document.documentElement.classList.add('dark');
-        document.documentElement.classList.remove('light');
-      } else {
-        document.documentElement.classList.add('light');
-        document.documentElement.classList.remove('dark');
-      }
-      updateThemeIcons();
+    function showToast(msg, icon = '✓') {
+      const toast = document.getElementById('appToast');
+      const tIcon = document.getElementById('toastIcon');
+      const tMsg = document.getElementById('toastMsg');
+      if (!toast) return;
+      if (tIcon) tIcon.textContent = icon;
+      if (tMsg) tMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
     }
 
-    function updateThemeIcons() {
-      const isDark = document.documentElement.classList.contains('dark');
-      const sunIcon = document.getElementById('sunIcon');
-      const moonIcon = document.getElementById('moonIcon');
-      if (sunIcon && moonIcon) {
-        if (isDark) {
-          sunIcon.classList.remove('hidden');
-          moonIcon.classList.add('hidden');
-        } else {
-          sunIcon.classList.add('hidden');
-          moonIcon.classList.remove('hidden');
-        }
-      }
-    }
-
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.contains('dark');
-      const newTheme = isDark ? 'light' : 'dark';
-      applyTheme(newTheme);
-      localStorage.setItem('thc_theme', newTheme);
-      showToast(newTheme === 'dark' ? '🌙 Dark Mode Activated' : '☀️ Light Mode Activated');
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-      const savedTheme = localStorage.getItem('thc_theme');
-      if (savedTheme === 'dark' || savedTheme === 'light') {
-        applyTheme(savedTheme);
-      } else {
-        // Automatically match visitor's phone or computer system setting
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        applyTheme(prefersDark ? 'dark' : 'light');
-      }
-    });
-
-    // Automatically adapt if user switches their phone's dark/light setting while browsing (if not manually overridden)
+    // Dynamic OS Theme Preference Listener
     if (window.matchMedia) {
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
-        if (!localStorage.getItem('thc_theme')) {
+        if (!localStorage.getItem('thc_theme') && typeof applyTheme === 'function') {
           applyTheme(e.matches ? 'dark' : 'light');
         }
       });
     }
 
-    function switchExamMode(mode) {
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        b.classList.remove('active', 'bg-ashoka-800', 'text-white', 'dark:bg-night-700');
-        b.classList.add('text-slate-600', 'dark:text-slate-300');
+    if (!window.switchExamMode) {
+      window.switchExamMode = function(mode, showFeedback = true) {
+      // 1. Highlight tab button
+      document.querySelectorAll('#examTabs .tab-btn-pill, .tab-btn').forEach(b => {
+        b.classList.remove('active');
       });
       const activeBtn = document.getElementById('tab-' + mode);
       if (activeBtn) {
-        activeBtn.classList.add('active', 'bg-ashoka-800', 'text-white');
-        activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        activeBtn.classList.add('active');
       }
 
-      const rows = document.querySelectorAll('.job-row');
-      rows.forEach(r => {
-        if (mode === 'all') {
-          r.classList.remove('hidden');
-        } else {
-          if (r.classList.contains(mode)) {
-            r.classList.remove('hidden');
+      // 2. Update Headline & Feedback Banner in index.php
+      const banner = document.getElementById('streamFeedbackBanner');
+      const icon = document.getElementById('streamFeedbackIcon');
+      const title = document.getElementById('streamFeedbackTitle');
+      const desc = document.getElementById('streamFeedbackDesc');
+      const hubLink = document.getElementById('streamHubLink');
+      const headline = document.getElementById('modeHeadline');
+
+      let streamName = 'All Streams';
+
+      if (mode === 'all') {
+        if (banner) banner.classList.add('hidden');
+        if (headline) headline.innerText = 'What are you preparing for today?';
+        streamName = 'All Streams';
+      } else {
+        if (banner) banner.classList.remove('hidden');
+        if (mode === 'upsc') {
+          streamName = 'UPSC Civil Services & State PSC';
+          if (icon) icon.innerText = '🏛️';
+          if (title) title.innerText = 'Personalized Study Desk: UPSC Civil Services & State PSC';
+          if (desc) desc.innerText = 'GS Paper I–IV syllabus matrix, Daily Editorial breakdown & Mains model answer blueprints prioritized.';
+          if (hubLink) {
+            hubLink.href = '<?php echo esc_url(home_url('/upsc-exams/')); ?>';
+            hubLink.innerText = 'Open UPSC Central Hub →';
+          }
+          if (headline) headline.innerText = 'Preparing for UPSC & State PSC';
+        } else if (mode === 'ssc') {
+          streamName = 'SSC & Railways Central Hub';
+          if (icon) icon.innerText = '⚡';
+          if (title) title.innerText = 'Personalized Study Desk: SSC & Railways Central Hub';
+          if (desc) desc.innerText = 'SSC CGL Tier-2 Architecture & Polity Vault, DEST typing simulators & photo resizer prioritized.';
+          if (hubLink) {
+            hubLink.href = '<?php echo esc_url(home_url('/ssc-exams/')); ?>';
+            hubLink.innerText = 'Open SSC Central Hub →';
+          }
+          if (headline) headline.innerText = 'Preparing for SSC & Railways';
+        } else if (mode === 'banking') {
+          streamName = 'Banking & Insurance Hub';
+          if (icon) icon.innerText = '🏦';
+          if (title) title.innerText = 'Personalized Study Desk: Banking & Insurance Hub';
+          if (desc) desc.innerText = 'RBI Monetary Policy, PSL targets, Descriptive letter & essay simulators prioritized.';
+          if (hubLink) {
+            hubLink.href = '<?php echo esc_url(home_url('/banking-exams/')); ?>';
+            hubLink.innerText = 'Open Banking Central Hub →';
+          }
+          if (headline) headline.innerText = 'Preparing for Banking (SBI / IBPS)';
+        }
+      }
+
+      // 3. Switch Core Study Decks, Quiz Panels, and Current Affairs Radar Panels
+      const streamPanels = {
+        all: document.getElementById('deck-stream-all'),
+        upsc: document.getElementById('deck-stream-upsc'),
+        ssc: document.getElementById('deck-stream-ssc'),
+        banking: document.getElementById('deck-stream-banking')
+      };
+      const quizPanels = {
+        upsc: document.getElementById('quiz-panel-upsc'),
+        ssc: document.getElementById('quiz-panel-ssc'),
+        banking: document.getElementById('quiz-panel-banking')
+      };
+      const radarPanels = {
+        upsc: document.getElementById('radar-panel-upsc'),
+        ssc: document.getElementById('radar-panel-ssc'),
+        banking: document.getElementById('radar-panel-banking')
+      };
+
+      Object.keys(streamPanels).forEach(key => {
+        const el = streamPanels[key];
+        if (el) {
+          if (key === mode) {
+            el.classList.remove('hidden');
+            el.classList.remove('animate-streamFadeIn', 'animate-streamFlash');
+            void el.offsetWidth;
+            el.classList.add('animate-streamFlash');
           } else {
-            r.classList.add('hidden');
+            el.classList.add('hidden');
           }
         }
       });
 
-      const notice = document.getElementById('streamFilterNotice');
-      const noticeText = document.getElementById('streamFilterNoticeText');
-      if (notice && noticeText) {
-        if (mode === 'all') {
-          notice.classList.add('hidden');
-        } else {
-          const names = {
-            upsc: '🏛️ Filter Active: UPSC CSE & State Administrative Services syllabus curated.',
-            ssc: '⚡ Filter Active: SSC CGL, CHSL & Railway Vacancies prioritize.',
-            banking: '🏦 Filter Active: SBI PO, IBPS & RBI Grade B streams highlighted.'
-          };
-          noticeText.innerText = names[mode] || 'Stream filter active.';
-          notice.classList.remove('hidden');
+      const targetRightStream = (mode === 'all') ? 'upsc' : mode;
+
+      Object.keys(quizPanels).forEach(key => {
+        const el = quizPanels[key];
+        if (el) {
+          if (key === targetRightStream) {
+            el.classList.remove('hidden');
+            el.classList.remove('animate-streamFadeIn', 'animate-streamFlash');
+            void el.offsetWidth;
+            el.classList.add('animate-streamFlash');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      Object.keys(radarPanels).forEach(key => {
+        const el = radarPanels[key];
+        if (el) {
+          if (key === targetRightStream) {
+            el.classList.remove('hidden');
+            el.classList.remove('animate-streamFadeIn', 'animate-streamFlash');
+            void el.offsetWidth;
+            el.classList.add('animate-streamFlash');
+          } else {
+            el.classList.add('hidden');
+          }
+        }
+      });
+
+      const qBadge = document.getElementById('quizStreamBadge');
+      if (qBadge) {
+        if (mode === 'ssc') qBadge.innerText = '🎯 QUESTION OF THE DAY • SSC & RAILWAYS';
+        else if (mode === 'banking') qBadge.innerText = '🎯 QUESTION OF THE DAY • BANKING';
+        else qBadge.innerText = '🎯 QUESTION OF THE DAY • UPSC & STATE PSC';
+      }
+
+
+
+      // 6. Highlight Relevant Tools in Tools Dock
+      const toolCards = document.querySelectorAll('.card-tool-interactive');
+      toolCards.forEach(c => {
+        c.classList.remove('ring-2', 'ring-amber-500', 'ring-emerald-500', 'ring-sky-500');
+      });
+      if (toolCards.length >= 3) {
+        if (mode === 'upsc') {
+          toolCards[0].classList.add('ring-2', 'ring-amber-500');
+          toolCards[2].classList.add('ring-2', 'ring-amber-500');
+        } else if (mode === 'ssc') {
+          toolCards[1].classList.add('ring-2', 'ring-emerald-500');
+          toolCards[0].classList.add('ring-2', 'ring-emerald-500');
+        } else if (mode === 'banking') {
+          toolCards[2].classList.add('ring-2', 'ring-sky-500');
         }
       }
+
+      // 7. Interactive Toast Notification
+      if (showFeedback && typeof showToast === 'function') {
+        const iconMap = { all: '🌟', upsc: '🏛️', ssc: '⚡', banking: '🏦' };
+        showToast(`${iconMap[mode] || '✓'} Switched to ${streamName}!`);
+      }
+
+      // 8. Persist preference to localStorage
+      try {
+        localStorage.setItem('thc_preferred_stream', mode);
+      } catch(e) {}
+      };
     }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      try {
+        const savedStream = localStorage.getItem('thc_preferred_stream');
+        if (savedStream && savedStream !== 'all') {
+          switchExamMode(savedStream, false);
+        }
+      } catch(e) {}
+    });
 
     let userFontSize = 16;
     function adjustFontSize(delta) {
@@ -584,36 +697,57 @@
       }
     }
 
-    function checkQuiz(btn, isCorrect) {
-      const parent = document.getElementById('quizOptions');
-      if (!parent) return;
-      const buttons = parent.querySelectorAll('button');
-      buttons.forEach(b => {
-        b.disabled = true;
-        b.classList.remove('hover:bg-slate-50', 'dark:hover:bg-night-700');
-      });
+    function checkQuiz(btn, isCorrect, customExplanation = '', correctAnswerText = '') {
+      const container = btn.closest('.stream-quiz-panel') || document.getElementById('daily-quiz') || btn.parentElement;
+      if (!container) return;
 
-      const feedback = document.getElementById('quizFeedback');
+      const buttons = container.querySelectorAll('.quiz-option-btn, button');
+      buttons.forEach(b => {
+        if (b.classList.contains('quiz-option-btn') || b.parentElement === btn.parentElement) {
+          b.disabled = true;
+          b.classList.remove('hover:bg-slate-50', 'dark:hover:bg-night-700');
+          b.style.opacity = '0.75';
+        }
+      });
+      btn.style.opacity = '1';
+
+      const feedback = container.querySelector('.quiz-feedback-box') || document.getElementById('quizFeedback');
+      const mark = btn.querySelector('.indicator');
+
       if (isCorrect) {
         btn.classList.add('bg-emerald-50', 'dark:bg-emerald-950/60', 'border-emerald-500', 'text-officer-green', 'dark:text-emerald-300', 'font-bold');
-        btn.querySelector('.indicator').innerText = '✓ Correct';
+        if (mark) {
+          mark.innerText = '✓ Correct';
+          mark.className = 'indicator font-bold text-xs text-emerald-600 dark:text-emerald-400';
+        }
         if (feedback) {
-          feedback.className = 'text-xs p-3 rounded-lg leading-relaxed bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700';
-          feedback.innerHTML = '<strong>Explanation:</strong> Under Article 280, the President constitutes the Finance Commission every five years to recommend the distribution of net tax proceeds between the Union and States.';
+          feedback.className = 'quiz-feedback-box text-xs p-3 rounded-lg leading-relaxed bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 mt-2';
+          feedback.innerHTML = `<strong>✅ Correct Answer!</strong> ${customExplanation || 'Excellent! You selected the verified correct option.'}`;
           feedback.classList.remove('hidden');
         }
       } else {
         btn.classList.add('bg-rose-50', 'dark:bg-rose-950/60', 'border-rose-500', 'text-rose-700', 'dark:text-rose-300');
-        btn.querySelector('.indicator').innerText = '✗ Incorrect';
+        if (mark) {
+          mark.innerText = '✗ Incorrect';
+          mark.className = 'indicator font-bold text-xs text-rose-600 dark:text-rose-400';
+        }
+        
+        // Highlight the correct button
         buttons.forEach(b => {
-          if (b.innerText.includes('Article 280')) {
+          const bText = b.innerText.trim();
+          if (correctAnswerText && bText.includes(correctAnswerText.split(')')[0].trim())) {
             b.classList.add('bg-emerald-50', 'dark:bg-emerald-950/60', 'border-emerald-500', 'text-officer-green', 'dark:text-emerald-300', 'font-bold');
-            b.querySelector('.indicator').innerText = '✓ Correct Answer';
+            const cmark = b.querySelector('.indicator');
+            if (cmark) {
+              cmark.innerText = '✓ Correct';
+              cmark.className = 'indicator font-bold text-xs text-emerald-600 dark:text-emerald-400';
+            }
           }
         });
+
         if (feedback) {
-          feedback.className = 'text-xs p-3 rounded-lg leading-relaxed bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border border-rose-300 dark:border-rose-700';
-          feedback.innerHTML = '<strong>Explanation:</strong> Incorrect. The correct answer is <strong>Article 280</strong>. Article 270 governs the divisible pool, while Article 275 covers statutory grants-in-aid.';
+          feedback.className = 'quiz-feedback-box text-xs p-3 rounded-lg leading-relaxed bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border border-rose-300 dark:border-rose-700 mt-2';
+          feedback.innerHTML = `<strong>❌ Incorrect.</strong> ${correctAnswerText ? 'The correct answer is <strong>' + correctAnswerText + '</strong>. ' : ''}${customExplanation || ''}`;
           feedback.classList.remove('hidden');
         }
       }
@@ -644,12 +778,12 @@
       }
     }
 
-    let isAudioPlaying = false;
+    window.isAudioPlaying = window.isAudioPlaying || false;
     function togglePlayPause() {
-      isAudioPlaying = !isAudioPlaying;
+      window.isAudioPlaying = !window.isAudioPlaying;
       const btn = document.getElementById('playPauseBtn');
       if (btn) {
-        btn.innerText = isAudioPlaying ? '❚❚' : '▶';
+        btn.innerText = window.isAudioPlaying ? '❚❚' : '▶';
       }
     }
 
@@ -678,16 +812,171 @@
       }
     }
 
+    function handleQuickDrill(btn, isCorrect, expText) {
+      try {
+        const parent = btn.closest('#editorialQuickQuiz') || btn.closest('.quick-quiz-grid') || btn.parentElement;
+        const allBtns = parent.querySelectorAll('button');
+        allBtns.forEach(b => {
+          b.disabled = true;
+          b.classList.remove('hover:bg-slate-100', 'dark:hover:bg-night-700');
+        });
+
+        const expBox = parent.parentElement.querySelector('#quickDrillExplanation') || parent.parentElement.querySelector('.quick-drill-explanation');
+
+        if (isCorrect) {
+          btn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-700');
+          const mark = btn.querySelector('.drill-mark');
+          if (mark) { mark.innerText = '✓ Correct'; mark.classList.remove('hidden'); }
+          if (expBox) {
+            expBox.className = 'text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200';
+            expBox.innerHTML = '<strong>✅ Correct Concept:</strong> ' + expText;
+            expBox.classList.remove('hidden');
+          }
+        } else {
+          btn.classList.add('bg-rose-600', 'text-white', 'border-rose-700');
+          const mark = btn.querySelector('.drill-mark');
+          if (mark) { mark.innerText = '✗ Incorrect'; mark.classList.remove('hidden'); }
+          allBtns[0].classList.add('bg-emerald-100', 'text-emerald-900', 'border-emerald-500', 'dark:bg-emerald-950/60', 'dark:text-emerald-200');
+          if (expBox) {
+            expBox.className = 'text-xs p-3 rounded-lg leading-relaxed font-sans mt-2 border bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200';
+            expBox.innerHTML = '<strong>❌ Incorrect:</strong> Correct Answer is <strong>(A)</strong>.<br/><span class="mt-1 block text-slate-700 dark:text-slate-300">' + expText + '</span>';
+            expBox.classList.remove('hidden');
+          }
+        }
+      } catch(e) {}
+    }
+
+    // ==========================================
+    // OMNISEARCH MODAL & REAL-TIME SEARCH ENGINE
+    // ==========================================
+    const THC_SEARCH_INDEX = [
+      { title: 'SSC / UPSC Photo Resizer (20–50 KB)', desc: 'Client-side offline image compressor with DOP stamp', url: '<?php echo esc_url(home_url('/photo-resizer/')); ?>', category: 'Digital Tool', icon: '📷' },
+      { title: 'Multi-Exam Descriptive & DEST Typing Simulator', desc: '22 Real exam interfaces for SSC, Banking PO & RRB', url: '<?php echo esc_url(home_url('/tools/typing-test/')); ?>', category: 'CBT Simulator', icon: '⌨️' },
+      { title: 'Exam Age & Cutoff Reckoner (2026)', desc: 'Instant eligibility calculator across UPSC, SSC & IBPS', url: '<?php echo esc_url(home_url('/age-calculator/')); ?>', category: 'Digital Tool', icon: '🗓️' },
+      { title: 'Rank & Raw-to-Normalized Score Calculator', desc: 'Normalized percentile & shift difficulty estimator', url: '<?php echo esc_url(home_url('/rank-calculator/')); ?>', category: 'Digital Tool', icon: '📊' },
+      { title: 'Computer Proficiency Test (CPT) Simulator', desc: 'Excel, PowerPoint & Word tests for SSC & Banking', url: '<?php echo esc_url(home_url('/computer-proficiency/')); ?>', category: 'Skill Test', icon: '💻' },
+      { title: 'Exam Hall PC & Hardware Tester', desc: 'Zero-latency keyboard & mouse key-event latency tester', url: '<?php echo esc_url(home_url('/exam-pc-tester/')); ?>', category: 'Digital Tool', icon: '🖥️' },
+      { title: 'Mock Test Score & Accuracy Analyzer', desc: 'Subject-wise negative marking audit & speed analytics', url: '<?php echo esc_url(home_url('/mock-analyzer/')); ?>', category: 'Analytics', icon: '📈' },
+      { title: 'UPSC Civil Services Central Hub', desc: 'GS Paper I-IV syllabus matrix & Mains model blueprints', url: '<?php echo esc_url(home_url('/upsc-exams/')); ?>', category: 'Exam Hub', icon: '🏛️' },
+      { title: 'SSC & Railways Sovereign Resource Desk', desc: 'CGL Tier-2 architecture, GS Master Vault & PYQs', url: '<?php echo esc_url(home_url('/ssc-exams/')); ?>', category: 'Exam Hub', icon: '⚡' },
+      { title: '100 Golden Rules of English Grammar Compendium', desc: 'Universal PDF for SSC CGL, CHSL, CDS & Banking PO', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_100_Golden_Rules_English_Grammar_Mastery_2026.pdf'); ?>', category: 'PDF Vault', icon: '📘' },
+      { title: 'Banking Financial Awareness & Descriptive Dossier', desc: 'RBI monetary policy, PSL targets & 20 Model Essays', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Banking_Financial_Awareness_Mains_Descriptive_Dossier_2026.pdf'); ?>', category: 'PDF Vault', icon: '🏦' },
+      { title: 'SSC General Studies Master Vault (2026)', desc: '1,200 high-yield verified questions with analytical notes', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_SSC_General_Studies_Master_Vault_2026.pdf'); ?>', category: 'PDF Vault', icon: '📑' },
+      { title: 'Solved PYQ Master Vault (10 Years)', desc: 'Official UPSC CSE & SSC solved question compendium', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_UPSC_SSC_PYQ_Vault_2026.pdf'); ?>', category: 'PDF Vault', icon: '📚' },
+      { title: '16th Finance Commission & Article 270 Analysis', desc: 'GS Paper II Centre-State fiscal devolution breakdown', url: '<?php echo esc_url(home_url('/editorial-analysis/')); ?>', category: 'Editorial', icon: '📰' },
+      { title: 'Daily Current Affairs & Prelims Radar', desc: 'High-yield 5-minute factual summaries for all exams', url: '<?php echo esc_url(home_url('/current-affairs/')); ?>', category: 'Current Affairs', icon: '⚡' }
+    ];
+
     function openSearchModal() {
       const modal = document.getElementById('searchModal');
       if (modal) {
         modal.classList.remove('hidden');
-        document.getElementById('omniSearchInput').focus();
+        const input = document.getElementById('omniSearchInput');
+        if (input) {
+          const headerInput = document.getElementById('headerSearchInput');
+          if (headerInput && headerInput.value) {
+            input.value = headerInput.value;
+            handleOmniSearch(input.value);
+          }
+          input.focus();
+          input.select();
+        }
       }
     }
+
     function closeSearchModal() {
       const modal = document.getElementById('searchModal');
       if (modal) modal.classList.add('hidden');
+    }
+
+    let _omniDebounceTimer = null;
+    function handleOmniSearch(rawQuery) {
+      const q = (rawQuery || '').trim().toLowerCase();
+      const resultsContainer = document.getElementById('omniResults');
+      if (!resultsContainer) return;
+
+      if (!q) {
+        // Show default shortcuts
+        resultsContainer.innerHTML = `
+          <div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider px-2">Quick Shortcuts</div>
+          <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+            <div class="font-bold text-slate-900 dark:text-white">📰 16th Finance Commission & Article 270 Analysis</div>
+            <div class="text-slate-500 dark:text-slate-400">GS Paper II • Centre-State devolution breakdown</div>
+          </a>
+          <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+            <div class="font-bold text-sky-600 dark:text-sky-400">📷 SSC / UPSC Photo Resizer (20–50 KB)</div>
+            <div class="text-slate-500 dark:text-slate-400">Client-side offline image compressor with DOP stamp</div>
+          </a>
+          <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+            <div class="font-bold text-emerald-600 dark:text-emerald-400">⌨️ Multi-Exam Typing & Descriptive Simulator (22 Tests)</div>
+            <div class="text-slate-500 dark:text-slate-400">SSC DEST, Banking PO Essay & Letter, RRB NTPC 10x penalty</div>
+          </a>
+          <a href="<?php echo esc_url(home_url('/tools/')); ?>" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+            <div class="font-bold text-amber-600 dark:text-amber-400">🛠️ Digital Tools Hub</div>
+            <div class="text-slate-500 dark:text-slate-400">Photo Resizer, Age Reckoner, Typing Simulator & Drills</div>
+          </a>
+        `;
+        return;
+      }
+
+      // 1. Instant client-side matches
+      const matchedLocal = THC_SEARCH_INDEX.filter(item => {
+        return item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+      });
+
+      let html = '';
+      if (matchedLocal.length > 0) {
+        html += `<div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider px-2">Tools, Exam Hubs & Compendiums (${matchedLocal.length})</div>`;
+        matchedLocal.slice(0, 6).forEach(item => {
+          html += `
+            <a href="${item.url}" onclick="closeSearchModal()" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+              <div class="flex items-center justify-between">
+                <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <span>${item.icon}</span>
+                  <span>${item.title}</span>
+                </div>
+                <span class="text-[10px] font-mono bg-slate-100 dark:bg-night-700 px-1.5 py-0.5 rounded text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-night-border">${item.category}</span>
+              </div>
+              <div class="text-slate-500 dark:text-slate-400 mt-0.5">${item.desc}</div>
+            </a>
+          `;
+        });
+      }
+
+      // Add direct search link for full site
+      const fullSearchUrl = '<?php echo esc_url(home_url('/?s=')); ?>' + encodeURIComponent(q);
+      html += `
+        <div class="pt-2 border-t border-slate-100 dark:border-night-border">
+          <a href="${fullSearchUrl}" class="block p-2.5 rounded-lg bg-ashoka-50 dark:bg-night-800 hover:bg-ashoka-100 dark:hover:bg-night-700 border border-ashoka-200 dark:border-sky-500/30 text-ashoka-900 dark:text-sky-400 transition text-center font-bold">
+            🔍 Search all articles and notes for "${rawQuery}" →
+          </a>
+        </div>
+      `;
+
+      resultsContainer.innerHTML = html;
+
+      // 2. Debounced asynchronous live query from WordPress REST API
+      clearTimeout(_omniDebounceTimer);
+      _omniDebounceTimer = setTimeout(() => {
+        fetch('<?php echo esc_url(home_url('/wp-json/wp/v2/posts?per_page=5&search=')); ?>' + encodeURIComponent(q))
+          .then(res => res.json())
+          .then(posts => {
+            if (Array.isArray(posts) && posts.length > 0) {
+              let articleHtml = `<div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider px-2 pt-2 border-t border-slate-100 dark:border-night-border">Articles & Daily Notes (${posts.length})</div>`;
+              posts.forEach(post => {
+                const title = post.title && post.title.rendered ? post.title.rendered : 'Untitled';
+                articleHtml += `
+                  <a href="${post.link}" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+                    <div class="font-bold text-slate-900 dark:text-white">📄 ${title}</div>
+                    <div class="text-[10px] text-slate-400 font-mono mt-0.5">Published ${post.date ? post.date.substring(0, 10) : ''}</div>
+                  </a>
+                `;
+              });
+              resultsContainer.innerHTML = html + articleHtml;
+            }
+          })
+          .catch(() => {});
+      }, 250);
     }
 
     window.addEventListener('keydown', function(e) {
@@ -870,9 +1159,16 @@
         document.getElementById('otpVerifiedVaultArea').classList.add('hidden');
         document.getElementById('authModalTitle').innerText = 'The Hindu Club Aspirant Vault';
         document.getElementById('otpModalSubtext').innerText = 'Instant verification for unrestricted access to all current affairs PDFs & tools.';
+        const savedName = localStorage.getItem('thc_subscriber_name');
+        const nameInp = document.getElementById('otpNameInput');
+        if (nameInp && savedName) nameInp.value = savedName;
         setTimeout(() => {
-          const inp = document.getElementById('otpEmailInput');
-          if (inp) inp.focus();
+          if (nameInp && !nameInp.value) {
+            nameInp.focus();
+          } else {
+            const inp = document.getElementById('otpEmailInput');
+            if (inp) inp.focus();
+          }
         }, 100);
       }
     }
@@ -1018,7 +1314,7 @@
       saveBtn.innerHTML = '<span>Saving Profile... ⏳</span>';
 
       try {
-        const resp = await fetch('<?php echo esc_url(rest_url('thehinduclub/v1/update-profile')); ?>', {
+        const resp = await fetch(<?php echo json_encode(esc_url(rest_url('thehinduclub/v1/update-profile'))); ?>, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1105,7 +1401,7 @@
       btn.innerHTML = '<span>Signing In... ⏳</span>';
 
       try {
-        const resp = await fetch('<?php echo esc_url(rest_url('thehinduclub/v1/login-password')); ?>', {
+        const resp = await fetch(<?php echo json_encode(esc_url(rest_url('thehinduclub/v1/login-password'))); ?>, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: email, password: password })
@@ -1143,16 +1439,27 @@
     }
 
     async function requestOtpCode() {
+      const nameInput = document.getElementById('otpNameInput');
+      const name = nameInput ? nameInput.value.trim() : '';
       const emailInput = document.getElementById('otpEmailInput');
       const email = emailInput ? emailInput.value.trim() : '';
       const examSelect = document.getElementById('otpExamSelect');
       const exam = examSelect ? examSelect.value : 'UPSC & Competitive Exams';
+
+      if (!name) {
+        showToast('⚠️ Please enter your full name.');
+        if (nameInput) nameInput.focus();
+        return;
+      }
 
       if (!email || !email.includes('@') || !email.includes('.')) {
         showToast('⚠️ Please enter a valid email address.');
         if (emailInput) emailInput.focus();
         return;
       }
+
+      localStorage.setItem('thc_subscriber_name', name);
+      localStorage.setItem('thc_subscriber_exam', exam);
 
       currentPendingEmail = email;
       const sendBtn = document.getElementById('btnSendOtp');
@@ -1161,10 +1468,10 @@
       sendBtn.innerHTML = '<span>Sending 6-Digit Code... ⏳</span>';
 
       try {
-        const resp = await fetch('<?php echo esc_url(rest_url('thehinduclub/v1/send-otp')); ?>', {
+        const resp = await fetch(<?php echo json_encode(esc_url(rest_url('thehinduclub/v1/send-otp'))); ?>, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email, exam: exam })
+          body: JSON.stringify({ email: email, name: name, exam: exam })
         });
         const data = await resp.json();
 
@@ -1233,7 +1540,7 @@
       verifyBtn.innerHTML = '<span>Verifying Code... ⏳</span>';
 
       try {
-        const resp = await fetch('<?php echo esc_url(rest_url('thehinduclub/v1/verify-otp')); ?>', {
+        const resp = await fetch(<?php echo json_encode(esc_url(rest_url('thehinduclub/v1/verify-otp'))); ?>, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: currentPendingEmail, otp: code })
@@ -1282,7 +1589,7 @@
       const sub = JSON.parse(localStorage.getItem('thc_subscriber') || 'null');
       if (sub && sub.email && sub.token) {
         // Revoke the session on the server; sign-out continues locally even if offline
-        fetch('<?php echo esc_url(rest_url('thehinduclub/v1/logout')); ?>', {
+        fetch(<?php echo json_encode(esc_url(rest_url('thehinduclub/v1/logout'))); ?>, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: sub.email, token: sub.token })
@@ -1345,6 +1652,104 @@
         msgEl.innerText = msg;
         toast.classList.remove('hidden');
         setTimeout(() => toast.classList.add('hidden'), 4500);
+      }
+    }
+  </script>
+
+  <!-- Spacer to prevent mobile bottom tab bar overlap -->
+  <div class="h-16 md:hidden pointer-events-none" aria-hidden="true"></div>
+
+  <!-- MOBILE BOTTOM TAB BAR (4 ITEMS: TODAY, EDITORIALS, PRACTICE, MORE) (UX-1a) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-night-900/95 backdrop-blur-md border-t border-slate-200 dark:border-night-border md:hidden transition-colors" id="mobileBottomNav" aria-label="<?php esc_attr_e('Mobile Bottom Navigation', 'thehinduclub'); ?>">
+    <div class="grid grid-cols-4 h-14 max-w-md mx-auto items-stretch">
+      <!-- 1. Today -->
+      <?php $m_is_today = is_front_page() || is_home(); ?>
+      <a href="<?php echo esc_url(home_url('/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_today ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span class="text-[10px] leading-none">Today</span>
+      </a>
+
+      <!-- 2. Editorials -->
+      <?php $m_is_ed = is_page('editorial-analysis') || is_page('daily-editorial') || (is_single() && (has_category('daily-editorial') || has_category('editorial-analysis') || has_category('what-to-read'))); ?>
+      <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_ed ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+        <span class="text-[10px] leading-none">Editorials</span>
+      </a>
+
+      <!-- 3. Practice -->
+      <?php $m_is_practice = is_page(array('test-series', 'quiz', 'descriptive-typing', 'typing-test', 'computer-proficiency')); ?>
+      <a href="<?php echo esc_url(home_url('/test-series/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_practice ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[10px] leading-none">Practice</span>
+      </a>
+
+      <!-- 4. More -->
+      <button type="button" onclick="toggleMobileMoreMenu()" class="flex flex-col items-center justify-center text-center py-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition" id="mobileMoreBtn" aria-expanded="false" aria-controls="mobileMoreDrawer">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span class="text-[10px] leading-none">More</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MOBILE "MORE" SLIDE-UP DRAWER -->
+  <div id="mobileMoreDrawer" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm transition-opacity md:hidden" onclick="if(event.target===this) toggleMobileMoreMenu()">
+    <div class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white dark:bg-night-900 border-t border-slate-200 dark:border-night-border rounded-t-2xl p-5 pb-8 shadow-2xl space-y-4 animate-in slide-in-from-bottom duration-200">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-base">📂</span>
+          <span class="font-bold text-sm text-slate-900 dark:text-white">More Hubs & Resources</span>
+        </div>
+        <button type="button" onclick="toggleMobileMoreMenu()" class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs font-mono">✕ Close</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 transition">
+          <span class="text-xl">🛠️</span>
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">Digital Tools</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">8 Offline engines</div>
+          </div>
+        </a>
+
+        <a href="<?php echo esc_url(home_url('/current-affairs/')); ?>" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 transition">
+          <span class="text-xl">⚡</span>
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">Current Affairs</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">5-Min Prelims facts</div>
+          </div>
+        </a>
+
+        <a href="<?php echo esc_url(home_url('/community/')); ?>" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 transition">
+          <span class="text-xl">💬</span>
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">Community</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">Debates & Requests</div>
+          </div>
+        </a>
+
+        <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download target="_blank" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 transition">
+          <span class="text-xl">📄</span>
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">Study PDFs</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">Compendiums & PYQs</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleMobileMoreMenu() {
+      const drawer = document.getElementById('mobileMoreDrawer');
+      const btn = document.getElementById('mobileMoreBtn');
+      if (!drawer) return;
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        drawer.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      } else {
+        drawer.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
       }
     }
   </script>

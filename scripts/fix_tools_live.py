@@ -160,7 +160,7 @@ def activate_tools():
     print("\n[4/4] Activating About, Disclaimer & Contact routes...")
     about_content = """
     <h2>About The Hindu Club</h2>
-    <p>Welcome to <strong>The Hindu Club</strong> (<em>thehindu.club</em>) — an authoritative, zero-confusion competitive examination portal designed to bridge the gap between daily national headlines and the final merit list: <strong>अख़बार से अफ़सर तक</strong>.</p>
+    <p>Welcome to <strong>The Hindu Club</strong> (<em>thehindu.club</em>) — an authoritative, zero-confusion competitive examination portal designed to empower aspirants with the universal philosophy: <strong>Read Smart. Rank Higher.</strong></p>
     <p>Serving over 10,000+ serious aspirants through our community, we provide structured, distraction-free study materials:</p>
     <ul>
         <li><strong>Daily Editorial Analysis:</strong> Rigorous policy evaluations mapped to UPSC GS Papers I, II, III & IV.</li>
