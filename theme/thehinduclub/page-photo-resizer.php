@@ -13,7 +13,7 @@ get_header(); ?>
   <!-- Title Card -->
   <div class="text-center space-y-2">
     <div class="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-officer-green dark:text-emerald-400 px-3.5 py-1 rounded-full text-xs font-mono font-bold">
-      <span>🔒 100% Client-Side Privacy: Canvas Processed Locally • Zero Server Uploads</span>
+      <span>🛡️ 100% Client-Side Privacy: Canvas Processed Locally • Zero Server Uploads</span>
     </div>
     <h1 class="text-2xl sm:text-3xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
       Passport Photo Resizer for UPSC/SSC Exam Forms

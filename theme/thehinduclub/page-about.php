@@ -42,7 +42,7 @@ get_header(); ?>
       </div>
 
       <div class="p-4 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border space-y-2">
-        <h3 class="font-bold text-officer-green dark:text-emerald-400 text-sm">🔒 Client-Side Sovereignty</h3>
+        <h3 class="font-bold text-officer-green dark:text-emerald-400 text-sm">🛡️ Client-Side Sovereignty</h3>
         <p class="text-xs text-slate-600 dark:text-slate-400">
           Our digital utilities—including the Photo Resizer, 22-Exam Typing Simulator, Age Reckoner, and Normalizer—execute 100% locally in your browser. No files, marks, or personal documents are ever uploaded to our servers.
         </p>

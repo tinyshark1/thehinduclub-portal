@@ -454,14 +454,9 @@ $rest_nonce = wp_create_nonce('wp_rest');
     else el.classList.add('text-base');
   };
 
-  // Razorpay Checkout Integration
+  // Razorpay Checkout Integration (Active only when paywall is enabled)
+<?php if ($paywall_enabled): ?>
   window.openRazorpayCheckout = function() {
-    const PAYMENTS_ENABLED = <?php echo $paywall_enabled ? 'true' : 'false'; ?>;
-    if (!PAYMENTS_ENABLED) {
-      alert("Online payments and subscriptions are currently not available. All practice materials are 100% free.");
-      return;
-    }
-
     if (!IS_LOGGED_IN) {
       alert("Please sign in to your account to unlock Stenographer Pro.");
       window.location.href = "<?php echo esc_url(wp_login_url(get_permalink())); ?>";
@@ -557,6 +552,11 @@ $rest_nonce = wp_create_nonce('wp_rest');
       alert('Verification request failed. Please check internet connection.');
     });
   }
+<?php else: ?>
+  window.openRazorpayCheckout = function() {
+    alert("All practice materials and dictation passages are 100% free. No payment or subscription required.");
+  };
+<?php endif; ?>
 
   // Initial load
   if (PASSAGES.length > 0) {
