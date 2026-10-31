@@ -87,7 +87,7 @@ from ai_client import (
     log_incident,
     sanitize_error_message,
 )
-from wp_publisher import publish_post
+from wp_publisher import publish_post, classify_post_type
 from telegram_sharer import send_to_telegram
 from hindi_feeds import fetch_hindi_editorial_articles
 
@@ -191,12 +191,11 @@ def get_existing_slots(
     today_ist_str: str,
     base_url: Optional[str] = None,
     username: Optional[str] = None,
-    app_password: Optional[str] = None,
+    app_password: Optional[str] = None
 ) -> Any:
     """
-    Query WordPress via REST API for all posts today (published, draft, future).
-    Returns a set of slot IDs ('YYYY-MM-DD_HHMM') and list of post objects.
-    Fail-closed: returns 'unknown' on non-200 or network exception.
+    Query WordPress to check which slot IDs and content types already exist today.
+    Uses date after/before range and paginates through all posts.
     """
     url_base = (base_url or WP_URL).strip().rstrip("/")
     user = username if username is not None else WP_USERNAME
@@ -210,53 +209,83 @@ def get_existing_slots(
     endpoint = f"{url_base}/wp-json/wp/v2/posts"
     headers = {"User-Agent": "TheHinduClub-15SlotScheduler/1.0"}
     auth = (user, pwd) if (user and pwd) else None
-    params = {
-        "status": "publish,draft,future,pending",
-        "per_page": 100,
-    }
 
     try:
-        r = requests.get(endpoint, params=params, auth=auth, headers=headers, timeout=20)
-        if r.status_code != 200:
-            print(f"::error::[SLOT AUDIT] Authenticated WordPress query failed with HTTP {r.status_code}")
-            return "unknown"
+        target_dt = datetime.strptime(today_ist_str, "%Y-%m-%d")
+        prev_day = (target_dt - timedelta(days=1)).strftime("%Y-%m-%d")
+        next_day = (target_dt + timedelta(days=1)).strftime("%Y-%m-%d")
+    except Exception:
+        prev_day = today_ist_str
+        next_day = today_ist_str
 
-        posts = r.json()
-        existing_slots = set()
-        today_posts = []
+    existing_slots = set()
+    existing_types = set()
+    today_posts = []
 
-        for p in posts:
-            meta = p.get("meta") or {}
-            slot_id = meta.get("thc_slot")
-            if slot_id:
-                existing_slots.add(slot_id)
+    page = 1
+    max_pages = 10
 
-            post_date_raw = p.get("date", "")
-            post_date_gmt = p.get("date_gmt", "")
-            title = p.get("title", {}).get("rendered", "")
+    try:
+        while page <= max_pages:
+            params = {
+                "status": "publish,draft,future,pending",
+                "after": f"{prev_day}T18:00:00",
+                "before": f"{next_day}T06:00:00",
+                "per_page": 100,
+                "page": page,
+            }
+            r = requests.get(endpoint, params=params, auth=auth, headers=headers, timeout=20)
+            if r.status_code != 200:
+                break
 
-            # Check if post belongs to today
-            is_today = (post_date_raw[:10] == today_ist_str)
-            if not is_today and post_date_gmt:
-                try:
-                    dt_gmt = datetime.fromisoformat(post_date_gmt.replace("Z", "+00:00"))
-                    if dt_gmt.tzinfo is None:
-                        dt_gmt = dt_gmt.replace(tzinfo=timezone.utc)
-                    is_today = (dt_gmt.astimezone(IST).strftime("%Y-%m-%d") == today_ist_str)
-                except Exception:
-                    pass
+            posts = r.json()
+            if not posts or not isinstance(posts, list):
+                break
 
-            if is_today:
-                today_posts.append({
-                    "id": p.get("id"),
-                    "title": title,
-                    "link": p.get("link", ""),
-                    "status": p.get("status", ""),
-                    "slot": slot_id,
-                })
+            for p in posts:
+                meta = p.get("meta") or {}
+                slot_id = meta.get("thc_slot")
+                if slot_id:
+                    existing_slots.add(slot_id)
 
-        print(f"[SLOT AUDIT] Found {len(existing_slots)} existing slots in WordPress for dedupe.")
-        return {"slots": existing_slots, "posts": today_posts}
+                title = p.get("title", {}).get("rendered", "")
+                slot_type = meta.get("thc_type") or classify_post_type(title)
+                if slot_type and slot_type != "other":
+                    existing_types.add(slot_type)
+
+                post_date_raw = p.get("date", "")
+                post_date_gmt = p.get("date_gmt", "")
+
+                is_today = (post_date_raw[:10] == today_ist_str)
+                if not is_today and post_date_gmt:
+                    try:
+                        dt_gmt = datetime.fromisoformat(post_date_gmt.replace("Z", "+00:00"))
+                        if dt_gmt.tzinfo is None:
+                            dt_gmt = dt_gmt.replace(tzinfo=timezone.utc)
+                        is_today = (dt_gmt.astimezone(IST).strftime("%Y-%m-%d") == today_ist_str)
+                    except Exception:
+                        pass
+
+                if is_today:
+                    today_posts.append({
+                        "id": p.get("id"),
+                        "title": title,
+                        "link": p.get("link", ""),
+                        "status": p.get("status", ""),
+                        "slot": slot_id,
+                        "type": slot_type,
+                    })
+
+            if len(posts) < 100:
+                break
+            page += 1
+
+        print(f"[SLOT AUDIT] Found {len(existing_slots)} existing slots and {len(existing_types)} content types for dedupe.")
+        return {"slots": existing_slots, "types": existing_types, "posts": today_posts}
+
+    except Exception as ex:
+        print(f"::error::[SLOT AUDIT] WordPress query threw exception: {sanitize_error_message(str(ex))}")
+        return "unknown"
 
     except Exception as ex:
         print(f"::error::[SLOT AUDIT] WordPress query threw exception: {sanitize_error_message(str(ex))}")
@@ -1025,22 +1054,22 @@ Return semantic HTML only."""
 # ---------------------------------------------------------------------------
 
 SLOTS_REGISTRY = [
-    # (time_str, slot_name, bot_name, window, generator_func)
-    ("06:00", "What to Read", "what_to_read_poster", "morning", generate_slot_0600_what_to_read),
-    ("06:30", "Editorial Reading Plan", "editorial_scanner", "morning", generate_slot_0630_reading_plan),
-    ("07:00", "Daily Current Affairs", "daily_poster", "morning", generate_slot_0700_current_affairs),
-    ("07:30", "Editorial Analysis 1", "editorial_analyzer", "morning", generate_slot_0730_editorial_1),
-    ("08:30", "Editorial Analysis 2", "editorial_analyzer", "morning", generate_slot_0830_editorial_2),
-    ("09:30", "Hindi Editorial Summary", "hindi_editorial", "morning", generate_slot_0930_hindi_editorial),
-    ("10:30", "PIB Fact Sheet 1", "pib_factsheet", "morning", generate_slot_1030_pib_factsheet_1),
-    ("12:00", "Explained Decoded", "editorial_analyzer", "midday", generate_slot_1200_explained),
-    ("13:00", "Daily Quiz (10 MCQs)", "daily_quiz", "midday", generate_slot_1300_daily_quiz),
-    ("14:30", "PIB Fact Sheet 2", "pib_factsheet", "midday", generate_slot_1430_pib_factsheet_2),
-    ("16:00", "Editorial Analysis 3", "editorial_analyzer", "midday", generate_slot_1600_editorial_3),
-    ("17:30", "State PSC Angle (UP/Bihar)", "state_psc", "evening", generate_slot_1730_state_psc),
-    ("19:00", "Concept of the Day", "concept", "evening", generate_slot_1900_concept),
-    ("20:30", "Mains Answer Practice", "mains_q", "evening", generate_slot_2030_mains_q),
-    ("22:00", "Evening Recap", "recap", "evening", generate_slot_2200_recap),
+    # (time_str, slot_name, bot_name, window, generator_func, thc_type)
+    ("06:00", "What to Read", "what_to_read_poster", "morning", generate_slot_0600_what_to_read, "what_to_read"),
+    ("06:30", "Editorial Reading Plan", "editorial_scanner", "morning", generate_slot_0630_reading_plan, "reading_plan"),
+    ("07:00", "Daily Current Affairs", "daily_poster", "morning", generate_slot_0700_current_affairs, "current_affairs"),
+    ("07:30", "Editorial Analysis 1", "editorial_analyzer", "morning", generate_slot_0730_editorial_1, "editorial_1"),
+    ("08:30", "Editorial Analysis 2", "editorial_analyzer", "morning", generate_slot_0830_editorial_2, "editorial_2"),
+    ("09:30", "Hindi Editorial Summary", "hindi_editorial", "morning", generate_slot_0930_hindi_editorial, "hindi_editorial"),
+    ("10:30", "PIB Fact Sheet 1", "pib_factsheet", "morning", generate_slot_1030_pib_factsheet_1, "pib_1"),
+    ("12:00", "Explained Decoded", "editorial_analyzer", "midday", generate_slot_1200_explained, "explained"),
+    ("13:00", "Daily Quiz (10 MCQs)", "daily_quiz", "midday", generate_slot_1300_daily_quiz, "quiz"),
+    ("14:30", "PIB Fact Sheet 2", "pib_factsheet", "midday", generate_slot_1430_pib_factsheet_2, "pib_2"),
+    ("16:00", "Editorial Analysis 3", "editorial_analyzer", "midday", generate_slot_1600_editorial_3, "editorial_3"),
+    ("17:30", "State PSC Angle (UP/Bihar)", "state_psc", "evening", generate_slot_1730_state_psc, "state_psc"),
+    ("19:00", "Concept of the Day", "concept", "evening", generate_slot_1900_concept, "concept"),
+    ("20:30", "Mains Answer Practice", "mains_q", "evening", generate_slot_2030_mains_q, "mains_answer"),
+    ("22:00", "Evening Recap", "recap", "evening", generate_slot_2200_recap, "evening_recap"),
 ]
 
 
@@ -1084,27 +1113,29 @@ def run_scheduler(
     # Filter target slots
     target_slots = []
     for item in SLOTS_REGISTRY:
-        time_str, name, bot, win, gen_fn = item
+        time_str, name, bot, win, gen_fn, slot_type = item
         slot_id = f"{today_ist_str}_{time_str.replace(':', '')}"
 
         if slot_filter and slot_filter != slot_id:
             continue
         if window and window.lower() != "all" and win != window.lower():
             continue
-        target_slots.append((slot_id, time_str, name, bot, win, gen_fn))
+        target_slots.append((slot_id, time_str, name, bot, win, gen_fn, slot_type))
 
     print(f"[SCHEDULER] Selected {len(target_slots)} slots for evaluation.\n")
 
     report_rows = []
     total_est_cost = 0.0
 
-    for slot_id, time_str, name, bot, win, gen_fn in target_slots:
-        print(f"------------------------------------------------------------")
-        print(f"[SLOT {time_str}] {name} (Bot: {bot} | ID: {slot_id})")
+    existing_types = audit_res.get("types", set()) if isinstance(audit_res, dict) else set()
 
-        # 2. Check Deduplication
-        if slot_id in existing_slots and not force:
-            reason = "Duplicate: Slot already exists in WordPress"
+    for slot_id, time_str, name, bot, win, gen_fn, slot_type in target_slots:
+        print(f"------------------------------------------------------------")
+        print(f"[SLOT {time_str}] {name} (Type: {slot_type} | Bot: {bot} | ID: {slot_id})")
+
+        # 2. Check Deduplication by slot ID or slot content type
+        if (slot_id in existing_slots or slot_type in existing_types) and not force:
+            reason = "Duplicate: Slot or type already exists in WordPress for today"
             print(f"  ⏭️ {reason}. Skipping.")
             report_rows.append({
                 "time": time_str,
@@ -1190,10 +1221,15 @@ def run_scheduler(
             target_status = "future" if AUTO_PUBLISH else "draft"
             meta = {
                 "thc_slot": slot_id,
+                "thc_type": slot_type,
                 "thc_source_urls": json.dumps([s.get("link", "") for s in sources]),
             }
 
-            print(f"  🚀 Publishing slot to WordPress (status={target_status}, date={date_iso})...")
+            # Deterministic slug format: <type>-<topic>-<dd-month-yyyy>
+            clean_topic = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')[:40]
+            det_slug = f"{slot_type}-{clean_topic}-{now_ist.strftime('%d-%b-%Y').lower()}"
+
+            print(f"  🚀 Publishing slot to WordPress (type={slot_type}, status={target_status}, date={date_iso})...")
             pub_res = publish_post(
                 title=title,
                 content=content,
@@ -1202,6 +1238,9 @@ def run_scheduler(
                 status=target_status,
                 date=date_iso,
                 meta=meta,
+                slug=det_slug,
+                thc_type=slot_type,
+                thc_slot=slot_id,
             )
 
             if isinstance(pub_res, dict) and pub_res.get("id"):
@@ -1221,8 +1260,9 @@ def run_scheduler(
                     "reason": f"Post {post_id} created with status={target_status}",
                     "cost": f"~${est_cost:.4f}",
                 })
-                today_posts.append({"id": post_id, "title": title, "link": post_url})
+                today_posts.append({"id": post_id, "title": title, "link": post_url, "type": slot_type})
                 existing_slots.add(slot_id)
+                existing_types.add(slot_type)
             else:
                 err_msg = pub_res.get("error") if isinstance(pub_res, dict) else "Unknown error"
                 print(f"  ❌ Failed to create slot: {err_msg}")

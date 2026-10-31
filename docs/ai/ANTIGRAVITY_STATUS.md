@@ -1201,3 +1201,34 @@ ALL M1 CHECKS PASSED PERFECTLY
 ### 4. Verification Proof
 - `git grep "schedule:" .github/workflows`: Only `daily_15_scheduler.yml` and `generate_reports.yml` (reporting only) remain.
 - `pytest -q`: 101 passed in 41.30s.
+
+
+---
+
+## [Entry 10 · Step A2]: Dedupe by Slot, Not by Title Guess
+
+### 1. Post Meta Registration in WordPress Theme
+- Registered 	hc_type in 	hehinduclub_register_schedule_meta() (	heme/thehinduclub/functions.php) with 'show_in_rest' => true, 'single' => true, and capability auth checks alongside 	hc_slot and 	hc_source_urls.
+
+### 2. Precise 15-Type Classification & Deterministic Slugs
+- Refactored classify_post_type(title) in scripts/wp_publisher.py to identify all 15 discrete types:
+  editorial_1, editorial_2, editorial_3, pib_1, pib_2, quiz, 
+eading_plan, what_to_read, current_affairs, explained, hindi_editorial, state_psc, concept, mains_answer, evening_recap, and jobs.
+- Set deterministic post slugs: <type>-<clean-topic-slug-max-40-chars>-<dd-month-yyyy>.
+
+### 3. Date-Range Pagination & Layered Deduplication
+- ind_existing_post() and get_existing_slots() now query WP REST API with fter and efore 36-hour bounds covering the target edition date.
+- Paginates up to 10 pages (per_page=100) to guarantee no drops on high-volume days (>50 or >100 posts).
+- Deduplication hierarchy:
+  1. Exact 	hc_slot post meta match.
+  2. Exact 	hc_type post meta match on the edition date (ensuring Editorial 1, 2, and 3, or PIB 1 and 2 do not collide).
+  3. Legacy fallback on normalized title string matching only if post has no meta.
+
+### 4. Verification Proof
+- pytest tests/test_deduplication.py: 5 passed in 0.31s.
+  * 	est_a2_proof_a_editorials_1_2_3_all_get_created_on_same_date: PASSED
+  * 	est_a2_proof_b_pib1_pib2_quiz_recap_all_get_created: PASSED
+  * 	est_a2_proof_c_running_same_window_twice_creates_nothing_new: PASSED
+  * 	est_a2_proof_d_query_with_120_posts_that_day_still_finds_match: PASSED
+  * 	est_two_runs_for_same_edition_date_create_only_one_post: PASSED
+- pytest -q: 105 passed.

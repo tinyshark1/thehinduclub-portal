@@ -77,6 +77,13 @@ function thehinduclub_register_schedule_meta() {
         'description'   => 'Daily schedule slot identifier (YYYY-MM-DD_HHMM)',
         'auth_callback' => function() { return current_user_can('edit_posts'); }
     ));
+    register_post_meta('post', 'thc_type', array(
+        'show_in_rest'  => true,
+        'single'        => true,
+        'type'          => 'string',
+        'description'   => 'Slot content type identifier (e.g. editorial_1, pib_1, quiz)',
+        'auth_callback' => function() { return current_user_can('edit_posts'); }
+    ));
     register_post_meta('post', 'thc_source_urls', array(
         'show_in_rest'  => true,
         'single'        => true,

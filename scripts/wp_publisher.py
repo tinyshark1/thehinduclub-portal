@@ -174,27 +174,134 @@ def extract_edition_date_from_title(title: str) -> Optional[str]:
 
 
 def classify_post_type(title: str) -> str:
-    """Classify post title into a canonical type prefix."""
+    """Classify post title into a canonical type prefix (fallback for legacy posts without meta)."""
     t = title.strip().lower()
     normalized = re.sub(r"^(the\s+hindu\s+|daily\s+|latest\s+government\s+)", "", t).strip()
-    if t.startswith("what to read") or normalized.startswith("what to read"):
-        return "what_to_read"
-    if t.startswith("editorial reading plan") or normalized.startswith("editorial reading plan"):
-        return "editorial_scanner"
-    if t.startswith("editorial analysis") or normalized.startswith("editorial analysis"):
-        return "editorial"
-    if t.startswith("current affairs") or normalized.startswith("current affairs"):
-        return "current_affairs"
+
     if "job" in t or "sarkari" in t or "vacancy" in t or "vacancies" in t or "vacanc" in t:
         return "jobs"
+    if t.startswith("what to read") or normalized.startswith("what to read"):
+        return "what_to_read"
+    if "reading plan" in t or normalized.startswith("editorial reading plan"):
+        return "reading_plan"
+    if "quiz" in t or "mcq" in t:
+        return "quiz"
+    if "pib" in t and ("afternoon" in t or "#2" in t or "evening" in t or "fact sheet 2" in t or "fact-sheet (afternoon" in t):
+        return "pib_2"
+    if "pib" in t:
+        return "pib_1"
+    if "explained decoded" in t or "explained" in t:
+        return "explained"
+    if "संपादकीय" in t or "hindi editorial" in t:
+        return "hindi_editorial"
+    if "state psc" in t or "uppsc" in t or "bpsc" in t:
+        return "state_psc"
+    if "concept of the day" in t or t.startswith("concept"):
+        return "concept"
+    if "mains answer" in t or "mains daily" in t:
+        return "mains_answer"
+    if "evening recap" in t or "recap" in t:
+        return "evening_recap"
+    if "editorial analysis #2" in t or "editorial analysis 2" in t or "second lead editorial" in t:
+        return "editorial_2"
+    if "editorial analysis #3" in t or "editorial analysis 3" in t or "lead op-ed" in t or "indian express editorial" in t:
+        return "editorial_3"
+    if "editorial analysis" in t or normalized.startswith("editorial analysis"):
+        return "editorial_1"
+    if "current affairs" in t or normalized.startswith("current affairs"):
+        return "current_affairs"
     return "other"
 
 
-def find_existing_post(title: str, edition_date: Optional[str] = None) -> Optional[Dict[str, Any]]:
-    """Query WordPress for existing posts in publish,draft,future,pending matching the same type and edition date."""
+
+def find_existing_post(
+    title: str,
+    edition_date: Optional[str] = None,
+    thc_slot: Optional[str] = None,
+    thc_type: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    """Query WordPress for existing posts in publish,draft,future,pending matching slot, type, or title."""
     target_date = edition_date or extract_edition_date_from_title(title)
     if not target_date:
         return None
+
+    target_type = thc_type or classify_post_type(title)
+
+    base_url = _clean_base_url()
+    endpoint = f"{base_url}/wp-json/wp/v2/posts"
+    try:
+        headers = _get_auth_header()
+    except Exception:
+        return None
+
+    try:
+        target_dt = datetime.strptime(target_date, "%Y-%m-%d")
+        prev_day = (target_dt - timedelta(days=1)).strftime("%Y-%m-%d")
+        next_day = (target_dt + timedelta(days=1)).strftime("%Y-%m-%d")
+    except Exception:
+        prev_day = target_date
+        next_day = target_date
+
+    page = 1
+    max_pages = 10
+
+    while page <= max_pages:
+        params = {
+            "status": "publish,draft,future,pending",
+            "after": f"{prev_day}T18:00:00",
+            "before": f"{next_day}T06:00:00",
+            "per_page": 100,
+            "page": page,
+        }
+
+        try:
+            res = requests.get(endpoint, headers=headers, params=params, timeout=15)
+            if res.status_code != 200:
+                break
+
+            posts = res.json()
+            if not posts or not isinstance(posts, list):
+                break
+
+            for p in posts:
+                p_title = p.get("title", {}).get("rendered", "")
+                p_meta = p.get("meta") or {}
+                p_slot = p_meta.get("thc_slot")
+                p_type = p_meta.get("thc_type") or classify_post_type(p_title)
+                p_date = extract_edition_date_from_title(p_title) or p.get("date", "")[:10]
+
+                # 1. Exact thc_slot match
+                if thc_slot and p_slot and p_slot == thc_slot:
+                    return {
+                        "id": p.get("id"),
+                        "url": p.get("link", ""),
+                        "status": p.get("status", ""),
+                        "title": p_title,
+                        "action": "skipped_duplicate",
+                        "skipped_duplicate": True,
+                    }
+
+                # 2. Exact thc_type + edition date match
+                if target_type and p_type and target_type != "other" and p_type == target_type and p_date == target_date:
+                    return {
+                        "id": p.get("id"),
+                        "url": p.get("link", ""),
+                        "status": p.get("status", ""),
+                        "title": p_title,
+                        "action": "skipped_duplicate",
+                        "skipped_duplicate": True,
+                    }
+
+            if len(posts) < 100:
+                break
+            page += 1
+
+        except Exception as e:
+            print(f"[WP] Deduplication pre-flight check exception (page {page}): {e}")
+            break
+
+    return None
+
 
     target_type = classify_post_type(title)
 
@@ -246,6 +353,9 @@ def publish_post(
     status: Optional[str] = None,
     date: Optional[str] = None,
     excerpt: Optional[str] = None,
+    slug: Optional[str] = None,
+    thc_type: Optional[str] = None,
+    thc_slot: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Publish a post to WordPress using the REST API."""
     # T5 Guard: Permanently block job notification post creation
@@ -282,6 +392,8 @@ def publish_post(
     }
     if excerpt:
         payload["excerpt"] = excerpt
+    if slug:
+        payload["slug"] = slug
 
     # Set WP date and date_gmt to the edition date (IST, slot time), never "now"
     target_date = date
@@ -309,8 +421,15 @@ def publish_post(
     if meta:
         payload["meta"] = meta
 
-        # Deduplication Guard: Check if a post with same type and edition date already exists
-    existing = find_existing_post(title, edition_date=target_date[:10] if target_date else None)
+        # Deduplication Guard: Check if a post with same slot, type, or title already exists
+    slot_id = (meta.get("thc_slot") if meta else None) or thc_slot
+    type_id = (meta.get("thc_type") if meta else None) or thc_type
+    existing = find_existing_post(
+        title,
+        edition_date=target_date[:10] if target_date else None,
+        thc_slot=slot_id,
+        thc_type=type_id,
+    )
     if existing:
         print(f"[WP] ⏭️ Duplicate post detected: '{title}' already exists as ID {existing['id']} (status={existing['status']}). Skipping creation.")
         return existing
