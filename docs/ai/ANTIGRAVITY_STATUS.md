@@ -517,10 +517,144 @@ none
 
 
 
-### Questions for Claude
-none
+### M6 — Daily Post Template Quality (Bots)
+- **Status**: Completed
+- **Changes**:
+  1. **Strict Source Linking & No Boilerplate in "What to Read" (`scripts/what_to_read_poster.py`)**:
+     - Updated tools CTA grid to use canonical trailing-slash URLs: `https://www.thehindu.club/tools/photo-resizer/`, `https://www.thehindu.club/tools/typing-test/`, `https://www.thehindu.club/tools/age-calculator/`, `https://www.thehindu.club/tools/`.
+     - Harmonized CTA text to "All 9 Free Exam Tools &rarr;".
+     - Removed prompt duplicate section and grounded prompt instructions:
+       * Summarize ONLY fetched headlines and lead snippets.
+       * Include direct clickable HTML links (`<a href="...">`) to the original broadsheet article for every single recommended item.
+       * 4-option MCQ strictly labeled A, B, C, D in alphabetical order.
+       * Rigorously fact-check constitutional articles against real institutions (Article 280 = Finance Commission, NOT Cooperative Federalism; Article 263 = Inter-State Council; Article 279A = GST Council).
+       * Provide answer key (e.g. `Answer: Option (A)`) with factual syllabus explanation.
+     - Enforced plain meta description summaries when publishing:
+       * `meta_desc = f"What to Read in The Hindu and The Indian Express on {date_str}: GS syllabus mapping, editorial analysis, and prelims pointers."`
+       * Sent as `excerpt`, `meta["_yoast_wpseo_metadesc"]`, and `meta["description"]` — completely eliminating Testbook or promotional ad text from meta descriptions and search snippets.
+  2. **Fact-Checked Quiz Generation (`scripts/daily_quiz.py` & `scripts/schedule_day.py`)**:
+     - Options rendered with labels A, B, C, D strictly in alphabetical order.
+     - Strict constitutional syllabus fact check enforced in prompt instructions.
+     - Detailed 2-3 line explanation with answer key.
+     - Post excerpt and meta description explicitly passed as clean summary: `Daily UPSC Prelims Practice Quiz (10 MCQs) for {date_str}: Rigorously fact-checked questions testing today's national broadsheet editorials and current affairs with complete explanations.`
+  3. **Theme Single Post & Daily Editorial Quick Drill Fact Checks**:
+     - `theme/thehinduclub/single.php:233-252`: Replaced question and corrected options order:
+       * Question: `Under Article 280 of the Constitution of India, which institutional body is constituted by the President to recommend the distribution of net tax proceeds between the Union and the States?`
+       * Options rendered strictly in order: (A) Finance Commission (correct), (B) GST Council (Art 279A), (C) Inter-State Council (Art 263), (D) NITI Aayog.
+       * Explanation: `Article 280 mandates that the President shall constitute a Finance Commission every fifth year to recommend net tax devolution principles and grants-in-aid under Article 275.`
+     - `theme/thehinduclub/page-daily-editorial.php:336-351`: Reordered buttons to strict A, B, C, D order ((A) Article 268, (B) Article 275, (C) Article 280 (correct), (D) Article 300A).
+  4. **WordPress REST API Publisher (`scripts/wp_publisher.py` & `scripts/unified_publisher.py`)**:
+     - Added `excerpt: Optional[str] = None` parameter to `publish_post`.
+     - Sets `payload["excerpt"] = excerpt` when provided.
 
-### What I'll Do Next
-Proceed to Step M2 (Activate steno and every built-but-hidden tool).
+- **Verification Proofs**:
+  1. `python scripts/what_to_read_poster.py --preview`: Successfully generated clean roadmap saved to `preview_what_to_read.html` featuring canonical `/tools/` links, source article links, and Article 280 = Finance Commission drill.
+  2. `python scripts/daily_quiz.py --dry-run`:
+     ```text
+     [QUIZ DRY-RUN] Would create quiz from 2 today's published post(s):
+       • What to Read Today: 31 October 2026 | Editorial & Explained Roadmap (https://thehindu.club/what-to-read-today-31-october-2026/)
+       • Daily Current Affairs: 31 October 2026 | National & Economy Briefs (https://thehindu.club/daily-current-affairs-31-october-2026/)
+     [QUIZ] Result: Daily UPSC Prelims Quiz (10 MCQs): 31 October 2026 | Testing Today's Editorials & Current Affairs
+     ```
+  3. `python scripts/schedule_day.py --dry-run`: Verified genuine sources and generated all 15 slots without errors.
 
 ---
+
+### L1–L5 — Low Priority Polish
+- **Status**: Completed
+- **Changes**:
+  1. **L1 — Header Typography & Navigation Cleanup (`theme/thehinduclub/header.php`)**:
+     - Removed duplicate `<span class="sm:hidden">Tools</span>` that caused text readers to pronounce "8 Digital Tools Tools". Replaced with single unified label `<span class="hidden min-[400px]:inline">Exam Tools</span>` and `title="Exam Tools"`.
+     - Removed raw URL path text node `/profile/ &rarr;` (`header.php:526`), keeping clean semantic arrow icon `&rarr;`.
+     - Verified `⌘K` keyboard shortcut rendered cleanly in `<kbd>` with zero raw backtick characters.
+  2. **L2 — Theme Version Bump (`theme/thehinduclub/style.css`, `functions.php`, `header.php`)**:
+     - `theme/thehinduclub/style.css`: Updated `Theme Name: The Hindu Club Portal V-2.4.2` and `Version: 2.4.2`.
+     - `theme/thehinduclub/functions.php`: Updated `@version 2.4.2` and `define('THEHINDUCLUB_VERSION', '2.4.2');`.
+     - `theme/thehinduclub/header.php`: Updated `@version 2.4.2`.
+     - `tests/test_build_zips.py`: Updated version assertion to `assert version == "2.4.2"`.
+  3. **L3 — Hash Links Canonicalized (`page-upsc-exams.php`, `page-banking-exams.php`, `page-other-exams.php`, `functions.php`)**:
+     - `page-upsc-exams.php:259`: Replaced `home_url('/#editorial-analysis')` with `home_url('/editorial-analysis/')`.
+     - `page-banking-exams.php:267`: Replaced `home_url('/#current-affairs')` with `home_url('/current-affairs/')`.
+     - `page-other-exams.php:220`: Replaced `home_url('/#current-affairs')` with `home_url('/current-affairs/')`.
+     - `functions.php:504`: Replaced `home_url('/#current-affairs')` with `home_url('/current-affairs/')`.
+  4. **L4 — Monthly Digest Labeling**:
+     - `theme/thehinduclub/header.php:532`: Renamed `Monthly Digest` -> `September 2026 Digest`.
+     - `theme/thehinduclub/footer.php:433`: Renamed `2026 Monthly Current Affairs Digest` -> `September 2026 Monthly Current Affairs Digest`.
+     - `theme/thehinduclub/page-daily-editorial.php:78`: Renamed `Download Monthly PDF (Sep 2026)` -> `Download September 2026 Digest PDF`.
+     - `scripts/monthly_pdf_compiler.py:506`: Removed retired "instant job notifications" text from community description.
+  5. **L5 — Open Graph Property Attribute Verification**:
+     - Verified all Open Graph meta tags in `theme/thehinduclub/header.php` strictly use `property="og:..."` (`og:type`, `og:title`, `og:description`, `og:url`, `og:site_name`).
+     - Added `<meta property="og:image" content="...">` and `<meta name="twitter:image" content="...">` referencing `assets/images/site-icon-512.png`.
+
+- **Verification**:
+  - `php -l`: All PHP files pass syntax check with 0 errors.
+  - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports (0 horizontal overflow).
+  - `pytest -q`: 101 passed in 38.52s.
+
+---
+
+## Master Status Table: Entry 8 (All Items from 31 Oct Site Report)
+
+| Step ID | Task Description | Status | Proof / Evidence Location |
+|---|---|:---:|---|
+| **T1** | Resilient environment variable parsers for budget & calls | **DONE** | Commit `6cb4115`, `tests/test_config.py` |
+| **T2** | Report publishing telemetry & exit code 1 on 0 posts | **DONE** | Commit `85bd24a`, telemetry report, `tests/test_schedule_day.py` |
+| **T3** | Correct post dates to slot edition date (IST/GMT) | **DONE** | Commit `a0e3e49`, `wp_publisher.py:extract_edition_date_from_title` |
+| **T4** | Pre-flight deduplication across all statuses | **DONE** | Commit `0280342`, `wp_publisher.py:find_existing_post`, `tests/test_wp_publisher.py` |
+| **T5** | Permanently retire job posts & exclude from queries | **DONE** | Commit `ad78fc1`, `functions.php`, `wp_publisher.py:classify_post_type` |
+| **T6** | Remove fake 'Page 2' non-linking lines from templates | **DONE** | Commit `6ae34da`, `index.php`, `page-daily-editorial.php`, `page-current-affairs.php` |
+| **T7** | Canonicalize sitemaps, add hubs/tools sitemaps, remove users | **DONE** | Commit `1b2b21d`, `functions.php:thehinduclub_sitemap_custom_urls` |
+| **T8** | Update internal links to `/tools/<slug>/` & 301 redirect legacy | **DONE** | Commit `e332540`, `functions.php:thehinduclub_tool_canonical_redirects` |
+| **T9** | Dynamic listing pages, live header date, PDF guards | **DONE** | Commit `5f3db6c`, `page-daily-editorial.php`, `page-current-affairs.php` |
+| **M1** | Standalone CBT exam shell (`/exam/<test-id>/`) & clean quiz scorecard | **DONE** | Commit `96543e5`, `exam-shell.php`, `/quiz/` clean scorecard |
+| **M2** | Steno dictation 100% free with Hindi/English TTS, all tools active | **DONE** | Commit `476d50d`, `inc/steno-tool.php`, `page-dictation.php` |
+| **M3** | Dynamic tools count, unified photo spec array, WPM standard formula | **DONE** | Commit `e423086`, `inc/exam-specs.php`, `page-tools.php` |
+| **M4** | Clean auth modal copy, remove placeholder names, purge '100% ad-free' | **DONE** | Commit `74b19dc`, `footer.php`, `header.php`, `page-about.php` |
+| **M5** | Exam hub accuracy, valid dates/notices, dynamic filter counts | **DONE** | Commit `e1ca0fd`, all 4 exam hub templates |
+| **M6** | Post generation template quality, source links, syllabus fact checks | **DONE** | Commit `2b511c4`, `what_to_read_poster.py`, `daily_quiz.py`, `single.php` |
+| **L1-L5** | Polish: header typography, theme v2.4.2, hash links, monthly digest label, og properties | **DONE** | Commit `e8368b2`, `style.css`, `functions.php`, `header.php` |
+
+---
+
+## For RB in WP Admin
+
+Please execute the following administrative actions directly in the WordPress Admin dashboard (`/wp-admin/`):
+
+### 1. Duplicate Posts to Move to Trash (from Step T4)
+Two identical duplicate draft posts were created during GitHub Actions workflow reruns on 26 October 2026:
+- **Post ID 5276**: `What to Read in The Hindu Today: 26 October 2026 | Editorial Analysis & Syllabus Mapping` (Draft duplicate of ID 5275)
+- **Post ID 5278**: `Daily Current Affairs: 26 October 2026 | UPSC, SSC & Banking Exams Digest` (Draft duplicate of ID 5277)
+*Action: Move Post IDs 5276 and 5278 to Trash.*
+
+### 2. Retired Job Posts to Move to Trash (from Step T5)
+Government job notification posts are permanently discontinued per architectural directive T5. Five legacy job notification posts are present in WordPress:
+- **Post ID 4768**: `/nabard-grade-a-2024-notification-102-assistant-manager-posts-apply-online-thehindu-club/`
+- **Post ID 4770**: `/ssc-cgl-2024-tier-1-admit-card-application-status-direct-region-wise-links-thehindu-club/`
+- **Post ID 4802**: `/rrb-ntpc-recruitment-2024-apply-online-for-11558-graduate-and-undergraduate-posts-thehindu-club/`
+- **Post ID 4804**: `/ibps-po-prelims-admit-card-2024-released-download-call-letter-now-thehindu-club/`
+- **Post ID 4806**: `/ssc-gd-constable-2025-notification-apply-online-for-39481-vacancies-thehindu-club/`
+*Action: Move Post IDs 4768, 4770, 4802, 4804, and 4806 to Trash. Theme functions.php already provides 301 redirects to `/ssc-cgl-exam/`, `/banking-exams/`, and `/railway-exams/` to protect inbound links.*
+
+### 3. Old Posts with Conflicting Page Slugs to Move to Trash (from Step T7.1)
+Three legacy posts used slugs that collide with core pages:
+- Post with slug `typing-test` (collides with canonical page `/tools/typing-test/`)
+- Post with slug `age-calculator` (collides with canonical page `/tools/age-calculator/`)
+- Post with slug `about` (collides with canonical page `/about/`)
+*Action: Move these 3 posts to Trash so WordPress routes directly to the respective pages.*
+
+### 4. Thin Pages to Unpublish / Move to Draft (from Step T7.4)
+Three thin, orphaned utility pages should be unpublished:
+- `/how-to-download-the-hindu-newspaper-pdf/`
+- `/telegram/`
+- `/upsc-cse-materials/`
+*Action: Change Status to Draft or Move to Trash.*
+
+### 5. Posts Whose Publication Date to Correct (from Step T3)
+Posts created in bulk on 25 October 2026 that carried identical creation timestamps:
+- Posts for slot dates 20 Oct to 25 Oct: edit each post and update `Published on` date to match the edition date in the title (06:30 IST / 01:00 GMT for What to Read, 07:00 IST for Current Affairs). Code-side, Step T3 has already implemented automated `thc_get_post_display_date()` theme fallback, so public templates and sitemaps display the true edition date immediately even before manual update.
+
+### 6. Count of Waiting Drafts in WP (from Step T2)
+- There are currently **13 draft posts** in WordPress created during the 25 Oct and 26 Oct scheduled runs (while `AUTO_PUBLISH=false`). They are safely preserved in Draft status awaiting review or scheduled release.
+
+---
+
