@@ -17,6 +17,15 @@
 require_once __DIR__ . '/inc/steno-result.php';
 
 get_header();
+?>
+<!-- Google Font: Noto Sans Devanagari (OFL - Commercial Free) for Authentic Hindi Steno -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  .font-devanagari { font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
+</style>
+<?php
 
 $paywall_enabled = thehinduclub_steno_paywall_enabled();
 $razorpay_key = thehinduclub_get_razorpay_key();
@@ -232,6 +241,22 @@ $rest_nonce = wp_create_nonce('wp_rest');
             <span class="text-[11px] text-rose-600 dark:text-rose-400">
               Check browser sound permissions or install a local TTS voice in Windows/Android settings.
             </span>
+          </div>
+        </div>
+
+                <!-- HINDI VOICE GUIDANCE BANNER -->
+        <div id="stenoHindiVoiceAlert" class="hidden p-4 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs space-y-2">
+          <div class="flex items-start gap-2">
+            <span class="text-base text-amber-600 dark:text-amber-400">🎙️</span>
+            <div class="space-y-1">
+              <strong class="font-bold block text-sm">Hindi Speech Voice Pack Recommended</strong>
+              <p>Your browser or operating system does not have a native Hindi Text-to-Speech voice installed. Dictation will use the high-fidelity pre-recorded audio fallback, or you can install free native voices:</p>
+              <ul class="list-disc list-inside space-y-0.5 text-[11px] text-amber-800 dark:text-amber-300 pt-1 font-mono">
+                <li><strong>Windows:</strong> Settings &gt; Time &amp; Language &gt; Speech &gt; Add voices &gt; Install Hindi (India) (Microsoft Swara / Madhur).</li>
+                <li><strong>Android:</strong> Settings &gt; Accessibility &gt; Text-to-speech output &gt; Preferred engine (Google Speech Services) &gt; Install Hindi.</li>
+                <li><strong>iPhone / Mac:</strong> Settings &gt; Accessibility &gt; Spoken Content &gt; Voices &gt; Hindi &gt; Download Lekha.</li>
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -775,6 +800,69 @@ $rest_nonce = wp_create_nonce('wp_rest');
     }, 1000);
   }
 
+    // --- AUDIO FALLBACK ENGINE FOR DEVICES WITHOUT NATIVE HINDI TTS ---
+  let fallbackAudioEl = null;
+
+  function startAudioFallback(audioUrl, targetWpm) {
+    setExamStage('dictating');
+
+    // Reset telemetry elements
+    document.getElementById('statWordsSpoken').innerText = '0';
+    document.getElementById('statTotalWords').innerText = '/ ' + currentPassage.word_count;
+    document.getElementById('statElapsed').innerText = '00:00';
+    document.getElementById('statMeasuredWpm').innerText = `${targetWpm}`;
+    document.getElementById('livePacingTarget').innerText = `Target: ${targetWpm} WPM (Audio Fallback)`;
+
+    if (fallbackAudioEl) {
+      fallbackAudioEl.pause();
+      fallbackAudioEl = null;
+    }
+
+    fallbackAudioEl = new Audio(audioUrl);
+    // Standard baseline audio is recorded at 80 WPM
+    const rate = Math.max(0.5, Math.min(2.0, targetWpm / 80.0));
+    fallbackAudioEl.playbackRate = rate;
+    if ('preservesPitch' in fallbackAudioEl) {
+      fallbackAudioEl.preservesPitch = true;
+    }
+
+    const startTime = performance.now();
+    const totalWords = currentPassage.word_count || 100;
+
+    fallbackAudioEl.ontimeupdate = () => {
+      const elapsedSec = (performance.now() - startTime) / 1000;
+      const progressRatio = fallbackAudioEl.duration > 0 ? (fallbackAudioEl.currentTime / fallbackAudioEl.duration) : 0;
+      const wordsSpoken = Math.round(progressRatio * totalWords);
+      
+      document.getElementById('statWordsSpoken').innerText = wordsSpoken;
+      document.getElementById('statElapsed').innerText = formatTime(elapsedSec);
+      document.getElementById('statMeasuredWpm').innerText = Math.round(targetWpm);
+
+      const pct = Math.min(100, Math.round(progressRatio * 100));
+      document.getElementById('dictationProgressBar').style.width = pct + '%';
+      document.getElementById('progressPercent').innerText = pct + '% (Audio Fallback)';
+      document.getElementById('statAccuracy').innerText = '±0 WPM (Audio Sync)';
+    };
+
+    fallbackAudioEl.onended = () => {
+      startTranscriptionPhase();
+    };
+
+    fallbackAudioEl.onerror = (e) => {
+      console.warn('Fallback audio playback error, showing install guide:', e);
+      setExamStage('idle');
+      const alertEl = document.getElementById('stenoHindiVoiceAlert');
+      if (alertEl) alertEl.classList.remove('hidden');
+    };
+
+    fallbackAudioEl.play().catch(err => {
+      console.warn('Audio play autoplay restricted or failed:', err);
+      const alertEl = document.getElementById('stenoHindiVoiceAlert');
+      if (alertEl) alertEl.classList.remove('hidden');
+    });
+  }
+
+  window.startLiveDictation = startLiveDictation;
   function startLiveDictation() {
     setExamStage('dictating');
 
@@ -787,6 +875,23 @@ $rest_nonce = wp_create_nonce('wp_rest');
 
     const isHindi = (currentPassage.language && currentPassage.language.toLowerCase() === 'hindi');
     const langCode = isHindi ? 'hi-IN' : 'en-IN';
+
+    // S3: Hindi Voice Diagnosis & Audio Fallback Detection
+    if (isHindi && window.speechSynthesis) {
+      const allVoices = window.speechSynthesis.getVoices();
+      const hasHiVoice = allVoices.some(v => v.lang && (v.lang.toLowerCase().startsWith('hi') || v.lang.toLowerCase().includes('devanagari')));
+      
+      if (!hasHiVoice) {
+        // Show informative voice pack advice banner
+        const hintEl = document.getElementById('stenoHindiVoiceAlert');
+        if (hintEl) hintEl.classList.remove('hidden');
+
+        // Check for pre-generated audio file fallback
+        const audioUrl = currentPassage.audio_url || (`<?php echo esc_url(get_template_directory_uri() . '/assets/audio/steno/'); ?>passage_${currentPassage.id}.wav`);
+        startAudioFallback(audioUrl, targetWPM);
+        return;
+      }
+    }
 
     // Hide any previous error banner
     const alertEl = document.getElementById('stenoPacingErrorAlert');

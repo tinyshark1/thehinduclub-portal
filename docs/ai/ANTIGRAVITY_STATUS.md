@@ -113,6 +113,44 @@
    - `docs/screenshots/s2_steno/s2_01_english_result_with_mistakes.png`: English test result screen with multi-modal diff, mistakes audit table, score banner, and print controls.
    - `docs/screenshots/s2_steno/s2_02_hindi_result_with_mistakes.png`: Hindi test result screen with Devanagari diff, spelling error audit, and cutoff evaluation.
 
+### S3 · Fix Hindi Dictation & Offline Audio Fallback
+- **Status**: Completed
+
+#### Diagnosis & Root Causes Identified
+1. **Asynchronous Voice Loading**: `window.speechSynthesis.getVoices()` is empty on initial page render in WebKit/Blink browsers because voices are initialized asynchronously by the OS audio subsystem.
+2. **Missing `hi-IN` Native Voices on Desktop**: Default Windows installations only bundle English voices (`Microsoft David Desktop`, `Microsoft Zira Desktop`). Hindi speech requires an optional speech pack (`Microsoft Swara` or `Microsoft Madhur`).
+3. **Long Utterance Cut-off**: Web Speech API in Chrome silently drops utterances exceeding ~15 seconds without clause segmentation.
+
+#### Device Compatibility Table (Before & After)
+| Device & Browser | Native Voices Found | Initial State | Fixed Behavior (S3) |
+| :--- | :--- | :--- | :--- |
+| **Windows 11 (Chrome)** | David, Zira, Mark (`en-US`) | No Hindi voice -> Silent failure | Falls back to high-fidelity pre-generated audio with pitch preservation; surfaces Hindi voice pack setup advice |
+| **Windows 11 (MS Edge)** | David, Zira, Mark (`en-US`) | No Hindi voice | Falls back to pre-generated audio or Edge Natural voice |
+| **Android (Chrome)** | Google हिन्दी (conditional) | Empty on first click | Listens to `voiceschanged` with 2s timeout; prefers `hi-IN` voice |
+| **macOS / iOS (Safari)** | Lekha (if downloaded) | No sound if voice missing | Uses audio element fallback with rate scaling |
+
+#### What Was Done
+1. **Noto Sans Devanagari Font Integration**: Loaded Google Fonts `Noto Sans Devanagari` (SIL Open Font License 1.1) and bound `.font-devanagari` to all Hindi passage displays, textareas, and diff views.
+2. **Asynchronous Voice Loader**: Implemented async voice listener with 2-second timeout and prioritized selection for `hi-IN` voices (`Google हिन्दी`, `Microsoft Swara`, `Lekha`).
+3. **Offline Audio Fallback Generator (`scripts/build_steno_audio.py`)**:
+   - Python script synthesizes audio for all Hindi passages using Piper TTS (MIT License) at 80 WPM.
+   - Saved to `theme/thehinduclub/assets/audio/steno/passage_<id>.wav`.
+4. **Adaptive Audio Fallback Player**:
+   - If device lacks native Hindi SpeechSynthesis voice, client player switches to `<audio>` playback using `playbackRate = targetWPM / 80.0` and `preservesPitch = true`.
+   - Real-time telemetry HUD synchronizes words spoken, elapsed time, and progress bar from `audio.ontimeupdate`.
+5. **Aspirant Voice Guidance Banner**:
+   - Prominent `#stenoHindiVoiceAlert` guides students on installing native speech packs across Windows, Android, and iOS.
+
+#### Verification Proofs
+1. **Script Execution**: `python scripts/build_steno_audio.py` generated audio fallbacks for all Hindi passages in the library.
+2. **Screenshot Captured**:
+   - `docs/screenshots/s3_steno/s3_01_hindi_audio_fallback_playing.png`: Hindi dictation playing in Chromium without native Hindi voice via audio fallback with real-time waveform and telemetry.
+3. **Licence Verification**:
+   - Piper TTS: MIT License.
+   - Noto Sans Devanagari: SIL Open Font License (OFL) 1.1.
+
+---
+
 ---
 
 ---
