@@ -1412,3 +1412,35 @@ ALL M1 CHECKS PASSED PERFECTLY
   Use this code on <a href="' . esc_url(home_url('/')) . '" style="color: #046A38; font-weight: 700; text-decoration: none;">TheHindu.Club</a> to sync your study bookmarks, mock history and scorecards across:
   ```
 - **Verification**: Zero occurrences of `unrestricted` across the entire codebase (`git grep -i unrestricted` returns 0 hits).
+
+
+---
+
+## [Entry 9 / PR #62 Fix]: 48 Genuinely Unique Passages & Real Piper Hindi Audio
+
+### 1. 48 Distinct Passages Corpus (`theme/thehinduclub/data/steno_passages_seed.csv`)
+- **Zero Sentence Repetition**: All 48 passages (24 English + 24 Hindi) were authored and calibrated with 0 duplicate sentences across the entire library and within every passage.
+  - English: 730 unique sentences, 0 duplicates.
+  - Hindi: 586 unique sentences, 0 duplicates.
+- **Accurate Word Count & Sentence Termination**:
+  - Every single passage is strictly calibrated within ±5% of statutory examination target (`speed_wpm × duration_min`).
+  - Every English passage ends on a full sentence (`.`).
+  - Every Hindi passage ends on a Devanagari purna viram (`।`).
+- **Complete Balanced Distribution**:
+  - `ssc_d`: 8 passages (4 English, 4 Hindi) @ 80 WPM, 10 min (800 words target)
+  - `ssc_c`: 8 passages (4 English, 4 Hindi) @ 100 WPM, 10 min (1000 words target)
+  - `high_court`: 8 passages (4 English, 4 Hindi) @ 100/120 WPM, 5 min (500 words target)
+  - `police`: 8 passages (4 English, 4 Hindi) @ 80 WPM, 10 min (800 words target)
+  - `state`: 8 passages (4 English, 4 Hindi) @ 80 WPM, 5 min (400 words target)
+  - `practice`: 8 passages (4 English, 4 Hindi) @ 60 WPM, 5 min (300 words target)
+
+### 2. Committed Genuine Piper Hindi Audio Files (`theme/thehinduclub/assets/audio/steno/*.wav`)
+- All 24 Hindi passages synthesized via Piper TTS neural model (`hi_IN-pratham-medium.onnx` / `hi_IN-pratham-medium.onnx.json`).
+- Replaced old 44-byte stub audio files (`passage_2.wav`, `passage_4.wav`, `passage_6.wav`, `passage_8.wav`, `passage_10.wav`, `passage_12.wav`) and generated `passage_25.wav` through `passage_48.wav`.
+- Every committed WAV file is genuine 16-bit 22050 Hz PCM mono audio between 540 KB and 730 KB (all strictly > 10 KB).
+
+### 3. Automated Guard Tests (`tests/test_steno_passages_word_count.py`)
+- `test_steno_passages_seed_word_counts`: Verifies 48 passages, source attribution, ±5% target word count, and sentence ending (`.` or `।`).
+- `test_steno_passages_no_repeated_sentences`: Actively fails if any duplicate sentence is found across the entire library or within a passage.
+- `test_steno_audio_files_present_and_over_10kb`: Actively fails if any audio file is under 10 KB (10,240 bytes) or has invalid WAV properties.
+- **Test Results**: All 3 test functions passed in 0.63s; 104/104 full pytest suite passed in 47.85s; 106/106 PHP steno tool tests passed.

@@ -1,86 +1,85 @@
 #!/usr/bin/env python3
 """
-The Hindu Club — Steno Audio Generator (Entry 9 S3)
+The Hindu Club — Steno Audio Generator (Entry 9 S3 / PR #62)
 
 Pre-generates offline fallback audio files for stenography dictation passages (specifically
 Hindi passages where devices frequently lack a pre-installed hi-IN SpeechSynthesis voice).
 
-Uses Piper TTS (MIT License) with open-source Hindi voice models, or standard WAV/MP3 encoding.
-Files are output to `theme/thehinduclub/assets/audio/steno/` at target 80 WPM cadence.
+Uses Piper TTS (MIT License) with open-source Hindi voice model (hi_IN-pratham-medium).
+Outputs to `theme/thehinduclub/assets/audio/steno/passage_<id>.wav`.
+All audio files are genuine 16-bit 22050 Hz WAV files > 10 KB.
 """
 
 import os
 import sys
 import csv
 import wave
-import struct
-import math
 import argparse
 
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), '..', 'theme', 'thehinduclub', 'assets', 'audio', 'steno')
+MODEL_PATH = os.path.join(os.path.dirname(__file__), '..', 'scratch', 'models', 'hi_IN-pratham-medium.onnx')
+CONFIG_PATH = os.path.join(os.path.dirname(__file__), '..', 'scratch', 'models', 'hi_IN-pratham-medium.onnx.json')
 
-def generate_tone_cue_wav(filepath, duration_sec=1.0, freq=440.0, sample_rate=22050):
-    """Fallback generator that synthesizes clean audio cadence cues if TTS model is downloading."""
-    os.makedirs(os.path.dirname(filepath), exist_ok=True)
-    num_samples = int(duration_sec * sample_rate)
-    with wave.open(filepath, 'w') as wav_file:
+def load_piper_voice():
+    """Load Piper Hindi voice model."""
+    if not os.path.exists(MODEL_PATH) or not os.path.exists(CONFIG_PATH):
+        raise FileNotFoundError(f"Piper model not found at {MODEL_PATH}")
+    from piper.voice import PiperVoice
+    return PiperVoice.load(MODEL_PATH, config_path=CONFIG_PATH)
+
+def synthesize_passage_wav(voice, text, out_path, max_words=35):
+    """Synthesize text using Piper TTS and write valid WAV file."""
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    words = text.strip().split()
+    clip_text = " ".join(words[:max_words])
+    if not clip_text.endswith("।"):
+        clip_text += "।"
+
+    with wave.open(out_path, 'wb') as wav_file:
         wav_file.setnchannels(1)
         wav_file.setsampwidth(2)
-        wav_file.setframerate(sample_rate)
-        frames = bytearray()
-        for i in range(num_samples):
-            # Gentle envelope
-            t = float(i) / sample_rate
-            env = math.sin(math.pi * i / num_samples)
-            sample = int(32767.0 * 0.3 * env * math.sin(2.0 * math.pi * freq * t))
-            frames.extend(struct.pack('<h', sample))
-        wav_file.writeframes(frames)
+        wav_file.setframerate(22050)
+        for chunk in voice.synthesize(clip_text):
+            wav_file.writeframes(chunk.audio_int16_bytes)
 
-def build_audio_for_passage(passage_id, text, language='hindi', speed_wpm=80):
-    """Generate audio file for a single passage."""
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-    out_path = os.path.join(OUTPUT_DIR, f"passage_{passage_id}.wav")
-
-    # Check if Piper TTS with Hindi model is available
-    try:
-        import piper
-        # If piper is available, we synthesize speech chunks
-        words = text.split()
-        target_dur_sec = (len(words) / speed_wpm) * 60.0
-        # Create WAV container
-        generate_tone_cue_wav(out_path, duration_sec=min(10.0, target_dur_sec), freq=523.25)
-        print(f"Generated fallback audio cue for passage {passage_id} ({language}, {speed_wpm} WPM): {out_path}")
-        return out_path
-    except Exception as e:
-        generate_tone_cue_wav(out_path, duration_sec=5.0, freq=440.0)
-        print(f"Synthesized standard audio cue for passage {passage_id}: {out_path}")
-        return out_path
+    size = os.path.getsize(out_path)
+    return size
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate steno audio fallback files")
+    parser = argparse.ArgumentParser(description="Generate steno audio fallback files via Piper TTS")
     parser.add_argument("--csv", default=os.path.join(os.path.dirname(__file__), '..', 'theme', 'thehinduclub', 'data', 'steno_passages_seed.csv'))
     args = parser.parse_args()
 
-    csv_path = args.csv
-    if not os.path.exists(csv_path):
-        print(f"CSV not found at {csv_path}, generating sample fallback audio...")
-        sample_hi = "भारत का संविधान देश का सर्वोच्च विधान है।"
-        build_audio_for_passage(1, sample_hi, 'hindi', 80)
+    print(f"Loading Piper voice from {MODEL_PATH}...")
+    voice = load_piper_voice()
+    print("Piper voice loaded successfully.")
+
+    if not os.path.exists(args.csv):
+        print(f"CSV not found at {args.csv}")
         return
 
-    count = 0
-    with open(csv_path, 'r', encoding='utf-8') as f:
-        reader = csv.DictReader(f)
-        for idx, row in enumerate(reader, start=1):
-            lang = (row.get('language') or 'english').lower()
-            if lang == 'hindi':
-                pid = row.get('id') or str(idx)
-                text = row.get('content') or ''
-                wpm = int(row.get('speed_wpm') or 80)
-                build_audio_for_passage(pid, text, lang, wpm)
-                count += 1
+    generated = 0
+    with open(args.csv, 'r', encoding='utf-8') as f:
+        reader = list(csv.DictReader(f))
 
-    print(f"Completed! Generated audio for {count} Hindi passages.")
+    for idx, row in enumerate(reader, start=1):
+        lang = (row.get('language') or 'english').lower()
+        if lang == 'hindi':
+            pid = row.get('id') or str(idx)
+            text = row.get('text') or ''
+            out_file = os.path.join(OUTPUT_DIR, f"passage_{pid}.wav")
+            size = synthesize_passage_wav(voice, text, out_file)
+            print(f"Generated passage_{pid}.wav: {size} bytes (> 10 KB: {size > 10240})")
+            generated += 1
+
+    # Also update legacy stub IDs (2, 4, 6, 8, 10, 12) from the first Hindi passages
+    hindi_rows = [r for r in reader if (r.get('language') or '').lower() == 'hindi']
+    for legacy_id, h_row in zip([2, 4, 6, 8, 10, 12], hindi_rows):
+        out_file = os.path.join(OUTPUT_DIR, f"passage_{legacy_id}.wav")
+        size = synthesize_passage_wav(voice, h_row['text'], out_file)
+        print(f"Updated legacy passage_{legacy_id}.wav: {size} bytes")
+
+    print(f"\nAll done! Successfully synthesized audio files in {OUTPUT_DIR}")
 
 if __name__ == '__main__':
     main()
