@@ -245,6 +245,66 @@ def log_model_telemetry(bot_name: str, model: str, provider: str, status: str, e
         json.dump(history, f, indent=2, ensure_ascii=False)
 
 
+
+# ---------------------------------------------------------------------------
+# OpenRouter Model Registry Cache (Entry 12 S1)
+# ---------------------------------------------------------------------------
+_OPENROUTER_MODELS_CACHE: Optional[Tuple[Set[str], List[str]]] = None
+
+
+def fetch_openrouter_models_registry(timeout: int = 20) -> Tuple[Set[str], List[str]]:
+    """
+    Fetch https://openrouter.ai/api/v1/models once per run and cache results.
+    Returns:
+        (valid_model_ids_set, list_of_free_models_in_order)
+    where free models have ID ending in ':free' and pricing prompt/completion both '0'.
+    If fetch fails or returns non-200, returns (set(), []).
+    """
+    global _OPENROUTER_MODELS_CACHE
+    if _OPENROUTER_MODELS_CACHE is not None:
+        return _OPENROUTER_MODELS_CACHE
+
+    key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    headers = {"Authorization": f"Bearer {key}"} if key else {}
+    try:
+        res = requests.get("https://openrouter.ai/api/v1/models", headers=headers, timeout=timeout)
+        if res.status_code == 200:
+            data = res.json().get("data", [])
+            valid_ids: Set[str] = set()
+            free_models: List[str] = []
+            for m in data:
+                m_id = m.get("id", "")
+                if not m_id:
+                    continue
+                valid_ids.add(m_id)
+                pricing = m.get("pricing") or {}
+                p_prompt = pricing.get("prompt", "1")
+                p_comp = pricing.get("completion", "1")
+                is_zero = False
+                try:
+                    is_zero = (float(p_prompt or 1) == 0 and float(p_comp or 1) == 0)
+                except Exception:
+                    pass
+                if m_id.endswith(":free") and is_zero:
+                    free_models.append(m_id)
+
+            _OPENROUTER_MODELS_CACHE = (valid_ids, free_models)
+            return _OPENROUTER_MODELS_CACHE
+        else:
+            print(f"[AI ENGINE] ⚠️ OpenRouter /models returned HTTP {res.status_code}, cannot validate model registry.")
+            return set(), []
+    except Exception as e:
+        clean_err = sanitize_error_message(str(e))
+        print(f"[AI ENGINE] ⚠️ OpenRouter /models fetch error ({clean_err}), falling back to configured list.")
+        return set(), []
+
+
+def reset_openrouter_models_cache():
+    """Reset cached registry (used primarily in test fixtures)."""
+    global _OPENROUTER_MODELS_CACHE
+    _OPENROUTER_MODELS_CACHE = None
+
+
 class MultiProviderAIClient:
     """Universal provider-agnostic LLM client with fallback chain, model validation, and schema gating."""
 
@@ -332,24 +392,43 @@ class MultiProviderAIClient:
                 continue
 
             if provider == "openrouter":
-                key = os.environ.get("OPENROUTER_API_KEY", "").strip()
-                headers = {"Authorization": f"Bearer {key}"} if key else {}
-                try:
-                    res = requests.get("https://openrouter.ai/api/v1/models", headers=headers, timeout=20)
-                    if res.status_code == 200:
-                        data = res.json().get("data", [])
-                        valid_ids = {m.get("id") for m in data if m.get("id")}
-                        for m_id in models:
-                            if m_id not in valid_ids:
-                                err = f"Bad model ID '{m_id}' configured for OpenRouter. The model is not in the provider's models list."
-                                log_incident("ai_client_startup", err)
-                                raise RuntimeError(err)
-                        print(f"  ✅ OpenRouter models verified: {models}")
-                    else:
-                        print(f"  ⚠️ OpenRouter models list returned HTTP {res.status_code}, skipping online validation check.")
-                except requests.RequestException as e:
-                    clean_net_err = sanitize_error_message(str(e))
-                    print(f"  ⚠️ Network error checking OpenRouter models list ({clean_net_err}), proceeding with caution.")
+                valid_ids, free_models = fetch_openrouter_models_registry()
+                if valid_ids:
+                    kept_models: List[str] = []
+                    for m_id in models:
+                        # Hard guard: reject non-free OpenRouter models
+                        if not is_free_model("openrouter", m_id):
+                            warn_msg = f"[AI ENGINE] 🛑 Hard guard: configured OpenRouter model '{m_id}' is not free. Dropping."
+                            print(warn_msg)
+                            log_incident("zero_cost_guard", warn_msg)
+                            continue
+
+                        # Check if in live registry
+                        if m_id not in valid_ids:
+                            warn_msg = f"Bad model ID '{m_id}' configured for OpenRouter. The model is not in the provider's models list; dropped."
+                            print(f"[AI ENGINE] ⚠️ {warn_msg}")
+                            log_incident("ai_client_model_selector", warn_msg)
+                            continue
+
+                        kept_models.append(m_id)
+
+                    # Auto-add currently valid free models as safety fallback (capped at 5)
+                    auto_added: List[str] = []
+                    for fm in free_models:
+                        if fm not in kept_models and len(auto_added) < 5:
+                            auto_added.append(fm)
+                    if auto_added:
+                        print(f"[AI ENGINE] Auto-added {len(auto_added)} live free OpenRouter fallback models: {auto_added}")
+                        kept_models.extend(auto_added)
+
+                    if not kept_models and free_models:
+                        kept_models = free_models[:5]
+                        print(f"[AI ENGINE] Using top live free OpenRouter models: {kept_models}")
+
+                    self.models_by_provider["openrouter"] = kept_models
+                    print(f"  ✅ OpenRouter verified model list ({len(kept_models)}): {kept_models}")
+                else:
+                    print(f"  ⚠️ OpenRouter models registry unavailable, retaining configured list: {models}")
 
             elif provider == "deepseek":
                 key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
@@ -427,20 +506,31 @@ class MultiProviderAIClient:
 
     def get_candidate_chain(self) -> List[Tuple[str, str]]:
         """Return flattened list of (provider, model) candidates in chain order."""
-        self.providers_chain, self.models_by_provider = self._resolve_providers_and_models()
+        if not hasattr(self, 'providers_chain') or not self.providers_chain:
+            self.providers_chain, self.models_by_provider = self._resolve_providers_and_models()
+            if not self.skip_startup_model_check:
+                self.validate_configured_models()
 
         raw_order = os.environ.get("AI_PROVIDER_ORDER", "gemini,openrouter,deepseek,claude").strip().lower()
         forced_first = os.environ.get("AI_PROVIDER", "").strip().lower()
 
-        # Interleaved default chain order (verified):
-        # Google (gemini-1.5-flash) -> Nemotron (OpenRouter) -> DeepSeek Flash -> Laguna (OpenRouter) -> Claude
+        # If OpenRouter is the only provider or forced first, try its models strictly in order
+        if forced_first == "openrouter" or self.providers_chain == ["openrouter"]:
+            candidates: List[Tuple[str, str]] = []
+            for m in self.models_by_provider.get("openrouter", []):
+                if is_free_model("openrouter", m):
+                    candidates.append(("openrouter", m))
+            return candidates
+
+        # Interleaved default chain order when all providers are configured:
+        # Google (gemini-1.5-flash) -> OpenRouter free models in order -> DeepSeek Flash -> Claude
         if (not forced_first or forced_first == "auto") and raw_order == "gemini,openrouter,deepseek,claude":
             candidates: List[Tuple[str, str]] = []
             if "gemini" in self.providers_chain:
                 for m in self.models_by_provider.get("gemini", []):
                     candidates.append(("gemini", m))
 
-            or_models = self.models_by_provider.get("openrouter", [])
+            or_models = [m for m in self.models_by_provider.get("openrouter", []) if is_free_model("openrouter", m)]
             nemotron_model = next((m for m in or_models if "nemotron" in m.lower()), None) or (or_models[0] if or_models else None)
             laguna_model = next((m for m in or_models if "laguna" in m.lower()), None) or (or_models[1] if len(or_models) > 1 else None)
 
@@ -454,7 +544,7 @@ class MultiProviderAIClient:
             if "openrouter" in self.providers_chain and laguna_model and laguna_model != nemotron_model:
                 candidates.append(("openrouter", laguna_model))
 
-            # Any additional custom openrouter models
+            # Any additional custom/fallback openrouter models in order
             if "openrouter" in self.providers_chain:
                 for m in or_models:
                     if m not in (nemotron_model, laguna_model):
@@ -470,6 +560,8 @@ class MultiProviderAIClient:
         for provider in self.providers_chain:
             models = self.models_by_provider.get(provider, [])
             for m in models:
+                if provider == "openrouter" and not is_free_model("openrouter", m):
+                    continue
                 candidates.append((provider, m))
         return candidates
 
@@ -505,6 +597,12 @@ class MultiProviderAIClient:
             return content.strip()
 
         elif provider == "openrouter":
+            # Hard guard: refuse any model that is not free
+            if not is_free_model("openrouter", model):
+                guard_err = f"Hard guard: OpenRouter model '{model}' is not a verified free model (:free). Blocked."
+                log_incident("zero_cost_guard", guard_err)
+                raise RuntimeError(guard_err)
+
             key = os.environ.get("OPENROUTER_API_KEY", "").strip()
             messages = []
             if system_prompt:
@@ -759,6 +857,26 @@ class MultiProviderAIClient:
                     err_str = sanitize_error_message(str(ex))
                     last_err_msg = err_str
                     print(f"[AI ENGINE] ⚠️ Failure on {model_key} (attempt {attempt}/2): {err_str[:160]}")
+
+                    # Entry 12 S1: Runtime detection of model not found / invalid model
+                    err_lower = err_str.lower()
+                    is_bad_model = any(k in err_lower for k in [
+                        "model not found",
+                        "invalid model",
+                        "model_not_found",
+                        "does not exist",
+                        "no such model",
+                        "unknown model",
+                        "not in the provider's models list",
+                        "http 404",
+                    ])
+                    if is_bad_model:
+                        print(f"[AI ENGINE] ❌ {model_key} is invalid/not found at runtime. Marking bad for remainder of run.")
+                        self.skipped_models.add(model_key)
+                        log_incident("ai_client_runtime_model_check", f"{model_key} returned invalid model error: {err_str[:120]}")
+                        log_model_telemetry(bot_name, model, provider, "FAIL", err_str)
+                        break
+
                     if attempt == 1:
                         print(f"[AI ENGINE] Retrying {model_key} once...")
                         time.sleep(1)
@@ -836,6 +954,26 @@ class MultiProviderAIClient:
                     err_str = sanitize_error_message(str(ex))
                     last_err_msg = err_str
                     print(f"[AI ENGINE] ⚠️ Failure on {model_key} (attempt {attempt}/2): {err_str[:160]}")
+
+                    # Entry 12 S1: Runtime detection of model not found / invalid model
+                    err_lower = err_str.lower()
+                    is_bad_model = any(k in err_lower for k in [
+                        "model not found",
+                        "invalid model",
+                        "model_not_found",
+                        "does not exist",
+                        "no such model",
+                        "unknown model",
+                        "not in the provider's models list",
+                        "http 404",
+                    ])
+                    if is_bad_model:
+                        print(f"[AI ENGINE] ❌ {model_key} is invalid/not found at runtime. Marking bad for remainder of run.")
+                        self.skipped_models.add(model_key)
+                        log_incident("ai_client_runtime_model_check", f"{model_key} returned invalid model error: {err_str[:120]}")
+                        log_model_telemetry(bot_name, model, provider, "FAIL", err_str)
+                        break
+
                     if attempt == 1:
                         print(f"[AI ENGINE] Retrying {model_key} once...")
                         time.sleep(1)
