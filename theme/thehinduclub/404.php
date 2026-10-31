@@ -46,7 +46,7 @@ get_header(); ?>
 
   <!-- RECOVERY SHORTCUT GRID -->
   <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-left pt-4">
-    <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="p-3.5 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 hover:border-officer-green transition shadow-xs">
+    <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="p-3.5 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 hover:border-officer-green transition shadow-xs">
       <span class="text-xl">📷</span>
       <h2 class="text-xs font-bold text-slate-900 dark:text-white mt-1">Photo Resizer</h2>
       <p class="text-[11px] text-slate-500 dark:text-slate-400">Strict 20–50 KB SSC/UPSC compression</p>
@@ -58,13 +58,13 @@ get_header(); ?>
       <p class="text-[11px] text-slate-500 dark:text-slate-400">SSC DEST, Banking PO & RRB TST</p>
     </a>
 
-    <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="p-3.5 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 hover:border-officer-green transition shadow-xs">
+    <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="p-3.5 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 hover:border-officer-green transition shadow-xs">
       <span class="text-xl">🎂</span>
       <h2 class="text-xs font-bold text-slate-900 dark:text-white mt-1">Age Reckoner</h2>
       <p class="text-[11px] text-slate-500 dark:text-slate-400">Official gazette cutoff reckoning</p>
     </a>
 
-    <a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" class="p-3.5 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 hover:border-officer-green transition shadow-xs">
+    <a href="<?php echo esc_url(home_url('/tools/rank-calculator/')); ?>" class="p-3.5 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 hover:border-officer-green transition shadow-xs">
       <span class="text-xl">🔝</span>
       <h2 class="text-xs font-bold text-slate-900 dark:text-white mt-1">Rank Predictor</h2>
       <p class="text-[11px] text-slate-500 dark:text-slate-400">Shift normalization & AIR calculator</p>

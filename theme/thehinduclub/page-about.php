@@ -19,7 +19,7 @@ get_header(); ?>
       About The Hindu Club
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-      <em>Read Smart. Rank Higher.</em> A sovereign, ad-free educational portal empowering Indian civil services and competitive examination aspirants with structured editorial syntheses and zero-server-upload client-side tools.
+      <em>Read Smart. Rank Higher.</em> A sovereign educational portal empowering Indian civil services and competitive examination aspirants with structured editorial syntheses and zero-server-upload client-side tools.
     </p>
   </section>
 

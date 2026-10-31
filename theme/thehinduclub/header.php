@@ -3,7 +3,7 @@
  * The Hindu Club Header Template
  *
  * @package TheHinduClub
- * @version 2.4.0
+ * @version 2.4.2
  */
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?> class="light">
@@ -328,11 +328,13 @@
   <meta property="og:description" content="<?php echo esc_attr($page_desc); ?>">
   <meta property="og:url" content="<?php echo $page_url; ?>">
   <meta property="og:site_name" content="The Hindu Club">
+  <meta property="og:image" content="<?php echo esc_url(get_template_directory_uri() . '/assets/images/site-icon-512.png'); ?>">
 
   <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="<?php echo esc_attr($page_title); ?>">
   <meta name="twitter:description" content="<?php echo esc_attr($page_desc); ?>">
+  <meta name="twitter:image" content="<?php echo esc_url(get_template_directory_uri() . '/assets/images/site-icon-512.png'); ?>">
 
   <!-- Dynamic Schema.org JSON-LD Structured Data -->
   <script type="application/ld+json">
@@ -490,10 +492,9 @@
           </svg>
         </button>
 
-        <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-night-border px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition shrink-0" title="8 Digital Tools">
+        <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-night-border px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition shrink-0" title="Exam Tools">
           <span>🛠️</span>
-          <span class="hidden sm:inline">8 Digital Tools</span>
-          <span class="hidden min-[400px]:inline sm:hidden">Tools</span>
+          <span class="hidden min-[400px]:inline">Exam Tools</span>
         </a>
 
         <!-- ASPIRANT ACCOUNT & PROFILE CHIP -->
@@ -514,22 +515,22 @@
             <div class="p-2.5 bg-slate-50 dark:bg-night-800 rounded-lg space-y-0.5 border border-slate-100 dark:border-night-borderSubtle">
               <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <span id="dropdownAvatarIcon">🏛️</span>
-                <span id="dropdownUserName">Candidate</span>
+                <span id="dropdownUserName"></span>
               </div>
-              <p class="text-[10px] text-officer-green dark:text-emerald-400 font-sans" id="dropdownUserExam">UPSC Civil Services</p>
-              <p class="text-[10px] text-slate-500 truncate" id="dropdownUserEmail">candidate@example.com</p>
+              <p class="text-[10px] text-officer-green dark:text-emerald-400 font-sans" id="dropdownUserExam"></p>
+              <p class="text-[10px] text-slate-500 truncate" id="dropdownUserEmail"></p>
             </div>
 
             <div class="pt-1 space-y-0.5">
               <a href="<?php echo esc_url(home_url('/profile/')); ?>" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center justify-between transition">
                 <span class="flex items-center gap-2"><span>⚙️</span> Study Desk &amp; Avatar</span>
-                <span class="text-[10px] text-sky-600 dark:text-sky-400 font-sans">/profile/ &rarr;</span>
+                <span class="text-xs text-sky-600 dark:text-sky-400 font-sans">&rarr;</span>
               </a>
               <button onclick="openProfileModal(true)" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center gap-2 transition">
                 <span>✏️</span> <span>Edit Profile Modal</span>
               </button>
               <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" target="_blank" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center justify-between transition">
-                <span class="flex items-center gap-2"><span>📄</span> Monthly Digest</span>
+                <span class="flex items-center gap-2"><span>📄</span> September 2026 Digest</span>
                 <span class="text-[13px] text-officer-green font-sans font-bold">PDF ↓</span>
               </a>
               <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_UPSC_SSC_PYQ_Vault_2026.pdf'); ?>" download="TheHinduClub_UPSC_SSC_PYQ_Vault_2026-[thehindu.club].pdf" target="_blank" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center justify-between transition">
@@ -605,7 +606,7 @@
                     <div class="text-[10px] text-slate-500 dark:text-slate-400">22 Govt Exam Formats</div>
                   </div>
                 </a>
-                <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
+                <a href="<?php echo esc_url(home_url('/tools/computer-proficiency/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
                   <span class="text-sm">💻</span>
                   <div>
                     <div class="font-bold text-slate-900 dark:text-white">Computer Proficiency CPT</div>

@@ -408,7 +408,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'medium',
                 'exam_type'  => 'High Court Steno',
                 'word_count' => 96,
-                'is_free'    => false, // Paid Tier
+                'is_free'    => true, // 100% Free Access
             ),
             array(
                 'id'         => 1005,
@@ -418,7 +418,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'easy',
                 'exam_type'  => 'UP Steno',
                 'word_count' => 97,
-                'is_free'    => false, // Paid Tier
+                'is_free'    => true, // 100% Free Access
             ),
             array(
                 'id'         => 1006,
@@ -428,7 +428,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'hard',
                 'exam_type'  => 'Parliamentary Reporter',
                 'word_count' => 97,
-                'is_free'    => false, // Paid Tier
+                'is_free'    => true, // 100% Free Access
             ),
             array(
                 'id'         => 1007,
@@ -438,7 +438,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'medium',
                 'exam_type'  => 'High Court Steno',
                 'word_count' => 99,
-                'is_free'    => false, // Paid Tier
+                'is_free'    => true, // 100% Free Access
             ),
             array(
                 'id'         => 1008,
@@ -448,7 +448,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'medium',
                 'exam_type'  => 'SSC Steno Grade C',
                 'word_count' => 94,
-                'is_free'    => false, // Paid Tier
+                'is_free'    => true, // 100% Free Access
             ),
             array(
                 'id'         => 1009,
@@ -458,7 +458,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'hard',
                 'exam_type'  => 'SSC Steno Grade C',
                 'word_count' => 92,
-                'is_free'    => false, // Paid Tier
+                'is_free'    => true, // 100% Free Access
             ),
             array(
                 'id'         => 1010,
@@ -468,7 +468,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'easy',
                 'exam_type'  => 'State Steno',
                 'word_count' => 88,
-                'is_free'    => false, // Paid Tier
+                'is_free'    => true, // 100% Free Access
             ),
             array(
                 'id'         => 1011,
@@ -478,7 +478,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'medium',
                 'exam_type'  => 'ISRO / SSC Steno',
                 'word_count' => 93,
-                'is_free'    => false, // Paid Tier
+                'is_free'    => true, // 100% Free Access
             ),
             array(
                 'id'         => 1012,
@@ -488,7 +488,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'hard',
                 'exam_type'  => 'UP Steno',
                 'word_count' => 86,
-                'is_free'    => false, // Paid Tier
+                'is_free'    => true, // 100% Free Access
             ),
             array(
                 'id'         => 1013,
@@ -498,7 +498,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'hard',
                 'exam_type'  => 'SSC Steno Grade C',
                 'word_count' => 91,
-                'is_free'    => false, // Paid Tier
+                'is_free'    => true, // 100% Free Access
             ),
         );
     }

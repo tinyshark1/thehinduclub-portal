@@ -195,15 +195,17 @@ get_header(); ?>
       <!-- PANE ITEM 4: LAUNCH BUTTON & COMMISSION GUIDELINES -->
       <div class="p-5 sm:p-6 bg-slate-50 dark:bg-night-800 space-y-4">
         
-        <!-- Big Launch Button -->
-        <button 
-          type="button" 
-          onclick="launchTcsExamSession()"
-          class="w-full py-4 px-6 rounded-xl bg-officer-green hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base tracking-wide uppercase transition shadow-lg flex items-center justify-center gap-2 group"
+        <!-- Big Launch Button (Opens Standalone Exam Shell in New Tab) -->
+        <a 
+          href="<?php echo esc_url(home_url('/exam/typing-test/')); ?>"
+          target="_blank"
+          rel="noopener"
+          onclick="launchTcsExamSession();"
+          class="w-full py-4 px-6 rounded-xl bg-officer-green hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base tracking-wide uppercase transition shadow-lg flex items-center justify-center gap-2 group text-center no-underline"
         >
-          <span>🚀 Launch Official TCS iON Examination Console</span>
+          <span>🚀 Launch Official TCS iON Examination Console (New Tab) ↗</span>
           <span class="group-hover:translate-x-1 transition-transform">→</span>
-        </button>
+        </a>
 
         <div class="flex items-center justify-between text-[11px] font-mono text-slate-500">
           <span>Official Evaluation Formula: <strong class="text-slate-700 dark:text-slate-300" id="setupFormulaHint">SSC 2000 Keystroke Benchmark with Half/Full Mistake Rules</strong></span>
@@ -221,7 +223,7 @@ get_header(); ?>
       <div class="p-3.5 bg-white dark:bg-night-900 rounded-xl border border-slate-200 dark:border-night-border space-y-1">
         <span class="font-bold text-ashoka-900 dark:text-white font-mono">1. SSC CGL/CHSL DEST</span>
         <p class="text-slate-600 dark:text-slate-400 leading-relaxed text-[11px]">
-          2000 key depressions in 15 mins (~35 WPM). Full mistakes (omission, substitution) and Half mistakes (spacing, capitalization). Max 5–7% error limit.
+          2,000 key depressions in 15 mins (~27 WPM, official formula: key depressions / 5 / minutes). Full mistakes (omission, substitution) and Half mistakes (spacing, capitalization). Max 5–7% error limit.
         </p>
       </div>
 
@@ -323,7 +325,7 @@ get_header(); ?>
               <h2 id="activeTestTitle" class="text-sm font-bold text-ashoka-900 dark:text-white">Test 1: Digital Public Infrastructure & UPI</h2>
               <div id="hudCandidateInfo"></div>
             </div>
-            <p id="activeTestSub" class="text-[11px] text-slate-500 font-mono">Official DEST Pattern • Target: 2000 Keystrokes (~35 WPM)</p>
+            <p id="activeTestSub" class="text-[11px] text-slate-500 font-mono">Official DEST Pattern • Target: 2000 Keystrokes (~27 WPM via key depressions / 5 / minutes)</p>
           </div>
         </div>
 
@@ -1169,6 +1171,9 @@ const EXAM_TESTS = [
     const nameInput = document.getElementById('setupCandidateName');
     let name = nameInput ? nameInput.value.trim() : '';
     if (!name) name = 'Candidate';
+    try {
+      window.open('<?php echo esc_url(home_url('/exam/typing-test/')); ?>', '_blank', 'noopener,noreferrer');
+    } catch(e) {}
 
     // Persist candidate name
     try {

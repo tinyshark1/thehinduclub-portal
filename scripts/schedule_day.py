@@ -211,7 +211,7 @@ def get_existing_slots(
     headers = {"User-Agent": "TheHinduClub-15SlotScheduler/1.0"}
     auth = (user, pwd) if (user and pwd) else None
     params = {
-        "status": "publish,draft,future",
+        "status": "publish,draft,future,pending",
         "per_page": 100,
     }
 
@@ -713,9 +713,10 @@ Articles published today:
 
 Rules:
 1. Formulate exactly 10 UPSC-standard multiple choice questions based ONLY on the above topics.
-2. 4 options (A, B, C, D) per question.
-3. Include correct option and a detailed 2-3 line explanation.
-4. Add reference note linking back to the relevant today's topic.
+2. Exactly 4 options per question, strictly rendered with labels A, B, C, D in alphabetical order.
+3. Rigorous syllabus fact check: pair constitutional articles with their exact bodies (e.g. Article 280 = Finance Commission, Article 263 = Inter-State Council, Article 279A = GST Council; never confuse Article 280 with Cooperative Federalism).
+4. Include an answer key clearly identifying the correct option (e.g. "Answer: Option (A)") with a factual 2-3 line explanation.
+5. Add reference note linking back to the relevant today's topic.
 Return clean semantic HTML with <h3> for questions, <ol>, <li>, <strong> tags."""
 
     html_content = generate_text(prompt, bot_name="daily_quiz")
@@ -1251,6 +1252,19 @@ def run_scheduler(
 
     # Render Final Report
     render_summary_report(report_rows, total_est_cost, today_ist_str, dry_run=dry_run)
+
+    if not dry_run:
+        created_count = sum(1 for r in report_rows if r.get("action") == "CREATED")
+        valid_skip_count = sum(1 for r in report_rows if r.get("action") == "SKIP")
+        error_count = sum(1 for r in report_rows if r.get("action") == "ERROR")
+
+        if error_count > 0:
+            print(f"\n[SCHEDULER] ❌ {error_count} slot(s) encountered execution errors.")
+            sys.exit(1)
+
+        if created_count == 0 and valid_skip_count == 0:
+            print("\n[SCHEDULER] ❌ Zero posts created without a logged skip reason. Exiting non-zero.")
+            sys.exit(1)
 
 
 def render_summary_report(rows: List[Dict[str, str]], total_cost: float, date_str: str, dry_run: bool = False) -> None:

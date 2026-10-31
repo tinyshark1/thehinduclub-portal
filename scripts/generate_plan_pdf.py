@@ -410,7 +410,8 @@ def create_masterplan_pdf(output_path: Path):
         [
             Paragraph("• <b>7:00 AM IST:</b> Daily Current Affairs Digest (scripts/daily_poster.py)<br/>"
                       "• <b>8:00 AM IST:</b> The Hindu Editorial Analysis (scripts/editorial_analyzer.py)<br/>"
-                      "• <b>11:00 AM IST:</b> Government Job Vacancies (scripts/job_notification_poster.py)", body_style),
+                      # Retired per T5
+
             Paragraph("• UPSC CSE & SSC CGL students (Amazon books + AdSense)<br/>"
                       "• Civil Services Mains candidates (Testbook + Telegram CTAs)<br/>"
                       "• All job seekers (Testbook Mocks + Free Application Tools)", body_style),

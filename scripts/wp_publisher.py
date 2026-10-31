@@ -20,6 +20,8 @@ import mimetypes
 from pathlib import Path
 from typing import List, Optional, Dict, Any
 
+from datetime import datetime, timedelta
+import re
 import requests
 
 from config import WP_URL, WP_USERNAME, WP_APP_PASSWORD
@@ -151,6 +153,88 @@ def upload_media(file_path: Path, alt_text: str = "") -> Optional[Dict[str, Any]
         return None
 
 
+
+def extract_edition_date_from_title(title: str) -> Optional[str]:
+    """Extract edition date from post title (e.g. '25 October 2026') and return YYYY-MM-DD."""
+    m = re.search(
+        r"\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})\b",
+        title,
+        re.I
+    )
+    if m:
+        day, month_str, year = m.group(1), m.group(2), m.group(3)
+        for fmt in ("%d %B %Y", "%d %b %Y"):
+            try:
+                dt = datetime.strptime(f"{day} {month_str} {year}", fmt)
+                return dt.strftime("%Y-%m-%d")
+            except ValueError:
+                pass
+    return None
+
+
+
+def classify_post_type(title: str) -> str:
+    """Classify post title into a canonical type prefix."""
+    t = title.strip().lower()
+    normalized = re.sub(r"^(the\s+hindu\s+|daily\s+|latest\s+government\s+)", "", t).strip()
+    if t.startswith("what to read") or normalized.startswith("what to read"):
+        return "what_to_read"
+    if t.startswith("editorial reading plan") or normalized.startswith("editorial reading plan"):
+        return "editorial_scanner"
+    if t.startswith("editorial analysis") or normalized.startswith("editorial analysis"):
+        return "editorial"
+    if t.startswith("current affairs") or normalized.startswith("current affairs"):
+        return "current_affairs"
+    if "job" in t or "sarkari" in t or "vacancy" in t or "vacancies" in t or "vacanc" in t:
+        return "jobs"
+    return "other"
+
+
+def find_existing_post(title: str, edition_date: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Query WordPress for existing posts in publish,draft,future,pending matching the same type and edition date."""
+    target_date = edition_date or extract_edition_date_from_title(title)
+    if not target_date:
+        return None
+
+    target_type = classify_post_type(title)
+
+    base_url = _clean_base_url()
+    endpoint = f"{base_url}/wp-json/wp/v2/posts"
+    try:
+        headers = _get_auth_header()
+    except Exception:
+        return None
+
+    params = {
+        "status": "publish,draft,future,pending",
+        "per_page": 50,
+    }
+
+    try:
+        res = requests.get(endpoint, headers=headers, params=params, timeout=15)
+        if res.status_code != 200:
+            return None
+
+        posts = res.json()
+        for p in posts:
+            p_title = p.get("title", {}).get("rendered", "")
+            p_type = classify_post_type(p_title)
+            p_date = extract_edition_date_from_title(p_title) or p.get("date", "")[:10]
+
+            if p_type == target_type and p_date == target_date:
+                return {
+                    "id": p.get("id"),
+                    "url": p.get("link", ""),
+                    "status": p.get("status", ""),
+                    "title": p_title,
+                    "action": "skipped_duplicate",
+                }
+    except Exception as e:
+        print(f"[WP] Deduplication pre-flight check exception: {e}")
+
+    return None
+
+
 def publish_post(
     title: str,
     content: str,
@@ -161,8 +245,14 @@ def publish_post(
     meta: Optional[Dict[str, Any]] = None,
     status: Optional[str] = None,
     date: Optional[str] = None,
+    excerpt: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Publish a post to WordPress using the REST API."""
+    # T5 Guard: Permanently block job notification post creation
+    if classify_post_type(title) == "jobs" or "job notification" in title.lower() or "latest government job" in title.lower():
+        print(f"[WP] 🛑 Post creation blocked: Job notification posts are retired and permanently disallowed ('{title}').")
+        return {"error": "Job posts are permanently retired per architectural order T5."}
+
     base_url = _clean_base_url()
     endpoint = f"{base_url}/wp-json/wp/v2/posts"
     headers = _get_auth_header()
@@ -190,9 +280,26 @@ def publish_post(
         "content": content,
         "status": post_status,
     }
+    if excerpt:
+        payload["excerpt"] = excerpt
 
-    if date:
-        payload["date"] = date
+    # Set WP date and date_gmt to the edition date (IST, slot time), never "now"
+    target_date = date
+    if not target_date:
+        edition_d = extract_edition_date_from_title(title)
+        if edition_d:
+            target_date = f"{edition_d}T06:30:00"
+
+    if target_date:
+        if len(target_date) == 10:
+            target_date = f"{target_date}T06:30:00"
+        payload["date"] = target_date
+        try:
+            dt_local = datetime.fromisoformat(target_date)
+            dt_gmt = dt_local - timedelta(hours=5, minutes=30)
+            payload["date_gmt"] = dt_gmt.strftime("%Y-%m-%dT%H:%M:%S")
+        except Exception:
+            pass
     if cat_ids:
         payload["categories"] = cat_ids
     if tag_ids:
@@ -202,6 +309,13 @@ def publish_post(
     if meta:
         payload["meta"] = meta
 
+        # Deduplication Guard: Check if a post with same type and edition date already exists
+    existing = find_existing_post(title, edition_date=target_date[:10] if target_date else None)
+    if existing:
+        print(f"[WP] ⏭️ Duplicate post detected: '{title}' already exists as ID {existing['id']} (status={existing['status']}). Skipping creation.")
+        return existing
+
+    
     action_label = "Scheduling" if post_status == "future" else ("Drafting" if post_status == "draft" else "Publishing")
     print(f"[WP] {action_label} post (status={post_status}): '{title}'...")
 

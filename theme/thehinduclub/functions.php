@@ -3,7 +3,7 @@
  * The Hindu Club Theme Functions
  *
  * @package TheHinduClub
- * @version 2.4.0
+ * @version 2.4.2
  */
 
 if (!defined('ABSPATH')) {
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('THEHINDUCLUB_VERSION')) {
-    define('THEHINDUCLUB_VERSION', '2.4.0');
+    define('THEHINDUCLUB_VERSION', '2.4.2');
 }
 
 // SEC-1: Security hardening (user enumeration, XML-RPC, security headers, version leaks, login hygiene)
@@ -31,6 +31,7 @@ require_once __DIR__ . '/inc/r2-uploader.php';
 
 // P3-5: Tools Technical SEO, WebApplication & FAQ Schema, XML Sitemaps
 require_once __DIR__ . '/inc/tools-seo.php';
+require_once __DIR__ . '/inc/exam-specs.php';
 
 function thehinduclub_theme_setup() {
     add_theme_support('title-tag');
@@ -500,7 +501,7 @@ function thehinduclub_seo_redirects() {
     if (strpos($uri, 'daily-current-affairs-13-october-2026') !== false) {
         $target = get_page_by_path('daily-current-affairs-13-october-2026-for-upsc-ssc-banking-exams-thehindu-club', OBJECT, 'post');
         if (!$target) {
-            wp_redirect(home_url('/#current-affairs'), 302);
+            wp_redirect(home_url('/current-affairs/'), 302);
             exit;
         }
     }
@@ -710,6 +711,8 @@ function thehinduclub_tools_template_fallback($template) {
             'mock-analyzer'              => 'page-mock-analyzer.php',
             'tools/exam-pc-tester'       => 'page-exam-pc-tester.php',
             'exam-pc-tester'             => 'page-exam-pc-tester.php',
+            'tools/ai-evaluator'         => 'page-typing-tests.php',
+            'ai-evaluator'               => 'page-typing-tests.php',
             'glossary'                   => 'page-glossary.php',
         );
 
@@ -740,6 +743,8 @@ function thehinduclub_robots_txt($output, $public) {
     $custom .= "Disallow: /readme.html\n";
     $custom .= "Disallow: /license.txt\n\n";
     $custom .= "Sitemap: " . esc_url(home_url('/wp-sitemap.xml')) . "\n";
+    $custom .= "Sitemap: " . esc_url(home_url('/sitemap-hubs.xml')) . "\n";
+    $custom .= "Sitemap: " . esc_url(home_url('/sitemap-tools.xml')) . "\n";
     return $custom;
 }
 add_filter('robots_txt', 'thehinduclub_robots_txt', 10, 2);
@@ -766,24 +771,21 @@ function thehinduclub_early_page_router() {
         'current-affairs'       => 'page-current-affairs.php',
         'current-affairs-digest'=> 'page-current-affairs.php',
         'ca'                    => 'page-current-affairs.php',
-        'test-series'           => 'page-quiz.php',
-        'mock-tests'            => 'page-quiz.php',
         'pyq'                   => 'page-quiz.php',
         'quiz'                  => 'page-quiz.php',
         'daily-quiz'            => 'page-quiz.php',
         'quizzes'               => 'page-quiz.php',
-        'dictation-practice'          => 'page-dictation.php',
         'tools/dictation-practice'    => 'page-dictation.php',
         'tools/age-calculator'        => 'page-age-calculator.php',
         'tools/typing-test'           => 'page-typing-tests.php',
-        'tools/typing-tests'          => 'page-typing-tests.php',
-        'tools/descriptive-typing'    => 'page-typing-tests.php',
         'tools/photo-resizer'         => 'page-photo-resizer.php',
         'tools/rank-calculator'       => 'page-rank-calculator.php',
         'tools/computer-proficiency'  => 'page-computer-proficiency.php',
         'tools/cpt-simulator'         => 'page-computer-proficiency.php',
         'tools/mock-analyzer'         => 'page-mock-analyzer.php',
         'tools/exam-pc-tester'        => 'page-exam-pc-tester.php',
+        'tools/ai-evaluator'          => 'page-typing-tests.php',
+        'ai-evaluator'                => 'page-typing-tests.php',
         'upsc-exams'            => 'page-upsc-exams.php',
         'ssc-exams'             => 'page-ssc-exams.php',
         'banking-exams'         => 'page-banking-exams.php',
@@ -803,20 +805,92 @@ function thehinduclub_early_page_router() {
 
     // 301 Permanent Redirects for legacy standalone tool slugs to /tools/<canonical-slug>/
     $legacy_tool_redirects = array(
-        'age-calculator'        => '/tools/age-calculator/',
-        'photo-resizer'         => '/tools/photo-resizer/',
-        'descriptive-typing'    => '/tools/typing-test/',
-        'typing-test'           => '/tools/typing-test/',
-        'typing-tests'          => '/tools/typing-test/',
-        'rank-calculator'       => '/tools/rank-calculator/',
-        'computer-proficiency'  => '/tools/computer-proficiency/',
-        'cpt-simulator'         => '/tools/computer-proficiency/',
-        'mock-analyzer'         => '/tools/mock-analyzer/',
-        'exam-pc-tester'        => '/tools/exam-pc-tester/',
+        'test-series'               => '/quiz/',
+        'mock-tests'                => '/quiz/',
+        'age-calculator'            => '/tools/age-calculator/',
+        'photo-resizer'             => '/tools/photo-resizer/',
+        'descriptive-typing'        => '/tools/typing-test/',
+        'typing-test'               => '/tools/typing-test/',
+        'typing-tests'              => '/tools/typing-test/',
+        'tools/typing-tests'        => '/tools/typing-test/',
+        'tools/descriptive-typing'  => '/tools/typing-test/',
+        'rank-calculator'           => '/tools/rank-calculator/',
+        'computer-proficiency'      => '/tools/computer-proficiency/',
+        'cpt-simulator'             => '/tools/computer-proficiency/',
+        'mock-analyzer'             => '/tools/mock-analyzer/',
+        'exam-pc-tester'            => '/tools/exam-pc-tester/',
+        'dictation-practice'        => '/tools/dictation-practice/',
     );
     if (isset($legacy_tool_redirects[$path])) {
         wp_redirect(home_url($legacy_tool_redirects[$path]), 301);
         exit;
+    }
+
+        // T7: Custom XML Sitemaps for Hubs & Tools
+    if ($path === 'sitemap-hubs.xml') {
+        status_header(200);
+        header('Content-Type: application/xml; charset=utf-8');
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $hubs = array(
+            '/ssc-exams/' => array('freq' => 'daily', 'pri' => '0.9'),
+            '/upsc-exams/' => array('freq' => 'daily', 'pri' => '0.9'),
+            '/banking-exams/' => array('freq' => 'daily', 'pri' => '0.9'),
+            '/other-exams/' => array('freq' => 'daily', 'pri' => '0.8'),
+            '/quiz/' => array('freq' => 'daily', 'pri' => '0.9'),
+            '/current-affairs/' => array('freq' => 'daily', 'pri' => '1.0'),
+            '/editorial-analysis/' => array('freq' => 'daily', 'pri' => '1.0'),
+            '/community/' => array('freq' => 'daily', 'pri' => '0.7'),
+            '/glossary/' => array('freq' => 'weekly', 'pri' => '0.8'),
+            '/tools/' => array('freq' => 'daily', 'pri' => '0.9'),
+        );
+        foreach ($hubs as $hub => $m) {
+            echo '  <url>' . "\n";
+            echo '    <loc>' . esc_url(home_url($hub)) . '</loc>' . "\n";
+            echo '    <changefreq>' . $m['freq'] . '</changefreq>' . "\n";
+            echo '    <priority>' . $m['pri'] . '</priority>' . "\n";
+            echo '  </url>' . "\n";
+        }
+        echo '</urlset>';
+        exit;
+    }
+
+    if ($path === 'sitemap-tools.xml') {
+        status_header(200);
+        header('Content-Type: application/xml; charset=utf-8');
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $tools = array(
+            '/tools/photo-resizer/',
+            '/tools/typing-test/',
+            '/tools/age-calculator/',
+            '/tools/rank-calculator/',
+            '/tools/computer-proficiency/',
+            '/tools/mock-analyzer/',
+            '/tools/exam-pc-tester/',
+            '/tools/dictation-practice/',
+            '/tools/ai-evaluator/',
+        );
+        foreach ($tools as $t_path) {
+            echo '  <url>' . "\n";
+            echo '    <loc>' . esc_url(home_url($t_path)) . '</loc>' . "\n";
+            echo '    <changefreq>weekly</changefreq>' . "\n";
+            echo '    <priority>0.8</priority>' . "\n";
+            echo '  </url>' . "\n";
+        }
+        echo '</urlset>';
+        exit;
+    }
+
+    // M1: Standalone CBT Exam Shell route (/exam/<test-id>/ or /exam/)
+    if ($path === 'exam' || strpos($path, 'exam/') === 0) {
+        remove_action('template_redirect', 'redirect_canonical');
+        status_header(200);
+        $file = get_template_directory() . '/exam-shell.php';
+        if (file_exists($file)) {
+            load_template($file);
+            exit;
+        }
     }
 
     if (isset($routes[$path])) {
@@ -1687,7 +1761,7 @@ function thehinduclub_api_send_otp($request) {
             <p style="color: #94a3b8; font-size: 12px; margin: 8px 0 0 0;">Valid for the next 10 minutes. Zero spam policy.</p>
         </div>
         <p style="color: #334155; font-size: 14px; line-height: 1.6; margin: 0 0 16px 0;">
-            Use this code on <a href="' . esc_url(home_url('/')) . '" style="color: #046A38; font-weight: 700; text-decoration: none;">TheHindu.Club</a> to unlock your lifetime unrestricted access to:
+            Use this code on <a href="' . esc_url(home_url('/')) . '" style="color: #046A38; font-weight: 700; text-decoration: none;">TheHindu.Club</a> to sync your study bookmarks, mock history and scorecards across:
         </p>
         <ul style="color: #475569; font-size: 13px; line-height: 1.8; margin: 0 0 24px 0; padding-left: 20px;">
             <li>All 2026 Monthly Current Affairs Digest PDFs</li>
@@ -2365,3 +2439,102 @@ function thehinduclub_sitemaps_exclude_post_types($post_types) {
     return $post_types;
 }
 add_filter('wp_sitemaps_post_types', 'thehinduclub_sitemaps_exclude_post_types');
+
+/**
+ * Return display date for a post.
+ * If title contains an edition date (e.g. 25 October 2026) that differs
+ * from the post's published date, return the edition date formatted.
+ */
+function thc_get_post_display_date($post = null, $format = 'd M Y') {
+    $post_obj = get_post($post);
+    if (!$post_obj) {
+        return get_the_date($format, $post);
+    }
+    $title = $post_obj->post_title;
+    // Look for edition date in title: e.g. "25 October 2026" or "25 Oct 2026"
+    if (preg_match('/\b(\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4})\b/i', $title, $m)) {
+        $edition_ts = strtotime($m[1]);
+        if ($edition_ts !== false) {
+            $wp_date_str = get_the_date('Y-m-d', $post_obj);
+            $edition_date_str = date('Y-m-d', $edition_ts);
+            if ($edition_date_str !== $wp_date_str) {
+                return function_exists('date_i18n') ? date_i18n($format, $edition_ts) : date($format, $edition_ts);
+            }
+        }
+    }
+    return get_the_date($format, $post_obj);
+}
+
+/**
+ * T5 Guard: Check if a post is a retired government job notification post.
+ */
+function thehinduclub_is_job_post($post_id) {
+    $p = get_post($post_id);
+    if (!$p) return false;
+    $slug = $p->post_name;
+    if (preg_match('/^(latest-government-job|government-job|sarkari-naukri|job-notification|active-vacancies)/i', $slug) ||
+        strpos($slug, 'job-notification') !== false) {
+        return true;
+    }
+    $title = strtolower($p->post_title);
+    if (strpos($title, 'government job notification') !== false || strpos($title, 'sarkari naukri') !== false || strpos($title, 'active vacancies') !== false) {
+        return true;
+    }
+    $job_cats = array('government-job', 'government-job-notifications', 'government-jobs', 'latest-jobs', 'sarkari-naukri', 'result');
+    if (has_category($job_cats, $p)) {
+        return true;
+    }
+    return false;
+}
+
+/**
+ * T5 Guard: Exclude job categories and post types from main queries, home, listings, and search.
+ */
+function thehinduclub_exclude_jobs_from_queries($query) {
+    if (is_admin() || !$query->is_main_query()) {
+        return;
+    }
+    $job_cats = array('government-job', 'government-job-notifications', 'government-jobs', 'latest-jobs', 'sarkari-naukri', 'result');
+    $cat_ids = array();
+    foreach ($job_cats as $slug) {
+        $cat = function_exists('get_category_by_slug') ? get_category_by_slug($slug) : null;
+        if ($cat && isset($cat->term_id)) {
+            $cat_ids[] = $cat->term_id;
+        }
+    }
+    if (!empty($cat_ids)) {
+        $existing = (array) $query->get('category__not_in');
+        $query->set('category__not_in', array_unique(array_merge($existing, $cat_ids)));
+    }
+}
+add_action('pre_get_posts', 'thehinduclub_exclude_jobs_from_queries');
+
+/**
+ * T7: Remove users sitemap provider to prevent author username exposure.
+ */
+add_filter('wp_sitemaps_add_provider', function($provider, $name) {
+    if ($name === 'users') {
+        return false;
+    }
+    return $provider;
+}, 10, 2);
+
+/**
+ * T7: Exclude pages whose canonical URL is under /tools/.
+ */
+function thehinduclub_sitemaps_exclude_legacy_tool_pages($args, $post_type) {
+    if ($post_type === 'page') {
+        $legacy_tool_slugs = array('photo-resizer', 'typing-test', 'typing-tests', 'descriptive-typing', 'age-calculator', 'rank-calculator', 'computer-proficiency', 'cpt-simulator', 'mock-analyzer', 'exam-pc-tester', 'dictation-practice');
+        global $wpdb;
+        if (!empty($wpdb)) {
+            $slug_placeholders = implode("','", array_map('esc_sql', $legacy_tool_slugs));
+            $page_ids = $wpdb->get_col("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_name IN ('$slug_placeholders')");
+            if (!empty($page_ids)) {
+                $args['post__not_in'] = array_merge((array)($args['post__not_in'] ?? array()), array_map('intval', $page_ids));
+            }
+        }
+    }
+    return $args;
+}
+add_filter('wp_sitemaps_pages_query_args', 'thehinduclub_sitemaps_exclude_legacy_tool_pages', 10, 2);
+

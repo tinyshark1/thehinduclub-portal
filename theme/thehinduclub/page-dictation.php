@@ -65,8 +65,13 @@ $rest_nonce = wp_create_nonce('wp_rest');
           </button>
         <?php endif; ?>
       <?php else: ?>
-        <div class="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-mono font-bold flex items-center gap-2">
-          <span>✨</span> <span>100% FREE ACCESS</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-mono font-bold flex items-center gap-2">
+            <span>✨</span> <span>100% FREE ACCESS</span>
+          </div>
+          <a href="<?php echo esc_url(home_url('/exam/steno-dictation/')); ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-kesar-500 hover:bg-kesar-600 text-white font-bold text-xs font-mono px-3.5 py-2 rounded-xl transition shadow">
+            <span>🚀 Standalone Exam Shell (New Tab) ↗</span>
+          </a>
         </div>
       <?php endif; ?>
     </div>
@@ -211,6 +216,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
             <button type="button" onclick="setSpeed(0.75)" class="speed-btn px-2 py-1 rounded text-xs transition" data-speed="0.75">0.75×</button>
             <button type="button" onclick="setSpeed(1.0)" class="speed-btn px-2 py-1 rounded text-xs transition bg-officer-green text-white" data-speed="1.0">1.0×</button>
             <button type="button" onclick="setSpeed(1.25)" class="speed-btn px-2 py-1 rounded text-xs transition" data-speed="1.25">1.25×</button>
+            <button type="button" onclick="setSpeed(1.5)" class="speed-btn px-2 py-1 rounded text-xs transition" data-speed="1.5">1.5×</button>
           </div>
 
           <!-- Font Size Controls (A- / A / A+) -->
@@ -362,7 +368,18 @@ $rest_nonce = wp_create_nonce('wp_rest');
     currentUtterance = new SpeechSynthesisUtterance(currentPassage.content);
     currentUtterance.rate = currentSpeed;
     currentUtterance.pitch = 1.0;
-    currentUtterance.lang = 'en-IN'; // Standard Indian English accent for sovereign exams
+
+    const isHindi = (currentPassage && currentPassage.language && currentPassage.language.toLowerCase() === 'hindi');
+    currentUtterance.lang = isHindi ? 'hi-IN' : 'en-IN';
+
+    if (synth && synth.getVoices) {
+      const voices = synth.getVoices();
+      const targetPrefix = isHindi ? 'hi' : 'en';
+      const matchedVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(targetPrefix));
+      if (matchedVoice) {
+        currentUtterance.voice = matchedVoice;
+      }
+    }
 
     currentUtterance.onstart = function() {
       isPlaying = true;
@@ -427,7 +444,8 @@ $rest_nonce = wp_create_nonce('wp_rest');
     const speedLabels = {
       0.75: '60 WPM (0.75×)',
       1.0: '80 WPM (1.0×)',
-      1.25: '100 WPM (1.25×)'
+      1.25: '100 WPM (1.25×)',
+      1.5: '120 WPM (1.5×)'
     };
     document.getElementById('currentSpeedLabel').innerText = speedLabels[speed] || `${speed}×`;
 

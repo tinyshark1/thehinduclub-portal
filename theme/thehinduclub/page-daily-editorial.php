@@ -13,6 +13,33 @@ $tz_kolkata = new DateTimeZone('Asia/Kolkata');
 $ist_now = new DateTime('now', $tz_kolkata);
 $today_long = $ist_now->format('d F Y');
 $today_short = $ist_now->format('d M Y');
+
+// 1. Query the Latest Lead Editorial Post
+$lead_query = new WP_Query(array(
+    'posts_per_page' => 1,
+    'category_name'  => 'the-hindu-editorial-analysis,editorial-analysis,daily-current-affairs,current-affairs,what-to-read,what-to-read-in-the-hindu',
+    'post_status'    => 'publish',
+    'orderby'        => 'date',
+    'order'          => 'DESC'
+));
+
+if (!$lead_query->have_posts()) {
+    $lead_query = new WP_Query(array(
+        'posts_per_page' => 1,
+        'post_status'    => 'publish',
+        'orderby'        => 'date',
+        'order'          => 'DESC'
+    ));
+}
+
+$lead_id = 0;
+$lead_edition_date = $today_long;
+if ($lead_query->have_posts()) {
+    $lead_id = $lead_query->posts[0]->ID;
+    $lead_edition_date = function_exists('thc_get_post_display_date')
+        ? thc_get_post_display_date($lead_id, 'd F Y')
+        : get_the_date('d F Y', $lead_id);
+}
 ?>
 
 <main class="container-deck flex-1 py-8 space-y-8">
@@ -43,10 +70,14 @@ $today_short = $ist_now->format('d M Y');
         </div>
 
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 no-print">
-          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Editorial_Digest-[thehindu.club].pdf" class="inline-flex items-center justify-center gap-2 bg-kesar-500 hover:bg-kesar-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg transition transform hover:-translate-y-0.5">
-            <span>📥</span>
-            <span>Download Monthly PDF [thehindu.club]</span>
-          </a>
+          <?php 
+          $sept_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf';
+          if (file_exists($sept_pdf)) : ?>
+            <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" class="inline-flex items-center justify-center gap-2 bg-kesar-500 hover:bg-kesar-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg transition transform hover:-translate-y-0.5">
+              <span>📥</span>
+              <span>Download September 2026 Digest PDF</span>
+            </a>
+          <?php endif; ?>
           <button onclick="openSearchModal()" class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-slate-200 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/20 transition">
             <span>🔍 Search Notes</span>
           </button>
@@ -60,9 +91,9 @@ $today_short = $ist_now->format('d M Y');
        ======================================================================== -->
   <div class="flex flex-wrap items-center justify-between gap-4 p-3.5 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl shadow-xs">
     <div class="flex items-center gap-2 text-xs font-mono">
-      <span class="text-slate-500 dark:text-slate-400 font-bold uppercase">Today's Edition:</span>
+      <span class="text-slate-500 dark:text-slate-400 font-bold uppercase">Latest Edition:</span>
       <span class="bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-300 px-3 py-1 rounded-lg font-bold border border-amber-300/40">
-        🗓️ <span data-auto-date="long"><?php echo esc_html($today_long); ?></span> (National Broadsheet)
+        🗓️ <span><?php echo esc_html($lead_edition_date); ?></span> (National Broadsheet)
       </span>
     </div>
 
@@ -86,24 +117,10 @@ $today_short = $ist_now->format('d M Y');
     <div class="lg:col-span-8 space-y-8">
 
       <?php
-      // 1. Query the Latest Lead Editorial Post
-      $lead_query = new WP_Query(array(
-          'posts_per_page' => 1,
-          'category_name'  => 'the-hindu-editorial-analysis,editorial-analysis,daily-current-affairs,current-affairs',
-          'post_status'    => 'publish'
-      ));
-
-      if (!$lead_query->have_posts()) {
-          $lead_query = new WP_Query(array(
-              'posts_per_page' => 1,
-              'post_status'    => 'publish'
-          ));
-      }
-
       if ($lead_query->have_posts()) :
           while ($lead_query->have_posts()) : $lead_query->the_post();
               $lead_id = get_the_ID();
-              $lead_date = get_the_date('d F Y');
+              $lead_date = function_exists('thc_get_post_display_date') ? thc_get_post_display_date(get_the_ID(), 'd F Y') : get_the_date('d F Y');
               $lead_title = get_the_title();
               $lead_permalink = get_permalink();
       ?>
@@ -316,16 +333,16 @@ $today_short = $ist_now->format('d M Y');
               Which constitutional article mandates the President of India to constitute a Finance Commission every five years?
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
-              <button onclick="handleQuickDrill(this, true, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
-                <span>(C) Article 280</span>
-                <span class="drill-mark hidden font-bold"></span>
-              </button>
               <button onclick="handleQuickDrill(this, false, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
                 <span>(A) Article 268</span>
                 <span class="drill-mark hidden font-bold"></span>
               </button>
               <button onclick="handleQuickDrill(this, false, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
                 <span>(B) Article 275</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, true, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(C) Article 280</span>
                 <span class="drill-mark hidden font-bold"></span>
               </button>
               <button onclick="handleQuickDrill(this, false, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
@@ -367,11 +384,15 @@ $today_short = $ist_now->format('d M Y');
 
         <div class="space-y-4" id="historicalEditorialArchiveList">
           <?php
-          // 2. Query historical posts (excluding the lead one)
+          // 2. Query historical posts with real pagination
+          $paged = (get_query_var('paged')) ? get_query_var('paged') : ((get_query_var('page')) ? get_query_var('page') : 1);
           $archive_args = array(
               'posts_per_page' => 10,
+              'paged'          => $paged,
               'post_status'    => 'publish',
-              'category_name'  => 'the-hindu-editorial-analysis,editorial-analysis,daily-current-affairs,current-affairs',
+              'orderby'        => 'date',
+              'order'          => 'DESC',
+              'category_name'  => 'the-hindu-editorial-analysis,editorial-analysis,daily-current-affairs,current-affairs,what-to-read,what-to-read-in-the-hindu',
               'post__not_in'   => (!empty($lead_id) ? array($lead_id) : array())
           );
           $archive_query = new WP_Query($archive_args);
@@ -379,7 +400,10 @@ $today_short = $ist_now->format('d M Y');
           if (!$archive_query->have_posts()) {
               $archive_query = new WP_Query(array(
                   'posts_per_page' => 10,
+                  'paged'          => $paged,
                   'post_status'    => 'publish',
+                  'orderby'        => 'date',
+                  'order'          => 'DESC',
                   'post__not_in'   => (!empty($lead_id) ? array($lead_id) : array())
               ));
           }
@@ -387,8 +411,8 @@ $today_short = $ist_now->format('d M Y');
           if ($archive_query->have_posts()) :
               while ($archive_query->have_posts()) : $archive_query->the_post();
                   $arc_id = get_the_ID();
-                  $arc_date = get_the_date('d M Y');
-                  $arc_day = get_the_date('l');
+                  $arc_date = function_exists('thc_get_post_display_date') ? thc_get_post_display_date($arc_id, 'd M Y') : get_the_date('d M Y');
+                  $arc_day = function_exists('thc_get_post_display_date') ? thc_get_post_display_date($arc_id, 'l') : get_the_date('l');
                   $arc_title = get_the_title();
                   $arc_link = get_permalink();
           ?>
@@ -447,90 +471,25 @@ $today_short = $ist_now->format('d M Y');
 
           <?php
               endwhile;
+
+              // Real pagination links
+              if ($archive_query->max_num_pages > 1) : ?>
+                <div class="flex items-center justify-between border-t border-slate-200 dark:border-night-border pt-4 font-mono text-xs">
+                  <div>
+                    <?php previous_posts_link('&larr; Newer Editions', $archive_query->max_num_pages); ?>
+                  </div>
+                  <span class="text-slate-400">Page <?php echo esc_html($paged); ?> of <?php echo esc_html($archive_query->max_num_pages); ?></span>
+                  <div>
+                    <?php next_posts_link('Older Editions &rarr;', $archive_query->max_num_pages); ?>
+                  </div>
+                </div>
+              <?php endif;
               wp_reset_postdata();
-          else :
-              // Structured curated archive dates if database only has 1 post
-              $sample_archives = array(
-                  array(
-                      'date' => '19 October 2026', 
-                      'day' => 'Monday', 
-                      'title' => 'The Monetary Policy Paradox: Why Banking Liquidity Demands a Revised LCR Framework', 
-                      'gs' => 'GS III: Indian Economy',
-                      'analysis' => 'The Reserve Bank updated run-off factors for digital banking deposits and fine-tuned Standing Deposit Facility absorption corridors to support festive credit expansion. Commercial banks face friction reconciling liquidity ratios under Basel III norms with volatile retail digital outflows.',
-                      'question' => 'Examine the operational challenges faced by commercial banks in managing Liquidity Coverage Ratios (LCR) amidst rapid digitalization of retail deposits.'
-                  ),
-                  array(
-                      'date' => '18 October 2026', 
-                      'day' => 'Sunday', 
-                      'title' => 'Article 21 & Under-Trial Incarcerations: Decoding the Judicial Mandate on Speedy Bail', 
-                      'gs' => 'GS II: Judiciary & Rights',
-                      'analysis' => 'Apex Court issues binding guidelines directing trial courts to conclude bail hearings within 14 days under the Bharatiya Nagarik Suraksha Sanhita (BNSS). Prolonged pre-trial detention violates the core human dignity guaranteed under Article 21.',
-                      'question' => 'Critically assess the procedural reforms introduced by the BNSS to alleviate undertrial congestion in Indian prisons.'
-                  ),
-                  array(
-                      'date' => '17 October 2026', 
-                      'day' => 'Saturday', 
-                      'title' => 'Great Nicobar Transshipment Port: Ecological Equilibrium vs Strategic Maritime Hegemony', 
-                      'gs' => 'GS III: Environment & IR',
-                      'analysis' => 'The multi-billion dollar transshipment terminal on Great Nicobar represents a strategic counterbalance to Malacca Strait shipping choke points. However, satellite monitoring indicates sensitive nesting grounds for leatherback turtles and tribal reserve buffer zones require strict containment.',
-                      'question' => 'Analyze the geopolitical imperative of developing transshipment infrastructure in the Andaman & Nicobar archipelago against biodiversity conservation constraints.'
-                  ),
-                  array(
-                      'date' => '16 October 2026', 
-                      'day' => 'Friday', 
-                      'title' => 'Sub-Classification in Affirmative Action: The Constitutional Limits of State Executive Power', 
-                      'gs' => 'GS II: Social Justice',
-                      'analysis' => 'A landmark 7-judge Constitution Bench held that States possess legislative competence to create sub-quotas within Scheduled Castes under Articles 15(4) and 16(4), provided such policies are grounded in empirical socio-economic data demonstrating non-homogeneity.',
-                      'question' => 'Discuss the constitutional rationale of permitting sub-categorisation within reserved categories while safeguarding against political arbitrary exclusions.'
-                  )
-              );
-
-              foreach ($sample_archives as $idx => $s) : ?>
-                <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl p-5 shadow-xs space-y-3" id="editorial-sample-<?php echo $idx; ?>">
-                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-night-borderSubtle pb-2.5">
-                    <span class="bg-slate-100 dark:bg-night-800 text-slate-800 dark:text-slate-200 px-2.5 py-0.5 rounded font-mono font-bold text-xs border border-slate-200 dark:border-night-border">
-                      🗓️ <?php echo esc_html($s['date']); ?> (<?php echo esc_html($s['day']); ?>)
-                    </span>
-                    <span class="px-2 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-[11px] font-mono font-bold uppercase">
-                      <?php echo esc_html($s['gs']); ?>
-                    </span>
-                  </div>
-                  <h3 class="text-base font-bold font-serif text-slate-900 dark:text-white leading-snug">
-                    <?php echo esc_html($s['title']); ?>
-                  </h3>
-                  <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-sans line-clamp-2">
-                    <?php echo esc_html($s['analysis']); ?>
-                  </p>
-                  <div class="pt-2 flex items-center justify-between text-xs font-mono">
-                    <button onclick="printArticlePDF('editorial-sample-full-<?php echo $idx; ?>', '<?php echo esc_js($s['title']); ?>', '<?php echo esc_js($s['date']); ?>')" class="inline-flex items-center gap-1 text-officer-green dark:text-emerald-400 font-bold hover:underline">
-                      <span>📥 Download PDF</span>
-                    </button>
-                    <span class="text-slate-400">Full Model Answer Included</span>
-                  </div>
-                </div>
-
-                <!-- Complete Sample Editorial Document for Print -->
-                <div id="editorial-sample-full-<?php echo $idx; ?>" class="hidden">
-                  <div style="margin-bottom: 16px; border-bottom: 2px solid #0A192F; padding-bottom: 8px;">
-                    <span style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #7c3aed; font-weight: bold; text-transform: uppercase;">🏛️ <?php echo esc_html($s['gs']); ?> • <?php echo esc_html($s['date']); ?> (<?php echo esc_html($s['day']); ?>)</span>
-                    <h2 style="font-family: 'Cinzel', Georgia, serif; font-size: 18pt; font-weight: bold; color: #0A192F; margin: 8px 0;"><?php echo esc_html($s['title']); ?></h2>
-                  </div>
-                  <div class="entry-content" style="line-height: 1.7; font-size: 10.5pt; color: #1e293b;">
-                    <p><strong>Core Analysis:</strong> <?php echo esc_html($s['analysis']); ?></p>
-                    <div style="margin: 16px 0; padding: 12px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px;">
-                      <strong style="color: #92400e; font-size: 9.5pt; display: block; margin-bottom: 4px;">🎯 UPSC Mains Practice Question (15 Marks • 250 Words)</strong>
-                      <p style="font-style: italic; color: #78350f; font-size: 9.5pt; margin: 0;">“<?php echo esc_html($s['question']); ?>”</p>
-                    </div>
-                  </div>
-                  <div style="margin-top: 24px; padding: 14px; background: #ecfdf5; border-left: 4px solid #046A38; border-radius: 6px;">
-                    <strong style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #046A38; display: block; margin-bottom: 4px;">🖋️ The Gazetted Officer's Administrative Verdict</strong>
-                    <p style="font-size: 9pt; font-style: italic; color: #064e3b; margin: 0; line-height: 1.5;">
-                      “Administrative solutions must bridge constitutional ideals with ground realities. Policy analysis in competitive exams requires identifying the root institutional constraint, citing relevant bare acts, and proposing actionable, multi-stakeholder governance frameworks.”
-                    </p>
-                  </div>
-                </div>
-          <?php endforeach;
-          endif; ?>
+          else : ?>
+            <div class="p-8 text-center text-slate-500 font-mono text-xs border border-dashed border-slate-200 dark:border-night-border rounded-xl">
+              No earlier editorial dispatches found in the archive.
+            </div>
+          <?php endif; ?>
         </div>
 
       </section>
@@ -596,9 +555,9 @@ $today_short = $ist_now->format('d M Y');
           ⚡ Free Aspirant Utilities
         </h4>
         <ul class="text-xs space-y-2 text-slate-600 dark:text-slate-400">
-          <li><a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">📷 Photo & Signature Resizer (20–50 KB)</a></li>
-          <li><a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">⌨️ 15-Min SSC DEST Simulator</a></li>
-          <li><a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">🎂 Government Exam Age Calculator</a></li>
+          <li><a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">📷 Photo & Signature Resizer (20–50 KB)</a></li>
+          <li><a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">⌨️ 15-Min SSC DEST Simulator</a></li>
+          <li><a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">🎂 Government Exam Age Calculator</a></li>
           <li><a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">🛠️ Complete Offline Tools Suite</a></li>
         </ul>
       </div>
@@ -783,7 +742,7 @@ function printArticlePDF(elementId, title, dateStr) {
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Compress to exact 20–50 KB (UPSC, SSC, Banking) offline in canvas with Date-of-Photo (DOP) stamp generator.
           </p>
-          <a href="https://www.thehindu.club/tools/photo-resizer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/photo-resizer</a>
+          <a href="https://www.thehindu.club/tools/photo-resizer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/tools/photo-resizer</a>
         </div>
 
         <!-- Tool 2 -->
@@ -805,7 +764,7 @@ function printArticlePDF(elementId, title, dateStr) {
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Calculate exact age as of 01-08-2026 with statutory relaxations (OBC: 3y, SC/ST: 5y, PwBD: 10y) across 15+ commissions.
           </p>
-          <a href="https://www.thehindu.club/tools/age-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/age-calculator</a>
+          <a href="https://www.thehindu.club/tools/age-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/tools/age-calculator</a>
         </div>
 
         <!-- Tool 4 -->
@@ -816,7 +775,7 @@ function printArticlePDF(elementId, title, dateStr) {
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Multi-shift normalizer & percentile estimator. Calculates shift difficulty coefficient and predicted Cutoff index.
           </p>
-          <a href="https://www.thehindu.club/tools/rank-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/rank-calculator</a>
+          <a href="https://www.thehindu.club/tools/rank-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/tools/rank-calculator</a>
         </div>
 
         <!-- Tool 5 -->
@@ -827,7 +786,7 @@ function printArticlePDF(elementId, title, dateStr) {
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Interactive hands-on Excel spreadsheet & PowerPoint module simulator for SSC CGL Tier-2 Module-I qualifying cutoff.
           </p>
-          <a href="https://www.thehindu.club/tools/computer-proficiency/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/computer-proficiency</a>
+          <a href="https://www.thehindu.club/tools/computer-proficiency/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/tools/computer-proficiency</a>
         </div>
 
         <!-- Tool 6 -->
@@ -838,7 +797,7 @@ function printArticlePDF(elementId, title, dateStr) {
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Negative mark auditor that analyzes unforced errors, blind guessing penalties, and accuracy vs speed quadrants.
           </p>
-          <a href="https://www.thehindu.club/tools/mock-analyzer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/mock-analyzer</a>
+          <a href="https://www.thehindu.club/tools/mock-analyzer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/tools/mock-analyzer</a>
         </div>
 
         <!-- Tool 7 -->
@@ -849,7 +808,7 @@ function printArticlePDF(elementId, title, dateStr) {
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Tests key switch latency, detects sticky/ghost keys, and audits TCS iON browser compatibility before test day.
           </p>
-          <a href="https://www.thehindu.club/tools/exam-pc-tester/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/exam-pc-tester</a>
+          <a href="https://www.thehindu.club/tools/exam-pc-tester/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/tools/exam-pc-tester</a>
         </div>
 
         <!-- Tool 8 -->
@@ -880,9 +839,7 @@ function printArticlePDF(elementId, title, dateStr) {
       </div>
     </div>
 
-    <div style="text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 8pt; color: #94a3b8; margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
-      Turn to Page 2 for Today's Complete Editorial Breakdown &amp; UPSC Mains Model Answer Matrix &darr;
-    </div>
+
   </div>
 
   <!-- ========================================================================

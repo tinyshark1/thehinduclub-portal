@@ -45,6 +45,9 @@ get_header(); ?>
       <button onclick="switchCptView('revision')" id="btnViewRevision" class="px-4 py-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-night-800 font-bold text-xs font-mono transition flex items-center gap-1.5">
         <span>📖 Chapter Notes & Shortcuts</span>
       </button>
+      <a href="<?php echo esc_url(home_url('/exam/cpt-test/')); ?>" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-officer-green hover:bg-emerald-700 text-white font-bold text-xs font-mono transition shadow-sm flex items-center gap-1.5 no-underline">
+        <span>🚀 Full-Screen CBT Console (New Tab) ↗</span>
+      </a>
     </div>
 
     <!-- Test Set Selector (for Exam View) -->
