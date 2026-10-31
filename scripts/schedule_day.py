@@ -42,7 +42,7 @@ import html
 import argparse
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any, Optional, Tuple, Set
 
 import requests
 try:
@@ -100,7 +100,18 @@ HEADERS = {
         "AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/124.0.0.0 Safari/537.36"
     ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+ALT_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+        "AppleWebKit/605.1.15 (KHTML, like Gecko) "
+        "Version/17.4 Safari/605.1.15"
+    ),
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
 }
 
 # ---------------------------------------------------------------------------
@@ -108,11 +119,15 @@ HEADERS = {
 # ---------------------------------------------------------------------------
 
 def fetch_feed_entries(url: str, timeout: int = 12) -> List[Dict[str, str]]:
-    """Fetch and parse RSS feed entries with robust fallback and timeout."""
+    """Fetch and parse RSS feed entries with robust fallback, Accept headers, and 403 retry."""
     if not feedparser:
         return []
     try:
         res = requests.get(url, headers=HEADERS, timeout=timeout)
+        if res.status_code == 403:
+            print(f"[FEED] ⚠️ HTTP 403 fetching {url}, retrying once with alternate User-Agent...")
+            res = requests.get(url, headers=ALT_HEADERS, timeout=timeout)
+
         if res.status_code != 200:
             print(f"[FEED] ⚠️ HTTP {res.status_code} fetching {url}")
             return []
@@ -181,10 +196,10 @@ def fetch_ie_explained() -> List[Dict[str, str]]:
 
 
 def fetch_pib_releases() -> List[Dict[str, str]]:
-    """Fetch genuine official releases from PIB Press Releases RSS."""
+    """Fetch genuine official releases from verified active PIB RSS URLs."""
     urls = [
         "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1",
-        "https://pib.gov.in/RssFeeds.aspx",
+        "https://pib.gov.in/RssMain.aspx",
     ]
     seen = set()
     releases = []
@@ -194,6 +209,61 @@ def fetch_pib_releases() -> List[Dict[str, str]]:
                 seen.add(it["link"])
                 releases.append(it)
     return releases
+
+
+def fetch_explained_articles() -> List[Dict[str, str]]:
+    """
+    Fetch genuine explainer articles with ordered fallback feeds:
+    1. Indian Express Explained RSS
+    2. The Hindu Explainers / National RSS
+    3. The Hindu Opinion/Lead RSS
+    Returns entries from the first feed that succeeds and returns items.
+    """
+    feed_candidates = [
+        ("https://indianexpress.com/section/explained/feed/", "The Indian Express Explained"),
+        ("https://www.thehindu.com/news/national/feeder/default.rss", "The Hindu Explains"),
+        ("https://www.thehindu.com/opinion/lead/feeder/default.rss", "The Hindu Lead"),
+    ]
+    for url, label in feed_candidates:
+        entries = fetch_feed_entries(url)
+        if entries:
+            print(f"[FEED] ✅ Found {len(entries)} items for Explained from {label} ({url})")
+            for e in entries:
+                e["paper"] = label
+            return entries
+    return []
+
+
+def fetch_editorial_3_articles(used_links: Optional[Set[str]] = None) -> List[Dict[str, str]]:
+    """
+    Fetch genuine editorial articles for Editorial #3 with ordered fallback feeds:
+    1. Indian Express Editorials RSS
+    2. The Hindu Editorial RSS
+    3. The Hindu Opinion RSS
+    4. The Hindu Lead RSS
+    5. The Hindu Op-Ed RSS
+    Filters out any articles already claimed by Editorial 1 or Editorial 2.
+    Returns entries from the first feed that yields unused items.
+    """
+    used = used_links or set()
+    feed_candidates = [
+        ("https://indianexpress.com/section/opinion/editorials/feed/", "The Indian Express"),
+        ("https://www.thehindu.com/opinion/editorial/feeder/default.rss", "The Hindu"),
+        ("https://www.thehindu.com/opinion/feeder/default.rss", "The Hindu Opinion"),
+        ("https://www.thehindu.com/opinion/lead/feeder/default.rss", "The Hindu Lead"),
+        ("https://www.thehindu.com/opinion/op-ed/feeder/default.rss", "The Hindu Op-Ed"),
+    ]
+    for url, label in feed_candidates:
+        entries = fetch_feed_entries(url)
+        if not entries:
+            continue
+        filtered = [e for e in entries if e.get("link") not in used]
+        if filtered:
+            print(f"[FEED] ✅ Found {len(filtered)} available items for Editorial 3 from {label} ({url})")
+            for e in filtered:
+                e["paper"] = label
+            return filtered
+    return []
 
 
 # ---------------------------------------------------------------------------
@@ -607,10 +677,12 @@ def generate_slot_0930_hindi_editorial(today_dt: datetime, dry_run: bool = False
 
 def generate_slot_1030_pib_factsheet_1(today_dt: datetime, dry_run: bool = False) -> Optional[Dict[str, Any]]:
     """10:30 | PIB Fact Sheet 1 | pib.gov.in official RSS"""
+    date_str = today_dt.strftime("%d %B %Y")
+    title = f"PIB 5-Minute Prelims Fact Sheet (Morning Edition): {date_str}"
     pib_items = fetch_pib_releases()
     if not pib_items:
-        print("[10:30] ⚠️ No PIB press releases fetched. Skipping slot.")
-        return None
+        print("[10:30] ⚠️ No PIB press releases fetched. Marking slot 'no source yet'.")
+        return {"title": title, "status": "skip", "reason": "no source yet", "cost": 0.0}
 
     batch = pib_items[:4]
     date_str = today_dt.strftime("%d %B %Y")
@@ -646,17 +718,19 @@ Return semantic HTML only."""
 
 
 def generate_slot_1200_explained(today_dt: datetime, dry_run: bool = False) -> Optional[Dict[str, Any]]:
-    """12:00 | Explained Decoded | Indian Express Explained"""
-    ie_exp = fetch_ie_explained()
-    if not ie_exp:
-        print("[12:00] ⚠️ No Indian Express Explained items available. Skipping slot.")
-        return None
-
-    item = ie_exp[0]
+    """12:00 | Explained Decoded | Indian Express Explained with The Hindu fallback feeds"""
+    items = fetch_explained_articles()
     date_str = today_dt.strftime("%d %B %Y")
+    title_placeholder = f"Explained Decoded: Daily Synthesis ({date_str})"
+    if not items:
+        print("[12:00] ⚠️ No real sources found across Explained fallback feeds. Marking slot 'no source yet'.")
+        return {"title": title_placeholder, "status": "skip", "reason": "no source yet", "cost": 0.0}
+
+    item = items[0]
+    source_paper = item.get("paper", "The Indian Express Explained")
     safe_title = html.escape(item["title"])
-    title = f"Explained Decoded: {safe_title} | The Indian Express ({date_str})"
-    sources = [{"title": item["title"], "link": item["link"], "paper": "The Indian Express Explained"}]
+    title = f"Explained Decoded: {safe_title} | {source_paper} ({date_str})"
+    sources = [{"title": item["title"], "link": item["link"], "paper": source_paper}]
 
     if dry_run:
         return {"title": title, "sources": sources, "cost": 0.0, "status": "would_create"}
@@ -777,10 +851,12 @@ Return clean semantic HTML with <h3> for questions, <ol>, <li>, <strong> tags.""
 
 def generate_slot_1430_pib_factsheet_2(today_dt: datetime, dry_run: bool = False) -> Optional[Dict[str, Any]]:
     """14:30 | PIB Fact Sheet 2 | pib.gov.in"""
+    date_str = today_dt.strftime("%d %B %Y")
+    title = f"PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): {date_str}"
     pib_items = fetch_pib_releases()
     if len(pib_items) < 3:
-        print("[14:30] ⚠️ Insufficient PIB releases for afternoon edition. Skipping slot.")
-        return None
+        print("[14:30] ⚠️ Insufficient PIB releases for afternoon edition. Marking slot 'no source yet'.")
+        return {"title": title, "status": "skip", "reason": "no source yet", "cost": 0.0}
 
     batch = pib_items[3:7] if len(pib_items) >= 7 else pib_items[2:]
     date_str = today_dt.strftime("%d %B %Y")
@@ -812,17 +888,29 @@ Return semantic HTML only."""
 
 
 def generate_slot_1600_editorial_3(today_dt: datetime, dry_run: bool = False) -> Optional[Dict[str, Any]]:
-    """16:00 | Editorial Analysis 3 | Indian Express editorial"""
-    ie_edits = fetch_ie_editorials()
-    if not ie_edits:
-        print("[16:00] ⚠️ No Indian Express editorials fetched. Skipping slot.")
-        return None
+    """16:00 | Editorial Analysis 3 | Indian Express editorial with The Hindu fallback feeds"""
+    used_links: Set[str] = set()
+    try:
+        th_edits = fetch_the_hindu_editorials()
+        if len(th_edits) >= 1 and th_edits[0].get("link"):
+            used_links.add(th_edits[0]["link"])
+        if len(th_edits) >= 2 and th_edits[1].get("link"):
+            used_links.add(th_edits[1]["link"])
+    except Exception:
+        pass
 
-    item = ie_edits[0]
+    items = fetch_editorial_3_articles(used_links=used_links)
     date_str = today_dt.strftime("%d %B %Y")
+    title_placeholder = f"Editorial Analysis 3: Daily Broadsheet Analysis ({date_str})"
+    if not items:
+        print("[16:00] ⚠️ No real editorial sources found across Editorial 3 fallback feeds. Marking slot 'no source yet'.")
+        return {"title": title_placeholder, "status": "skip", "reason": "no source yet", "cost": 0.0}
+
+    item = items[0]
+    source_paper = item.get("paper", "The Indian Express")
     safe_title = html.escape(item["title"])
-    title = f"The Indian Express Editorial Analysis: {safe_title} ({date_str})"
-    sources = [{"title": item["title"], "link": item["link"], "paper": "The Indian Express"}]
+    title = f"{source_paper} Editorial Analysis: {safe_title} ({date_str})"
+    sources = [{"title": item["title"], "link": item["link"], "paper": source_paper}]
 
     if dry_run:
         return {"title": title, "sources": sources, "cost": 0.0, "status": "would_create"}
