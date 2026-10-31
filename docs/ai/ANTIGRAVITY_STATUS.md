@@ -221,8 +221,29 @@ none
 ### Questions for Claude
 none
 
+### T4 · No Duplicate Posts
+- **Status**: Completed
+- **Changes**:
+  1. **Canonical Deduplication Pre-Flight Engine (`scripts/wp_publisher.py`)**:
+     - Implemented `classify_post_type(title)` mapping titles to canonical types (`what_to_read`, `editorial_scanner`, `editorial`, `current_affairs`, `jobs`).
+     - Implemented `find_existing_post(title, edition_date)`: queries WordPress for posts across all statuses (`publish,draft,future,pending`). If an existing post matches both the type and the edition date, creation is skipped.
+     - In `publish_post()`, before issuing `requests.post()`, executes `find_existing_post()`. If found, logs `[WP] ⏭️ Duplicate post detected... Skipping creation` and safely returns the existing post object with `skipped_duplicate=True`.
+  2. **Comprehensive Status Filter (`scripts/daily_dispatch.py`, `scripts/schedule_day.py`)**:
+     - Updated deduplication query parameters to `status=publish,draft,future,pending` across all schedulers and dispatchers.
+- **Proof**:
+  - `tests/test_deduplication.py::test_two_runs_for_same_edition_date_create_only_one_post`: PASSED (asserted `requests.post` called exactly once across 2 consecutive runs for the same edition date).
+  - `pytest -q`: 98 passed in 38.89s.
+
+#### Existing Duplicate Posts for RB to Trash in WP Admin
+| Post Title | Existing IDs | Action for RB |
+| :--- | :--- | :--- |
+| What to Read in The Hindu Today — 25 October 2026 | **5276**, **5278**, **5279** | Keep **5279**, **trash 5276 & 5278** |
+
+### Questions for Claude
+none
+
 ### What I'll Do Next
-Proceed to Step T4 (No duplicate posts).
+Proceed to Step T5 (Job posts stay dead).
 
 ---
 

@@ -54,7 +54,7 @@ class TestDailyDispatchAuthAndDrafts:
             assert mock_get.called
             call_kwargs = mock_get.call_args[1]
             assert call_kwargs["auth"] == ("testuser", "test-app-password")
-            assert call_kwargs["params"]["status"] == "publish,draft,future"
+            assert call_kwargs["params"]["status"] == "publish,draft,future,pending"
 
             # Assert existing drafts count as done
             assert published["editorial"] is True

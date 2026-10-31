@@ -172,6 +172,69 @@ def extract_edition_date_from_title(title: str) -> Optional[str]:
     return None
 
 
+
+def classify_post_type(title: str) -> str:
+    """Classify post title into a canonical type prefix."""
+    t = title.strip().lower()
+    normalized = re.sub(r"^(the\s+hindu\s+|daily\s+|latest\s+government\s+)", "", t).strip()
+    if t.startswith("what to read") or normalized.startswith("what to read"):
+        return "what_to_read"
+    if t.startswith("editorial reading plan") or normalized.startswith("editorial reading plan"):
+        return "editorial_scanner"
+    if t.startswith("editorial analysis") or normalized.startswith("editorial analysis"):
+        return "editorial"
+    if t.startswith("current affairs") or normalized.startswith("current affairs"):
+        return "current_affairs"
+    if "job" in t or "sarkari" in t or "vacancy" in t:
+        return "jobs"
+    return "other"
+
+
+def find_existing_post(title: str, edition_date: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Query WordPress for existing posts in publish,draft,future,pending matching the same type and edition date."""
+    target_date = edition_date or extract_edition_date_from_title(title)
+    if not target_date:
+        return None
+
+    target_type = classify_post_type(title)
+
+    base_url = _clean_base_url()
+    endpoint = f"{base_url}/wp-json/wp/v2/posts"
+    try:
+        headers = _get_auth_header()
+    except Exception:
+        return None
+
+    params = {
+        "status": "publish,draft,future,pending",
+        "per_page": 50,
+    }
+
+    try:
+        res = requests.get(endpoint, headers=headers, params=params, timeout=15)
+        if res.status_code != 200:
+            return None
+
+        posts = res.json()
+        for p in posts:
+            p_title = p.get("title", {}).get("rendered", "")
+            p_type = classify_post_type(p_title)
+            p_date = extract_edition_date_from_title(p_title) or p.get("date", "")[:10]
+
+            if p_type == target_type and p_date == target_date:
+                return {
+                    "id": p.get("id"),
+                    "url": p.get("link", ""),
+                    "status": p.get("status", ""),
+                    "title": p_title,
+                    "action": "skipped_duplicate",
+                }
+    except Exception as e:
+        print(f"[WP] Deduplication pre-flight check exception: {e}")
+
+    return None
+
+
 def publish_post(
     title: str,
     content: str,
@@ -237,6 +300,12 @@ def publish_post(
         payload["featured_media"] = featured_media_id
     if meta:
         payload["meta"] = meta
+
+        # Deduplication Guard: Check if a post with same type and edition date already exists
+    existing = find_existing_post(title, edition_date=target_date[:10] if target_date else None)
+    if existing:
+        print(f"[WP] ⏭️ Duplicate post detected: '{title}' already exists as ID {existing['id']} (status={existing['status']}). Skipping creation.")
+        return existing
 
     action_label = "Scheduling" if post_status == "future" else ("Drafting" if post_status == "draft" else "Publishing")
     print(f"[WP] {action_label} post (status={post_status}): '{title}'...")

@@ -75,7 +75,7 @@ def get_today_published_posts(wp_url=None, username=None, app_password=None):
     if user and pwd:
         auth = (user, pwd)
         params = {
-            "status": "publish,draft,future",
+            "status": "publish,draft,future,pending",
             "per_page": 50,
         }
     else:

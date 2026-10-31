@@ -211,7 +211,7 @@ def get_existing_slots(
     headers = {"User-Agent": "TheHinduClub-15SlotScheduler/1.0"}
     auth = (user, pwd) if (user and pwd) else None
     params = {
-        "status": "publish,draft,future",
+        "status": "publish,draft,future,pending",
         "per_page": 100,
     }
 
