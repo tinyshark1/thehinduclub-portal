@@ -101,7 +101,7 @@ get_header(); ?>
             <td class="p-3.5 align-top text-right font-mono font-bold text-slate-900 dark:text-slate-200">2,000</td>
             <td class="p-3.5 align-top text-slate-600 dark:text-slate-400">
               Graduation in Any Discipline (21–30 Yrs)
-              <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="block text-[11px] text-sky-600 dark:text-sky-400 hover:underline mt-0.5">Check Cutoff Reckoner →</a>
+              <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="block text-[11px] text-sky-600 dark:text-sky-400 hover:underline mt-0.5">Check Cutoff Reckoner →</a>
             </td>
             <td class="p-3.5 align-top font-mono text-[11px]">
               <span class="text-amber-600 dark:text-amber-400 font-bold block">Notice: November 2026</span>
@@ -249,14 +249,14 @@ get_header(); ?>
       <span class="text-2xl">✍️</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">IBPS Declaration & Sign Resizer</h3>
       <p class="text-slate-600 dark:text-slate-400 text-[11px]">Resize handwritten declaration (50–100 KB) and signature (10–20 KB). Downloaded with mandatory -thehinduclub suffix.</p>
-      <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="inline-block text-sky-600 dark:text-sky-400 font-bold hover:underline">Format Banking Docs →</a>
+      <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="inline-block text-sky-600 dark:text-sky-400 font-bold hover:underline">Format Banking Docs →</a>
     </div>
 
     <div class="p-4 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 space-y-2">
       <span class="text-2xl">🎂</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">Banking Age Reckoner</h3>
       <p class="text-slate-600 dark:text-slate-400 text-[11px]">Instant statutory age reckoning for SBI PO (21–30) and IBPS Clerk (20–28) with statutory category relaxations.</p>
-      <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="inline-block text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Check Banking Age →</a>
+      <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="inline-block text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Check Banking Age →</a>
     </div>
 
     <div class="p-4 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 space-y-2">

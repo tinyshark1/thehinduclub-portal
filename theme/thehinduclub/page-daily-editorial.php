@@ -596,9 +596,9 @@ $today_short = $ist_now->format('d M Y');
           ⚡ Free Aspirant Utilities
         </h4>
         <ul class="text-xs space-y-2 text-slate-600 dark:text-slate-400">
-          <li><a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">📷 Photo & Signature Resizer (20–50 KB)</a></li>
-          <li><a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">⌨️ 15-Min SSC DEST Simulator</a></li>
-          <li><a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">🎂 Government Exam Age Calculator</a></li>
+          <li><a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">📷 Photo & Signature Resizer (20–50 KB)</a></li>
+          <li><a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">⌨️ 15-Min SSC DEST Simulator</a></li>
+          <li><a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">🎂 Government Exam Age Calculator</a></li>
           <li><a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hover:text-ashoka-700 dark:hover:text-white transition">🛠️ Complete Offline Tools Suite</a></li>
         </ul>
       </div>
@@ -783,7 +783,7 @@ function printArticlePDF(elementId, title, dateStr) {
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Compress to exact 20–50 KB (UPSC, SSC, Banking) offline in canvas with Date-of-Photo (DOP) stamp generator.
           </p>
-          <a href="https://www.thehindu.club/tools/photo-resizer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/photo-resizer</a>
+          <a href="https://www.thehindu.club/tools/photo-resizer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/tools/photo-resizer</a>
         </div>
 
         <!-- Tool 2 -->
@@ -805,7 +805,7 @@ function printArticlePDF(elementId, title, dateStr) {
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Calculate exact age as of 01-08-2026 with statutory relaxations (OBC: 3y, SC/ST: 5y, PwBD: 10y) across 15+ commissions.
           </p>
-          <a href="https://www.thehindu.club/tools/age-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/age-calculator</a>
+          <a href="https://www.thehindu.club/tools/age-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/tools/age-calculator</a>
         </div>
 
         <!-- Tool 4 -->
@@ -816,7 +816,7 @@ function printArticlePDF(elementId, title, dateStr) {
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Multi-shift normalizer & percentile estimator. Calculates shift difficulty coefficient and predicted Cutoff index.
           </p>
-          <a href="https://www.thehindu.club/tools/rank-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/rank-calculator</a>
+          <a href="https://www.thehindu.club/tools/rank-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/tools/rank-calculator</a>
         </div>
 
         <!-- Tool 5 -->
@@ -827,7 +827,7 @@ function printArticlePDF(elementId, title, dateStr) {
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Interactive hands-on Excel spreadsheet & PowerPoint module simulator for SSC CGL Tier-2 Module-I qualifying cutoff.
           </p>
-          <a href="https://www.thehindu.club/tools/computer-proficiency/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/computer-proficiency</a>
+          <a href="https://www.thehindu.club/tools/computer-proficiency/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/tools/computer-proficiency</a>
         </div>
 
         <!-- Tool 6 -->
@@ -838,7 +838,7 @@ function printArticlePDF(elementId, title, dateStr) {
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Negative mark auditor that analyzes unforced errors, blind guessing penalties, and accuracy vs speed quadrants.
           </p>
-          <a href="https://www.thehindu.club/tools/mock-analyzer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/mock-analyzer</a>
+          <a href="https://www.thehindu.club/tools/mock-analyzer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/tools/mock-analyzer</a>
         </div>
 
         <!-- Tool 7 -->
@@ -849,7 +849,7 @@ function printArticlePDF(elementId, title, dateStr) {
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Tests key switch latency, detects sticky/ghost keys, and audits TCS iON browser compatibility before test day.
           </p>
-          <a href="https://www.thehindu.club/tools/exam-pc-tester/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/exam-pc-tester</a>
+          <a href="https://www.thehindu.club/tools/exam-pc-tester/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/tools/exam-pc-tester</a>
         </div>
 
         <!-- Tool 8 -->

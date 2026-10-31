@@ -774,12 +774,9 @@ function thehinduclub_early_page_router() {
         'quiz'                  => 'page-quiz.php',
         'daily-quiz'            => 'page-quiz.php',
         'quizzes'               => 'page-quiz.php',
-        'dictation-practice'          => 'page-dictation.php',
         'tools/dictation-practice'    => 'page-dictation.php',
         'tools/age-calculator'        => 'page-age-calculator.php',
         'tools/typing-test'           => 'page-typing-tests.php',
-        'tools/typing-tests'          => 'page-typing-tests.php',
-        'tools/descriptive-typing'    => 'page-typing-tests.php',
         'tools/photo-resizer'         => 'page-photo-resizer.php',
         'tools/rank-calculator'       => 'page-rank-calculator.php',
         'tools/computer-proficiency'  => 'page-computer-proficiency.php',
@@ -805,16 +802,19 @@ function thehinduclub_early_page_router() {
 
     // 301 Permanent Redirects for legacy standalone tool slugs to /tools/<canonical-slug>/
     $legacy_tool_redirects = array(
-        'age-calculator'        => '/tools/age-calculator/',
-        'photo-resizer'         => '/tools/photo-resizer/',
-        'descriptive-typing'    => '/tools/typing-test/',
-        'typing-test'           => '/tools/typing-test/',
-        'typing-tests'          => '/tools/typing-test/',
-        'rank-calculator'       => '/tools/rank-calculator/',
-        'computer-proficiency'  => '/tools/computer-proficiency/',
-        'cpt-simulator'         => '/tools/computer-proficiency/',
-        'mock-analyzer'         => '/tools/mock-analyzer/',
-        'exam-pc-tester'        => '/tools/exam-pc-tester/',
+        'age-calculator'            => '/tools/age-calculator/',
+        'photo-resizer'             => '/tools/photo-resizer/',
+        'descriptive-typing'        => '/tools/typing-test/',
+        'typing-test'               => '/tools/typing-test/',
+        'typing-tests'              => '/tools/typing-test/',
+        'tools/typing-tests'        => '/tools/typing-test/',
+        'tools/descriptive-typing'  => '/tools/typing-test/',
+        'rank-calculator'           => '/tools/rank-calculator/',
+        'computer-proficiency'      => '/tools/computer-proficiency/',
+        'cpt-simulator'             => '/tools/computer-proficiency/',
+        'mock-analyzer'             => '/tools/mock-analyzer/',
+        'exam-pc-tester'            => '/tools/exam-pc-tester/',
+        'dictation-practice'        => '/tools/dictation-practice/',
     );
     if (isset($legacy_tool_redirects[$path])) {
         wp_redirect(home_url($legacy_tool_redirects[$path]), 301);

@@ -605,7 +605,7 @@
                     <div class="text-[10px] text-slate-500 dark:text-slate-400">22 Govt Exam Formats</div>
                   </div>
                 </a>
-                <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
+                <a href="<?php echo esc_url(home_url('/tools/computer-proficiency/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 transition">
                   <span class="text-sm">💻</span>
                   <div>
                     <div class="font-bold text-slate-900 dark:text-white">Computer Proficiency CPT</div>

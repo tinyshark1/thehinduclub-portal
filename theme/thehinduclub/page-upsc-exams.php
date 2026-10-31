@@ -101,7 +101,7 @@ get_header(); ?>
             <td class="p-3.5 align-top text-right font-mono font-bold text-slate-900 dark:text-slate-200">1,056</td>
             <td class="p-3.5 align-top text-slate-600 dark:text-slate-400">
               Bachelor's Degree in Any Discipline (21–32 Yrs as of 01-08-2026)
-              <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="block text-[11px] text-sky-600 dark:text-sky-400 hover:underline mt-0.5">Check Cutoff in Reckoner →</a>
+              <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="block text-[11px] text-sky-600 dark:text-sky-400 hover:underline mt-0.5">Check Cutoff in Reckoner →</a>
             </td>
             <td class="p-3.5 align-top font-mono text-[11px]">
               <span class="text-slate-500 dark:text-slate-400 block">Registration Closed 05 Mar</span>
@@ -232,14 +232,14 @@ get_header(); ?>
       <span class="text-2xl">🎂</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">UPSC Cutoff Age Reckoner</h3>
       <p class="text-slate-600 dark:text-slate-400 text-[11px]">Reckon attempts & age eligibility strictly as of 01-08-2026 / 01-08-2027 with statutory category rules.</p>
-      <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="inline-block text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Check UPSC Age →</a>
+      <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="inline-block text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Check UPSC Age →</a>
     </div>
 
     <div class="p-4 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 space-y-2">
       <span class="text-2xl">📷</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">UPSC OTR Document Resizer</h3>
       <p class="text-slate-600 dark:text-slate-400 text-[11px]">Compress photo (20–300 KB) & signature (20–300 KB) strictly complying with UPSC One-Time Registration specs.</p>
-      <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="inline-block text-amber-600 dark:text-amber-400 font-bold hover:underline">Resize OTR Docs →</a>
+      <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="inline-block text-amber-600 dark:text-amber-400 font-bold hover:underline">Resize OTR Docs →</a>
     </div>
   </div>
 

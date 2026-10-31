@@ -101,7 +101,7 @@ get_header(); ?>
             <td class="p-3.5 align-top text-right font-mono font-bold text-slate-900 dark:text-slate-200">14,500+</td>
             <td class="p-3.5 align-top text-slate-600 dark:text-slate-400">
               Bachelor's Degree (18–32 Yrs as of 01-08-2026)
-              <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="block text-[11px] text-sky-600 dark:text-sky-400 hover:underline mt-0.5">Check Cutoff in Reckoner →</a>
+              <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="block text-[11px] text-sky-600 dark:text-sky-400 hover:underline mt-0.5">Check Cutoff in Reckoner →</a>
             </td>
             <td class="p-3.5 align-top font-mono text-[11px]">
               <span class="text-slate-500 dark:text-slate-400 block">Window: 24 Jun – 27 Jul 2026</span>
@@ -276,7 +276,7 @@ get_header(); ?>
           <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition">
             <span>⌨️ CGL DEST Test</span>
           </a>
-          <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono transition">
+          <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono transition">
             <span>🎂 Age Reckoner</span>
           </a>
         </div>
@@ -325,7 +325,7 @@ get_header(); ?>
           <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition">
             <span>⌨️ CHSL Typing Test</span>
           </a>
-          <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono transition">
+          <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono transition">
             <span>🎂 Age Reckoner</span>
           </a>
         </div>
@@ -371,7 +371,7 @@ get_header(); ?>
 
         <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-night-border">
           <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_MTS_2026_Notification_Digest.pdf', '📥 MTS Digest PDF [thehindu.club]', 'inline-flex items-center gap-1.5 bg-ashoka-800 hover:bg-ashoka-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition'); ?>
-          <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono transition">
+          <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono transition">
             <span>🎂 Age Reckoner</span>
           </a>
         </div>
@@ -417,7 +417,7 @@ get_header(); ?>
 
         <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-night-border">
           <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_GD_2026_Notification_Digest.pdf', '📥 GD Digest PDF [thehindu.club]', 'inline-flex items-center gap-1.5 bg-ashoka-800 hover:bg-ashoka-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-mono font-bold transition'); ?>
-          <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono transition">
+          <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="inline-flex items-center gap-1 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono transition">
             <span>🎂 Age Reckoner</span>
           </a>
         </div>
@@ -432,7 +432,7 @@ get_header(); ?>
       <span class="text-2xl">📷</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">SSC Photo & Sign Resizer</h3>
       <p class="text-slate-600 dark:text-slate-400 text-[11px]">Resize photograph strictly to 20–50 KB with Name & DOP stamp. Downloaded with mandatory -thehinduclub suffix.</p>
-      <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="inline-block text-sky-600 dark:text-sky-400 font-bold hover:underline">Launch Photo Tool →</a>
+      <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="inline-block text-sky-600 dark:text-sky-400 font-bold hover:underline">Launch Photo Tool →</a>
     </div>
 
     <div class="p-4 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 space-y-2">
@@ -446,7 +446,7 @@ get_header(); ?>
       <span class="text-2xl">🎂</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">SSC Age Cutoff Reckoner</h3>
       <p class="text-slate-600 dark:text-slate-400 text-[11px]">Instant statutory age reckoning as of 01-08-2026 with OBC/SC/ST/ESM relaxation rules.</p>
-      <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="inline-block text-amber-600 dark:text-amber-400 font-bold hover:underline">Check SSC Eligibility →</a>
+      <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="inline-block text-amber-600 dark:text-amber-400 font-bold hover:underline">Check SSC Eligibility →</a>
     </div>
   </div>
 

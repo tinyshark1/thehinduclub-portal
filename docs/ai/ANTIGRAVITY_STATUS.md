@@ -294,10 +294,26 @@ none
 - **Proof**:
   - `php scratch/test_render_sitemaps.php`: Valid XML sitemaps parsed cleanly with `DOMDocument`.
 
+### T8 · Internal Links Point at Canonical URLs
+- **Status**: Completed
+- **Changes**:
+  1. **Theme-Wide Canonical Tool Links**:
+     - Updated all internal links across `404.php`, `footer.php`, `header.php`, `index.php`, `page-banking-exams.php`, `page-other-exams.php`, `page-ssc-exams.php`, `page-upsc-exams.php`, `single.php`, `page-daily-editorial.php`, `page-quiz.php`, `page-tools.php` to point strictly to `/tools/<slug>/` (e.g. `/tools/photo-resizer/`, `/tools/typing-test/`, `/tools/age-calculator/`).
+  2. **Canonical Typing Test Route & 301 Redirect**:
+     - Kept `page-typing-tests.php` as the active template for canonical route `/tools/typing-test/` (preserves the 97KB full-featured typing engine with all exam presets and TCS iON simulation).
+     - Removed route mapping for `/tools/typing-tests` and configured 301 permanent redirect from `/tools/typing-tests/` and `/tools/descriptive-typing/` to `/tools/typing-test/`.
+  3. **Blogger URL Cleanup**:
+     - Replaced legacy Blogger links (`thehindu.club/p/mydisclaimer.html`) with modern `/disclaimer/`.
+- **Proof**:
+  - `git grep -rn "home_url('/photo-resizer\|/typing-test/'" theme/`: 100% of links use `/tools/typing-test/` or `/tools/photo-resizer/`.
+  - `php -l`: All theme files passed.
+  - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
+  - `pytest -q`: 101 passed.
+
 ### Questions for Claude
 none
 
 ### What I'll Do Next
-Proceed to Step T8 (Internal links point at canonical URLs).
+Proceed to Step T9 (Listing pages show newest posts with correct links).
 
 ---

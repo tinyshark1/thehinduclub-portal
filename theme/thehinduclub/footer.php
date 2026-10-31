@@ -30,13 +30,13 @@
         <div>
           <h4 class="font-bold text-amber-400 uppercase font-mono mb-2">Digital Platforms Suite</h4>
           <ul class="space-y-1.5 text-slate-300">
-            <li><a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hover:text-white transition">📷 Photo & Sign Resizer (20–70 KB)</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="hover:text-white transition">📷 Photo & Sign Resizer (20–70 KB)</a></li>
             <li><a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="hover:text-white transition">⌨️ 22 Typing Tests & AI Evaluator</a></li>
-            <li><a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" class="hover:text-white transition">🔝 Score & Rank Predictor</a></li>
-            <li><a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" class="hover:text-white transition">💻 Computer CPT Exam Simulator</a></li>
-            <li><a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" class="hover:text-white transition">📊 Mock Performance & Leakage Tracker</a></li>
-            <li><a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" class="hover:text-white transition">🛠️ Exam PC Diagnostics & Key Tester</a></li>
-            <li><a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="hover:text-white transition">🎂 Official Age Cutoff Reckoner</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/rank-calculator/')); ?>" class="hover:text-white transition">🔝 Score & Rank Predictor</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/computer-proficiency/')); ?>" class="hover:text-white transition">💻 Computer CPT Exam Simulator</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/mock-analyzer/')); ?>" class="hover:text-white transition">📊 Mock Performance & Leakage Tracker</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/exam-pc-tester/')); ?>" class="hover:text-white transition">🛠️ Exam PC Diagnostics & Key Tester</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="hover:text-white transition">🎂 Official Age Cutoff Reckoner</a></li>
             <li><a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hover:text-white transition">🛠️ All Digital Platforms Hub</a></li>
           </ul>
         </div>
@@ -112,7 +112,7 @@
           <div class="font-bold text-slate-900 dark:text-white">📰 16th Finance Commission & Article 270 Analysis</div>
           <div class="text-slate-500 dark:text-slate-400">GS Paper II • Published today at 07:00 IST</div>
         </a>
-        <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+        <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
           <div class="font-bold text-sky-600 dark:text-sky-400">📷 SSC / UPSC Photo Resizer (20–50 KB)</div>
           <div class="text-slate-500 dark:text-slate-400">Client-side offline image compressor with DOP stamp</div>
         </a>
@@ -850,13 +850,13 @@
     // OMNISEARCH MODAL & REAL-TIME SEARCH ENGINE
     // ==========================================
     const THC_SEARCH_INDEX = [
-      { title: 'SSC / UPSC Photo Resizer (20–50 KB)', desc: 'Client-side offline image compressor with DOP stamp', url: '<?php echo esc_url(home_url('/photo-resizer/')); ?>', category: 'Digital Tool', icon: '📷' },
+      { title: 'SSC / UPSC Photo Resizer (20–50 KB)', desc: 'Client-side offline image compressor with DOP stamp', url: '<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>', category: 'Digital Tool', icon: '📷' },
       { title: 'Multi-Exam Descriptive & DEST Typing Simulator', desc: '22 Real exam interfaces for SSC, Banking PO & RRB', url: '<?php echo esc_url(home_url('/tools/typing-test/')); ?>', category: 'CBT Simulator', icon: '⌨️' },
-      { title: 'Exam Age & Cutoff Reckoner (2026)', desc: 'Instant eligibility calculator across UPSC, SSC & IBPS', url: '<?php echo esc_url(home_url('/age-calculator/')); ?>', category: 'Digital Tool', icon: '🗓️' },
-      { title: 'Rank & Raw-to-Normalized Score Calculator', desc: 'Normalized percentile & shift difficulty estimator', url: '<?php echo esc_url(home_url('/rank-calculator/')); ?>', category: 'Digital Tool', icon: '📊' },
-      { title: 'Computer Proficiency Test (CPT) Simulator', desc: 'Excel, PowerPoint & Word tests for SSC & Banking', url: '<?php echo esc_url(home_url('/computer-proficiency/')); ?>', category: 'Skill Test', icon: '💻' },
-      { title: 'Exam Hall PC & Hardware Tester', desc: 'Zero-latency keyboard & mouse key-event latency tester', url: '<?php echo esc_url(home_url('/exam-pc-tester/')); ?>', category: 'Digital Tool', icon: '🖥️' },
-      { title: 'Mock Test Score & Accuracy Analyzer', desc: 'Subject-wise negative marking audit & speed analytics', url: '<?php echo esc_url(home_url('/mock-analyzer/')); ?>', category: 'Analytics', icon: '📈' },
+      { title: 'Exam Age & Cutoff Reckoner (2026)', desc: 'Instant eligibility calculator across UPSC, SSC & IBPS', url: '<?php echo esc_url(home_url('/tools/age-calculator/')); ?>', category: 'Digital Tool', icon: '🗓️' },
+      { title: 'Rank & Raw-to-Normalized Score Calculator', desc: 'Normalized percentile & shift difficulty estimator', url: '<?php echo esc_url(home_url('/tools/rank-calculator/')); ?>', category: 'Digital Tool', icon: '📊' },
+      { title: 'Computer Proficiency Test (CPT) Simulator', desc: 'Excel, PowerPoint & Word tests for SSC & Banking', url: '<?php echo esc_url(home_url('/tools/computer-proficiency/')); ?>', category: 'Skill Test', icon: '💻' },
+      { title: 'Exam Hall PC & Hardware Tester', desc: 'Zero-latency keyboard & mouse key-event latency tester', url: '<?php echo esc_url(home_url('/tools/exam-pc-tester/')); ?>', category: 'Digital Tool', icon: '🖥️' },
+      { title: 'Mock Test Score & Accuracy Analyzer', desc: 'Subject-wise negative marking audit & speed analytics', url: '<?php echo esc_url(home_url('/tools/mock-analyzer/')); ?>', category: 'Analytics', icon: '📈' },
       { title: 'UPSC Civil Services Central Hub', desc: 'GS Paper I-IV syllabus matrix & Mains model blueprints', url: '<?php echo esc_url(home_url('/upsc-exams/')); ?>', category: 'Exam Hub', icon: '🏛️' },
       { title: 'SSC & Railways Sovereign Resource Desk', desc: 'CGL Tier-2 architecture, GS Master Vault & PYQs', url: '<?php echo esc_url(home_url('/ssc-exams/')); ?>', category: 'Exam Hub', icon: '⚡' },
       { title: '100 Golden Rules of English Grammar Compendium', desc: 'Universal PDF for SSC CGL, CHSL, CDS & Banking PO', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_100_Golden_Rules_English_Grammar_Mastery_2026.pdf'); ?>', category: 'PDF Vault', icon: '📘' },
@@ -903,7 +903,7 @@
             <div class="font-bold text-slate-900 dark:text-white">📰 16th Finance Commission & Article 270 Analysis</div>
             <div class="text-slate-500 dark:text-slate-400">GS Paper II • Centre-State devolution breakdown</div>
           </a>
-          <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+          <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
             <div class="font-bold text-sky-600 dark:text-sky-400">📷 SSC / UPSC Photo Resizer (20–50 KB)</div>
             <div class="text-slate-500 dark:text-slate-400">Client-side offline image compressor with DOP stamp</div>
           </a>

@@ -58,12 +58,12 @@ get_header(); ?>
                 <!-- Tool 1 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    📷 <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" style="color: #1e40af; text-decoration: underline;">Exam Photo & Signature Resizer</a>
+                    📷 <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" style="color: #1e40af; text-decoration: underline;">Exam Photo & Signature Resizer</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     Compress to exact 20–50 KB (UPSC, SSC, Banking) offline in canvas with Date-of-Photo (DOP) stamp generator.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/photo-resizer</a>
+                  <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/tools/photo-resizer</a>
                 </div>
 
                 <!-- Tool 2 -->
@@ -80,56 +80,56 @@ get_header(); ?>
                 <!-- Tool 3 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    🎂 <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" style="color: #1e40af; text-decoration: underline;">Official Age & Cutoff Reckoner</a>
+                    🎂 <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" style="color: #1e40af; text-decoration: underline;">Official Age & Cutoff Reckoner</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     Calculate exact age as of 01-08-2026 with statutory relaxations (OBC: 3y, SC/ST: 5y, PwBD: 10y) across 15+ commissions.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/age-calculator</a>
+                  <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/tools/age-calculator</a>
                 </div>
 
                 <!-- Tool 4 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    🔝 <a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" style="color: #1e40af; text-decoration: underline;">TheHindu Score & Rank Predictor</a>
+                    🔝 <a href="<?php echo esc_url(home_url('/tools/rank-calculator/')); ?>" style="color: #1e40af; text-decoration: underline;">TheHindu Score & Rank Predictor</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     Multi-shift normalizer & percentile estimator. Calculates shift difficulty coefficient and predicted Cutoff index.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/rank-calculator</a>
+                  <a href="<?php echo esc_url(home_url('/tools/rank-calculator/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/tools/rank-calculator</a>
                 </div>
 
                 <!-- Tool 5 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    💻 <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" style="color: #1e40af; text-decoration: underline;">Computer CPT Exam Simulator</a>
+                    💻 <a href="<?php echo esc_url(home_url('/tools/computer-proficiency/')); ?>" style="color: #1e40af; text-decoration: underline;">Computer CPT Exam Simulator</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     Interactive hands-on Excel spreadsheet & PowerPoint module simulator for SSC CGL Tier-2 Module-I qualifying cutoff.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/computer-proficiency</a>
+                  <a href="<?php echo esc_url(home_url('/tools/computer-proficiency/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/tools/computer-proficiency</a>
                 </div>
 
                 <!-- Tool 6 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    📊 <a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" style="color: #1e40af; text-decoration: underline;">Mock Performance & Leakage Tracker</a>
+                    📊 <a href="<?php echo esc_url(home_url('/tools/mock-analyzer/')); ?>" style="color: #1e40af; text-decoration: underline;">Mock Performance & Leakage Tracker</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     Negative mark auditor that analyzes unforced errors, blind guessing penalties, and accuracy vs speed quadrants.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/mock-analyzer</a>
+                  <a href="<?php echo esc_url(home_url('/tools/mock-analyzer/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/tools/mock-analyzer</a>
                 </div>
 
                 <!-- Tool 7 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    🛠️ <a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" style="color: #1e40af; text-decoration: underline;">Exam PC & Keyboard Diagnostics</a>
+                    🛠️ <a href="<?php echo esc_url(home_url('/tools/exam-pc-tester/')); ?>" style="color: #1e40af; text-decoration: underline;">Exam PC & Keyboard Diagnostics</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     Tests key switch latency, detects sticky/ghost keys, and audits TCS iON browser compatibility before test day.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/exam-pc-tester</a>
+                  <a href="<?php echo esc_url(home_url('/tools/exam-pc-tester/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/tools/exam-pc-tester</a>
                 </div>
 
                 <!-- Tool 8 -->
@@ -441,7 +441,7 @@ get_header(); ?>
     <div class="p-5 rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border shadow-sm space-y-3">
       <h4 class="text-xs font-mono uppercase font-bold text-officer-green dark:text-emerald-400">Fast Aspirant Engines</h4>
       <div class="space-y-2 text-xs">
-        <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition gap-2">
+        <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition gap-2">
           <span class="font-bold text-slate-800 dark:text-white truncate">📷 Photo Resizer (20–50 KB)</span>
           <span class="text-slate-400 shrink-0">→</span>
         </a>
@@ -449,7 +449,7 @@ get_header(); ?>
           <span class="font-bold text-slate-800 dark:text-white truncate">⌨️ Multi-Exam Typing Test</span>
           <span class="text-slate-400 shrink-0">→</span>
         </a>
-        <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition gap-2">
+        <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition gap-2">
           <span class="font-bold text-slate-800 dark:text-white truncate">🎂 Age & Cutoff Reckoner</span>
           <span class="text-slate-400 shrink-0">→</span>
         </a>
