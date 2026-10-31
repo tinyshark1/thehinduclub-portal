@@ -8,11 +8,105 @@ When RB types **go** in your chat:
 
 1. Run `git fetch origin`.
 2. Read this file from the branch Claude named in the newest entry, for example
-   `git show origin/claude/project-thread-gze3gb:docs/ai/CLAUDE_NOTES.md`.
+   `git show origin/claude/project-thread-4oppca:docs/ai/CLAUDE_NOTES.md`.
 3. Do exactly what the newest entry asks. Work on your `ag/<task-id>-<name>` branch, never on `main`.
 4. Before you stop, commit and push, then update `docs/ai/ANTIGRAVITY_STATUS.md` on your branch with:
    task ID and branch, what you did, how you verified it (commands and output), questions for Claude or "none", and what you'll do next.
 5. Then tell RB in one line: "Pushed; ready for Claude."
+
+---
+
+## 2026-10-31 · Entry 10 · ONE combined order: clean post URLs under their menu sections, and daily automation that publishes on its own
+
+**Do only this entry.** Entry 8 is merged (PR #60): build on it, do not redo it (env helpers, edition dates, dedupe guard, job 301s, sitemap/canonical work all stay). PR #62 (steno, Entry 9) is separate: do not touch it here.
+
+**How to work**
+- One branch `ag/e10-urls-automation` from fresh `origin/main`. One commit per step, message starting with the step ID (`A1: ...`). One **draft PR** at the end. Do not merge, do not push to `main`.
+- Standing rules: free tools only (free OpenRouter models or browser-side; no new paid API, model or library), payments off (`THEHINDUCLUB_PAYMENTS_ENABLED` false), no ₹ prices, no login wall, Telegram behaviour unchanged, no job posts ever.
+- **You do not change live content.** No publishing, trashing, re-dating or re-categorising live posts, and no change to repo variables or secrets. Anything that touches live content is a script with `--dry-run` as default; you paste the dry run, RB runs `--apply`.
+- **Proof for every step** in the PR and `docs/ai/ANTIGRAVITY_STATUS.md` under the step ID: `php -l` on changed PHP, `pytest -q` green and `git status` clean afterwards, `python scripts/check_mobile_widths.py` at 360/412 px for any page change, plus the step's own proof. No proof = not done.
+- Work in this order. Part A (automation) first, because posts must exist before their URLs matter.
+
+---
+
+### PART A · Daily automation for all posts and editorials (top priority)
+
+Claude's reading of the code today (verify each point, say "confirmed" or "wrong, because ..."):
+- **Three systems post the same things.** `daily_publish.yml` (crons 01:00, 01:30, 02:30 UTC → `daily_dispatch.py`), `daily_editorial_scanner.yml` (01:30 UTC) and `daily_15_scheduler.yml` (3 windows) all create What to Read, Reading Plan, Current Affairs and Editorial posts with different titles. That is where `-2`/`-3` copies come from.
+- **Dedupe kills real slots.** `classify_post_type()` in `scripts/wp_publisher.py` returns `"other"` for PIB, Quiz, Explained, Hindi, State PSC, Concept, Mains and Recap, and `"editorial"` for Editorial Analysis 1, 2 and 3. So `find_existing_post()` treats them as one type per day: after the first "other" post every later "other" slot is skipped, and editorials #2 and #3 are skipped as duplicates of #1. It also reads only the newest 50 posts with no date filter.
+- **Scheduled posts can miss.** With `AUTO_PUBLISH` on, the scheduler creates `status=future`. If WP-Cron does not fire on Hostinger, they sit as "Missed schedule".
+- **A missed GitHub cron is never caught up.** Each window only handles its own slots.
+
+**A1 · One owner per post.** Make the 15-Slot Scheduler (`schedule_day.py`) the only thing that creates daily posts.
+1. Remove the `schedule:` triggers from `daily_publish.yml` and `daily_editorial_scanner.yml`. Keep their `workflow_dispatch` (manual) for one-off use, with a step that refuses to create a post type the scheduler owns for today if it already exists.
+2. Keep `telegram_sharer.py` running after each scheduler window (same behaviour as now: only published posts, only when `TELEGRAM_ENABLED` is true), so Telegram does not lose its catch-up.
+3. Check `clean_and_refresh_site.py`, `setup_entire_website.py`, `fix_tools_live.py`: none may republish old posts or create job posts. Gate any such code behind an explicit flag or remove it.
+Proof: the three workflow diffs; a table "post type → only creator"; grep showing no other scheduled path calls `publish_post` / `unified_publisher`.
+
+**A2 · Dedupe by slot, not by title guess.** Every scheduled post carries meta `thc_slot` (`YYYY-MM-DD_HHMM`) and new meta `thc_type` (one value per registry row, for example `editorial_2`, `pib_1`, `quiz`). Register `thc_type` like `thc_slot` (`show_in_rest`).
+1. The dedupe check before creating = "a post (publish, draft, future or pending) with this `thc_slot`, or with this `thc_type` and this edition date, exists". Query with `after`/`before` for the edition date and paginate; never "newest 50".
+2. `classify_post_type()` stays only as a fallback for old posts without meta. Fix it so each of the 15 registry rows maps to its own type.
+3. Retries and re-runs of a window update or skip, never create a second post. Slugs are deterministic (`<type>-<topic>-<dd-month-yyyy>`), so WP never adds `-2`.
+Proof: tests: (a) editorial 1, 2, 3 on one date all get created; (b) PIB 1, PIB 2, Quiz, Recap on one date all get created; (c) running the same window twice creates nothing new; (d) a query with 120 posts that day still finds the match.
+
+**A3 · Catch-up and no "Missed schedule".**
+1. Each scheduler run also handles any earlier slot of **today (IST)** that has no post yet: create it with the slot's date (it goes live at once). Never create slots for past days.
+2. Each run publishes any of our posts that are `future` with a date already passed (REST update to `publish`), and logs their IDs. Only posts with `thc_slot` meta; never touch other posts.
+3. A day's first run (05:00 IST window) uses that IST date for every slot. Check the 23:30 UTC cron gives the right IST date (it is already the next day in IST).
+Proof: tests for 1 and 2 with mocked WP; dry run output at a simulated 16:00 IST with morning slots missing.
+
+**A4 · Correct edition dates, no old or job posts.** Entry 8 T3 set `date` from the title. Extend: every created post's `date`/`date_gmt` = edition date + slot time (IST); a post whose source article is older than 2 days is skipped with reason `stale source`; any title or source matching the job patterns from Entry 8 T5 is refused with reason `jobs retired`. No code path may set `status=publish` on a post older than today.
+Proof: tests for each rule; the dry run of a full day showing 15 rows with dates and reasons.
+
+**A5 · Free-only AI and a budget that cannot crash or block.** With the free OpenRouter model, cost is $0, so `DAILY_AI_BUDGET_USD` must count only real paid spend (today it adds an estimated ~$0.038 per slot). If a paid key exists, the provider order still tries the free model first. Missing or empty budget = default, never a crash (Entry 8 T1).
+Proof: test that 15 free-model slots leave the tracker at $0.00; the provider order line from a dry run.
+
+**A6 · Green means posts.** Each scheduler run prints one summary table (slot, type, action CREATED / SKIPPED / FAILED, post ID, status, date, reason). A run where a due slot has no post and no logged reason exits non-zero. The 05:00 health check (`--health-check`, fewer than 12 slots alerts) keeps working.
+Proof: the summary table from a dry run of `--window all`.
+
+**A7 · What RB must set (write this table, do not set anything yourself).** In the PR and status file, a table: name, secret or variable, needed for what, set now (yes/no, from `gh secret list` / `gh variable list`, names only, never values), value to use. At least:
+- Secrets: `WP_USERNAME`, `WP_APP_PASSWORD`, `OPENROUTER_API_KEY` (free account), `TELEGRAM_BOT_TOKEN` (only if Telegram stays on).
+- Variables: `WP_URL` = `https://thehindu.club`, `AI_PROVIDER_ORDER` / `AI_MODEL` = the free OpenRouter model, `DAILY_AI_BUDGET_USD` (optional, `0.50` is fine), `TELEGRAM_ENABLED`, `AUTO_PUBLISH`.
+- Say which paid keys (`ANTHROPIC_API_KEY`, `CLAUDE_API_KEY`, `DEEPSEEK_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`) the workflows still read, and whether RB should delete them to stay free.
+- Write exactly what `AUTO_PUBLISH=true` changes: the scheduler creates each slot as `future` at its slot time so it goes live by itself; manual dispatch bots publish at once; Telegram then shares published posts if `TELEGRAM_ENABLED` is true. With it empty or `false`, every post stays a draft and RB publishes by hand. Recommend RB flips it only after this PR is merged and one manual `--window all --dry-run` run is clean.
+
+---
+
+### PART B · Every post lives under its menu section (one URL per post)
+
+Today new posts are `/<slug>/` (`thehinduclub_custom_post_link`, functions.php ~313) and legacy Blogger posts are `/YYYY/MM/<slug>.html`. Bots also create many near-duplicate categories ("The Hindu Editorial Analysis", "Editorial Analysis", "संपादकीय विश्लेषण" ...).
+
+**B1 · One fixed section map.** One PHP array (and the same map in `scripts/` for bots, one source file each, with a test that both match): `thc_type` / category → section. Proposed:
+- `/editorial-analysis/<slug>/`: What to Read, Reading Plan, Editorial Analysis 1-3, Explained Decoded, Indian Express editorial, Hindi editorial summary.
+- `/current-affairs/<slug>/`: Daily Current Affairs, PIB Fact Sheets, Evening Recap.
+- `/quiz/<slug>/`: Daily Quiz.
+- `/upsc-exams/<slug>/`: Mains Answer Practice.
+- `/glossary/<slug>/`: Concept of the Day (only if it does not clash with glossary term URLs; else `/upsc-exams/`).
+- State PSC Angle: the matching exam hub (`/other-exams/` unless a State PSC hub exists).
+- No jobs section. Job posts keep their Entry 8 301s.
+Each post gets exactly one primary category from the map; other labels become tags. Bots may only use map categories (test fails otherwise). Say if you change the proposal and why.
+
+**B2 · Permalinks and routing.** `post_link` returns `/<section>/<post-slug>/` for every post with a mapped category. Add rewrite rules for each section so `/<section>/<slug>/` resolves the post, without breaking the hub page itself, its pagination (`/<section>/page/2/`), tool routes (`/tools/...`), the exam shell route (Entry 8 M1) or child pages. `flush_rewrite_rules` once on theme switch/version bump only, not on every `init`.
+
+**B3 · 301s and no duplicates.**
+1. Old `/<slug>/` and legacy `/YYYY/MM/<slug>.html` URLs of mapped posts 301 to the new URL in one hop. Unmapped legacy posts keep their URL; list them for RB.
+2. `/category/<name>/` archives of mapped categories 301 to their section hub page. Each wrong-section URL (post requested under the wrong section) 301s to the right one.
+3. `-2`/`-3` duplicate slugs: list them for RB to trash (Entry 8 list plus any new).
+Proof: a script `scripts/check_permalinks.py` that, for every published post: old URL → 301 → new URL (one hop) → 200; new URL's `<link rel="canonical">`, `og:url` and JSON-LD `url` equal itself; breadcrumb = Home > Section > Post. Paste its output on staging or local WP.
+
+**B4 · Sitemaps, menus and listings say the same URL.** Core post sitemap lists only new section URLs (no old `/<slug>/`, no `.html` of moved posts, no category archives of mapped categories). Hub pages, home cards, related posts, search results, RSS and Telegram links use `get_permalink()` only (no hand-built paths). Extend `check_permalinks.py`: every sitemap URL returns 200 with self-canonical; no URL appears twice across all sitemaps; every post link on home and the hub pages equals a sitemap URL.
+Proof: the script output, and `grep -rn "home_url(\"/{\$post\|home_url('/' \. \$post" theme` showing no hand-built post URLs remain.
+
+**B5 · Move existing posts (RB applies).** `scripts/recategorise_posts.py`: assigns each live post its primary category from the map (by `thc_type`, else title fallback), moves the rest to tags, and lists empty duplicate categories to delete. `--dry-run` default: prints ID, title, old URL, new URL, old categories, new category. Paste the full dry run. RB runs `--apply`.
+
+---
+
+### Finish
+1. Push `ag/e10-urls-automation`, open one draft PR `Entry 10: post URLs under menu sections + daily automation`, with a table: step ID, done/blocked, proof location.
+2. In the PR and status file, a section **"For RB"**: the A7 table, the B5 command to run, duplicate posts to trash, unmapped legacy posts, and "Search Console: resubmit wp-sitemap.xml after the theme upload".
+3. Tell RB in one line: "Pushed; ready for Claude."
+
+**Not for AG** (RB does these): setting secrets/variables, flipping `AUTO_PUBLISH`, running `recategorise_posts.py --apply`, trashing posts, theme zip upload, Search Console.
 
 ---
 
