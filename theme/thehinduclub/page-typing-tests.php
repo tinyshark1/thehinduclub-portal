@@ -207,9 +207,9 @@ get_header(); ?>
 
         <div class="flex items-center justify-between text-[11px] font-mono text-slate-500">
           <span>Official Evaluation Formula: <strong class="text-slate-700 dark:text-slate-300" id="setupFormulaHint">SSC 2000 Keystroke Benchmark with Half/Full Mistake Rules</strong></span>
-          <button type="button" onclick="openOtpAuthForPdf()" class="text-officer-green dark:text-emerald-400 font-bold hover:underline">
+          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_SSC_General_Studies_Master_Vault_2026.pdf'); ?>" download="TheHinduClub_Typing_Passages_Vault_2026-[thehindu.club].pdf" class="text-officer-green dark:text-emerald-400 font-bold hover:underline">
             📥 Download 22 Passages PDF
-          </button>
+          </a>
         </div>
 
       </div>
@@ -1519,11 +1519,7 @@ const EXAM_TESTS = [
   }
 
   function openOtpAuthForPdf() {
-    if (typeof openAuthModal === 'function') {
-      openAuthModal();
-    } else {
-      alert('Opening Aspirant Verification Vault...');
-    }
+    window.print();
   }
 
   function evaluateDescriptiveWithAI() {

@@ -124,12 +124,41 @@ function thehinduclub_get_razorpay_secret() {
 }
 
 /**
+ * Global Payments & Razorpay Feature Flag (Entry 5)
+ * Controls whether payment, subscription, upgrade, and checkout controls are active.
+ * Default: false (OFF for launch).
+ * Can be explicitly enabled via constant THEHINDUCLUB_PAYMENTS_ENABLED = true or env var.
+ *
+ * @return bool
+ */
+function thehinduclub_is_payments_enabled() {
+    if (defined('THEHINDUCLUB_PAYMENTS_ENABLED')) {
+        return (bool) THEHINDUCLUB_PAYMENTS_ENABLED;
+    }
+    $env = getenv('THEHINDUCLUB_PAYMENTS_ENABLED');
+    if ($env !== false && $env !== '') {
+        return in_array(strtolower(trim((string)$env)), array('1', 'true', 'yes', 'on'), true);
+    }
+    if (defined('WP_RAZORPAY_ENABLED')) {
+        return (bool) WP_RAZORPAY_ENABLED;
+    }
+    $env_rzp = getenv('WP_RAZORPAY_ENABLED');
+    if ($env_rzp !== false && $env_rzp !== '') {
+        return in_array(strtolower(trim((string)$env_rzp)), array('true', '1', 'yes', 'on'), true);
+    }
+    return false; // Default: OFF for launch
+}
+
+/**
  * Check if the Stenographer Pro Paywall is enabled.
- * Controlled by flag THC_STENO_PAYWALL (default: false).
+ * Controlled by global payment flag THEHINDUCLUB_PAYMENTS_ENABLED and THC_STENO_PAYWALL (default: false).
  * When false, every passage is 100% free and no payment UI shows.
  * Payment backend code remains intact.
  */
 function thehinduclub_steno_paywall_enabled() {
+    if (!thehinduclub_is_payments_enabled()) {
+        return false;
+    }
     if (defined('THC_STENO_PAYWALL')) {
         return (bool) THC_STENO_PAYWALL;
     }
@@ -540,6 +569,13 @@ function thehinduclub_api_get_steno_passages(WP_REST_Request $request) {
  * - Returns generated order_id to client
  */
 function thehinduclub_api_create_razorpay_order(WP_REST_Request $request) {
+    if (!thehinduclub_is_payments_enabled()) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'code'    => 'payments_disabled',
+            'message' => 'Online payments and subscriptions are currently not available. All practice materials are free.',
+        ), 200);
+    }
     if (!is_user_logged_in()) {
         return new WP_REST_Response(array(
             'success' => false,
@@ -633,6 +669,13 @@ function thehinduclub_api_create_razorpay_order(WP_REST_Request $request) {
  * - Record used payment ID to prevent replay attacks
  */
 function thehinduclub_api_verify_razorpay_payment(WP_REST_Request $request) {
+    if (!thehinduclub_is_payments_enabled()) {
+        return new WP_REST_Response(array(
+            'success' => false,
+            'code'    => 'payments_disabled',
+            'message' => 'Online payments and subscriptions are currently not available. All practice materials are free.',
+        ), 200);
+    }
     if (!is_user_logged_in()) {
         return new WP_REST_Response(array(
             'success' => false,

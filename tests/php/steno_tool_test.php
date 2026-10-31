@@ -274,18 +274,36 @@ putenv('WP_RAZORPAY_SECRET=test_secret_999');
 assert_true(thehinduclub_get_razorpay_key() === 'rzp_test_testkey123', "Razorpay key loaded from WP_RAZORPAY_KEY env var without hardcoding");
 assert_true(thehinduclub_get_razorpay_secret() === 'test_secret_999', "Razorpay secret loaded from WP_RAZORPAY_SECRET env var without hardcoding");
 
-// 3. Verify THC_STENO_PAYWALL Default Behavior (false -> every passage free)
+// 3. Verify Global Payments Flag THEHINDUCLUB_PAYMENTS_ENABLED (Entry 5)
+putenv('THEHINDUCLUB_PAYMENTS_ENABLED=');
 putenv('THC_STENO_PAYWALL=');
-assert_true(thehinduclub_steno_paywall_enabled() === false, "THC_STENO_PAYWALL defaults to false");
+assert_true(thehinduclub_is_payments_enabled() === false, "THEHINDUCLUB_PAYMENTS_ENABLED defaults to false (launch safe)");
+assert_true(thehinduclub_steno_paywall_enabled() === false, "When payments disabled, steno paywall is unconditionally false");
+
+// When payments disabled, order creation returns safe 200 'not available' response
+$disabled_order_resp = thehinduclub_api_create_razorpay_order(new WP_REST_Request());
+assert_true($disabled_order_resp->get_status() === 200, "Disabled payments order creation returns safe HTTP 200");
+$disabled_order_data = $disabled_order_resp->get_data();
+assert_true($disabled_order_data['code'] === 'payments_disabled', "Disabled order response has code payments_disabled");
+assert_true(strpos($disabled_order_data['message'], 'not available') !== false, "Disabled order response contains 'not available' message");
+
+// When payments disabled, payment verify returns safe 200 'not available' response
+$disabled_verify_resp = thehinduclub_api_verify_razorpay_payment(new WP_REST_Request());
+assert_true($disabled_verify_resp->get_status() === 200, "Disabled payments verify returns safe HTTP 200");
+$disabled_verify_data = $disabled_verify_resp->get_data();
+assert_true($disabled_verify_data['code'] === 'payments_disabled', "Disabled verify response has code payments_disabled");
+
 $all_free_passages = thehinduclub_get_all_steno_passages();
 assert_true($all_free_passages[0]['is_free'] === true, "When paywall off, Passage 1 is free");
 assert_true($all_free_passages[3]['is_free'] === true, "When paywall off, Passage 4 is free");
 $sanitized_all_free = thehinduclub_sanitize_steno_passages($all_free_passages, false);
 assert_true($sanitized_all_free[3]['locked'] === false, "When paywall off, Passage 4 is unlocked for non-subscriber");
 
-// 4. Verify Paywall Enabled Mode (THC_STENO_PAYWALL=true)
+// 4. Verify Paywall Enabled Mode when THEHINDUCLUB_PAYMENTS_ENABLED=true
+putenv('THEHINDUCLUB_PAYMENTS_ENABLED=true');
 putenv('THC_STENO_PAYWALL=true');
-assert_true(thehinduclub_steno_paywall_enabled() === true, "THC_STENO_PAYWALL enabled via environment variable");
+assert_true(thehinduclub_is_payments_enabled() === true, "THEHINDUCLUB_PAYMENTS_ENABLED enabled via environment variable");
+assert_true(thehinduclub_steno_paywall_enabled() === true, "THC_STENO_PAYWALL enabled when payments flag is true");
 $passages = thehinduclub_get_all_steno_passages();
 assert_true(count($passages) >= 5, "At least 5 steno passages available in system");
 assert_true($passages[0]['is_free'] === true, "Passage 1 is free tier");
