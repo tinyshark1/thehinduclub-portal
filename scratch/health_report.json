@@ -207,5 +207,23 @@
     "post_title": "Editorial Reading Plan — 30 October 2026",
     "post_id": 5303,
     "post_status": "draft"
+  },
+  {
+    "timestamp": "2026-10-31T12:54:36.297651+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "poolside/laguna-s-2.1:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-10-31T12:54:39.637595+05:30",
+    "bot": "editorial_scanner",
+    "status": "PASS",
+    "attempt": 1,
+    "model": "poolside/laguna-s-2.1:free",
+    "headlines_analyzed": 12,
+    "post_title": "Editorial Reading Plan — 31 October 2026",
+    "post_id": 5309,
+    "post_status": "draft"
   }
 ]
