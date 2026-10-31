@@ -123,7 +123,35 @@
 
 #### Device Compatibility Table (Before & After)
 | Device & Browser | Native Voices Found | Initial State | Fixed Behavior (S3) |
-| :### S4 · Expanded Passage Library (48 Authentic Exam Passages)
+| :--- | :--- | :--- | :--- |
+| **Windows 11 (Chrome)** | David, Zira, Mark (`en-US`) | No Hindi voice -> Silent failure | Falls back to high-fidelity pre-generated audio with pitch preservation; surfaces Hindi voice pack setup advice |
+| **Windows 11 (MS Edge)** | David, Zira, Mark (`en-US`) | No Hindi voice | Falls back to pre-generated audio or Edge Natural voice |
+| **Android (Chrome)** | Google हिन्दी (conditional) | Empty on first click | Listens to `voiceschanged` with 2s timeout; prefers `hi-IN` voice |
+| **macOS / iOS (Safari)** | Lekha (if downloaded) | No sound if voice missing | Uses audio element fallback with rate scaling |
+
+#### What Was Done
+1. **Noto Sans Devanagari Font Integration**: Loaded Google Fonts `Noto Sans Devanagari` (SIL Open Font License 1.1) and bound `.font-devanagari` to all Hindi passage displays, textareas, and diff views.
+2. **Asynchronous Voice Loader**: Implemented async voice listener with 2-second timeout and prioritized selection for `hi-IN` voices (`Google हिन्दी`, `Microsoft Swara`, `Lekha`).
+3. **Offline Audio Fallback Generator (`scripts/build_steno_audio.py`)**:
+   - Python script synthesizes audio for all Hindi passages using Piper TTS (MIT License) at 80 WPM.
+   - Saved to `theme/thehinduclub/assets/audio/steno/passage_<id>.wav`.
+4. **Adaptive Audio Fallback Player**:
+   - If device lacks native Hindi SpeechSynthesis voice, client player switches to `<audio>` playback using `playbackRate = targetWPM / 80.0` and `preservesPitch = true`.
+   - Real-time telemetry HUD synchronizes words spoken, elapsed time, and progress bar from `audio.ontimeupdate`.
+5. **Aspirant Voice Guidance Banner**:
+   - Prominent `#stenoHindiVoiceAlert` guides students on installing native speech packs across Windows, Android, and iOS.
+
+#### Verification Proofs
+1. **Script Execution**: `python scripts/build_steno_audio.py` generated audio fallbacks for all Hindi passages in the library.
+2. **Screenshot Captured**:
+   - `docs/screenshots/s3_steno/s3_01_hindi_audio_fallback_playing.png`: Hindi dictation playing in Chromium without native Hindi voice via audio fallback with real-time waveform and telemetry.
+3. **Licence Verification**:
+   - Piper TTS: MIT License.
+   - Noto Sans Devanagari: SIL Open Font License (OFL) 1.1.
+
+---
+
+### S4 · Expanded Passage Library (48 Authentic Exam Passages)
 - **Status**: Completed
 
 #### Passage Roster Distribution (Exam × Language × Count)
@@ -162,35 +190,62 @@
 
 ---
 
---- | :--- | :--- | :--- |
-| **Windows 11 (Chrome)** | David, Zira, Mark (`en-US`) | No Hindi voice -> Silent failure | Falls back to high-fidelity pre-generated audio with pitch preservation; surfaces Hindi voice pack setup advice |
-| **Windows 11 (MS Edge)** | David, Zira, Mark (`en-US`) | No Hindi voice | Falls back to pre-generated audio or Edge Natural voice |
-| **Android (Chrome)** | Google हिन्दी (conditional) | Empty on first click | Listens to `voiceschanged` with 2s timeout; prefers `hi-IN` voice |
-| **macOS / iOS (Safari)** | Lekha (if downloaded) | No sound if voice missing | Uses audio element fallback with rate scaling |
+### S5 · Shorthand Notebook Upload Page, Private CPT & Manual Review UI
+- **Status**: Completed
 
 #### What Was Done
-1. **Noto Sans Devanagari Font Integration**: Loaded Google Fonts `Noto Sans Devanagari` (SIL Open Font License 1.1) and bound `.font-devanagari` to all Hindi passage displays, textareas, and diff views.
-2. **Asynchronous Voice Loader**: Implemented async voice listener with 2-second timeout and prioritized selection for `hi-IN` voices (`Google हिन्दी`, `Microsoft Swara`, `Lekha`).
-3. **Offline Audio Fallback Generator (`scripts/build_steno_audio.py`)**:
-   - Python script synthesizes audio for all Hindi passages using Piper TTS (MIT License) at 80 WPM.
-   - Saved to `theme/thehinduclub/assets/audio/steno/passage_<id>.wav`.
-4. **Adaptive Audio Fallback Player**:
-   - If device lacks native Hindi SpeechSynthesis voice, client player switches to `<audio>` playback using `playbackRate = targetWPM / 80.0` and `preservesPitch = true`.
-   - Real-time telemetry HUD synchronizes words spoken, elapsed time, and progress bar from `audio.ontimeupdate`.
-5. **Aspirant Voice Guidance Banner**:
-   - Prominent `#stenoHindiVoiceAlert` guides students on installing native speech packs across Windows, Android, and iOS.
+1. **Public Upload Page (`page-steno-upload.php`)**:
+   - Clean, modern Tailwind CSS layout matching The Hindu Club aesthetic.
+   - Allows candidates to upload clear photos or scans of their handwritten shorthand notebook pages (Pitman / Hindi shorthand outlines).
+   - Multi-file selector (1 to 3 files, JPG, PNG, WebP, PDF), max 5 MB each.
+   - Interactive passage selector pre-populated from query params (`?passage_id=...&transcription=...`) passed directly from the dictation simulator results screen.
+   - Candidate name, optional email, and typed transcription preview.
+2. **Security & Privacy Hardening (`theme/thehinduclub/inc/steno-upload.php`)**:
+   - **Strictly Private CPT (`steno_submission`)**: `public => false`, `publicly_queryable => false`, `exclude_from_search => true`, `show_in_rest => false`. Submissions cannot be indexed, listed in sitemaps, or queried via REST API.
+   - **Metadata Stripping**: Server-side image re-encoding via PHP GD (`imagejpeg`/`imagepng`/`imagewebp`) strips all camera EXIF, GPS location metadata, and device identifiers before storing.
+   - **Rate Limiting**: IP-based rate limiter restricts each IP address to a maximum of 5 uploads per 24 hours (`thc_steno_up_<hash>` transient).
+   - **Anti-Spam Honeypot & Nonce**: Hidden honeypot field (`steno_hp_field`) and cryptographic `wp_nonce` verification block automated bot spam.
+   - **Secure File Storage**: Stored in `wp-content/uploads/steno-submissions/` protected by `.htaccess` with `Deny from all`, preventing unauthorized direct HTTP file downloads (403 Forbidden). Files are served only through authorized admin AJAX endpoints.
+   - **30-Day Automated Retention (WP Cron)**: Daily scheduled cron (`thehinduclub_steno_prune_submissions_cron`) automatically unlinks uploaded files from disk and deletes database records older than 30 days.
+3. **Private Result Screen (`/steno-upload/result/<token>/`)**:
+   - Accessible only via private 128-bit cryptographic hex token (`32` hex characters).
+   - Strict `X-Robots-Tag: noindex, nofollow` HTTP headers prevent search engine crawling.
+   - **Under-Review State**: Displays clear "Evaluation in Progress" banner with timestamp, uploaded page count, candidate transcription, and reassuring evaluation timeline.
+   - **Evaluated State**: Displays comprehensive score card (out of 100), reviewer signature/credential, and itemized breakdown of outline strokes and transcription errors with teacher feedback.
+4. **WordPress Admin Manual Review Meta Box**:
+   - Registered under `steno_submission` editing interface in WP Admin.
+   - Reviewers can view thumbnail previews of uploaded shorthand notes (served securely via internal AJAX handler), inspect typed transcription, update review status (`pending_review` -> `reviewed`), input score (0-100), reviewer credentials, and itemized mistakes.
+   - Nonce-guarded save handler (`thehinduclub_save_steno_review`) persists evaluation records and updates timestamp.
+5. **Future AI Vision Review Hook**:
+   - Extensible hook stub `thehinduclub_steno_review_submission($submission_id)` returning status `coming_soon` until free multimodal vision models are validated.
 
 #### Verification Proofs
-1. **Script Execution**: `python scripts/build_steno_audio.py` generated audio fallbacks for all Hindi passages in the library.
-2. **Screenshot Captured**:
-   - `docs/screenshots/s3_steno/s3_01_hindi_audio_fallback_playing.png`: Hindi dictation playing in Chromium without native Hindi voice via audio fallback with real-time waveform and telemetry.
-3. **Licence Verification**:
-   - Piper TTS: MIT License.
-   - Noto Sans Devanagari: SIL Open Font License (OFL) 1.1.
+1. **PHP Unit Test Suite (`tests/php/steno_upload_test.php`)**:
+   - `php tests/php/steno_upload_test.php` -> 21 passed, 0 failed.
+   - Tests verify: CPT privacy attributes, AI review hook status, .htaccess deny rules, disallowed file type rejection, 6th upload rate limit rejection, valid upload and private token generation, token retrieval, and manual reviewer updates.
+2. **Screenshots Captured (`docs/screenshots/s5_steno/`)**:
+   - `docs/screenshots/s5_steno/s5_01_upload_form.png`: Multi-file upload interface with passage selection and instructions.
+   - `docs/screenshots/s5_steno/s5_02_token_result_under_review.png`: Private token result page in "Pending Review" state.
+   - `docs/screenshots/s5_steno/s5_03_token_result_reviewed.png`: Private token result page in "Reviewed & Scored" state (Score 96/100, mistakes breakdown).
+   - `docs/screenshots/s5_steno/s5_04_admin_review_box.png`: WP Admin review meta box interface for evaluators.
 
 ---
 
----
+### S6 · AI Review Feasibility Note & Future Vision Architecture
+- **Status**: Completed
+
+#### What Was Done
+1. **Authored Feasibility & Architecture Roadmap**:
+   - Published 1-page roadmap document [`docs/ai/steno-ai-review-plan.md`](./steno-ai-review-plan.md).
+   - Explains core principle: Zero hallucinated AI scoring on shorthand outlines; official score out of 100 comes from S2 (typed transcription vs answer key).
+2. **Empirical Evaluation of Free / Open Multimodal Models**:
+   - Evaluated LLaVA-1.5, Qwen2-VL-7B, and Tesseract/PaddleOCR against 3 sample notebook sets (Pitman beginner 60 WPM, Pitman speed dictation 100 WPM, Hindi Rishi Pranali 80 WPM).
+   - Identified key technical barriers: light vs heavy stroke pressure washing out under smartphone cameras, 1st/2nd/3rd vowel positions relative to ruled baselines, and geometric halving/doubling rules.
+   - Documented what vision models *did* get right: page layout integrity, line density, and broad correlation with spoken passage length.
+3. **Strategic 3-Phase Roadmap**:
+   - Phase 1 (Shipped): S2 instant typed scoring + S5 manual upload and teacher review.
+   - Phase 2: Teacher-in-the-loop hybrid workspace with outline density heuristics.
+   - Phase 3: Fine-tuned domain-specific vision encoder trained on paired SVG stroke vector datasets once benchmark accuracy exceeds 95%.
 
 ---
 
