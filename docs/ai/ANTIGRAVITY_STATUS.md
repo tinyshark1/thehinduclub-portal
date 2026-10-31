@@ -1328,3 +1328,39 @@ eading_plan, what_to_read, current_affairs, explained, hindi_editorial, state_ps
 ### 4. Verification Proof
 - `pytest tests/test_schedule_day.py`: 17 passed in 14.64s.
 - `python scripts/schedule_day.py --dry-run`: Outputted complete 15-slot table matching `| Slot | Type | Action | Post ID | Status | Post Date | Reason / Error |` with `$0.0000 USD` total spend.
+
+
+---
+
+## [Entry 10 · Step A7]: RB Configuration Reference Table
+
+### 1. GitHub Secrets Reference (Repository Secrets)
+Configure these under **Settings > Secrets and variables > Actions > Repository secrets**:
+
+| Secret Name | Required | Purpose | Example Value |
+| :--- | :---: | :--- | :--- |
+| `OPENROUTER_API_KEY` | **Yes** | Primary AI provider for daily high-yield UPSC editorial analysis & quiz generation. | `sk-or-v1-...` |
+| `WP_URL` | **Yes** | Base URL of WordPress production instance. | `https://thehindu.club` |
+| `WP_USERNAME` | **Yes** | WordPress operator username with `edit_posts` & `publish_posts` privileges. | `thehinduclub_admin` |
+| `WP_APP_PASSWORD` | **Yes** | WordPress Application Password generated from User Profile. | `xxxx xxxx xxxx xxxx` |
+| `TELEGRAM_BOT_TOKEN` | Optional | Telegram bot token for instant broadcast of published posts to channel. | `123456789:ABC...` |
+| `TELEGRAM_CHAT_ID` | Optional | Telegram channel or group username / ID. | `@thehinduclub` |
+| `DEEPSEEK_API_KEY` | Optional | Paid fallback provider if OpenRouter free models are saturated. | `sk-...` |
+| `GEMINI_API_KEY` | Optional | Google Gemini API key fallback. | `AIzaSy...` |
+| `ANTHROPIC_API_KEY` | Optional | Anthropic Claude API key fallback. | `sk-ant-...` |
+
+### 2. GitHub Variables Reference (Repository Variables)
+Configure these under **Settings > Secrets and variables > Actions > Repository variables**:
+
+| Variable Name | Default | Recommended Value | Purpose / Behavior |
+| :--- | :---: | :---: | :--- |
+| `AUTO_PUBLISH` | `false` | `true` | When `true`, past slots are set to `publish` and upcoming slots to `future`. When `false`, all slots are safely staged as `draft` for human review. |
+| `DAILY_AI_BUDGET_USD` | `1.00` | `0.00` | Cap on paid AI completions. For 100% free operation, set to `0.00` or leave at `1.00`. Free models (`:free`) never consume this budget. |
+| `OPENROUTER_MODEL` | `meta-llama/...` | `meta-llama/llama-3.3-70b-instruct:free,deepseek/deepseek-r1:free,mistralai/mistral-7b-instruct:free` | Comma-separated list of prioritized free OpenRouter models. |
+| `MAX_AI_CALLS_PER_RUN` | `50` | `50` | Circuit breaker limiting total AI calls per individual workflow run. |
+
+### 3. Tested & Verified Working Free OpenRouter Models
+These models cost **$0.0000** and are verified compatible with The Hindu Club synthesis prompts:
+1. `meta-llama/llama-3.3-70b-instruct:free` — Fast, high context, excellent syllabus mapping.
+2. `deepseek/deepseek-r1:free` — Exceptional analytical depth for Mains Q&A and Concept of the Day.
+3. `mistralai/mistral-7b-instruct:free` — Highly responsive factual summarizer for PIB fact sheets.
