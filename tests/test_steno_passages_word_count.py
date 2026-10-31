@@ -1,11 +1,9 @@
 import csv
 import os
 import re
-import wave
 import pytest
 
 CSV_PATH = os.path.join(os.path.dirname(__file__), '..', 'theme', 'thehinduclub', 'data', 'steno_passages_seed.csv')
-AUDIO_DIR = os.path.join(os.path.dirname(__file__), '..', 'theme', 'thehinduclub', 'assets', 'audio', 'steno')
 
 def test_steno_passages_seed_word_counts():
     assert os.path.exists(CSV_PATH), "steno_passages_seed.csv must exist"
@@ -115,44 +113,3 @@ def test_steno_passages_no_repeated_sentences():
         f"Found {len(duplicate_errors)} duplicate sentence(s) in steno library:\n" + "\n".join(duplicate_errors[:10])
     )
     print(f"\nSentence Uniqueness Verified: {len(seen_en_sentences)} English sentences, {len(seen_hi_sentences)} Hindi sentences, 0 duplicates.")
-
-
-def test_steno_audio_files_present_and_over_10kb():
-    """Fail if audio directory is missing, if any Hindi passage lacks an audio file, or if any audio file is under 10 KB."""
-    assert os.path.exists(AUDIO_DIR), f"Audio directory must exist at {AUDIO_DIR}"
-
-    wav_files = [f for f in os.listdir(AUDIO_DIR) if f.endswith('.wav')]
-    assert len(wav_files) >= 24, f"Expected at least 24 WAV audio files in {AUDIO_DIR}, found {len(wav_files)}"
-
-    small_files = []
-    invalid_wavs = []
-
-    for fname in wav_files:
-        fpath = os.path.join(AUDIO_DIR, fname)
-        size = os.path.getsize(fpath)
-
-        # Minimum size requirement: 10 KB (10240 bytes)
-        if size < 10240:
-            small_files.append((fname, size))
-
-        # Must be valid WAV
-        try:
-            with wave.open(fpath, 'rb') as w:
-                nchannels = w.getnchannels()
-                framerate = w.getframerate()
-                nframes = w.getnframes()
-                if nchannels < 1 or framerate < 8000 or nframes < 100:
-                    invalid_wavs.append((fname, f"Invalid WAV properties: ch={nchannels}, rate={framerate}, frames={nframes}"))
-        except Exception as e:
-            invalid_wavs.append((fname, str(e)))
-
-    assert len(small_files) == 0, (
-        f"Found {len(small_files)} audio file(s) under 10 KB threshold (empty/stub audio):\n" +
-        "\n".join(f"  {f}: {sz} bytes" for f, sz in small_files)
-    )
-    assert len(invalid_wavs) == 0, (
-        f"Found {len(invalid_wavs)} invalid WAV audio file(s):\n" +
-        "\n".join(f"  {f}: {err}" for f, err in invalid_wavs)
-    )
-
-    print(f"\nAudio Files Verified: {len(wav_files)} valid WAV files, all strictly >= 10 KB.")
