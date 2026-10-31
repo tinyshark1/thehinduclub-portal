@@ -65,8 +65,13 @@ $rest_nonce = wp_create_nonce('wp_rest');
           </button>
         <?php endif; ?>
       <?php else: ?>
-        <div class="px-4 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-mono font-bold flex items-center gap-2">
-          <span>✨</span> <span>100% FREE ACCESS</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs font-mono font-bold flex items-center gap-2">
+            <span>✨</span> <span>100% FREE ACCESS</span>
+          </div>
+          <a href="<?php echo esc_url(home_url('/exam/steno-dictation/')); ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-kesar-500 hover:bg-kesar-600 text-white font-bold text-xs font-mono px-3.5 py-2 rounded-xl transition shadow">
+            <span>🚀 Standalone Exam Shell (New Tab) ↗</span>
+          </a>
         </div>
       <?php endif; ?>
     </div>

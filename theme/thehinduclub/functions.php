@@ -1761,7 +1761,7 @@ function thehinduclub_api_send_otp($request) {
             <p style="color: #94a3b8; font-size: 12px; margin: 8px 0 0 0;">Valid for the next 10 minutes. Zero spam policy.</p>
         </div>
         <p style="color: #334155; font-size: 14px; line-height: 1.6; margin: 0 0 16px 0;">
-            Use this code on <a href="' . esc_url(home_url('/')) . '" style="color: #046A38; font-weight: 700; text-decoration: none;">TheHindu.Club</a> to unlock your lifetime unrestricted access to:
+            Use this code on <a href="' . esc_url(home_url('/')) . '" style="color: #046A38; font-weight: 700; text-decoration: none;">TheHindu.Club</a> to sync your study bookmarks, mock history and scorecards across:
         </p>
         <ul style="color: #475569; font-size: 13px; line-height: 1.8; margin: 0 0 24px 0; padding-left: 20px;">
             <li>All 2026 Monthly Current Affairs Digest PDFs</li>

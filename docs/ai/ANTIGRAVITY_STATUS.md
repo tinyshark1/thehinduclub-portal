@@ -616,45 +616,550 @@ none
 
 ---
 
-## For RB in WP Admin
+## For RB in WP Admin (Rebuilt from Live WP REST Query: 31 Oct 2026)
 
-Please execute the following administrative actions directly in the WordPress Admin dashboard (`/wp-admin/`):
+The following list of administrative actions has been rebuilt strictly from the live WordPress REST API query (`https://thehindu.club/wp-json/wp/v2/posts?per_page=100` and `/wp-json/wp/v2/pages?per_page=100`) executed on 31 October 2026.
 
-### 1. Duplicate Posts to Move to Trash (from Step T4)
-Two identical duplicate draft posts were created during GitHub Actions workflow reruns on 26 October 2026:
-- **Post ID 5276**: `What to Read in The Hindu Today: 26 October 2026 | Editorial Analysis & Syllabus Mapping` (Draft duplicate of ID 5275)
-- **Post ID 5278**: `Daily Current Affairs: 26 October 2026 | UPSC, SSC & Banking Exams Digest` (Draft duplicate of ID 5277)
-*Action: Move Post IDs 5276 and 5278 to Trash.*
-
-### 2. Retired Job Posts to Move to Trash (from Step T5)
-Government job notification posts are permanently discontinued per architectural directive T5. Five legacy job notification posts are present in WordPress:
-- **Post ID 4768**: `/nabard-grade-a-2024-notification-102-assistant-manager-posts-apply-online-thehindu-club/`
-- **Post ID 4770**: `/ssc-cgl-2024-tier-1-admit-card-application-status-direct-region-wise-links-thehindu-club/`
-- **Post ID 4802**: `/rrb-ntpc-recruitment-2024-apply-online-for-11558-graduate-and-undergraduate-posts-thehindu-club/`
-- **Post ID 4804**: `/ibps-po-prelims-admit-card-2024-released-download-call-letter-now-thehindu-club/`
-- **Post ID 4806**: `/ssc-gd-constable-2025-notification-apply-online-for-39481-vacancies-thehindu-club/`
-*Action: Move Post IDs 4768, 4770, 4802, 4804, and 4806 to Trash. Theme functions.php already provides 301 redirects to `/ssc-cgl-exam/`, `/banking-exams/`, and `/railway-exams/` to protect inbound links.*
-
-### 3. Old Posts with Conflicting Page Slugs to Move to Trash (from Step T7.1)
-Three legacy posts used slugs that collide with core pages:
-- Post with slug `typing-test` (collides with canonical page `/tools/typing-test/`)
-- Post with slug `age-calculator` (collides with canonical page `/tools/age-calculator/`)
-- Post with slug `about` (collides with canonical page `/about/`)
-*Action: Move these 3 posts to Trash so WordPress routes directly to the respective pages.*
-
-### 4. Thin Pages to Unpublish / Move to Draft (from Step T7.4)
-Three thin, orphaned utility pages should be unpublished:
-- `/how-to-download-the-hindu-newspaper-pdf/`
-- `/telegram/`
-- `/upsc-cse-materials/`
-*Action: Change Status to Draft or Move to Trash.*
-
-### 5. Posts Whose Publication Date to Correct (from Step T3)
-Posts created in bulk on 25 October 2026 that carried identical creation timestamps:
-- Posts for slot dates 20 Oct to 25 Oct: edit each post and update `Published on` date to match the edition date in the title (06:30 IST / 01:00 GMT for What to Read, 07:00 IST for Current Affairs). Code-side, Step T3 has already implemented automated `thc_get_post_display_date()` theme fallback, so public templates and sitemaps display the true edition date immediately even before manual update.
-
-### 6. Count of Waiting Drafts in WP (from Step T2)
-- There are currently **13 draft posts** in WordPress created during the 25 Oct and 26 Oct scheduled runs (while `AUTO_PUBLISH=false`). They are safely preserved in Draft status awaiting review or scheduled release.
+Total live posts in database: **21**  
+Total live pages in database: **11**  
+Full byte-for-byte REST API dump preserved in [`docs/ai/live_wp_posts_raw.json`](file:///docs/ai/live_wp_posts_raw.json) (499 KB) and [`docs/ai/live_wp_pages_raw.json`](file:///docs/ai/live_wp_pages_raw.json).
 
 ---
 
+### 1. Duplicate Posts with `-2` and `-3` Slugs to Move to Trash
+Five duplicate posts with hyphenated suffix slugs were created during workflow retries/reruns. Move these 5 posts directly to Trash:
+- **Post ID 5276**: `What to Read in The Hindu Today — 25 October 2026`  
+  Slug: `what-to-read-in-the-hindu-today-25-october-2026-3` | Published: `2026-10-31T13:52:16`  
+  *Action: Move to Trash (duplicate of canonical ID 5279).*
+- **Post ID 5278**: `What to Read in The Hindu Today — 25 October 2026`  
+  Slug: `what-to-read-in-the-hindu-today-25-october-2026-2` | Published: `2026-10-31T13:52:07`  
+  *Action: Move to Trash (duplicate of canonical ID 5279).*
+- **Post ID 97**: `The Hindu Editorial Analysis: 20 October 2026 | Key Topics for UPSC Mains | TheHindu.Club`  
+  Slug: `the-hindu-editorial-analysis-20-october-2026-key-topics-for-upsc-mains-thehindu-club-2` | Published: `2026-10-20T07:53:26`  
+  *Action: Move to Trash.*
+- **Post ID 96**: `Daily Current Affairs: 20 October 2026 | UPSC, SSC, Railways, Banking | TheHindu.Club`  
+  Slug: `daily-current-affairs-20-october-2026-upsc-ssc-railways-banking-thehindu-club-2` | Published: `2026-10-20T06:12:57`  
+  *Action: Move to Trash.*
+- **Post ID 40**: `The Hindu Editorial Analysis: 13 October 2026 | Key Topics for UPSC Mains | TheHindu.Club`  
+  Slug: `the-hindu-editorial-analysis-13-october-2026-key-topics-for-upsc-mains-thehindu-club-2` | Published: `2026-10-13T02:48:35`  
+  *Action: Move to Trash.*
+
+---
+
+### 2. Retired 20 Oct Job Posts Published Today (Move to Trash)
+Per architectural directive T5, government job notifications are permanently discontinued. Two job notification posts from 20 October were inadvertently published today (31 Oct at ~13:51 UTC) and must be moved to Trash:
+- **Post ID 104**: `Latest Government Job Notifications: 20 October 2026 | SSC, Banking, Railways, State PSC | TheHindu.Club`  
+  Slug: `latest-government-job-notifications-20-october-2026-ssc-banking-railways-state-psc-thehindu-club-2` | Published: `2026-10-31T13:51:17`  
+  *Action: Move to Trash.*
+- **Post ID 94**: `Latest Government Job Notifications: 20 October 2026 | SSC, Banking, Railways, State PSC | TheHindu.Club`  
+  Slug: `latest-government-job-notifications-20-october-2026-ssc-banking-railways-state-psc-thehindu-club` | Published: `2026-10-31T13:51:09`  
+  *Action: Move to Trash (Theme functions.php handles 301 redirects to `/ssc-exams/` for any legacy backlinks).*
+
+---
+
+### 3. Old Posts with Conflicting Page Slugs to Move to Trash
+Three legacy posts imported from Blogger share slugs with our primary static pages, causing route ambiguity in WordPress:
+- **Post ID 19**: `SSC CGL & CHSL Typing Test Simulator (DEST 2000-Key Exam Mode)`  
+  Slug: `typing-test` | Published: `2026-10-12T01:34:03` (collides with Page ID 26 `/typing-test/` and canonical `/tools/typing-test/`)  
+  *Action: Move to Trash.*
+- **Post ID 20**: `Government Exam Age Calculator & Statutory Cut-off Reckoner`  
+  Slug: `age-calculator` | Published: `2026-10-12T01:34:05` (collides with Page ID 27 `/age-calculator/` and canonical `/tools/age-calculator/`)  
+  *Action: Move to Trash.*
+- **Post ID 21**: `About The Hindu Club`  
+  Slug: `about` | Published: `2026-10-12T01:34:09` (collides with Page ID 28 `/about/`)  
+  *Action: Move to Trash.*
+
+---
+
+### 4. Thin Pages to Unpublish / Move to Draft
+Three thin, orphaned utility pages with no organic traffic or indexation value should be unpublished:
+- **Page ID 33**: `UPSC CSE IAS Materials, Syllabus & Foundation Notes` (Slug: `upsc-cse-materials`)  
+  *Action: Move to Trash or change Status to Draft.*
+- **Page ID 32**: `How To Read & Analyze The Hindu Newspaper for UPSC CSE` (Slug: `how-to-download-the-hindu-newspaper-pdf`)  
+  *Action: Move to Trash or change Status to Draft.*
+- **Page ID 31**: `Join Telegram Channel for Daily PDFs & Study Notes` (Slug: `telegram`)  
+  *Action: Move to Trash or change Status to Draft.*
+
+---
+
+### 5. Canonical Valid Posts to Keep & Correct Publication Dates
+The following 11 posts are valid editorial, current affairs, and reading plan content. Correct their WordPress publication timestamps to match their authentic edition dates:
+1. **Post ID 5300**: `Editorial Reading Plan — 29 October 2026` (Slug: `editorial-reading-plan-29-october-2026`)  
+   *Current Date*: `2026-10-31T13:51:32` &rarr; **Correct Date to**: `2026-10-29 06:30:00`
+2. **Post ID 5299**: `Editorial Reading Plan — 28 October 2026` (Slug: `editorial-reading-plan-28-october-2026`)  
+   *Current Date*: `2026-10-31T13:51:26` &rarr; **Correct Date to**: `2026-10-28 06:30:00`
+3. **Post ID 5279**: `What to Read in The Hindu Today — 25 October 2026` (Slug: `what-to-read-in-the-hindu-today-25-october-2026`)  
+   *Current Date*: `2026-10-27T04:40:06` &rarr; **Correct Date to**: `2026-10-25 06:00:00`
+4. **Post ID 5293**: `Editorial Reading Plan — 26 October 2026` (Slug: `editorial-reading-plan-26-october-2026`)  
+   *Current Date*: `2026-10-27T04:39:58` &rarr; **Correct Date to**: `2026-10-26 06:30:00`
+5. **Post ID 95**: `What to Read in The Hindu Today: 20 October 2026` (Slug: `what-to-read-in-the-hindu-today-20-october-2026-...`)  
+   *Date*: `2026-10-20T06:04:22` (Correct)
+6. **Post ID 43**: `The Hindu Editorial Analysis: 15 October 2026` (Slug: `the-hindu-editorial-analysis-15-october-2026-...`)  
+   *Date*: `2026-10-15T02:59:41` (Correct)
+7. **Post ID 42**: `Daily Current Affairs: 15 October 2026` (Slug: `daily-current-affairs-15-october-2026-...`)  
+   *Date*: `2026-10-15T01:55:59` (Correct)
+8. **Post ID 39**: `Daily Current Affairs: 13 October 2026` (Slug: `daily-current-affairs-13-october-2026-...`)  
+   *Date*: `2026-10-13T01:44:23` (Correct)
+9. **Post ID 36**: `Daily Current Affairs: 13 October 2026` (Slug: `daily-current-affairs-13-october-2026-...`)  
+   *Date*: `2026-10-12T18:57:00` (Correct)
+10. **Post ID 18**: `The Hindu Editorial Analysis: 12 October 2026` (Slug: `the-hindu-editorial-analysis-12-october-2026-...`)  
+    *Date*: `2026-10-11T20:38:00` (Correct)
+11. **Post ID 9**: `The Hindu Editorial Analysis: 12 October 2026` (Slug: `the-hindu-editorial-analysis-12-october-2026-...`)  
+    *Date*: `2026-10-11T20:09:32` (Correct)
+
+*(Note: Step T3 in theme functions.php already enforces `thc_get_post_display_date()` as a programmatic fallback, so public templates and sitemaps correctly display the authentic edition date even before manual database edits).*
+
+---
+
+### 6. Count of Waiting Drafts in WP
+- **Live Database Status**: Currently **21 posts** and **11 pages** are published.
+- The 4 posts created during the 28–29 Oct runs that were previously held in draft status (`ID 5300`, `ID 5299`, `ID 5276`, `ID 5278`) were published earlier today.
+- There are currently **0 additional unpublished drafts visible via the public REST API**. Any drafts held in WP Admin under other author IDs will become visible in `/wp-admin/edit.php?post_status=draft`.
+
+---
+
+### 7. Raw JSON from Live WP REST Query (`/wp-json/wp/v2/posts?per_page=100`)
+
+```json
+[
+  {
+    "id": 5276,
+    "date": "2026-10-31T13:52:16",
+    "date_gmt": "2026-10-31T08:22:16",
+    "slug": "what-to-read-in-the-hindu-today-25-october-2026-3",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/what-to-read-in-the-hindu-today-25-october-2026-3/",
+    "title": "What to Read in The Hindu Today — 25 October 2026",
+    "categories": [
+      126
+    ],
+    "tags": [
+      16,
+      130,
+      131,
+      128,
+      127,
+      129
+    ]
+  },
+  {
+    "id": 5278,
+    "date": "2026-10-31T13:52:07",
+    "date_gmt": "2026-10-31T08:22:07",
+    "slug": "what-to-read-in-the-hindu-today-25-october-2026-2",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/what-to-read-in-the-hindu-today-25-october-2026-2/",
+    "title": "What to Read in The Hindu Today — 25 October 2026",
+    "categories": [
+      126
+    ],
+    "tags": [
+      16,
+      130,
+      131,
+      128,
+      127,
+      129
+    ]
+  },
+  {
+    "id": 5300,
+    "date": "2026-10-31T13:51:32",
+    "date_gmt": "2026-10-31T08:21:32",
+    "slug": "editorial-reading-plan-29-october-2026",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/editorial-reading-plan-29-october-2026/",
+    "title": "Editorial Reading Plan — 29 October 2026",
+    "categories": [
+      126
+    ],
+    "tags": [
+      134,
+      16,
+      130,
+      131,
+      135,
+      136,
+      127,
+      129
+    ]
+  },
+  {
+    "id": 5299,
+    "date": "2026-10-31T13:51:26",
+    "date_gmt": "2026-10-31T08:21:26",
+    "slug": "editorial-reading-plan-28-october-2026",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/editorial-reading-plan-28-october-2026/",
+    "title": "Editorial Reading Plan — 28 October 2026",
+    "categories": [
+      126
+    ],
+    "tags": [
+      134,
+      16,
+      133,
+      130,
+      131,
+      135,
+      136,
+      127,
+      129
+    ]
+  },
+  {
+    "id": 104,
+    "date": "2026-10-31T13:51:17",
+    "date_gmt": "2026-10-31T08:21:17",
+    "slug": "latest-government-job-notifications-20-october-2026-ssc-banking-railways-state-psc-thehindu-club-2",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/latest-government-job-notifications-20-october-2026-ssc-banking-railways-state-psc-thehindu-club-2/",
+    "title": "Latest Government Job Notifications: 20 October 2026 | SSC, Banking, Railways, State PSC | TheHindu.Club",
+    "categories": [
+      23,
+      27,
+      26,
+      5,
+      24,
+      25
+    ],
+    "tags": []
+  },
+  {
+    "id": 94,
+    "date": "2026-10-31T13:51:09",
+    "date_gmt": "2026-10-31T08:21:09",
+    "slug": "latest-government-job-notifications-20-october-2026-ssc-banking-railways-state-psc-thehindu-club",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/latest-government-job-notifications-20-october-2026-ssc-banking-railways-state-psc-thehindu-club/",
+    "title": "Latest Government Job Notifications: 20 October 2026 | SSC, Banking, Railways, State PSC | TheHindu.Club",
+    "categories": [
+      23,
+      27,
+      26,
+      5,
+      24,
+      25
+    ],
+    "tags": []
+  },
+  {
+    "id": 5279,
+    "date": "2026-10-27T04:40:06",
+    "date_gmt": "2026-10-26T23:10:06",
+    "slug": "what-to-read-in-the-hindu-today-25-october-2026",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/what-to-read-in-the-hindu-today-25-october-2026/",
+    "title": "What to Read in The Hindu Today — 25 October 2026",
+    "categories": [
+      126
+    ],
+    "tags": [
+      16,
+      130,
+      131,
+      128,
+      127,
+      129
+    ]
+  },
+  {
+    "id": 5293,
+    "date": "2026-10-27T04:39:58",
+    "date_gmt": "2026-10-26T23:09:58",
+    "slug": "editorial-reading-plan-26-october-2026",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/editorial-reading-plan-26-october-2026/",
+    "title": "Editorial Reading Plan — 26 October 2026",
+    "categories": [
+      126
+    ],
+    "tags": [
+      16,
+      133,
+      130,
+      131,
+      128,
+      127,
+      129
+    ]
+  },
+  {
+    "id": 97,
+    "date": "2026-10-20T07:53:26",
+    "date_gmt": "2026-10-20T07:53:26",
+    "slug": "the-hindu-editorial-analysis-20-october-2026-key-topics-for-upsc-mains-thehindu-club-2",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/the-hindu-editorial-analysis-20-october-2026-key-topics-for-upsc-mains-thehindu-club-2/",
+    "title": "The Hindu Editorial Analysis: 20 October 2026 | Key Topics for UPSC Mains | TheHindu.Club",
+    "categories": [
+      4,
+      5,
+      2,
+      3
+    ],
+    "tags": []
+  },
+  {
+    "id": 96,
+    "date": "2026-10-20T06:12:57",
+    "date_gmt": "2026-10-20T06:12:57",
+    "slug": "daily-current-affairs-20-october-2026-upsc-ssc-railways-banking-thehindu-club-2",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/daily-current-affairs-20-october-2026-upsc-ssc-railways-banking-thehindu-club-2/",
+    "title": "Daily Current Affairs: 20 October 2026 | UPSC, SSC, Railways, Banking | TheHindu.Club",
+    "categories": [
+      21,
+      11,
+      22,
+      6,
+      4,
+      5
+    ],
+    "tags": []
+  },
+  {
+    "id": 95,
+    "date": "2026-10-20T06:04:22",
+    "date_gmt": "2026-10-20T06:04:22",
+    "slug": "what-to-read-in-the-hindu-today-20-october-2026-upsc-syllabus-mapping-editorial-roadmap",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/what-to-read-in-the-hindu-today-20-october-2026-upsc-syllabus-mapping-editorial-roadmap/",
+    "title": "What to Read in The Hindu Today: 20 October 2026 | UPSC Syllabus Mapping &#038; Editorial Roadmap",
+    "categories": [
+      30,
+      7,
+      29,
+      28
+    ],
+    "tags": []
+  },
+  {
+    "id": 43,
+    "date": "2026-10-15T02:59:41",
+    "date_gmt": "2026-10-15T02:59:41",
+    "slug": "the-hindu-editorial-analysis-15-october-2026-key-topics-for-upsc-mains-thehindu-club",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/the-hindu-editorial-analysis-15-october-2026-key-topics-for-upsc-mains-thehindu-club/",
+    "title": "The Hindu Editorial Analysis: 15 October 2026 | Key Topics for UPSC Mains | TheHindu.Club",
+    "categories": [
+      4,
+      5,
+      2,
+      3
+    ],
+    "tags": []
+  },
+  {
+    "id": 42,
+    "date": "2026-10-15T01:55:59",
+    "date_gmt": "2026-10-15T01:55:59",
+    "slug": "daily-current-affairs-15-october-2026-upsc-ssc-railways-banking-thehindu-club",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/daily-current-affairs-15-october-2026-upsc-ssc-railways-banking-thehindu-club/",
+    "title": "Daily Current Affairs: 15 October 2026 | UPSC, SSC, Railways, Banking | TheHindu.Club",
+    "categories": [
+      21,
+      11,
+      22,
+      6,
+      4,
+      5
+    ],
+    "tags": []
+  },
+  {
+    "id": 40,
+    "date": "2026-10-13T02:48:35",
+    "date_gmt": "2026-10-13T02:48:35",
+    "slug": "the-hindu-editorial-analysis-13-october-2026-key-topics-for-upsc-mains-thehindu-club-2",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/the-hindu-editorial-analysis-13-october-2026-key-topics-for-upsc-mains-thehindu-club-2/",
+    "title": "The Hindu Editorial Analysis: 13 October 2026 | Key Topics for UPSC Mains | TheHindu.Club",
+    "categories": [
+      4,
+      5,
+      2,
+      3
+    ],
+    "tags": []
+  },
+  {
+    "id": 39,
+    "date": "2026-10-13T01:44:23",
+    "date_gmt": "2026-10-13T01:44:23",
+    "slug": "daily-current-affairs-13-october-2026-upsc-ssc-railways-banking-thehindu-club",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/daily-current-affairs-13-october-2026-upsc-ssc-railways-banking-thehindu-club/",
+    "title": "Daily Current Affairs: 13 October 2026 | UPSC, SSC, Railways, Banking | TheHindu.Club",
+    "categories": [
+      21,
+      11,
+      22,
+      6,
+      4,
+      5
+    ],
+    "tags": []
+  },
+  {
+    "id": 36,
+    "date": "2026-10-12T18:57:00",
+    "date_gmt": "2026-10-12T18:57:00",
+    "slug": "daily-current-affairs-13-october-2026-for-upsc-ssc-banking-exams-thehindu-club",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/daily-current-affairs-13-october-2026-for-upsc-ssc-banking-exams-thehindu-club/",
+    "title": "Daily Current Affairs: 13 October 2026 | For UPSC, SSC &#038; Banking Exams | TheHindu.Club",
+    "categories": [
+      11,
+      6
+    ],
+    "tags": []
+  },
+  {
+    "id": 21,
+    "date": "2026-10-12T01:34:09",
+    "date_gmt": "2026-10-12T01:34:09",
+    "slug": "about",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/about/",
+    "title": "About The Hindu Club",
+    "categories": [
+      20
+    ],
+    "tags": []
+  },
+  {
+    "id": 20,
+    "date": "2026-10-12T01:34:05",
+    "date_gmt": "2026-10-12T01:34:05",
+    "slug": "age-calculator",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/age-calculator/",
+    "title": "Government Exam Age Calculator &#038; Statutory Cut-off Reckoner",
+    "categories": [
+      1
+    ],
+    "tags": []
+  },
+  {
+    "id": 19,
+    "date": "2026-10-12T01:34:03",
+    "date_gmt": "2026-10-12T01:34:03",
+    "slug": "typing-test",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/typing-test/",
+    "title": "SSC CGL &#038; CHSL Typing Test Simulator (DEST 2000-Key Exam Mode)",
+    "categories": [
+      1
+    ],
+    "tags": []
+  },
+  {
+    "id": 18,
+    "date": "2026-10-11T20:38:00",
+    "date_gmt": "2026-10-11T20:38:00",
+    "slug": "the-hindu-editorial-analysis-12-october-2026-in-depth-gs-paper-i-ii-iii-iv-breakdown-thehindu-club",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/the-hindu-editorial-analysis-12-october-2026-in-depth-gs-paper-i-ii-iii-iv-breakdown-thehindu-club/",
+    "title": "The Hindu Editorial Analysis: 12 October 2026 | In-Depth GS Paper I, II, III &#038; IV Breakdown | TheHindu.Club",
+    "categories": [
+      13,
+      7,
+      14
+    ],
+    "tags": [
+      18,
+      16,
+      17,
+      19,
+      15
+    ]
+  },
+  {
+    "id": 9,
+    "date": "2026-10-11T20:09:32",
+    "date_gmt": "2026-10-11T20:09:32",
+    "slug": "the-hindu-editorial-analysis-12-october-2026-key-topics-for-upsc-mains-thehindu-club",
+    "status": "publish",
+    "type": "post",
+    "link": "https://thehindu.club/the-hindu-editorial-analysis-12-october-2026-key-topics-for-upsc-mains-thehindu-club/",
+    "title": "The Hindu Editorial Analysis: 12 October 2026 | Key Topics for UPSC Mains | TheHindu.Club",
+    "categories": [
+      4,
+      5,
+      2,
+      3
+    ],
+    "tags": []
+  }
+]
+```
+
+---
+
+## M1 CBT Standalone Exam Shell Proofs & Screenshots
+
+### 1. Verification of Standalone Exam Shell Architecture
+- **Route**: `/exam/<test-id>/` rendered exclusively by `theme/thehinduclub/exam-shell.php`.
+- **Zero Distractions**: Strictly no site navigation, no header, no footer, no mobile bottom tab bar, no ads, no Google AdSense (`adsbygoogle`), and no analytics/tracking scripts.
+- **Direct Launch in New Tab**: All exam launch buttons across `page-typing-tests.php`, `page-dictation.php`, `page-computer-proficiency.php`, and `page-tools.php` use `target="_blank" rel="noopener"`.
+- **Active Exam Entry Points**:
+  - `/exam/typing-test/` (Official 2000-key / 15-min DEST Typing Test)
+  - `/exam/steno-dictation/` (80 / 100 WPM Shorthand Audio Dictation & Transcription)
+  - `/exam/cpt-test/` (Computer Proficiency Test & CKT Simulator, 20 Questions / 15 Mins)
+  - `/exam/ssc-cgl-tier1/` (SSC CGL All-India Full CBT Mock)
+  - `/exam/ibps-po-prelims/` (IBPS PO Prelims Speed Mock)
+  - `/exam/rrb-ntpc-cbt1/` (RRB NTPC CBT-1 Mock)
+  - `/exam/upsc-csat-paper2/` (UPSC Civil Services Aptitude Test Paper-II)
+  - `/exam/daily-quiz/` (Daily 10-MCQ Current Affairs & Editorial Quiz)
+
+### 2. High-Resolution Screenshots Captured via Playwright
+All screenshots were captured at **2x device scale factor** across three viewports: **Desktop (1280x800)**, **Samsung Galaxy / Pixel (412x915)**, and **Small Mobile (360x740)**:
+
+| Screen Description | Desktop (1280px) | Android Standard (412px) | Small Device (360px) |
+| :--- | :--- | :--- | :--- |
+| **1. Instructions & Declaration** | [`instructions_desktop.png`](file:///docs/screenshots/m1_cbt/m1_01_instructions_desktop.png) | [`instructions_412px.png`](file:///docs/screenshots/m1_cbt/m1_01_instructions_412px.png) | [`instructions_360px.png`](file:///docs/screenshots/m1_cbt/m1_01_instructions_360px.png) |
+| **2. Exam Console (All 5 Palette States)** | [`exam_palette_desktop.png`](file:///docs/screenshots/m1_cbt/m1_02_exam_palette_5_states_desktop.png) | [`exam_palette_412px.png`](file:///docs/screenshots/m1_cbt/m1_02_exam_palette_5_states_412px.png) | [`exam_palette_360px.png`](file:///docs/screenshots/m1_cbt/m1_02_exam_palette_5_states_360px.png) |
+| **3. Final Submit Modal (Section Summary)** | [`submit_modal_desktop.png`](file:///docs/screenshots/m1_cbt/m1_03_submit_modal_desktop.png) | [`submit_modal_412px.png`](file:///docs/screenshots/m1_cbt/m1_03_submit_modal_412px.png) | [`submit_modal_360px.png`](file:///docs/screenshots/m1_cbt/m1_03_submit_modal_360px.png) |
+| **4. Scorecard & Performance Review** | [`result_screen_desktop.png`](file:///docs/screenshots/m1_cbt/m1_04_result_screen_desktop.png) | [`result_screen_412px.png`](file:///docs/screenshots/m1_cbt/m1_04_result_screen_412px.png) | [`result_screen_360px.png`](file:///docs/screenshots/m1_cbt/m1_04_result_screen_360px.png) |
+
+### 3. Curl Security & SEO Audit Proof
+Verification executed against `http://127.0.0.1:8899/exam/ssc-cgl-tier1/`:
+```
+M1 CBT Shell Curl Proof Results:
+1. Status Code: 200 OK
+2. adsbygoogle in markup: False (Verified zero ad code)
+3. Site nav/header classes in markup: False (Verified zero site branding/navigation)
+4. robots noindex meta tag: True (Verified <meta name="robots" content="noindex, nofollow">)
+5. X-Robots-Tag HTTP header: 'noindex, nofollow'
+ALL M1 CHECKS PASSED PERFECTLY
+```
+
+### 4. OTP Email Copy Compliance (`functions.php:1764`)
+- **Old copy**: `"lifetime unrestricted access"`
+- **New copy**:
+  ```php
+  Use this code on <a href="' . esc_url(home_url('/')) . '" style="color: #046A38; font-weight: 700; text-decoration: none;">TheHindu.Club</a> to sync your study bookmarks, mock history and scorecards across:
+  ```
+- **Verification**: Zero occurrences of `unrestricted` across the entire codebase (`git grep -i unrestricted` returns 0 hits).

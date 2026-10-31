@@ -45,6 +45,7 @@ $tools = array(
             'Real-Time Net WPM, KDPH & Accuracy Audits',
         ),
         'url'        => home_url('/tools/typing-test/'),
+        'exam_url'   => home_url('/exam/typing-test/'),
         'btn_text'   => 'Launch Typing Simulator →',
         'btn_cls'    => 'bg-ashoka-700 hover:bg-ashoka-600 text-white',
     ),
@@ -62,6 +63,7 @@ $tools = array(
             '100% Free Sovereign Audio Drills (No Paywall)',
         ),
         'url'        => home_url('/tools/dictation-practice/'),
+        'exam_url'   => home_url('/exam/steno-dictation/'),
         'btn_text'   => 'Practice Steno Dictation →',
         'btn_cls'    => 'bg-amber-600 hover:bg-amber-500 text-white',
     ),
@@ -113,6 +115,7 @@ $tools = array(
             'Instant Post-Wise Qualifying Verdict',
         ),
         'url'        => home_url('/tools/computer-proficiency/'),
+        'exam_url'   => home_url('/exam/cpt-test/'),
         'btn_text'   => 'Train on TheHindu CPT →',
         'btn_cls'    => 'bg-indigo-600 hover:bg-indigo-700 text-white',
     ),
@@ -228,10 +231,15 @@ $tool_count = count($tools);
             </ul>
           </div>
 
-          <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border">
+          <div class="mt-6 pt-4 border-t border-slate-100 dark:border-night-border space-y-2">
             <a href="<?php echo esc_url($t['url']); ?>" class="block w-full text-center <?php echo esc_attr($t['btn_cls']); ?> font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm">
               <?php echo esc_html($t['btn_text']); ?>
             </a>
+            <?php if (!empty($t['exam_url'])): ?>
+              <a href="<?php echo esc_url($t['exam_url']); ?>" target="_blank" rel="noopener" class="block w-full text-center bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 font-bold py-2 px-3 rounded-xl text-[11px] font-mono border border-slate-300 dark:border-night-border transition">
+                <span>⚡ Open CBT Exam Console (New Tab) ↗</span>
+              </a>
+            <?php endif; ?>
           </div>
         </div>
       <?php endforeach; ?>

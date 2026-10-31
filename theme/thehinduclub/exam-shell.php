@@ -23,6 +23,15 @@ if (isset($parts[1]) && !empty($parts[1])) {
     $test_id = sanitize_key($_GET['test']);
 }
 
+// Canonical Aliases
+if ($test_id === 'cpt' || $test_id === 'computer-proficiency') {
+    $test_id = 'cpt-test';
+} elseif ($test_id === 'typing' || $test_id === 'dest') {
+    $test_id = 'typing-test';
+} elseif ($test_id === 'steno' || $test_id === 'dictation') {
+    $test_id = 'steno-dictation';
+}
+
 // Map Test ID to Metadata & Mode
 $test_catalog = array(
     'ssc-cgl-tier1' => array(
@@ -94,6 +103,16 @@ $test_catalog = array(
         'neg_marks'  => 0,
         'mode'       => 'steno',
         'sections'   => array('Audio Dictation & Transcription')
+    ),
+    'cpt-test' => array(
+        'title'      => 'Official Computer Proficiency Test (CPT) & CKT Qualifying Simulator',
+        'duration'   => 15,
+        'total_q'    => 20,
+        'max_marks'  => 60.00,
+        'pos_marks'  => 3.00,
+        'neg_marks'  => 1.00,
+        'mode'       => 'cbt',
+        'sections'   => array('Computer Basics', 'MS Word & Processing', 'Spreadsheets & Excel', 'Cybersecurity & Networking')
     )
 );
 
@@ -341,6 +360,72 @@ $current_test = $test_catalog[$test_id] ?? $test_catalog['ssc-cgl-tier1'];
           options: ['State of Rajasthan v. Balchand (1977)', 'Maneka Gandhi v. Union of India (1978)', 'Kesavananda Bharati case (1973)', 'Vishaka v. State of Rajasthan (1997)'],
           ans: 0, // A
           exp: 'Justice V.R. Krishna Iyer laid down the foundational doctrine "Bail is the rule and jail is the exception" in State of Rajasthan v. Balchand (1977).'
+        }
+      ],
+      'cpt-test': [
+        {
+          id: 1,
+          section: 'Computer Basics',
+          q: 'Which component of the Central Processing Unit (CPU) is responsible for coordinating and controlling all computer activities and operations?',
+          options: ['Control Unit (CU)', 'Arithmetic Logic Unit (ALU)', 'Primary Storage (RAM)', 'Bus Interface'],
+          ans: 0,
+          exp: 'The Control Unit (CU) directs the operation of the processor by extracting, decoding, and executing instructions from memory.'
+        },
+        {
+          id: 2,
+          section: 'Computer Basics',
+          q: 'Which type of computer memory is non-volatile, high-speed, and holds the firmware bootstrap routines needed to start up the computer?',
+          options: ['ROM (BIOS/UEFI)', 'DRAM', 'SRAM Cache', 'Virtual Memory'],
+          ans: 0,
+          exp: 'ROM (Read-Only Memory) chips hold firmware such as the BIOS or UEFI bootloader, which persists even when power is turned off.'
+        },
+        {
+          id: 3,
+          section: 'MS Word & Processing',
+          q: 'In Microsoft Word, what is the default keyboard shortcut to create a "Hanging Indent" in a paragraph?',
+          options: ['Ctrl + T', 'Ctrl + M', 'Ctrl + H', 'Ctrl + Shift + T'],
+          ans: 0,
+          exp: 'Ctrl + T creates a hanging indent (indenting all lines except the first). Ctrl + M indents the whole paragraph.'
+        },
+        {
+          id: 4,
+          section: 'MS Word & Processing',
+          q: 'In word processing, which feature enables generating personalized mass mailings, certificates, or envelopes by merging a spreadsheet table with a template document?',
+          options: ['Mail Merge', 'Macros', 'AutoFormat', 'Track Changes'],
+          ans: 0,
+          exp: 'Mail Merge links a Main Document template with a structured Data Source (like Excel) to create personalized outputs.'
+        },
+        {
+          id: 5,
+          section: 'Spreadsheets & Excel',
+          q: 'In Microsoft Excel, which symbol is prefixed to both row number and column letter (e.g. $A$1) to create an absolute cell reference?',
+          options: ['Dollar sign ($)', 'Ampersand (&)', 'Hash (#)', 'At-sign (@)'],
+          ans: 0,
+          exp: 'The dollar sign ($) locks the column and row coordinate, ensuring the reference remains fixed when copied or dragged.'
+        },
+        {
+          id: 6,
+          section: 'Spreadsheets & Excel',
+          q: 'In Microsoft Excel, which function is used to lookup a value in the leftmost column of a table and return a corresponding value from a specified column?',
+          options: ['VLOOKUP', 'HLOOKUP', 'MATCH', 'OFFSET'],
+          ans: 0,
+          exp: 'VLOOKUP searches vertically in the leftmost column of a range and retrieves data from a specified column in the same row.'
+        },
+        {
+          id: 7,
+          section: 'Cybersecurity & Networking',
+          q: 'What is the length of an Internet Protocol Version 6 (IPv6) address in bits?',
+          options: ['128 bits', '32 bits', '64 bits', '256 bits'],
+          ans: 0,
+          exp: 'An IPv6 address is 128 bits in length (represented in 8 groups of 4 hexadecimal digits), whereas IPv4 is 32 bits.'
+        },
+        {
+          id: 8,
+          section: 'Cybersecurity & Networking',
+          q: 'Which standard network protocol operates over Port 443 to provide encrypted, authenticated web communication?',
+          options: ['HTTPS', 'HTTP', 'FTP', 'SSH'],
+          ans: 0,
+          exp: 'HTTPS (Hypertext Transfer Protocol Secure) encrypts web traffic using TLS/SSL and operates over TCP port 443.'
         }
       ]
     };
