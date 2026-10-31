@@ -1232,3 +1232,23 @@ eading_plan, what_to_read, current_affairs, explained, hindi_editorial, state_ps
   * 	est_a2_proof_d_query_with_120_posts_that_day_still_finds_match: PASSED
   * 	est_two_runs_for_same_edition_date_create_only_one_post: PASSED
 - pytest -q: 105 passed.
+
+
+---
+
+## [Entry 10 · Step A3]: Catch-up & Elimination of 'Missed Schedule'
+
+### 1. Root Cause & Architecture Solution
+- **The Problem**: When posts were created with status=future and scheduled for an earlier time, or when WordPress cron didn't fire due to lack of page visits, posts lingered indefinitely in 'Missed schedule' state.
+- **The Solution**:
+  1. **Direct Publish for Past Slots**: If schedule_day.py runs and a slot's statutory time has already passed for today (slot_dt <= now_ist), status is set to publish directly (when AUTO_PUBLISH=true), never uture. Future slots retain uture, and draft remains the default if AUTO_PUBLISH=false.
+  2. **Autonomous Catch-Up**: Every execution of schedule_day.py checks earlier slots of today (IST) that have no post yet. If a slot was missed (e.g. morning workflow did not run or experienced network hiccups), the next run detects it and queues it for creation with that slot's statutory timestamp.
+  3. **Start-of-Run Sweeper**: sweep_and_publish_missed_schedule() runs at the inception of every scheduler execution. It queries WordPress for any posts with status='future' where meta.thc_slot is populated and post_date <= now_ist, immediately issuing a REST update to status='publish'.
+  4. **Timezone Audit**: Verified the 23:30 UTC cron converts to 05:00 IST of the next calendar day (23:30 UTC + 5:30 = 05:00 IST next day).
+
+### 2. Verification Proof
+- pytest tests/test_schedule_day.py: 17 passed in 17.01s.
+  * 	est_slot_run_past_time_creates_publish_status: PASSED
+  * 	est_start_of_run_sweeper_publishes_past_future_posts: PASSED
+  * 	est_dry_run_simulated_1600_ist_catches_up_missing_morning_and_midday_slots: PASSED
+  * 	est_cron_2330_utc_generates_correct_next_day_ist_date: PASSED

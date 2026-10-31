@@ -1077,14 +1077,97 @@ SLOTS_REGISTRY = [
 # Execution Engine & Dry Run Reporter
 # ---------------------------------------------------------------------------
 
+def sweep_and_publish_missed_schedule(
+    now_ist: datetime,
+    base_url: Optional[str] = None,
+    username: Optional[str] = None,
+    app_password: Optional[str] = None,
+    dry_run: bool = False,
+) -> int:
+    """
+    Query WordPress for posts with status='future' whose post_date is in the past (<= now_ist)
+    and has thc_slot. Updates them to status='publish' via REST API to eliminate 'Missed schedule' states.
+    """
+    url_base = (base_url or WP_URL).strip().rstrip("/")
+    user = username if username is not None else WP_USERNAME
+    pwd = app_password if app_password is not None else WP_APP_PASSWORD
+
+    if not url_base or not user or not pwd:
+        return 0
+
+    endpoint = f"{url_base}/wp-json/wp/v2/posts"
+    headers = {"User-Agent": "TheHinduClub-15SlotScheduler/1.0"}
+    auth = (user, pwd)
+    params = {
+        "status": "future",
+        "per_page": 100,
+    }
+
+    swept_count = 0
+    try:
+        r = requests.get(endpoint, params=params, auth=auth, headers=headers, timeout=20)
+        if r.status_code != 200:
+            print(f"[SWEEPER] ⚠️ Failed to query future posts: HTTP {r.status_code}")
+            return 0
+
+        future_posts = r.json()
+        if not isinstance(future_posts, list):
+            return 0
+
+        for p in future_posts:
+            meta = p.get("meta") or {}
+            slot_id = meta.get("thc_slot")
+            if not slot_id:
+                continue
+
+            post_id = p.get("id")
+            post_title = p.get("title", {}).get("rendered", "")
+            post_date_raw = p.get("date", "")
+
+            is_past = False
+            if post_date_raw:
+                try:
+                    dt = datetime.fromisoformat(post_date_raw)
+                    if dt.tzinfo is None:
+                        dt = dt.replace(tzinfo=IST)
+                    is_past = (dt <= now_ist)
+                except Exception:
+                    pass
+
+            if is_past:
+                if dry_run:
+                    print(f"  🔍 [DRY RUN] [SWEEPER] Would publish missed schedule post ID {post_id} ('{post_title}') scheduled for {post_date_raw}")
+                    swept_count += 1
+                else:
+                    update_endpoint = f"{endpoint}/{post_id}"
+                    up_res = requests.post(
+                        update_endpoint,
+                        json={"status": "publish"},
+                        auth=auth,
+                        headers=headers,
+                        timeout=15,
+                    )
+                    if up_res.status_code in (200, 201):
+                        print(f"  [SWEEPER] ✅ Published past future post ID {post_id} ('{post_title}')")
+                        swept_count += 1
+                    else:
+                        print(f"  [SWEEPER] ⚠️ Failed to update post ID {post_id}: HTTP {up_res.status_code}")
+
+    except Exception as e:
+        print(f"[SWEEPER] ⚠️ Exception during missed schedule sweep: {e}")
+
+    return swept_count
+
+
 def run_scheduler(
     window: Optional[str] = None,
     slot_filter: Optional[str] = None,
     dry_run: bool = False,
     force: bool = False,
+    now_dt: Optional[datetime] = None,
 ) -> None:
     """Execute the daily scheduling pipeline."""
-    now_ist = datetime.now(IST)
+    now_ist = now_dt if now_dt is not None else datetime.now(IST)
     today_ist_str = now_ist.strftime("%Y-%m-%d")
 
     print("=" * 70)
@@ -1093,6 +1176,11 @@ def run_scheduler(
     print(f"  Mode: {'DRY RUN (Simulation)' if dry_run else 'LIVE EXECUTION'}")
     print(f"  Auto-Publish: {AUTO_PUBLISH} | Daily Budget Cap: ${DAILY_AI_BUDGET_USD:.2f} USD")
     print("=" * 70)
+
+    # 0. Start-of-run sweeper: immediately publish any past "future" posts
+    swept = sweep_and_publish_missed_schedule(now_ist=now_ist, dry_run=dry_run)
+    if swept > 0:
+        print(f"[SWEEPER] Swept {swept} past scheduled posts.")
 
     # 1. Dedupe Audit via Authenticated Query
     existing_slots = set()
@@ -1110,26 +1198,39 @@ def run_scheduler(
         if isinstance(audit_res, dict):
             today_posts = audit_res.get("posts", [])
 
-    # Filter target slots
+    # Filter target slots with auto-catchup for earlier missed slots
     target_slots = []
+    existing_types = audit_res.get("types", set()) if isinstance(audit_res, dict) else set()
+
     for item in SLOTS_REGISTRY:
         time_str, name, bot, win, gen_fn, slot_type = item
         slot_id = f"{today_ist_str}_{time_str.replace(':', '')}"
 
         if slot_filter and slot_filter != slot_id:
             continue
-        if window and window.lower() != "all" and win != window.lower():
-            continue
-        target_slots.append((slot_id, time_str, name, bot, win, gen_fn, slot_type))
+
+        slot_hour, slot_min = [int(x) for x in time_str.split(":")]
+        slot_dt = now_ist.replace(hour=slot_hour, minute=slot_min, second=0, microsecond=0)
+
+        in_window = (window is None or window.lower() == "all" or win == window.lower())
+        is_past_slot_today = (slot_dt <= now_ist)
+        is_missing = (slot_id not in existing_slots and slot_type not in existing_types)
+
+        if not in_window:
+            # Auto-catchup: every run checks earlier slots of today (IST) that have no post yet
+            if is_past_slot_today and is_missing and not slot_filter:
+                print(f"[AUTO-CATCHUP] Missed earlier slot detected: [{time_str}] {name} ({slot_id}). Queuing for creation.")
+            else:
+                continue
+
+        target_slots.append((slot_id, time_str, name, bot, win, gen_fn, slot_type, slot_dt))
 
     print(f"[SCHEDULER] Selected {len(target_slots)} slots for evaluation.\n")
 
     report_rows = []
     total_est_cost = 0.0
 
-    existing_types = audit_res.get("types", set()) if isinstance(audit_res, dict) else set()
-
-    for slot_id, time_str, name, bot, win, gen_fn, slot_type in target_slots:
+    for slot_id, time_str, name, bot, win, gen_fn, slot_type, slot_dt in target_slots:
         print(f"------------------------------------------------------------")
         print(f"[SLOT {time_str}] {name} (Type: {slot_type} | Bot: {bot} | ID: {slot_id})")
 
@@ -1192,8 +1293,16 @@ def run_scheduler(
             est_cost = slot_data.get("cost") or 0.038  # realistic average ~$0.038 USD per high-yield post
             total_est_cost += est_cost
 
+            # Status resolution: if slot time is already past, publish directly (never mark future)
+            if AUTO_PUBLISH:
+                target_status = "publish" if slot_dt <= now_ist else "future"
+            else:
+                target_status = "draft"
+
+            date_iso = slot_dt.strftime("%Y-%m-%dT%H:%M:00")
+
             if dry_run:
-                print(f"  🔍 [DRY RUN] Would create post: '{title}'")
+                print(f"  🔍 [DRY RUN] Would create post (status={target_status}): '{title}'")
                 print(f"     Source URL: {primary_source_url}")
                 print(f"     Estimated Cost: ~${est_cost:.4f} USD")
                 report_rows.append({
@@ -1202,7 +1311,7 @@ def run_scheduler(
                     "title": title,
                     "source": primary_source_url,
                     "action": "WOULD_CREATE",
-                    "reason": f"Real source verified ({len(sources)} references)",
+                    "reason": f"Real source verified ({len(sources)} references, status={target_status})",
                     "cost": f"~${est_cost:.4f}",
                 })
                 # Add simulated post to today_posts for dependent slots
@@ -1213,12 +1322,6 @@ def run_scheduler(
             content = slot_data.get("content", "")
             categories = slot_data.get("categories", ["General Studies"])
             tags = slot_data.get("tags", ["UPSC"])
-
-            slot_hour, slot_min = [int(x) for x in time_str.split(":")]
-            slot_dt = now_ist.replace(hour=slot_hour, minute=slot_min, second=0, microsecond=0)
-            date_iso = slot_dt.strftime("%Y-%m-%dT%H:%M:00")
-
-            target_status = "future" if AUTO_PUBLISH else "draft"
             meta = {
                 "thc_slot": slot_id,
                 "thc_type": slot_type,
