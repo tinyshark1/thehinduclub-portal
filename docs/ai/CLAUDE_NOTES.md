@@ -16,6 +16,28 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-10-31 · Entry 11 · Ads that never get in the way (start ONLY after PR #64 and PR #62 are done)
+
+**Do not start this until Entry 10 (PR #64) and the Entry 9 steno PR (#62) are finished and pushed.** Then: new branch `ag/e11-ads-safe` from fresh `origin/main`, one commit per step (message starts with the step ID), one draft PR at the end. Do not merge. Do not push to `main`.
+
+**RB's rule:** Google ads must never bother readers and never overlap or cover anything that is ours: tools, exam pages, steno/dictation, typing tests, quiz, forms, menus, the sign-in modal, and our content (posts, editorials, current affairs, glossary, exam hubs). Ads live only in clearly separate slots outside content and product areas, never inside a tool, quiz, test, reading text or navigation.
+
+**What exists today (Claude checked):** `header.php` loads `adsbygoogle.js?client=...` on every page when the client ID is set, which switches on **Auto Ads**; Google then decides placement itself (anchor bars, vignette full-screen ads, side rails, ads injected inside content). The manual helper `thehinduclub_ad_slot()` in `functions.php` is called on 9 tool pages but always with `''`, so it renders nothing. `ads.txt` (`pub-9196669065377363`) is correct: **do not touch it.**
+
+**Steps**
+- **A1 · One switchboard.** Add `thehinduclub_ads_allowed()` in `functions.php`: returns false on `exam-shell.php` / any `/exam/` URL, the steno/dictation page, typing tests while a test runs, quiz pages, the sign-in/register/account pages, 404, search and admin. `header.php` loads the AdSense script only when it returns true. Proof: list of URLs checked with true/false.
+- **A2 · Manual slots only.** Replace the Auto Ads behaviour with fixed manual slots. `thehinduclub_ad_slot($position)` reads slot IDs from a WP option (empty = render nothing, no blank box). Each slot: wrapper with a small grey **"Advertisement"** label, **reserved fixed height** (`min-height` 100px mobile / 250px desktop, `overflow:hidden`, `contain: layout`), `margin: 24px 0`, no `position: fixed/sticky/absolute`, `z-index` below menus and modals.
+- **A3 · Placement rules.** Max **3 slots per page**. Allowed spots only: after the post's first full section boundary (never between a heading and its text, never inside lists/tables/quotes), end of article before comments, below a tool's result card (never above or inside a tool, test, timer, keyboard area or question). Exam/steno/typing/quiz pages: **zero** ads while the test runs; one slot allowed on the result screen. Remove the "above tool" slots from all 9 tool pages.
+- **A4 · No annoyances.** No popups, interstitials, vignette/anchor/sticky ads, no auto-play video or sound, no ads in the header menu, mobile drawer, footer links or sign-in modal. Add a CSS guard so `.adsbygoogle` and `ins` outside `.thc-ad-slot` are hidden (`google-anno`, `google-auto-placed`, `ins.adsbygoogle[data-anchor-status]`).
+- **A5 · Tests.** Add a pytest that greps the theme: every `thehinduclub_ad_slot(` call sits outside tool/quiz/test containers, no file adds `adsbygoogle` besides `header.php` and the helper, and `exam-shell.php` has none.
+- **A6 · Mobile + CLS proof.** Run `python scripts/check_mobile_widths.py` at **360 and 412 px** on home, one post, one editorial, glossary, one exam hub, typing test, steno, quiz, photo resizer, with the slots forced visible (dummy filled box). Paste: no horizontal scroll, no slot overlapping any button/input/menu (bounding-box check), and layout shift measured with the slot filled vs empty = 0 jump outside the reserved box.
+
+**Proof for every step** in the PR and `docs/ai/ANTIGRAVITY_STATUS.md` under the step ID: `php -l` on every changed PHP file, `pytest -q` passing, plus the step's own proof. A step with no proof counts as not done. Follow AdSense programme policies (no ads near clickable controls that could cause accidental clicks, no encouraging clicks, labels say only "Advertisement").
+
+**For RB (AdSense dashboard, not AG):** after the PR merges, in AdSense → Ads → By site → thehindu.club, turn **Auto ads OFF** (or at least turn off Anchor ads, Vignette ads, Side rails and Ad intents). Code alone cannot stop Google's own overlays while Auto ads is on. Then create 3 display ad units and paste their IDs into the new WP setting.
+
+---
+
 ## 2026-10-31 · Entry 8 · ONE combined order: fix everything in the 31 Oct site report
 
 **This entry replaces Entry 7 and every earlier entry. Do only this entry.** Everything Entry 7 asked is included below. Source: Claude's live-site report `reviews/site-report-2026-10-31.md` (RB has it). Work top to bottom: Top priority first, then Medium, then Low. Do not skip ahead.
