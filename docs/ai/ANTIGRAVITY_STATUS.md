@@ -1,5 +1,128 @@
 # Antigravity Status — Daily Operational Log
 
+## 2026-10-31 · Entry 12 · Fix 15-Slot Scheduler Live-Run Failures · Branch ag/e12-scheduler-fixes
+
+### Task ID & Branch
+- **Task ID**: Entry 12 (Fix 15-Slot Scheduler Live-Run Failures: Models, Lead Post NameError, Feed Fallbacks)
+- **Branch**: `ag/e12-scheduler-fixes` (created from `origin/main` @ `e60be4c`)
+
+### S1 · Dynamic Free Model Selector & Hard Zero-Cost Guard
+- **Status**: Completed
+- **Commit**: `b65e01d`
+- **What Was Done**:
+  - Implemented `fetch_openrouter_models_registry()` in `scripts/ai_client.py` with process-level cache `_OPENROUTER_MODELS_CACHE` querying `https://openrouter.ai/api/v1/models`.
+  - Audited models dynamically at startup or on first call: any configured model not present in the live OpenRouter `/models` catalog is logged as a warning and gracefully dropped without crashing.
+  - Dynamically discovers and appends up to 5 verified free models (where `id.endswith(":free")` and prompt/completion pricing are strictly `"0"`) as fallbacks if configured models become obsolete or retired.
+  - Runtime failover: catches HTTP 400 "Model not found" / "invalid model" errors from OpenRouter, blacklists the failing model in `client.skipped_models`, and falls through to the next candidate model in the chain.
+  - Enforced a hard pre-flight zero-cost guard in `_call_raw_provider`: if provider is `openrouter` and the candidate model ID does not end with `:free`, it is rejected immediately before making any network request.
+
+### S2 · Fix lead_post NameError in 20:30 Mains Slot & pyflakes Validation
+- **Status**: Completed
+- **Commit**: `f4b2f05`
+- **What Was Done**:
+  - Fixed `generate_slot_2030_mains_q` in `scripts/schedule_day.py`: replaced `{lead_post['title']}` with `{lead_title}` inside the prompt format string, resolving `NameError: name 'lead_post' is not defined`.
+  - Added missing `Set` import in `scripts/schedule_day.py` (`from typing import List, Dict, Any, Optional, Tuple, Set`).
+  - Audited `scripts/schedule_day.py` and `scripts/ai_client.py` with `pyflakes`: verified 0 undefined variable names.
+
+### S3 · Feed Fallback Sources for Explained & Editorial 3
+- **Status**: Completed
+- **Commit**: `9f20ec9`
+- **What Was Done**:
+  - Added `fetch_explained_articles()` in `scripts/schedule_day.py` with a 3-tier fallback chain: The Indian Express Explained -> The Hindu Explains -> The Hindu Lead.
+  - Added `fetch_editorial_3_articles(used_links)` with deduplication against slots 07:30 (Editorial 1) and 08:30 (Editorial 2), falling back through Indian Express Editorials -> The Hindu Editorial -> The Hindu Opinion -> The Hindu Lead -> The Hindu Op-Ed.
+  - Hardened feed HTTP requests with modern browser headers (`User-Agent`, `Accept-Language`, `image/avif,image/webp`) and automatic fallback header retry on HTTP 403.
+  - Fixed PIB feed URLs in `fetch_pib_releases()`: replaced dead 404 URL with verified endpoints `https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1` and `https://pib.gov.in/RssMain.aspx`.
+
+### S4 · Automated Unit Test Suite
+- **Status**: Completed
+- **Commit**: `9094779`
+- **What Was Done**:
+  - Created `tests/test_scheduler_models.py` covering all 4 critical scenarios:
+    1. `test_unlisted_model_dropped_valid_free_model_called_zero_cost_guarded`: Unlisted/retired model dropped, live free model called, paid model never touched.
+    2. `test_runtime_invalid_model_fails_over_to_next_candidate`: Runtime invalid model error triggers failover to secondary model and blacklists failing model.
+    3. `test_slot_2030_mains_q_no_name_error_returns_draft_payload`: Slot 20:30 mains execution produces draft payload with no `NameError`.
+    4. `test_feed_403_fallback_to_the_hindu_for_explained_and_editorial_3`: Simulated 403 on Indian Express falls back cleanly to The Hindu for slots 12:00 and 16:00.
+  - All 4 tests passing in 0.35s.
+  - Full test suite passing: 135 passed in 62.71s (`pytest -q`).
+
+---
+
+### Fallback Feed Live Verification Status Table (31 Oct 2026)
+| Feed Name | URL | HTTP Status | Items | Latest Item Date |
+| :--- | :--- | :---: | :---: | :--- |
+| **IE Explained** | `https://indianexpress.com/section/explained/feed/` | 200 OK | 200 | 31 Oct 2026 |
+| **The Hindu National** | `https://www.thehindu.com/news/national/feeder/default.rss` | 200 OK | 40 | 31 Oct 2026 |
+| **The Hindu Lead** | `https://www.thehindu.com/opinion/lead/feeder/default.rss` | 200 OK | 4 | 31 Oct 2026 |
+| **IE Editorials** | `https://indianexpress.com/section/opinion/editorials/feed/` | 200 OK | 200 | 31 Oct 2026 |
+| **The Hindu Editorial** | `https://www.thehindu.com/opinion/editorial/feeder/default.rss` | 200 OK | 10 | 31 Oct 2026 |
+| **The Hindu Opinion** | `https://www.thehindu.com/opinion/feeder/default.rss` | 200 OK | 100 | 31 Oct 2026 |
+| **The Hindu Op-Ed** | `https://www.thehindu.com/opinion/op-ed/feeder/default.rss` | 200 OK | 15 | 31 Oct 2026 |
+| **PIB National Releases** | `https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1` | 200 OK | 20 | 31 Oct 2026 |
+| **PIB All Releases** | `https://pib.gov.in/RssMain.aspx` | 200 OK | 20 | 31 Oct 2026 |
+
+---
+
+### Recommended `OPENROUTER_MODEL` Setting
+Based on the live OpenRouter `/models` catalog query, the previous models `poolside/laguna-s-2.1:free` and `nvidia/nemotron-3-ultra-550b-a55b:free` have been retired by their upstream providers.
+
+The recommended fallback chain for repository secret / workflow environment variable `OPENROUTER_MODEL`:
+```bash
+OPENROUTER_MODEL="liquid/lfm-2.5-2.6b:free,nvidia/nemotron-3.5-lightning:free,cohere/north-mini-code:free,meta-llama/llama-3.3-70b-instruct:free,google/gemma-3-27b-it:free"
+```
+Even if any of these are temporarily deprecated or rate-limited, the dynamic selector in Step S1 will automatically validate the catalog, discard unavailable IDs, and seamlessly auto-discover active free models with zero manual intervention.
+
+---
+
+### Verification Proofs
+
+#### 1. Pytest Suite Execution (`pytest -q`)
+```
+........................................................................ [ 53%]
+...............................................................          [100%]
+135 passed in 62.71s (0:01:02)
+```
+
+#### 2. Pyflakes Static Check
+```
+$ python -m pyflakes scripts/schedule_day.py scripts/ai_client.py
+# 0 undefined variables or NameErrors found
+```
+
+#### 3. 15-Slot Autonomous Scheduler Simulation (`python scripts/schedule_day.py --dry-run`)
+```
+======================================================================
+  The Hindu Club — 15-Slot Daily Autonomous Scheduler
+  Date (IST): 31 October 2026 | Time: 23:58:30
+  Mode: DRY RUN (Simulation)
+  Auto-Publish: False | Daily Budget Cap: $1.00 USD
+======================================================================
+[SCHEDULER] Selected 15 slots for evaluation.
+
+DAILY SCHEDULE REPORT SUMMARY
+======================================================================
+| Slot | Type | Action | Post ID | Status | Post Date | Reason / Error |
+| :--- | :--- | :---: | :---: | :---: | :--- | :--- |
+| **06:00** | `what_to_read` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T06:00:00 | Real source verified (8 references) |
+| **06:30** | `reading_plan` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T06:30:00 | Real source verified (4 references) |
+| **07:00** | `current_affairs` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T07:00:00 | Real source verified (10 references) |
+| **07:30** | `editorial_1` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T07:30:00 | Real source verified (1 references) |
+| **08:30** | `editorial_2` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T08:30:00 | Real source verified (1 references) |
+| **09:30** | `hindi_editorial` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T09:30:00 | Real source verified (3 references) |
+| **10:30** | `pib_1` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T10:30:00 | Real source verified (4 references) |
+| **12:00** | `explained` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T12:00:00 | Real source verified (1 references) |
+| **13:00** | `quiz` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T13:00:00 | Real source verified (21 references) |
+| **14:30** | `pib_2` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T14:30:00 | Real source verified (4 references) |
+| **16:00** | `editorial_3` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T16:00:00 | Real source verified (1 references) |
+| **17:30** | `state_psc` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T17:30:00 | Real source verified (3 references) |
+| **19:00** | `concept` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T19:00:00 | Real source verified (3 references) |
+| **20:30** | `mains_answer` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T20:30:00 | Real source verified (1 references) |
+| **22:00** | `evening_recap` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T22:00:00 | Real source verified (25 references) |
+
+Total Estimated Cost: $0.0000 USD
+======================================================================
+```
+
+
 ## 2026-10-31 · Entry 8 · Fix All Items in 31 Oct Site Report · Branch g/e8-fix-all
 
 ### Task ID & Branch
