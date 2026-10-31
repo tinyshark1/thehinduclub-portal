@@ -122,6 +122,17 @@ def fetch_feed_entries(url: str, timeout: int = 12) -> List[Dict[str, str]]:
             title = (getattr(e, "title", "") or "").strip()
             link = (getattr(e, "link", "") or "").strip()
             summary = (getattr(e, "summary", "") or getattr(e, "description", "") or "").strip()
+            pub_date = (getattr(e, "published", "") or getattr(e, "pubDate", "") or getattr(e, "updated", "") or "").strip()
+            pub_parsed = getattr(e, "published_parsed", None) or getattr(e, "updated_parsed", None)
+            if pub_parsed:
+                try:
+                    pub_dt = datetime(*pub_parsed[:6], tzinfo=timezone.utc)
+                    pub_iso = pub_dt.astimezone(IST).strftime("%Y-%m-%d %H:%M:%S")
+                except Exception:
+                    pub_iso = pub_date
+            else:
+                pub_iso = pub_date
+
             if title and link:
                 clean_summary = re.sub(r"<[^>]+>", " ", summary)
                 clean_summary = " ".join(clean_summary.split())
@@ -129,6 +140,8 @@ def fetch_feed_entries(url: str, timeout: int = 12) -> List[Dict[str, str]]:
                     "title": title,
                     "link": link,
                     "summary": clean_summary[:400],
+                    "published": pub_iso,
+                    "published_raw": pub_date,
                 })
         return entries
     except Exception as ex:
@@ -1053,6 +1066,55 @@ Return semantic HTML only."""
 # Master Slot Registry & Window Definitions
 # ---------------------------------------------------------------------------
 
+def is_source_stale(source: Any, max_days: int = 2, now_dt: Optional[datetime] = None) -> Tuple[bool, str]:
+    """
+    Check if a source article is more than max_days old.
+    Returns (is_stale, published_date_str).
+    """
+    if not isinstance(source, dict):
+        return False, ""
+
+    pub_val = source.get("published") or source.get("pubDate") or source.get("date") or source.get("published_raw")
+    if not pub_val:
+        return False, ""
+
+    curr = now_dt if now_dt is not None else datetime.now(IST)
+
+    pub_dt = None
+    if isinstance(pub_val, datetime):
+        pub_dt = pub_val
+        if pub_dt.tzinfo is None:
+            pub_dt = pub_dt.replace(tzinfo=IST)
+    elif isinstance(pub_val, str):
+        pub_str = pub_val.strip()
+        try:
+            pub_dt = datetime.fromisoformat(pub_str.replace("Z", "+00:00"))
+            if pub_dt.tzinfo is None:
+                pub_dt = pub_dt.replace(tzinfo=IST)
+        except Exception:
+            try:
+                import email.utils
+                pub_dt = email.utils.parsedate_to_datetime(pub_str)
+                if pub_dt.tzinfo is None:
+                    pub_dt = pub_dt.replace(tzinfo=IST)
+            except Exception:
+                m = re.search(r"(\d{4}-\d{2}-\d{2})", pub_str)
+                if m:
+                    try:
+                        pub_dt = datetime.strptime(m.group(1), "%Y-%m-%d").replace(tzinfo=IST)
+                    except Exception:
+                        pass
+
+    if pub_dt:
+        age_seconds = (curr - pub_dt.astimezone(IST)).total_seconds()
+        date_display = pub_dt.astimezone(IST).strftime("%Y-%m-%d")
+        if age_seconds > max_days * 86400:
+            return True, date_display
+        return False, date_display
+
+    return False, ""
+
+
 SLOTS_REGISTRY = [
     # (time_str, slot_name, bot_name, window, generator_func, thc_type)
     ("06:00", "What to Read", "what_to_read_poster", "morning", generate_slot_0600_what_to_read, "what_to_read"),
@@ -1290,6 +1352,30 @@ def run_scheduler(
             title = slot_data.get("title", "")
             sources = slot_data.get("sources", [])
             primary_source_url = sources[0].get("link", "") if sources else "None"
+
+            # A4: Stale source check (> 2 days old)
+            stale_source = False
+            stale_date = ""
+            for s in sources:
+                is_stale, p_date = is_source_stale(s, max_days=2, now_dt=now_ist)
+                if is_stale:
+                    stale_source = True
+                    stale_date = p_date
+                    break
+
+            if stale_source:
+                reason = f"stale source: published {stale_date}"
+                print(f"  ⏭️ {reason}. Skipping slot.")
+                report_rows.append({
+                    "time": time_str,
+                    "name": name,
+                    "title": f"[{name}]",
+                    "source": primary_source_url,
+                    "action": "SKIP",
+                    "reason": reason,
+                    "cost": "$0.00",
+                })
+                continue
             est_cost = slot_data.get("cost") or 0.038  # realistic average ~$0.038 USD per high-yield post
             total_est_cost += est_cost
 

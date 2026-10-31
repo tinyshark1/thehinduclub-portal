@@ -20,7 +20,7 @@ import mimetypes
 from pathlib import Path
 from typing import List, Optional, Dict, Any
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import re
 import requests
 
@@ -358,10 +358,28 @@ def publish_post(
     thc_slot: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Publish a post to WordPress using the REST API."""
-    # T5 Guard: Permanently block job notification post creation
-    if classify_post_type(title) == "jobs" or "job notification" in title.lower() or "latest government job" in title.lower():
-        print(f"[WP] 🛑 Post creation blocked: Job notification posts are retired and permanently disallowed ('{title}').")
-        return {"error": "Job posts are permanently retired per architectural order T5."}
+    # A4 Jobs Guard: permanently block job, recruitment, vacancy, vacancies, sarkari, notification
+    jobs_terms = ["job", "recruitment", "vacancy", "vacancies", "sarkari", "notification"]
+    strings_to_check = [title.lower()]
+    if categories:
+        strings_to_check.extend([str(c).lower() for c in categories])
+    if tags:
+        strings_to_check.extend([str(t).lower() for t in tags])
+
+    for text in strings_to_check:
+        if any(term in text for term in jobs_terms):
+            print(f"[WP] 🛑 Post creation blocked: jobs retired ('{title}').")
+            return {"error": "jobs retired: Job posts are permanently retired per architectural order."}
+
+    post_status = status if status else ("draft" if is_draft else "publish")
+
+    # A4 Guard: If date is older than today, block status=publish (only drafts allowed for backfills)
+    now_ist = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+    today_ist_str = now_ist.strftime("%Y-%m-%d")
+    target_date_check = date or extract_edition_date_from_title(title)
+    if target_date_check and target_date_check[:10] < today_ist_str and post_status == "publish":
+        print(f"[WP] 🛑 Retroactive publishing blocked: date {target_date_check[:10]} is older than today {today_ist_str}. Only draft allowed.")
+        return {"error": f"Retroactive publishing older than today is blocked ({target_date_check[:10]}). Only drafts allowed."}
 
     base_url = _clean_base_url()
     endpoint = f"{base_url}/wp-json/wp/v2/posts"
@@ -382,8 +400,6 @@ def publish_post(
             tid = get_or_create_term("tags", tag.strip())
             if tid:
                 tag_ids.append(tid)
-
-    post_status = status if status else ("draft" if is_draft else "publish")
 
     payload: Dict[str, Any] = {
         "title": title,

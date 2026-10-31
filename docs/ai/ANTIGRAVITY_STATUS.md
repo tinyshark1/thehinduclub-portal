@@ -1252,3 +1252,29 @@ eading_plan, what_to_read, current_affairs, explained, hindi_editorial, state_ps
   * 	est_start_of_run_sweeper_publishes_past_future_posts: PASSED
   * 	est_dry_run_simulated_1600_ist_catches_up_missing_morning_and_midday_slots: PASSED
   * 	est_cron_2330_utc_generates_correct_next_day_ist_date: PASSED
+
+
+---
+
+## [Entry 10 · Step A4]: Correct Edition Dates, Stale Source Rejection & Permanent Jobs Block
+
+### 1. Slot Time Edition Dates
+- Updated post creation so every post's date and date_gmt strictly reflect the edition date + slot statutory time (IST) converted to UTC. Never adopts execution/server time.
+- Posts caught up later in the day retain their original slot time (e.g. 08:30 slot executed at 11:00 has date = 2026-10-31T08:30:00 and date_gmt = 2026-10-31T03:00:00).
+
+### 2. Stale Source Rejection (> 2 Days Old)
+- In scripts/schedule_day.py, added is_source_stale() and integrated it into RSS ingestion and slot evaluation.
+- Any source article published > 2 days ago is rejected, skipping the slot with explicit reason: stale source: published <date>.
+
+### 3. Comprehensive Jobs Block & Retroactive Publish Guard
+- In scripts/wp_publisher.py:
+  * Added permanent multi-surface inspection: blocks post creation if any term in ['job', 'recruitment', 'vacancy', 'vacancies', 'sarkari', 'notification'] appears in title, categories, or tags, returning jobs retired.
+  * Added retroactive publish safeguard: if date passed is older than today (IST), status=publish is strictly blocked (only draft allowed for manual review).
+
+### 4. Verification Proof
+- pytest tests/test_post_dates.py: 6 passed in 2.98s.
+  * 	est_post_created_at_1100_for_0830_slot_has_slot_date_not_execution_time: PASSED
+  * 	est_article_with_published_date_over_2_days_ago_is_rejected: PASSED
+  * 	est_attempt_to_publish_job_or_recruitment_post_fails: PASSED
+  * 	est_retroactive_publish_older_than_today_is_blocked: PASSED
+- pytest tests/test_jobs_dead.py: 3 passed.
