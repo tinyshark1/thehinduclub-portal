@@ -81,15 +81,15 @@ that are genuinely relevant to UPSC preparation."""
     try:
         content = generate_text(prompt, bot_name="editorial_analyzer")
         if not content or not content.strip():
-            print(f"[EDITORIAL-ANALYZER] 🛑 All AI models failed. Skipping editorial analysis post for {date_str} (zero guessed content).")
-            sys.exit(0)
+            print(f"[EDITORIAL-ANALYZER] 🛑 All AI models failed for {date_str}.")
+            sys.exit(1)
         content = re.sub(r"^```(?:html)?\s*", "", content.strip())
         content = re.sub(r"\s*```$", "", content.strip())
         return content, date_str
     except Exception as e:
         # Never publish canned sample content as today's analysis
         print(f"[AI ENGINE] ❌ Generation error: {e}. No editorial analysis post will be created.")
-        sys.exit(0)
+        sys.exit(1)
 
 
 def build_editorial_html(raw_content, date_str):

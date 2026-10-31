@@ -96,8 +96,9 @@ class TestDailyDispatchAuthAndDrafts:
         with patch("scripts.daily_dispatch.get_today_published_posts", return_value="unknown"):
             with patch("scripts.daily_dispatch.run_script") as mock_run:
                 with patch("sys.argv", ["daily_dispatch.py", "--action=auto"]):
-                    main()
-                    # Assert no scripts were launched (fail closed)
+                    with pytest.raises(SystemExit) as exc_info:
+                        main()
+                    assert exc_info.value.code != 0
                     assert not mock_run.called
 
     def test_exact_title_prefix_matching_not_editorial_anywhere(self):
@@ -245,21 +246,55 @@ class TestDailyDispatchAuthAndDrafts:
 
         with patch("scripts.daily_dispatch.get_today_published_posts", return_value=all_published):
             with patch("scripts.daily_dispatch.run_script") as mock_run:
-                # 1. Action = all creates nothing
+                # 1. Action = all creates nothing and exits 0 cleanly
                 with patch("sys.argv", ["daily_dispatch.py", "--action=all"]):
-                    main()
+                    with pytest.raises(SystemExit) as exc:
+                        main()
+                    assert exc.value.code == 0
                 assert mock_run.call_count == 0
 
-                # 2. Action = auto creates nothing
+                # 2. Action = auto creates nothing and exits 0 cleanly
                 with patch("sys.argv", ["daily_dispatch.py", "--action=auto"]):
-                    main()
+                    with pytest.raises(SystemExit) as exc:
+                        main()
+                    assert exc.value.code == 0
                 assert mock_run.call_count == 0
 
                 # 3. Individual actions create nothing when already published
                 for act in ["what_to_read", "editorial_scanner", "editorial", "current_affairs"]:
                     with patch("sys.argv", ["daily_dispatch.py", f"--action={act}"]):
-                        main()
+                        with pytest.raises(SystemExit) as exc:
+                            main()
+                        assert exc.value.code == 0
                     assert mock_run.call_count == 0
+
+    def test_zero_posts_created_without_skip_reason_exits_non_zero(self):
+        """T2 Rule 3: A run that creates zero posts without a logged skip reason (such as 'already exists' or 'skipped: no real source') must exit non-zero."""
+        from scripts import daily_dispatch
+
+        none_published = {
+            "what_to_read": False,
+            "editorial_scanner": False,
+            "editorial": False,
+            "current_affairs": False,
+        }
+
+        # Case 1: 0 posts created, script failed/errored -> exits non-zero
+        with patch("scripts.daily_dispatch.get_today_published_posts", return_value=none_published):
+            with patch("scripts.daily_dispatch.run_script", return_value=False):
+                with patch("sys.argv", ["daily_dispatch.py", "--action=what_to_read"]):
+                    with pytest.raises(SystemExit) as exc_info:
+                        daily_dispatch.main()
+                    assert exc_info.value.code != 0
+
+        # Case 2: 0 posts created, but sub-script logged 'skipped: no real source' -> exits 0
+        with patch("scripts.daily_dispatch.get_today_published_posts", return_value=none_published):
+            with patch("scripts.daily_dispatch.run_script", return_value=True):
+                with patch.object(daily_dispatch, "LAST_RUN_OUTCOME", "skipped: no real source"):
+                    with patch("sys.argv", ["daily_dispatch.py", "--action=what_to_read"]):
+                        with pytest.raises(SystemExit) as exc_info:
+                            daily_dispatch.main()
+                        assert exc_info.value.code == 0
 
 
 class TestGoLiveSwitches:

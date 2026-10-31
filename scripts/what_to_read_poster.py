@@ -309,7 +309,7 @@ def generate_what_to_read():
 
     # Rule a: Fewer than 3 fetched items left means no post, exit 0, log why
     if len(all_fetched) < 3:
-        print(f"[WHAT-TO-READ] 🛑 Fewer than 3 fetched items available ({len(all_fetched)} found). Skipping post creation to prevent publishing unverified content.")
+        print(f"[WHAT-TO-READ] 🛑 Fewer than 3 fetched items available ({len(all_fetched)} found). skipped: no real source.")
         sys.exit(0)
 
     # Also check if subscriber PDF is available
@@ -387,21 +387,21 @@ TONE: Decisive, disciplined, authoritative gazetted officer mentor."""
     try:
         content = generate_text(prompt, bot_name="what_to_read")
         if not content or not content.strip():
-            print(f"[WHAT-TO-READ] 🛑 All AI models failed. Skipping What to Read post for {date_str} (zero guessed content).")
-            sys.exit(0)
+            print(f"[WHAT-TO-READ] 🛑 All AI models failed for {date_str}.")
+            sys.exit(1)
         content = re.sub(r"^```(?:html)?\s*", "", content.strip())
         content = re.sub(r"\s*```$", "", content.strip())
         
         # Rule a: After generation, remove any link not in the fetched link set and any row whose title isn't a fetched title
         filtered_content, surviving_count = sanitize_and_filter_generated_content(content, all_fetched)
         if surviving_count < 3:
-            print(f"[WHAT-TO-READ] 🛑 Fewer than 3 fetched items remaining after table filtering ({surviving_count}/3). Skipping post creation to prevent publishing unverified content.")
+            print(f"[WHAT-TO-READ] 🛑 Fewer than 3 fetched items remaining after table filtering ({surviving_count}/3). skipped: no real source.")
             sys.exit(0)
 
         return filtered_content, date_str, all_fetched
     except Exception as e:
         print(f"[AI ENGINE] ❌ Error generating What to Read: {sanitize_error_message(str(e))}")
-        sys.exit(0)
+        sys.exit(1)
 
 
 def sanitize_and_filter_generated_content(

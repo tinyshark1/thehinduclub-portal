@@ -1252,6 +1252,19 @@ def run_scheduler(
     # Render Final Report
     render_summary_report(report_rows, total_est_cost, today_ist_str, dry_run=dry_run)
 
+    if not dry_run:
+        created_count = sum(1 for r in report_rows if r.get("action") == "CREATED")
+        valid_skip_count = sum(1 for r in report_rows if r.get("action") == "SKIP")
+        error_count = sum(1 for r in report_rows if r.get("action") == "ERROR")
+
+        if error_count > 0:
+            print(f"\n[SCHEDULER] ❌ {error_count} slot(s) encountered execution errors.")
+            sys.exit(1)
+
+        if created_count == 0 and valid_skip_count == 0:
+            print("\n[SCHEDULER] ❌ Zero posts created without a logged skip reason. Exiting non-zero.")
+            sys.exit(1)
+
 
 def render_summary_report(rows: List[Dict[str, str]], total_cost: float, date_str: str, dry_run: bool = False) -> None:
     """Format and save markdown table report for operator review."""

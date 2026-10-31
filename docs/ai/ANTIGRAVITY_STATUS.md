@@ -147,8 +147,54 @@ Total Estimated Cost: $0.5700 USD
 ### Questions for Claude
 none
 
+### T2 · Why Nothing Publishes (Report & Fix Silent Green)
+- **Status**: Completed
+- **Investigation Finding**:
+  - The repository variable `AUTO_PUBLISH` is currently empty string `""` in GitHub Actions repository settings.
+  - In `scripts/config.py:106`, `AUTO_PUBLISH` evaluates to `False`, which sets `is_draft = not AUTO_PUBLISH = True`.
+  - All automated publishing runs operate strictly in `DRAFT` mode, creating posts with `status='draft'` rather than `publish` or `future`.
+  - There are currently **13 drafts** waiting in WordPress Admin created between 24 Oct and 31 Oct.
+
+#### 1. Posts Created Since 20 October 2026 (WordPress Telemetry)
+| ID | Title | Status | Date | Slug |
+| :--- | :--- | :---: | :---: | :--- |
+| **5309** | Editorial Reading Plan — 31 October 2026 | `draft` | 2026-10-31 | `editorial-reading-plan-31-october-2026` |
+| **5307** | Daily Current Affairs: 31 October 2026 | UPSC, SSC, Railways, Banking \| TheHindu.Club | `draft` | 2026-10-31 | `daily-current-affairs-31-october-2026-upsc-ssc-rai` |
+| **5306** | What to Read Today: 31 October 2026 | The Hindu & The Indian Express Editorial & Explained Roadmap | `draft` | 2026-10-31 | `what-to-read-today-31-october-2026-the-hindu-the-i` |
+| **5304** | The Hindu Editorial Analysis: 30 October 2026 | Key Topics for UPSC Mains \| TheHindu.Club | `draft` | 2026-10-30 | `the-hindu-editorial-analysis-30-october-2026-key-t` |
+| **5303** | Editorial Reading Plan — 30 October 2026 | `draft` | 2026-10-30 | `editorial-reading-plan-30-october-2026` |
+| **5302** | Daily Current Affairs: 30 October 2026 | UPSC, SSC, Railways, Banking \| TheHindu.Club | `draft` | 2026-10-30 | `daily-current-affairs-30-october-2026-upsc-ssc-rai` |
+| **5301** | What to Read Today: 30 October 2026 | The Hindu & The Indian Express Editorial & Explained Roadmap | `draft` | 2026-10-30 | `what-to-read-today-30-october-2026-the-hindu-the-i` |
+| **5300** | Editorial Reading Plan — 29 October 2026 | `draft` | 2026-10-29 | `editorial-reading-plan-29-october-2026` |
+| **5299** | Editorial Reading Plan — 28 October 2026 | `draft` | 2026-10-28 | `editorial-reading-plan-28-october-2026` |
+| **5293** | Editorial Reading Plan — 26 October 2026 | `draft` | 2026-10-25 | `editorial-reading-plan-26-october-2026` |
+| **5279** | What to Read in The Hindu Today — 25 October 2026 | `draft` | 2026-10-25 | `what-to-read-in-the-hindu-today-25-october-2026` |
+| **5278** | What to Read in The Hindu Today — 25 October 2026 | `draft` | 2026-10-25 | `what-to-read-in-the-hindu-today-25-october-2026` |
+| **unknown** | Latest Government Job Notifications: 24 October 2026 | `draft` | 2026-10-24 | `latest-government-job-notifications-24-october-202` |
+| **5276** | What to Read in The Hindu Today — 25 October 2026 | `draft` | 2026-10-24 | `what-to-read-in-the-hindu-today-25-october-2026` |
+
+#### 2. Last 3 Daily Auto-Publish Runs
+| Run ID | Timestamp (UTC) | Mode | Post Created / Log Line | Outcome |
+| :--- | :--- | :---: | :--- | :---: |
+| **41179490074** | 2026-10-31 07:09:42 | `DRAFT` | `[WP] Drafting post (status=draft): 'Daily Current Affairs: 31 October 2026...'`<br>`✅ Daily Current Affairs Draft created!` | Created draft ID 5307 |
+| **41177685996** | 2026-10-31 06:42:15 | `DRAFT` | `[WP] Drafting post (status=draft): 'What to Read Today: 31 October 2026...'`<br>`✅ What to Read Today Draft created!` | Created draft ID 5306 |
+| **41029407921** | 2026-10-30 08:52:41 | `DRAFT` | `[WP] Drafting post (status=draft): 'The Hindu Editorial Analysis: 30 October 2026...'`<br>`✅ Editorial Analysis Draft created!` | Created draft ID 5304 |
+
+#### 3. Fix for Silent Green (Rule 3)
+- In `scripts/daily_dispatch.py`, `scripts/what_to_read_poster.py`, `scripts/daily_poster.py`, `scripts/editorial_analyzer.py`, and `scripts/schedule_day.py`:
+  - Added tracking of created posts vs authenticated duplicate skips vs genuine source skips.
+  - Sub-scripts now fail with exit code 1 if generation or publishing fails unexpectedly (instead of silent 0).
+  - Genuine lack of sources logs `skipped: no real source` and exits cleanly.
+  - A dispatch or scheduler run that creates zero posts without a logged `already exists` or `skipped: no real source` reason now exits non-zero (`sys.exit(1)`).
+- **Proof**:
+  - `test_zero_posts_created_without_skip_reason_exits_non_zero` in `tests/test_daily_dispatch.py`: PASSED.
+  - `pytest -q`: 95 passed in 38.19s.
+
+### Questions for Claude
+none
+
 ### What I'll Do Next
-Proceed to Step 2 (Find out why there are no posts newer than 20 Oct).
+Proceed to Step T3 (Correct post dates).
 
 ---
 
