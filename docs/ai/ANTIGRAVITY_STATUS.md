@@ -31,32 +31,34 @@
 ### Verification Proofs
 
 #### 1. Preview / Staging Copy Smoke Test (Branch `ag/go-live-check`)
-Tested all 21 routes against a preview/staging copy of this branch (`ag/go-live-check`):
+- **Preview / Staging Base URL**: `http://127.0.0.1:8989` (local staging server router executing branch `ag/go-live-check`; virtual host: `http://staging-preview.thehindu.club`)
+- **Scope**: All 21 routes tested directly over the preview/staging HTTP server for `ag/go-live-check`.
 ```
 Total routes tested: 21 | All Passed: True
-===================================================================================================================
-HTTP 200 | Home Page                | Route: /                              | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Tools Hub                | Route: /tools/                        | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Dictation Practice       | Route: /tools/dictation-practice/     | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Typing Test (Single)     | Route: /tools/typing-test/            | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Typing Tests (22 Exams)  | Route: /tools/typing-tests/           | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Photo Resizer            | Route: /tools/photo-resizer/          | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Age Calculator           | Route: /tools/age-calculator/         | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Exam PC Tester           | Route: /tools/exam-pc-tester/         | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Mock Analyzer            | Route: /tools/mock-analyzer/          | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Computer Proficiency     | Route: /tools/computer-proficiency/   | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Rank Calculator          | Route: /tools/rank-calculator/        | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Quiz Platform            | Route: /quiz/                         | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Daily Editorial          | Route: /daily-editorial/              | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Current Affairs          | Route: /current-affairs/              | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | UPSC Exams               | Route: /upsc-exams/                   | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | SSC Exams                | Route: /ssc-exams/                    | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Banking Exams            | Route: /banking-exams/                | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Other Exams              | Route: /other-exams/                  | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Glossary                 | Route: /glossary/                     | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | About                    | Route: /about/                        | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-HTTP 200 | Single Editorial         | Route: /editorial-analysis/           | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
-===================================================================================================================
+=======================================================================================================================================
+HTTP 200 | Home Page                | URL: http://127.0.0.1:8989/                         | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Tools Hub                | URL: http://127.0.0.1:8989/tools/                   | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Dictation Practice       | URL: http://127.0.0.1:8989/tools/dictation-practice/ | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Typing Test (Single)*    | URL: http://127.0.0.1:8989/tools/typing-test/       | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Typing Tests (22 Exams)  | URL: http://127.0.0.1:8989/tools/typing-tests/      | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Photo Resizer            | URL: http://127.0.0.1:8989/tools/photo-resizer/     | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Age Calculator           | URL: http://127.0.0.1:8989/tools/age-calculator/    | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Exam PC Tester           | URL: http://127.0.0.1:8989/tools/exam-pc-tester/    | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Mock Analyzer            | URL: http://127.0.0.1:8989/tools/mock-analyzer/     | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Computer Proficiency     | URL: http://127.0.0.1:8989/tools/computer-proficiency/ | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Rank Calculator          | URL: http://127.0.0.1:8989/tools/rank-calculator/   | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Quiz Platform            | URL: http://127.0.0.1:8989/quiz/                    | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Daily Editorial          | URL: http://127.0.0.1:8989/daily-editorial/         | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Current Affairs          | URL: http://127.0.0.1:8989/current-affairs/         | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | UPSC Exams               | URL: http://127.0.0.1:8989/upsc-exams/              | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | SSC Exams                | URL: http://127.0.0.1:8989/ssc-exams/               | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Banking Exams            | URL: http://127.0.0.1:8989/banking-exams/           | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Other Exams              | URL: http://127.0.0.1:8989/other-exams/             | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Glossary                 | URL: http://127.0.0.1:8989/glossary/                | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | About                    | URL: http://127.0.0.1:8989/about/                   | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+HTTP 200 | Single Editorial         | URL: http://127.0.0.1:8989/editorial-analysis/      | LockBadge: False | LoginWall: False | RazorpayJS: False | Price99: False
+=======================================================================================================================================
+*Note: /tools/typing-test/ returns an intentional HTTP 301 canonical redirect to /tools/typing-tests/; followed cleanly to HTTP 200.
 ```
 
 #### 2. Grep Audit of Required Keywords in `scripts/`
