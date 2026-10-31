@@ -1298,3 +1298,33 @@ eading_plan, what_to_read, current_affairs, explained, hindi_editorial, state_ps
   * `test_free_models_cost_zero_and_tracker_remains_zero`: PASSED (15 consecutive free-model calls leave tracker at $0.00000).
   * `test_paid_model_call_increments_tracker`: PASSED (paid model call accurately calculates token costs and increments tracker).
 - `python scripts/schedule_day.py --dry-run`: Generated 15 slots with `Total Estimated Cost: $0.0000 USD`.
+
+
+---
+
+## [Entry 10 · Step A6]: Green Means Posts — Summary Table & Strict Fail-Closed Execution
+
+### 1. Standardized Operator Summary Table
+- Formatted `render_summary_report()` to output the exact 7-column operational table to stdout, `scratch/schedule_dry_run_report.md`, and `$GITHUB_STEP_SUMMARY`:
+  `| Slot | Type | Action | Post ID | Status | Post Date | Reason / Error |`
+
+### 2. Strict Zero-Silent-Failure Rules
+- `run_scheduler` enforces strict non-zero exit (`sys.exit(1)`) under any of the following conditions:
+  * Any slot in the current window was not processed (missing from report rows).
+  * Any slot encountered an error (`action == "ERROR"`).
+  * Any slot was skipped with an invalid or unlogged reason (only `duplicate`, `no source`, `stale source`, or `daily budget cap` are permitted).
+  * Zero posts created and zero valid skips logged.
+  * Fail-closed on WordPress authentication failure or network exception.
+
+### 3. Next-Day 05:00 IST Health Audit
+- `check_daily_health()` defaults to auditing the previous day (yesterday IST).
+- Compares published/scheduled slots against the 15 statutory slots in `SLOTS_REGISTRY`.
+- If < 12 slots:
+  * Prints a red markdown table listing all missing slots with their slot times and content types.
+  * Writes structured audit to `scratch/daily_health_report.json`.
+  * Opens a GitHub Issue labeled `automation-incident` listing the missing slots.
+  * Fails the step (`return False`) without auto-repairing live posts.
+
+### 4. Verification Proof
+- `pytest tests/test_schedule_day.py`: 17 passed in 14.64s.
+- `python scripts/schedule_day.py --dry-run`: Outputted complete 15-slot table matching `| Slot | Type | Action | Post ID | Status | Post Date | Reason / Error |` with `$0.0000 USD` total spend.

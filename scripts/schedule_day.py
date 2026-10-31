@@ -1301,12 +1301,18 @@ def run_scheduler(
             reason = "Duplicate: Slot or type already exists in WordPress for today"
             print(f"  ⏭️ {reason}. Skipping.")
             report_rows.append({
+                "slot": time_str,
+                "slot_id": slot_id,
+                "type": slot_type,
                 "time": time_str,
                 "name": name,
                 "title": f"[{name}]",
                 "source": "Existing in WP",
                 "action": "SKIP",
-                "reason": reason,
+                "post_id": "-",
+                "status": "duplicate",
+                "post_date": "-",
+                "reason": f"duplicate: slot or type already exists in WP",
                 "cost": "$0.00",
             })
             continue
@@ -1317,12 +1323,18 @@ def run_scheduler(
             reason = f"Daily budget cap reached (${curr:.4f} >= ${DAILY_AI_BUDGET_USD:.2f} USD)"
             print(f"  🛑 {reason}. Skipping slot.")
             report_rows.append({
+                "slot": time_str,
+                "slot_id": slot_id,
+                "type": slot_type,
                 "time": time_str,
                 "name": name,
                 "title": f"[{name}]",
                 "source": "N/A",
                 "action": "SKIP",
-                "reason": reason,
+                "post_id": "-",
+                "status": "budget_cap",
+                "post_date": "-",
+                "reason": f"daily budget cap reached (${curr:.4f} >= ${DAILY_AI_BUDGET_USD:.2f})",
                 "cost": "$0.00",
             })
             continue
@@ -1339,12 +1351,18 @@ def run_scheduler(
                 reason = (slot_data.get("reason") if isinstance(slot_data, dict) else None) or "no source yet"
                 print(f"  ⏭️ {reason}. Slot skipped.")
                 report_rows.append({
+                    "slot": time_str,
+                    "slot_id": slot_id,
+                    "type": slot_type,
                     "time": time_str,
                     "name": name,
                     "title": (slot_data.get("title") if isinstance(slot_data, dict) else None) or f"[{name}]",
                     "source": "None",
                     "action": "SKIP",
-                    "reason": reason,
+                    "post_id": "-",
+                    "status": "no_source",
+                    "post_date": "-",
+                    "reason": f"no source available: {reason}",
                     "cost": "$0.00",
                 })
                 continue
@@ -1367,12 +1385,18 @@ def run_scheduler(
                 reason = f"stale source: published {stale_date}"
                 print(f"  ⏭️ {reason}. Skipping slot.")
                 report_rows.append({
+                    "slot": time_str,
+                    "slot_id": slot_id,
+                    "type": slot_type,
                     "time": time_str,
                     "name": name,
                     "title": f"[{name}]",
                     "source": primary_source_url,
                     "action": "SKIP",
-                    "reason": reason,
+                    "post_id": "-",
+                    "status": "stale_source",
+                    "post_date": "-",
+                    "reason": f"no source available: {reason}",
                     "cost": "$0.00",
                 })
                 continue
@@ -1392,12 +1416,18 @@ def run_scheduler(
                 print(f"     Source URL: {primary_source_url}")
                 print(f"     Estimated Cost: ~${est_cost:.4f} USD")
                 report_rows.append({
+                    "slot": time_str,
+                    "slot_id": slot_id,
+                    "type": slot_type,
                     "time": time_str,
                     "name": name,
                     "title": title,
                     "source": primary_source_url,
                     "action": "WOULD_CREATE",
-                    "reason": f"Real source verified ({len(sources)} references, status={target_status})",
+                    "post_id": "[Simulated]",
+                    "status": target_status,
+                    "post_date": date_iso,
+                    "reason": f"Real source verified ({len(sources)} references)",
                     "cost": f"~${est_cost:.4f}",
                 })
                 # Add simulated post to today_posts for dependent slots
@@ -1441,12 +1471,18 @@ def run_scheduler(
                 send_to_telegram(title=title, url=post_url, status=target_status)
 
                 report_rows.append({
+                    "slot": time_str,
+                    "slot_id": slot_id,
+                    "type": slot_type,
                     "time": time_str,
                     "name": name,
                     "title": title,
                     "source": primary_source_url,
                     "action": "CREATED",
-                    "reason": f"Post {post_id} created with status={target_status}",
+                    "post_id": f"#{post_id}",
+                    "status": target_status,
+                    "post_date": date_iso,
+                    "reason": f"Post #{post_id} created successfully",
                     "cost": f"~${est_cost:.4f}",
                 })
                 today_posts.append({"id": post_id, "title": title, "link": post_url, "type": slot_type})
@@ -1456,11 +1492,17 @@ def run_scheduler(
                 err_msg = pub_res.get("error") if isinstance(pub_res, dict) else "Unknown error"
                 print(f"  ❌ Failed to create slot: {err_msg}")
                 report_rows.append({
+                    "slot": time_str,
+                    "slot_id": slot_id,
+                    "type": slot_type,
                     "time": time_str,
                     "name": name,
                     "title": title,
                     "source": primary_source_url,
                     "action": "ERROR",
+                    "post_id": "-",
+                    "status": "error",
+                    "post_date": date_iso,
                     "reason": f"WordPress API error: {err_msg}",
                     "cost": "$0.00",
                 })
@@ -1470,11 +1512,17 @@ def run_scheduler(
             print(f"  ❌ Exception generating slot {slot_id}: {clean_err}")
             log_incident(bot, clean_err)
             report_rows.append({
+                "slot": time_str,
+                "slot_id": slot_id,
+                "type": slot_type,
                 "time": time_str,
                 "name": name,
                 "title": f"[{name}]",
                 "source": "Error",
                 "action": "ERROR",
+                "post_id": "-",
+                "status": "error",
+                "post_date": date_iso if 'date_iso' in locals() else "-",
                 "reason": clean_err[:120],
                 "cost": "$0.00",
             })
@@ -1483,36 +1531,59 @@ def run_scheduler(
     render_summary_report(report_rows, total_est_cost, today_ist_str, dry_run=dry_run)
 
     if not dry_run:
-        created_count = sum(1 for r in report_rows if r.get("action") == "CREATED")
-        valid_skip_count = sum(1 for r in report_rows if r.get("action") == "SKIP")
-        error_count = sum(1 for r in report_rows if r.get("action") == "ERROR")
+        # A6: Strict failure if any slot is missing or has unlogged reason
+        target_slot_ids = {s[0] for s in target_slots}
+        reported_slot_ids = {r.get("slot_id") for r in report_rows if r.get("slot_id")}
 
-        if error_count > 0:
-            print(f"\n[SCHEDULER] ❌ {error_count} slot(s) encountered execution errors.")
+        unprocessed = target_slot_ids - reported_slot_ids
+        if unprocessed:
+            print(f"\n[SCHEDULER] ❌ Unprocessed slot(s) detected: {unprocessed}. Exiting non-zero.")
             sys.exit(1)
 
+        error_rows = [r for r in report_rows if r.get("action") == "ERROR"]
+        if error_rows:
+            print(f"\n[SCHEDULER] ❌ {len(error_rows)} slot(s) encountered execution errors:")
+            for er in error_rows:
+                print(f"   - [{er.get('slot')}] {er.get('name')}: {er.get('reason')}")
+            sys.exit(1)
+
+        valid_skip_prefixes = ("duplicate", "no source", "stale source", "daily budget cap")
+        for r in report_rows:
+            if r.get("action") == "SKIP":
+                reason_lower = r.get("reason", "").lower()
+                if not any(reason_lower.startswith(p) or p in reason_lower for p in valid_skip_prefixes):
+                    print(f"\n[SCHEDULER] ❌ Unlogged/invalid skip reason in slot [{r.get('slot')}]: '{r.get('reason')}'. Exiting non-zero.")
+                    sys.exit(1)
+
+        created_count = sum(1 for r in report_rows if r.get("action") == "CREATED")
+        valid_skip_count = sum(1 for r in report_rows if r.get("action") == "SKIP")
         if created_count == 0 and valid_skip_count == 0:
-            print("\n[SCHEDULER] ❌ Zero posts created without a logged skip reason. Exiting non-zero.")
+            print("\n[SCHEDULER] ❌ Zero posts created without valid skip reasons. Exiting non-zero.")
             sys.exit(1)
 
 
 def render_summary_report(rows: List[Dict[str, str]], total_cost: float, date_str: str, dry_run: bool = False) -> None:
-    """Format and save markdown table report for operator review."""
+    """Format and save markdown table report for operator review (A6 Table Standard)."""
     header = f"# The Hindu Club — 15-Slot Daily Publishing Report ({date_str})\n\n"
     mode_text = "DRY RUN (One-Day Plan Simulation)" if dry_run else "LIVE EXECUTION REPORT"
-    status_summary = f"**Mode:** `{mode_text}` | **Total Estimated AI Cost:** `${total_cost:.4f} USD` (Daily Cap: `${DAILY_AI_BUDGET_USD:.2f}`)\n\n"
+    status_summary = f"**Mode:** `{mode_text}` | **Total Spend:** `${total_cost:.4f} USD` (Daily Cap: `${DAILY_AI_BUDGET_USD:.2f}`)\n\n"
 
     table_lines = [
-        "| Time (IST) | Slot / Content Type | Proposed Title | Primary Source URL | Action | Status / Skip Reason | Cost |",
-        "| :--- | :--- | :--- | :--- | :---: | :--- | :---: |",
+        "| Slot | Type | Action | Post ID | Status | Post Date | Reason / Error |",
+        "| :--- | :--- | :---: | :---: | :---: | :--- | :--- |",
     ]
 
     for r in rows:
-        title_disp = r["title"][:55] + "..." if len(r["title"]) > 55 else r["title"]
-        src_disp = f"[`Link`]({r['source']})" if r["source"].startswith("http") else r["source"]
-        action_badge = f"`{r['action']}`"
+        slot_disp = r.get("slot") or r.get("time", "-")
+        type_disp = r.get("type", "-")
+        action_badge = f"`{r.get('action', '-')}`"
+        post_id_disp = r.get("post_id", "-")
+        status_disp = r.get("status", "-")
+        post_date_disp = r.get("post_date", "-")
+        reason_disp = r.get("reason", "-")
+
         table_lines.append(
-            f"| **{r['time']}** | {r['name']} | {title_disp} | {src_disp} | {action_badge} | {r['reason']} | {r['cost']} |"
+            f"| **{slot_disp}** | `{type_disp}` | {action_badge} | {post_id_disp} | {status_disp} | {post_date_disp} | {reason_disp} |"
         )
 
     full_md = header + status_summary + "\n".join(table_lines) + "\n\n"
@@ -1548,12 +1619,15 @@ def render_summary_report(rows: List[Dict[str, str]], total_cost: float, date_st
 
 def check_daily_health(date_str: Optional[str] = None) -> bool:
     """
-    Health check: Count slots scheduled/published for target day.
-    If < 12, fail workflow and post GitHub issue/comment alert.
+    A6 Health check: Audit previous day (yesterday IST).
+    If < 12 slots, print red missing slots table, write scratch/daily_health_report.json,
+    and open a GitHub Issue labeled automation-incident listing missing slots.
     Never auto-repair live posts.
     """
     if not date_str:
-        date_str = datetime.now(IST).strftime("%Y-%m-%d")
+        # Default to yesterday IST (05:00 AM next day audit)
+        yesterday_ist = datetime.now(IST) - timedelta(days=1)
+        date_str = yesterday_ist.strftime("%Y-%m-%d")
 
     print(f"\n[HEALTH CHECK] Evaluating slot health for {date_str}...")
     audit_res = get_existing_slots(date_str)
@@ -1566,16 +1640,49 @@ def check_daily_health(date_str: Optional[str] = None) -> bool:
     slot_count = len(slots)
     print(f"[HEALTH CHECK] Total slots detected for {date_str}: {slot_count}/15 (Minimum threshold: 12)")
 
+    # Identify missing slots
+    missing_slots = []
+    for item in SLOTS_REGISTRY:
+        t_str, name, bot, win, gen_fn, s_type = item
+        expected_sid = f"{date_str}_{t_str.replace(':', '')}"
+        if expected_sid not in slots:
+            missing_slots.append({"slot_id": expected_sid, "time": t_str, "name": name, "type": s_type})
+
+    health_report_path = SCRATCH_DIR / "daily_health_report.json"
+    SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
+
+    report_payload = {
+        "date": date_str,
+        "slots_found": slot_count,
+        "total_expected": 15,
+        "threshold": 12,
+        "status": "healthy" if slot_count >= 12 else "failed",
+        "missing_slots": missing_slots,
+        "timestamp": datetime.now(IST).isoformat(),
+    }
+
+    try:
+        with open(health_report_path, "w", encoding="utf-8") as f:
+            json.dump(report_payload, f, indent=2)
+        print(f"[HEALTH CHECK] Health report saved to: {health_report_path}")
+    except Exception as ex:
+        print(f"[HEALTH CHECK] ⚠️ Could not write {health_report_path}: {ex}")
+
     if slot_count < 12:
+        missing_lines = ["| Slot | Type | Name | Status |", "| :--- | :--- | :--- | :---: |"]
+        for m in missing_slots:
+            missing_lines.append(f"| **{m['time']}** | `{m['type']}` | {m['name']} | ❌ MISSING |")
+
+        missing_table_md = "\n".join(missing_lines)
+
         alert_msg = (
-            f"🚨 Health Check Alert: Only {slot_count}/15 slots found for {date_str} (minimum required: 12).\n"
-            f"Missing slots may indicate feed upstream downtime or budget cap limits.\n"
-            f"Per operational policy, automatic repair of live content is NOT performed."
+            f"🚨 Health Check Alert: Only {slot_count}/15 slots found for {date_str} (minimum required: 12).\n\n"
+            f"### Missing Slots Table\n{missing_table_md}\n\n"
+            f"> [!IMPORTANT]\n> Per operational policy, automatic repair of live content is NOT performed. Review feed health."
         )
         print(f"[HEALTH CHECK] {alert_msg}")
         log_incident("health_check", alert_msg)
 
-        # Post GitHub issue / comment alert if token and repo are available
         gh_token = os.getenv("GITHUB_TOKEN")
         gh_repo = os.getenv("GITHUB_REPOSITORY")
         if gh_token and gh_repo:
@@ -1585,25 +1692,24 @@ def check_daily_health(date_str: Optional[str] = None) -> bool:
                     "Accept": "application/vnd.github.v3+json",
                 }
                 issue_payload = {
-                    "title": f"🚨 [Health Check Alert] {slot_count}/15 slots for {date_str}",
+                    "title": f"🚨 [automation-incident] {slot_count}/15 slots published for {date_str}",
                     "body": alert_msg,
-                    "labels": ["incident", "health-check", "automated"],
+                    "labels": ["automation-incident", "incident", "health-check"],
                 }
                 api_url = f"https://api.github.com/repos/{gh_repo}/issues"
                 resp = requests.post(api_url, headers=headers, json=issue_payload, timeout=10)
                 if resp.status_code in (200, 201):
-                    print(f"[HEALTH CHECK] ✅ Posted GitHub issue alert: {resp.json().get('html_url')}")
+                    print(f"[HEALTH CHECK] ✅ Opened GitHub Issue: {resp.json().get('html_url')}")
                 else:
                     print(f"[HEALTH CHECK] ⚠️ GitHub API returned HTTP {resp.status_code} posting issue alert")
             except Exception as e:
                 print(f"[HEALTH CHECK] ⚠️ Could not post GitHub issue: {e}")
 
-        # Write to step summary if available
         summary_path = os.getenv("GITHUB_STEP_SUMMARY")
         if summary_path:
             try:
                 with open(summary_path, "a", encoding="utf-8") as f:
-                    f.write(f"\n\n## 🚨 Health Check Alert\n\n- **Date:** {date_str}\n- **Slots Found:** {slot_count}/15\n- **Status:** FAILED (< 12)\n- **Action:** Alert triggered (No auto-repair of live content)\n")
+                    f.write(f"\n\n## 🚨 Health Check Alert\n\n- **Date:** {date_str}\n- **Slots Found:** {slot_count}/15\n- **Status:** FAILED (< 12)\n\n{missing_table_md}\n")
             except Exception:
                 pass
 
