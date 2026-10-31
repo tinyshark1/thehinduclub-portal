@@ -231,23 +231,23 @@ get_header(); ?>
               <span class="text-[10px] font-mono text-officer-green dark:text-emerald-400 font-bold">HIGH-YIELD RECALL</span>
             </div>
             <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">
-              Q. In competitive examination answers, which constitutional principle harmonizes fiscal devolution with state autonomy under Article 280?
+              Q. Under Article 280 of the Constitution of India, which institutional body is constituted by the President to recommend the distribution of net tax proceeds between the Union and the States?
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
-              <button onclick="handleQuickDrill(this, true, 'Cooperative Federalism balances equitable revenue redistribution under Article 280 while preserving state fiscal capacity and policy autonomy.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
-                <span>(B) Cooperative Federalism</span>
+              <button onclick="handleQuickDrill(this, true, 'Article 280 mandates that the President shall constitute a Finance Commission every fifth year to recommend net tax devolution principles and grants-in-aid under Article 275.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(A) Finance Commission</span>
                 <span class="drill-mark hidden font-bold"></span>
               </button>
-              <button onclick="handleQuickDrill(this, false, 'Cooperative Federalism balances equitable revenue redistribution under Article 280 while preserving state fiscal capacity and policy autonomy.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
-                <span>(A) Unitary Centralization</span>
+              <button onclick="handleQuickDrill(this, false, 'Article 280 mandates that the President shall constitute a Finance Commission every fifth year to recommend net tax devolution principles and grants-in-aid under Article 275.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(B) GST Council (Art 279A)</span>
                 <span class="drill-mark hidden font-bold"></span>
               </button>
-              <button onclick="handleQuickDrill(this, false, 'Cooperative Federalism balances equitable revenue redistribution under Article 280 while preserving state fiscal capacity and policy autonomy.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
-                <span>(C) Financial Emergency (Art 360)</span>
+              <button onclick="handleQuickDrill(this, false, 'Article 280 mandates that the President shall constitute a Finance Commission every fifth year to recommend net tax devolution principles and grants-in-aid under Article 275.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(C) Inter-State Council (Art 263)</span>
                 <span class="drill-mark hidden font-bold"></span>
               </button>
-              <button onclick="handleQuickDrill(this, false, 'Cooperative Federalism balances equitable revenue redistribution under Article 280 while preserving state fiscal capacity and policy autonomy.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
-                <span>(D) Judicial Review (Art 32)</span>
+              <button onclick="handleQuickDrill(this, false, 'Article 280 mandates that the President shall constitute a Finance Commission every fifth year to recommend net tax devolution principles and grants-in-aid under Article 275.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(D) NITI Aayog</span>
                 <span class="drill-mark hidden font-bold"></span>
               </button>
             </div>

@@ -245,6 +245,7 @@ def publish_post(
     meta: Optional[Dict[str, Any]] = None,
     status: Optional[str] = None,
     date: Optional[str] = None,
+    excerpt: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Publish a post to WordPress using the REST API."""
     # T5 Guard: Permanently block job notification post creation
@@ -279,6 +280,8 @@ def publish_post(
         "content": content,
         "status": post_status,
     }
+    if excerpt:
+        payload["excerpt"] = excerpt
 
     # Set WP date and date_gmt to the edition date (IST, slot time), never "now"
     target_date = date

@@ -116,9 +116,10 @@ Articles published today:
 
 Rules:
 1. Formulate exactly 10 UPSC-standard multiple choice questions based ONLY on the above topics.
-2. 4 options (A, B, C, D) per question.
-3. Include correct option and a detailed 2-3 line explanation.
-4. Add reference note linking back to the relevant today's topic.
+2. Exactly 4 options per question, strictly rendered with labels A, B, C, D in alphabetical order.
+3. Rigorous syllabus fact check: pair constitutional articles with their exact bodies (e.g. Article 280 = Finance Commission, Article 263 = Inter-State Council, Article 279A = GST Council; never confuse Article 280 with Cooperative Federalism).
+4. Include an answer key clearly identifying the correct option (e.g. "Answer: Option (A)") with a factual 2-3 line explanation.
+5. Add reference note linking back to the relevant today's topic.
 Return clean semantic HTML with <h3> for questions, <ol>, <li>, <strong> tags."""
 
     html_content = generate_text(prompt, bot_name="daily_quiz")
@@ -131,9 +132,11 @@ Return clean semantic HTML with <h3> for questions, <ol>, <li>, <strong> tags.""
         source_html += f'<li><a href="{s["link"]}" target="_blank" rel="noopener">{html.escape(s["title"])}</a></li>'
     source_html += '</ul></div>'
 
+    excerpt = f"Daily UPSC Prelims Practice Quiz (10 MCQs) for {date_str}: Rigorously fact-checked questions testing today's national broadsheet editorials and current affairs with complete explanations."
     return {
         "title": title,
         "content": html_content + source_html,
+        "excerpt": excerpt,
         "categories": ["Daily Quiz", "UPSC Prelims Practice"],
         "tags": ["UPSC", "Prelims Quiz", "Daily MCQs"],
         "sources": sources,
@@ -147,9 +150,16 @@ def main():
     args = parser.parse_args()
 
     posts = fetch_today_published_posts()
+    if not posts and args.dry_run:
+        posts = [
+            {"id": 99991, "title": "What to Read Today: 31 October 2026 | Editorial & Explained Roadmap", "link": "https://thehindu.club/what-to-read-today-31-october-2026/", "status": "publish"},
+            {"id": 99992, "title": "Daily Current Affairs: 31 October 2026 | National & Economy Briefs", "link": "https://thehindu.club/daily-current-affairs-31-october-2026/", "status": "publish"}
+        ]
     res = generate_daily_quiz(posts, dry_run=args.dry_run)
     if res:
         print(f"[QUIZ] Result: {res['title']}")
+        if "excerpt" in res:
+            print(f"[QUIZ] Excerpt: {res['excerpt']}")
     else:
         print("[QUIZ] Skipped (no same-day published posts or budget exceeded).")
 

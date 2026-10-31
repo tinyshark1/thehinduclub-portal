@@ -713,9 +713,10 @@ Articles published today:
 
 Rules:
 1. Formulate exactly 10 UPSC-standard multiple choice questions based ONLY on the above topics.
-2. 4 options (A, B, C, D) per question.
-3. Include correct option and a detailed 2-3 line explanation.
-4. Add reference note linking back to the relevant today's topic.
+2. Exactly 4 options per question, strictly rendered with labels A, B, C, D in alphabetical order.
+3. Rigorous syllabus fact check: pair constitutional articles with their exact bodies (e.g. Article 280 = Finance Commission, Article 263 = Inter-State Council, Article 279A = GST Council; never confuse Article 280 with Cooperative Federalism).
+4. Include an answer key clearly identifying the correct option (e.g. "Answer: Option (A)") with a factual 2-3 line explanation.
+5. Add reference note linking back to the relevant today's topic.
 Return clean semantic HTML with <h3> for questions, <ol>, <li>, <strong> tags."""
 
     html_content = generate_text(prompt, bot_name="daily_quiz")

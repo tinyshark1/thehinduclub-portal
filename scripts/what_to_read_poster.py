@@ -298,6 +298,23 @@ def generate_what_to_read():
                 <li><strong>City Police Crime Registers:</strong> Skip district FIR blotters and localized courtroom remand filings.</li>
             </ul>
         </div>
+
+        <h2>4. 🧠 Quick Conceptual Micro-Drill (Prelims Focus)</h2>
+        <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #0284c7; padding:14px; border-radius:8px; margin-bottom:20px;">
+            <p style="margin:0 0 10px 0; font-size:13px; font-weight:bold; color:#0f172a;">
+                Q. Under Article 280 of the Constitution of India, which institutional body is constituted by the President to recommend the distribution of net tax proceeds between the Union and the States?
+            </p>
+            <ol type="A" style="margin:0 0 10px 0; padding-left:20px; font-size:13px; color:#334155; line-height:1.6;">
+                <li><strong>Finance Commission</strong></li>
+                <li>GST Council</li>
+                <li>Inter-State Council</li>
+                <li>NITI Aayog</li>
+            </ol>
+            <p style="margin:0; font-size:12px; color:#0369a1; background:#f0f9ff; padding:8px; border-radius:6px;">
+                <strong>Answer: Option (A) — Finance Commission</strong><br/>
+                <em>Explanation:</em> Article 280 mandates that the President shall constitute a Finance Commission every fifth year to recommend net tax devolution principles and grants-in-aid under Article 275.
+            </p>
+        </div>
         """
         return sample_html, date_str
 
@@ -373,11 +390,10 @@ STRUCTURE:
 5. **What to Skip Today (The Zero-Yield Filter)**:
    - Explicitly list 3-4 sections or political campaign stories that aspirants should SKIP to save study time (e.g. seat-sharing quarrels, municipal crime briefs).
 6. **Quick Conceptual Micro-Drill**: One 4-option MCQ based strictly on an issue in today's fetched articles.
-3. **Explained & In-Depth Governance Sections**:
-   - Clean HTML table with columns: [Paper & Section, Headline & Link, Syllabus Tag, Actionable Notes & Prelims Pointers].
-4. **What to Skip Today (The Zero-Yield Filter)**:
-   - Explicitly list 3-4 sections or political campaign stories that aspirants should SKIP to save study time (e.g. seat-sharing quarrels, municipal crime briefs).
-5. **Quick Conceptual Micro-Drill**: One 4-option MCQ based strictly on an issue in today's fetched articles.
+6. **Quick Conceptual Micro-Drill**: One 4-option MCQ based strictly on an issue in today's fetched articles.
+   - Options MUST strictly be labeled A, B, C, D in alphabetical order.
+   - Rigorously fact-check against constitutional articles and government bodies (e.g., Article 280 pairs with the Finance Commission, NOT Cooperative Federalism; Article 263 with Inter-State Council; Article 279A with GST Council).
+   - Include the answer key (e.g. "Answer: Option (A)") with a concise factual explanation.
 
 FORMAT: Return ONLY clean HTML body content with <h2>, <h3>, <p>, <table>, <tr>, <th>, <td>, <ul>, <li>, <strong>, <span>, <a> tags.
 Do NOT use markdown backticks. HTML only. Ensure tables are styled with border-collapse and clean borders.
@@ -514,10 +530,10 @@ def build_what_to_read_html(raw_content: str, date_str: str) -> str:
         </div>
         <p style="font-size: 12px; color: #64748b; margin: 0 0 12px 0;">Zero server uploads • 100% client-side privacy.</p>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; font-size: 12px;">
-            <a href="https://www.thehindu.club/photo-resizer/" style="padding: 8px 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #1e40af; font-weight: 600; display: block;">📷 Photo & Sign Resizer (20–50 KB) &rarr;</a>
-            <a href="https://www.thehindu.club/descriptive-typing/" style="padding: 8px 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #046A38; font-weight: 600; display: block;">⌨️ 22-Exam Typing Simulator &rarr;</a>
-            <a href="https://www.thehindu.club/age-calculator/" style="padding: 8px 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #b45309; font-weight: 600; display: block;">🎂 Official Age & Cutoff Reckoner &rarr;</a>
-            <a href="https://www.thehindu.club/tools/" style="padding: 8px 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #4338ca; font-weight: 600; display: block;">📁 All 8 Digital Platforms Vault &rarr;</a>
+            <a href="https://www.thehindu.club/tools/photo-resizer/" style="padding: 8px 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #1e40af; font-weight: 600; display: block;">📷 Photo & Sign Resizer (20–50 KB) &rarr;</a>
+            <a href="https://www.thehindu.club/tools/typing-test/" style="padding: 8px 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #046A38; font-weight: 600; display: block;">⌨️ 22-Exam Typing Simulator &rarr;</a>
+            <a href="https://www.thehindu.club/tools/age-calculator/" style="padding: 8px 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #b45309; font-weight: 600; display: block;">🎂 Official Age & Cutoff Reckoner &rarr;</a>
+            <a href="https://www.thehindu.club/tools/" style="padding: 8px 12px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; text-decoration: none; color: #4338ca; font-weight: 600; display: block;">📁 All 9 Free Exam Tools &rarr;</a>
         </div>
     </div>
     """
@@ -634,8 +650,14 @@ def main():
         if ex not in labels:
             labels.append(ex)
 
+    meta_desc = f"What to Read in The Hindu and The Indian Express on {date_str}: GS syllabus mapping, editorial analysis, and prelims pointers."
+    if meta is None:
+        meta = {}
+    meta["_yoast_wpseo_metadesc"] = meta_desc
+    meta["description"] = meta_desc
+
     print(f"\n[PUBLISHING] Publishing What to Read {'draft' if is_draft else 'live'} post: '{title}'...")
-    result = publish_post(title=title, content=full_html, labels=labels, is_draft=is_draft, meta=meta)
+    result = publish_post(title=title, content=full_html, labels=labels, is_draft=is_draft, meta=meta, excerpt=meta_desc)
 
     post_url = result.get("url", "") if isinstance(result, dict) else str(result or "")
 

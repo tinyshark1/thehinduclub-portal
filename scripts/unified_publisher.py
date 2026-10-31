@@ -42,6 +42,7 @@ def publish(
             meta=kwargs.get("meta"),
             status=kwargs.get("status"),
             date=kwargs.get("date"),
+            excerpt=kwargs.get("excerpt"),
         )
     else:
         print("[PUBLISHER] Target Platform: Google Blogger API")

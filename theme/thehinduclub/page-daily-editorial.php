@@ -333,16 +333,16 @@ if ($lead_query->have_posts()) {
               Which constitutional article mandates the President of India to constitute a Finance Commission every five years?
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
-              <button onclick="handleQuickDrill(this, true, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
-                <span>(C) Article 280</span>
-                <span class="drill-mark hidden font-bold"></span>
-              </button>
               <button onclick="handleQuickDrill(this, false, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
                 <span>(A) Article 268</span>
                 <span class="drill-mark hidden font-bold"></span>
               </button>
               <button onclick="handleQuickDrill(this, false, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
                 <span>(B) Article 275</span>
+                <span class="drill-mark hidden font-bold"></span>
+              </button>
+              <button onclick="handleQuickDrill(this, true, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(C) Article 280</span>
                 <span class="drill-mark hidden font-bold"></span>
               </button>
               <button onclick="handleQuickDrill(this, false, 'Article 280 provides that the President shall constitute a Finance Commission every fifth year to recommend net divisible tax distribution.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
