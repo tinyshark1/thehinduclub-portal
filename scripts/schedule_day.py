@@ -990,7 +990,7 @@ def generate_slot_2030_mains_q(
         return {"title": title, "sources": sources, "cost": 0.0, "status": "would_create"}
 
     prompt = f"""Formulate 1 rigorous UPSC Mains Examination Question based on today's lead editorial:
-Editorial Title: {lead_post['title']}
+Editorial Title: {lead_title}
 
 Provide a complete model answer blueprint:
 1. <h2>Mains Practice Question (15 Marks / 250 Words)</h2>
