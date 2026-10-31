@@ -121,7 +121,7 @@ function thehinduclub_get_tools_seo_registry() {
             'faqs'          => array(
                 array(
                     'q' => 'What speeds are supported for Steno Grade C and Grade D practice?',
-                    'a' => 'The audio engine provides calibrated speech playback at 0.75x (~60 WPM for beginner drill), 1.0x (80 WPM standard Grade D benchmark), and 1.25x (100 WPM Grade C benchmark).',
+                    'a' => 'The audio engine provides calibrated speech playback at 0.75x (~60 WPM for beginner drill), 1.0x (80 WPM standard Grade D benchmark), 1.25x (100 WPM Grade C benchmark), and 1.5x (120 WPM sprint drill).',
                 ),
                 array(
                     'q' => 'Are Hindi (Devanagari) stenography dictation passages included?',

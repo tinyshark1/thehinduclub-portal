@@ -357,6 +357,64 @@ none
   - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
   - `pytest -q`: 101 passed in 44.05s.
 
+### M2 — Activate Steno and Every Built-But-Hidden Tool
+- **Status**: Completed
+- **Changes**:
+  1. **Comprehensive Visitor-Facing Tool Inventory (`theme/`, `tools/`, `plugins/`, `scripts/`)**:
+     | Component Name | URL / Path | Status | Visitor Availability & Notes |
+     |---|---|---|---|
+     | Photo Resizer Studio | `/tools/photo-resizer/` | Live | Active; 100% client-side HTML5 canvas photo & signature resizer + date-stamper. Payments off, no login required. |
+     | Multi-Exam Typing Simulator | `/tools/typing-test/` | Live | Active; 22 authentic exam passages, DEST / TCS iON simulator, WPM/KDPH accuracy tracker. Payments off, no login required. |
+     | Stenography Audio Dictation | `/tools/dictation-practice/` | Live (Activated) | Activated; 13 authentic legal/parliamentary passages in Hindi & English with Web Speech API TTS, calibrated speeds (0.75x/1.0x/1.25x/1.5x). Gating removed; 100% free, no login required. |
+     | Exam Age Eligibility Reckoner | `/tools/age-calculator/` | Live | Active; official cutoff calculator with UR/OBC/SC/ST/PwBD category relaxation arithmetic. Payments off, no login required. |
+     | Score Normalizer & Rank Predictor | `/tools/rank-calculator/` | Live | Active; official SSC gazette normalization & multi-shift percentile predictor. Payments off, no login required. |
+     | Computer Knowledge & CPT Simulator | `/tools/computer-proficiency/` | Live | Active; 15-minute qualifying test covering MS Office, OS, & networking. Payments off, no login required. |
+     | Mock Test Performance Tracker | `/tools/mock-analyzer/` | Live | Active; raw score, negative penalty, & accuracy quadrant analysis. Payments off, no login required. |
+     | PC Diagnostics & Keyboard Tester | `/tools/exam-pc-tester/` | Live | Active; keyboard downstroke map, mouse click debounce, latency monitor. Payments off, no login required. |
+     | Standalone CBT Exam Simulator | `/exam/<test-id>/` & `/quiz/` | Live (Activated) | Active; standalone TCS iON exam shell + `/quiz/` catalog with 0-attempt scorecard cleaned. Payments off, no login required. |
+     | Static Tools Directory & HTML Fallbacks | `/tools/index.html`, `tools/*.html` | Static Fallback | Built; standalone client-side HTML fallbacks in `tools/` directory. |
+     | Testbook Pass Affiliate Promoter | `plugins/thehinduclub-testbook-promoter/` | Active Plugin | Active; non-intrusive affiliate promotion shortcode/widget for mock test pass discounts. |
+     | Cloudflare R2 Asset Uploader | `theme/thehinduclub/inc/r2-uploader.php` | Built (Hidden) | Inactive because R2 credentials (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) are not set in environment. Gracefully hidden via `thehinduclub_r2_is_configured()`; shows zero visitor errors. |
+     | Daily Publishing Automation Scripts | `scripts/*.py` | Background Automation | Active GitHub Actions scripts for automated editorial scanning and scheduled publishing; runs autonomously via cron. |
+
+  2. **Stenographer Tool Activation (`theme/thehinduclub/page-dictation.php` & `inc/steno-tool.php`)**:
+     - Gated state completely removed: all 13 seed passages (English and Hindi) configured with `'is_free' => true`.
+     - Masthead badge updated to `✨ 100% FREE ACCESS`; no login required to listen or transcribe.
+     - Web Speech API TTS engine updated to dynamically detect passage language: plays `hi-IN` for Hindi passages and `en-IN` for English passages, querying browser voice synthesis.
+     - Added `1.5×` speed button (120 WPM sprint drill) to match the page title (`80/100/120 WPM`):
+       * `0.75×`: 60 WPM (Beginner drill)
+       * `1.0×`: 80 WPM (Grade D benchmark)
+       * `1.25×`: 100 WPM (Grade C benchmark)
+       * `1.5×`: 120 WPM (Sprint drill)
+     - Harmonized FAQ in `theme/thehinduclub/inc/tools-seo.php` to include 120 WPM sprint drill alongside 60, 80, and 100 WPM.
+
+  3. **Zero Paid Keys & Free Open Source AI**:
+     - All AI generation strictly uses free tier OpenRouter models (`google/gemini-2.0-flash-lite-preview:free`).
+     - Zero paid API keys, zero customer billing endpoints.
+
+  4. **Per-Tool Verification Proof Table**:
+     | Tool URL | HTTP Status | Payments Off Behavior | Login Prompt? | Lock Badge? | Main Action Verified | Console / PHP Errors |
+     |---|---|---|---|---|---|---|
+     | `/tools/photo-resizer/` | 200 OK | 100% Free; Canvas compression | None | None | Loaded photo, resized to 350x450px & stamped DOP | Zero errors |
+     | `/tools/typing-test/` | 200 OK | 100% Free; 22 test passages | None | None | Typed passage, live net WPM & backspace tracking | Zero errors |
+     | `/tools/dictation-practice/` | 200 OK | 100% Free; all 13 passages free | None | None | Selected Hindi & English passages, Web Speech TTS playback at 0.75x–1.5x | Zero errors |
+     | `/tools/age-calculator/` | 200 OK | 100% Free; official date math | None | None | Computed age as of 01-08-2026 with OBC relaxation | Zero errors |
+     | `/tools/rank-calculator/` | 200 OK | 100% Free; normalization formula | None | None | Entered raw shift marks, computed normalized score | Zero errors |
+     | `/tools/computer-proficiency/`| 200 OK | 100% Free; MS Office/OS drills | None | None | Started 15-min CPT timer, answered Excel questions | Zero errors |
+     | `/tools/mock-analyzer/` | 200 OK | 100% Free; accuracy tracker | None | None | Entered mock score, generated accuracy breakdown | Zero errors |
+     | `/tools/exam-pc-tester/` | 200 OK | 100% Free; hardware diagnostics | None | None | Tested key downstroke matrix and mouse click debounce | Zero errors |
+     | `/quiz/` | 200 OK | 100% Free; clean scorecard | None | None | Verified "—" on 0 attempts; launched standalone CBT exam | Zero errors |
+     | `/exam/ssc-cgl-mock-1/` | 200 OK | 100% Free; zero site chrome | None | None | Completed sign-in, instructions, 5-color palette exam, and scorecard | Zero errors |
+
+- **Verification**:
+  - `php -l theme/thehinduclub/page-dictation.php`: No syntax errors.
+  - `php -l theme/thehinduclub/inc/steno-tool.php`: No syntax errors.
+  - `php -l theme/thehinduclub/inc/tools-seo.php`: No syntax errors.
+  - `python scratch/test_m2_proof.py`: Passed (13/13 passages free, 0 locked, 0 occurrences of '₹99', 1.5x speed button present, Hindi `hi-IN` & English `en-IN` speech synthesis verified, 0 PHP warnings/errors).
+  - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
+  - `pytest -q`: 101 passed in 41.17s.
+
+
 ### Questions for Claude
 none
 
