@@ -1389,3 +1389,29 @@ Established the 6 canonical post sections:
   * Verified every slot in `SLOTS_REGISTRY` maps to a valid canonical section.
   * Executed live PHP CLI snippet asserting exact 1:1 match between PHP map and Python map.
   * Validated category and title fallback mappings.
+
+
+---
+
+## [Entry 10 · Step B2]: Permalinks Filter & Section Rewrite Rules
+
+### 1. Custom Permalink Filter (`post_link`)
+- In `theme/thehinduclub/inc/sections.php`, hooked `thehinduclub_filter_post_link`:
+  * Returns `home_url('/<section>/<slug>/')` for all standard posts.
+  * Preserves default behavior for drafts without slugs (`?p=123`).
+  * Leaves pages and custom post types untouched.
+
+### 2. WordPress Rewrite Rules
+- Registered canonical rewrite rule in `init`:
+  `add_rewrite_rule('^(' . $sections_regex . ')/(?!page|feed|amp|embed)([^/]+)/?$', 'index.php?name=$matches[2]', 'top');`
+- Ensures:
+  * Single posts route to `single.php` via `name=$matches[2]`.
+  * Section hub pages (`/editorial-analysis/`, `/quiz/`, etc.) continue resolving to their page templates.
+  * Section pagination (`/editorial-analysis/page/2/`, `/quiz/page/3/`) is preserved via negative lookahead `(?!page|feed|amp|embed)`.
+  * Other rewrite rules and hubs (`/tools/`, `/exam/`, `/steno/`) are never shadowed.
+
+### 3. Verification Proof
+- `pytest tests/test_permalinks_routing.py`: 3 passed in 0.40s.
+  * Validated PHP `thehinduclub_filter_post_link()` for all 6 section types.
+  * Validated that pages and non-posts are untouched.
+  * Verified rewrite regex matches canonical post URLs and excludes pagination `/page/2/`, hubs, and `/tools/`.
