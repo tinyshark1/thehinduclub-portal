@@ -740,6 +740,8 @@ function thehinduclub_robots_txt($output, $public) {
     $custom .= "Disallow: /readme.html\n";
     $custom .= "Disallow: /license.txt\n\n";
     $custom .= "Sitemap: " . esc_url(home_url('/wp-sitemap.xml')) . "\n";
+    $custom .= "Sitemap: " . esc_url(home_url('/sitemap-hubs.xml')) . "\n";
+    $custom .= "Sitemap: " . esc_url(home_url('/sitemap-tools.xml')) . "\n";
     return $custom;
 }
 add_filter('robots_txt', 'thehinduclub_robots_txt', 10, 2);
@@ -816,6 +818,62 @@ function thehinduclub_early_page_router() {
     );
     if (isset($legacy_tool_redirects[$path])) {
         wp_redirect(home_url($legacy_tool_redirects[$path]), 301);
+        exit;
+    }
+
+        // T7: Custom XML Sitemaps for Hubs & Tools
+    if ($path === 'sitemap-hubs.xml') {
+        status_header(200);
+        header('Content-Type: application/xml; charset=utf-8');
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $hubs = array(
+            '/ssc-exams/' => array('freq' => 'daily', 'pri' => '0.9'),
+            '/upsc-exams/' => array('freq' => 'daily', 'pri' => '0.9'),
+            '/banking-exams/' => array('freq' => 'daily', 'pri' => '0.9'),
+            '/other-exams/' => array('freq' => 'daily', 'pri' => '0.8'),
+            '/quiz/' => array('freq' => 'daily', 'pri' => '0.9'),
+            '/current-affairs/' => array('freq' => 'daily', 'pri' => '1.0'),
+            '/editorial-analysis/' => array('freq' => 'daily', 'pri' => '1.0'),
+            '/community/' => array('freq' => 'daily', 'pri' => '0.7'),
+            '/glossary/' => array('freq' => 'weekly', 'pri' => '0.8'),
+            '/tools/' => array('freq' => 'daily', 'pri' => '0.9'),
+        );
+        foreach ($hubs as $hub => $m) {
+            echo '  <url>' . "\n";
+            echo '    <loc>' . esc_url(home_url($hub)) . '</loc>' . "\n";
+            echo '    <changefreq>' . $m['freq'] . '</changefreq>' . "\n";
+            echo '    <priority>' . $m['pri'] . '</priority>' . "\n";
+            echo '  </url>' . "\n";
+        }
+        echo '</urlset>';
+        exit;
+    }
+
+    if ($path === 'sitemap-tools.xml') {
+        status_header(200);
+        header('Content-Type: application/xml; charset=utf-8');
+        echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+        echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+        $tools = array(
+            '/tools/photo-resizer/',
+            '/tools/typing-test/',
+            '/tools/age-calculator/',
+            '/tools/rank-calculator/',
+            '/tools/computer-proficiency/',
+            '/tools/mock-analyzer/',
+            '/tools/exam-pc-tester/',
+            '/tools/dictation-practice/',
+            '/tools/ai-evaluator/',
+        );
+        foreach ($tools as $t_path) {
+            echo '  <url>' . "\n";
+            echo '    <loc>' . esc_url(home_url($t_path)) . '</loc>' . "\n";
+            echo '    <changefreq>weekly</changefreq>' . "\n";
+            echo '    <priority>0.8</priority>' . "\n";
+            echo '  </url>' . "\n";
+        }
+        echo '</urlset>';
         exit;
     }
 
@@ -2434,4 +2492,33 @@ function thehinduclub_exclude_jobs_from_queries($query) {
     }
 }
 add_action('pre_get_posts', 'thehinduclub_exclude_jobs_from_queries');
+
+/**
+ * T7: Remove users sitemap provider to prevent author username exposure.
+ */
+add_filter('wp_sitemaps_add_provider', function($provider, $name) {
+    if ($name === 'users') {
+        return false;
+    }
+    return $provider;
+}, 10, 2);
+
+/**
+ * T7: Exclude pages whose canonical URL is under /tools/.
+ */
+function thehinduclub_sitemaps_exclude_legacy_tool_pages($args, $post_type) {
+    if ($post_type === 'page') {
+        $legacy_tool_slugs = array('photo-resizer', 'typing-test', 'typing-tests', 'descriptive-typing', 'age-calculator', 'rank-calculator', 'computer-proficiency', 'cpt-simulator', 'mock-analyzer', 'exam-pc-tester', 'dictation-practice');
+        global $wpdb;
+        if (!empty($wpdb)) {
+            $slug_placeholders = implode("','", array_map('esc_sql', $legacy_tool_slugs));
+            $page_ids = $wpdb->get_col("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_name IN ('$slug_placeholders')");
+            if (!empty($page_ids)) {
+                $args['post__not_in'] = array_merge((array)($args['post__not_in'] ?? array()), array_map('intval', $page_ids));
+            }
+        }
+    }
+    return $args;
+}
+add_filter('wp_sitemaps_pages_query_args', 'thehinduclub_sitemaps_exclude_legacy_tool_pages', 10, 2);
 
