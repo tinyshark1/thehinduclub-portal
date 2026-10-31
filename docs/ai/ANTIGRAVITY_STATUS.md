@@ -1364,3 +1364,28 @@ These models cost **$0.0000** and are verified compatible with The Hindu Club sy
 1. `meta-llama/llama-3.3-70b-instruct:free` — Fast, high context, excellent syllabus mapping.
 2. `deepseek/deepseek-r1:free` — Exceptional analytical depth for Mains Q&A and Concept of the Day.
 3. `mistralai/mistral-7b-instruct:free` — Highly responsive factual summarizer for PIB fact sheets.
+
+
+---
+
+## [Entry 10 · Step B1]: Canonical Post-to-Section Mapping in PHP & Python
+
+### 1. Canonical Menu Section slugs
+Established the 6 canonical post sections:
+1. `/editorial-analysis/`
+2. `/current-affairs/`
+3. `/quiz/`
+4. `/upsc-exams/`
+5. `/glossary/`
+6. `/other-exams/`
+
+### 2. Dual PHP & Python Standard
+- Authored `theme/thehinduclub/inc/sections.php` defining `thehinduclub_get_valid_sections()`, `thehinduclub_get_type_section_map()`, `thehinduclub_get_category_section_map()`, and `thehinduclub_get_post_section($post)`.
+- Required `sections.php` in `theme/thehinduclub/functions.php`.
+- Authored `scripts/sections.py` defining matching Python constants and helper `get_post_section(thc_type, category, title)`.
+
+### 3. Verification Proof
+- `pytest tests/test_sections_mapping.py`: 3 passed in 0.40s.
+  * Verified every slot in `SLOTS_REGISTRY` maps to a valid canonical section.
+  * Executed live PHP CLI snippet asserting exact 1:1 match between PHP map and Python map.
+  * Validated category and title fallback mappings.

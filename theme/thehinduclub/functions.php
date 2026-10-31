@@ -32,6 +32,7 @@ require_once __DIR__ . '/inc/r2-uploader.php';
 // P3-5: Tools Technical SEO, WebApplication & FAQ Schema, XML Sitemaps
 require_once __DIR__ . '/inc/tools-seo.php';
 require_once __DIR__ . '/inc/exam-specs.php';
+require_once __DIR__ . '/inc/sections.php';
 
 function thehinduclub_theme_setup() {
     add_theme_support('title-tag');
