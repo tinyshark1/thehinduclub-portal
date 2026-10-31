@@ -1376,7 +1376,7 @@ def run_scheduler(
                     "cost": "$0.00",
                 })
                 continue
-            est_cost = slot_data.get("cost") or 0.038  # realistic average ~$0.038 USD per high-yield post
+            est_cost = float(slot_data["cost"]) if slot_data.get("cost") is not None else 0.0
             total_est_cost += est_cost
 
             # Status resolution: if slot time is already past, publish directly (never mark future)

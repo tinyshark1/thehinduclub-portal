@@ -1278,3 +1278,23 @@ eading_plan, what_to_read, current_affairs, explained, hindi_editorial, state_ps
   * 	est_attempt_to_publish_job_or_recruitment_post_fails: PASSED
   * 	est_retroactive_publish_older_than_today_is_blocked: PASSED
 - pytest tests/test_jobs_dead.py: 3 passed.
+
+
+---
+
+## [Entry 10 · Step A5]: Free-Only AI Spend Tracking & Zero-Cost Accounting
+
+### 1. Zero-Cost Free Model Recognition
+- Added `is_free_model()` helper to `scripts/ai_client.py`.
+- Any model ending with `:free` (e.g. `meta-llama/llama-3.3-70b-instruct:free`, `deepseek/deepseek-r1:free`) or flagged as free-tier records strictly **$0.0000** cost.
+- The daily AI budget tracker (`scratch/ai_daily_budget_tracker.json`) is never incremented on free-model completions. Spend tracking only increments when a paid provider/model fallback is actually invoked.
+
+### 2. Zero Total Spend in Daily Reporting
+- Updated `scripts/schedule_day.py` so generator cost defaults to `0.0` for free models and dry-run execution rather than defaulting to hardcoded $0.038.
+- Dry runs and free-tier daily runs now cleanly output `Total Estimated Cost: $0.0000 USD`.
+
+### 3. Verification Proof
+- `pytest tests/test_ai_client.py`: 17 passed in 6.13s.
+  * `test_free_models_cost_zero_and_tracker_remains_zero`: PASSED (15 consecutive free-model calls leave tracker at $0.00000).
+  * `test_paid_model_call_increments_tracker`: PASSED (paid model call accurately calculates token costs and increments tracker).
+- `python scripts/schedule_day.py --dry-run`: Generated 15 slots with `Total Estimated Cost: $0.0000 USD`.
