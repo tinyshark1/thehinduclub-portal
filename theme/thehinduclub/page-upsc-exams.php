@@ -256,7 +256,7 @@ get_header(); ?>
       <span class="text-2xl">📰</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">The Hindu Daily Editorial Breakdown</h3>
       <p class="text-slate-600 dark:text-slate-400 text-[11px]">Structured GS-I to GS-IV syllabus alignment, key facts, and model Mains answers for Civil Services.</p>
-      <a href="<?php echo esc_url(home_url('/#editorial-analysis')); ?>" class="inline-block text-sky-600 dark:text-sky-400 font-bold hover:underline">Read Today's Editorial →</a>
+      <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="inline-block text-sky-600 dark:text-sky-400 font-bold hover:underline">Read Today's Editorial →</a>
     </div>
 
     <div class="p-4 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 space-y-2">

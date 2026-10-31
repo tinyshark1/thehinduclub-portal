@@ -430,7 +430,7 @@
           <!-- Bundled Theme Monthly Digest PDF with zero 404 guarantee -->
           <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" target="_blank" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
             <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span>📄</span> 2026 Monthly Current Affairs Digest
+              <span>📄</span> September 2026 Monthly Current Affairs Digest
             </span>
             <span class="text-[11px] text-officer-green dark:text-emerald-400 font-mono font-bold">PDF ↓</span>
           </a>

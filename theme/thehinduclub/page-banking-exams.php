@@ -264,7 +264,7 @@ get_header(); ?>
       <span class="text-2xl">📰</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">Daily Financial Current Affairs</h3>
       <p class="text-slate-600 dark:text-slate-400 text-[11px]">Daily Banking Awareness, RBI MPC decisions, Repo Rate updates, and SEBI circulars condensed for Mains.</p>
-      <a href="<?php echo esc_url(home_url('/#current-affairs')); ?>" class="inline-block text-amber-600 dark:text-amber-400 font-bold hover:underline">Read Today's Radar →</a>
+      <a href="<?php echo esc_url(home_url('/current-affairs/')); ?>" class="inline-block text-amber-600 dark:text-amber-400 font-bold hover:underline">Read Today's Radar →</a>
     </div>
   </div>
 

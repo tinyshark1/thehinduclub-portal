@@ -503,7 +503,7 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
                 "• <b>Official Age Cutoff Reckoner (आयु कैलकुलेटर):</b> Calculate exact cutoff age with OBC, SC/ST, and PwBD relaxations<br/>"
                 "• <b>TheHindu Typing Simulator (टंकण परीक्षा):</b> Practice 22 real exam patterns with key depression counters<br/>"
                 "• <b>Testbook Pass Pro (टेस्टबुक पास प्रो):</b> Exclusive discount with referral link <a href='https://testbook.com/invite/P39A74'><b>testbook.com/invite/P39A74</b></a> (Code: <b>P39A74</b>)<br/>"
-                "• <b>Telegram Community:</b> Daily updates, instant job notifications & free PDFs at <b>@thehindubackups</b>",
+                "• <b>Telegram Community:</b> Daily updates, editorial analyses & free PDFs at <b>@thehindubackups</b>",
                 ParagraphStyle("Promo", parent=styles["Normal"], fontName=FONT_NAME, fontSize=8.5, leading=13, textColor=colors.white)
             )
         ]

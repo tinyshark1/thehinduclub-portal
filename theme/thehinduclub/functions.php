@@ -3,7 +3,7 @@
  * The Hindu Club Theme Functions
  *
  * @package TheHinduClub
- * @version 2.4.0
+ * @version 2.4.2
  */
 
 if (!defined('ABSPATH')) {
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('THEHINDUCLUB_VERSION')) {
-    define('THEHINDUCLUB_VERSION', '2.4.0');
+    define('THEHINDUCLUB_VERSION', '2.4.2');
 }
 
 // SEC-1: Security hardening (user enumeration, XML-RPC, security headers, version leaks, login hygiene)
@@ -501,7 +501,7 @@ function thehinduclub_seo_redirects() {
     if (strpos($uri, 'daily-current-affairs-13-october-2026') !== false) {
         $target = get_page_by_path('daily-current-affairs-13-october-2026-for-upsc-ssc-banking-exams-thehindu-club', OBJECT, 'post');
         if (!$target) {
-            wp_redirect(home_url('/#current-affairs'), 302);
+            wp_redirect(home_url('/current-affairs/'), 302);
             exit;
         }
     }

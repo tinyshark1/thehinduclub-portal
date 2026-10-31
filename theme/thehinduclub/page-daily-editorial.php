@@ -75,7 +75,7 @@ if ($lead_query->have_posts()) {
           if (file_exists($sept_pdf)) : ?>
             <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" class="inline-flex items-center justify-center gap-2 bg-kesar-500 hover:bg-kesar-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg transition transform hover:-translate-y-0.5">
               <span>📥</span>
-              <span>Download Monthly PDF (Sep 2026)</span>
+              <span>Download September 2026 Digest PDF</span>
             </a>
           <?php endif; ?>
           <button onclick="openSearchModal()" class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-slate-200 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/20 transition">
