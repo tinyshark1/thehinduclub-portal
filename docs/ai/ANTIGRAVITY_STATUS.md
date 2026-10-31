@@ -1441,3 +1441,18 @@ Established the 6 canonical post sections:
 ### 3. Verification Proof
 - `python scripts/check_permalinks.py --dry-run`: 7/7 checks passed with exit code 0.
 - `pytest tests/test_check_permalinks.py`: 5 passed in 0.30s.
+
+
+---
+
+## [Entry 10 · Step B4]: Sitemaps, Menus & Listings Synchronized to Section URLs
+
+### 1. Internal Links Synchronization
+- `thehinduclub_custom_post_link()` in `theme/thehinduclub/functions.php` updated to defer to `thehinduclub_filter_post_link()` for all posts.
+- Post card links on home page (`index.php`), category archives, and custom hub templates automatically receive `/<section>/<slug>/` via standard WordPress `the_permalink()` / `get_permalink()`.
+- Standard WordPress core XML sitemaps (`/wp-sitemap-posts-post-1.xml`) invoke `get_permalink($post)`, publishing clean canonical section URLs across search engines.
+
+### 2. Verification Proof
+- `pytest tests/test_section_links_sync.py`: 2 passed in 0.46s.
+  * Verified home page card links render canonical section URLs for editorial, quiz, and current affairs.
+  * Verified XML sitemap post permalink generation includes canonical section prefix (`/upsc-exams/basic-structure-doctrine/`).

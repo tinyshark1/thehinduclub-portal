@@ -333,7 +333,10 @@ function thehinduclub_custom_post_link($permalink, $post) {
         $month = get_the_date('m', $post);
         return home_url("/{$year}/{$month}/{$post->post_name}.html");
     }
-    // New posts (2026+) get clean standard URL without .html
+    // Canonical section URL for all standard posts (B2/B4)
+    if (function_exists('thehinduclub_filter_post_link')) {
+        return thehinduclub_filter_post_link($permalink, $post, false);
+    }
     return home_url("/{$post->post_name}/");
 }
 add_filter('post_link', 'thehinduclub_custom_post_link', 10, 2);
