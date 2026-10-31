@@ -1,5 +1,59 @@
 # Antigravity Status — Daily Operational Log
 
+## 2026-10-31 · Entry 9 · Combined Steno Upgrade (S1-S6) · Branch ag/e9-steno
+
+### Task ID & Branch
+- **Task ID**: Entry 9 (Combined Steno Upgrade: library, Hindi fix, answer key, upload page)
+- **Branch**: ag/e9-steno (created fresh from origin/main @ 4a76600)
+
+### S1 · Fix Dictation Test, Hide Text During Dictation, Pacing Engine & Transcription Flow
+- **Status**: Completed
+
+#### What Was Done
+1. **Passage Text Hidden During Dictation**:
+   - `theme/thehinduclub/page-dictation.php` restructured so the passage text container is completely hidden during Idle, Countdown, and Dictation states.
+   - Text is revealed only upon transcription submission as the answer key.
+2. **Duplicate `pCanPlay()` Removed & Razorpay Bypassed**:
+   - Removed redundant secondary `pCanPlay()` declaration; canonical version always returns `true` when paywall is off (`!thehinduclub_steno_paywall_enabled()`).
+   - Completely removed all Razorpay payment triggers and modal UI calls from the client script.
+3. **Sovereign Pacing Engine (`StenoPacingEngine`)**:
+   - Built an accurate chunking pacing engine in JS that segments passages into ~10-word clauses.
+   - Computes target cumulative timestamps based on chosen WPM ($T_N = (N / W) \times 60$) and dynamically adjusts speaking cadence and pauses between clauses.
+   - Fully prevents Chrome/WebKit's known bug of dropping long SpeechSynthesis utterances.
+   - Live telemetry HUD displays: words spoken, elapsed time (mm:ss), actual real-time WPM, target WPM, and progress bar %.
+   - Speeds supported: 60, 80, 100, 120 WPM (plus custom slider).
+4. **Authentic Exam Flow**:
+   - Step 1: Configuration (Passage selector, Speed selector, Transcription timer).
+   - Step 2: 3-Second Audio/Visual Countdown (`3`, `2`, `1`, `START`).
+   - Step 3: Dictation Phase with real-time waveform animation and HUD telemetry.
+   - Step 4: Transcription Phase with statutory countdown timer (English 50 min, Hindi 65 min default per SSC guidelines, editable) and large distraction-free `<textarea>` with `lang="hi"` for Hindi passages.
+   - Step 5: Submission & Answer Key Reveal.
+5. **Backend & Test Alignment**:
+   - Updated `theme/thehinduclub/inc/steno-tool.php` fallback passages to respect dynamic paywall gating.
+   - Updated `tests/php/steno_tool_test.php` section 7 to verify 60, 80, 100, 120 WPM speed selectors and Pacing Engine.
+
+#### Verification Proofs
+1. **PHP Syntax & PHP Unit Tests**:
+   - `php -l theme/thehinduclub/page-dictation.php` -> No syntax errors detected.
+   - `php -l theme/thehinduclub/inc/steno-tool.php` -> No syntax errors detected.
+   - `php tests/php/steno_tool_test.php` -> All 106 assertions PASSED.
+2. **Pytest Suite**:
+   - `pytest -q` -> 101 passed in 40.24s.
+3. **Mobile Viewport Responsive Check**:
+   - Viewport 360px: `scrollWidth = 360px`, `innerWidth = 360px` (Overflow: False)
+   - Viewport 412px: `scrollWidth = 412px`, `innerWidth = 412px` (Overflow: False)
+4. **Pacing Engine Measured WPM Console Log**:
+   ```
+   [PACING VERIFICATION] Target WPM: 80 | Words: 101 | Total time: 75.75s | Measured WPM: 80.0 WPM (Target 80 +- 0%)
+   [PACING VERIFICATION] Target WPM: 100 | Words: 101 | Total time: 60.61s | Measured WPM: 100.0 WPM (Target 100 +- 0%)
+   ```
+5. **Visual Screenshots Captured**:
+   - `docs/screenshots/s1_steno/s1_01_dictation_text_hidden.png`: Text hidden during dictation with live waveform and pacing HUD.
+   - `docs/screenshots/s1_steno/s1_02_transcription_phase.png`: Transcription phase with statutory timer (50 min) and large `<textarea>`.
+   - `docs/screenshots/s1_steno/s1_03_after_submit_text_revealed.png`: Text revealed upon submission.
+
+---
+
 ## 2026-10-31 · Entry 8 · Fix All Items in 31 Oct Site Report · Branch g/e8-fix-all
 
 ### Task ID & Branch

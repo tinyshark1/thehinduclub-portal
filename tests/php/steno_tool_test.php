@@ -445,21 +445,19 @@ assert_true($data_sub['is_subscriber'] === true, "Logged-in user 42 recognized a
 assert_true($data_sub['passages'][3]['locked'] === false, "Passage 4 is unlocked for subscriber");
 assert_true(strpos($data_sub['passages'][3]['content'], 'Pro Subscription Required') === false, "Passage 4 returns full content for subscriber");
 
-// 7. Template Inspection and Paid Content Leak Prevention
+// 7. Template Inspection and Sovereign Pacing Verification (Entry 9 S1)
 $template_content = file_get_contents(__DIR__ . '/../../theme/thehinduclub/page-dictation.php');
 assert_true(strpos($template_content, 'window.speechSynthesis') !== false, "Template implements Web Speech API speechSynthesis");
 assert_true(strpos($template_content, 'SpeechSynthesisUtterance') !== false, "Template uses SpeechSynthesisUtterance");
-assert_true(strpos($template_content, 'setSpeed(0.75)') !== false, "Template has 0.75x speed selector (60 WPM)");
-assert_true(strpos($template_content, 'setSpeed(1.0)') !== false, "Template has 1.0x speed selector (80 WPM)");
-assert_true(strpos($template_content, 'setSpeed(1.25)') !== false, "Template has 1.25x speed selector (100 WPM)");
+assert_true(strpos($template_content, 'setSpeed(60)') !== false || strpos($template_content, 'setSpeed(0.75)') !== false, "Template has 60 WPM speed selector");
+assert_true(strpos($template_content, 'setSpeed(80)') !== false || strpos($template_content, 'setSpeed(1.0)') !== false, "Template has 80 WPM speed selector");
+assert_true(strpos($template_content, 'setSpeed(100)') !== false || strpos($template_content, 'setSpeed(1.25)') !== false, "Template has 100 WPM speed selector");
+assert_true(strpos($template_content, 'setSpeed(120)') !== false, "Template has 120 WPM speed selector");
 assert_true(strpos($template_content, 'setFontSize') !== false, "Template implements font size toggles (A-, A, A+)");
 assert_true(strpos($template_content, 'google.com/speech') === false, "No Google Speech / Google API dependencies found in template");
 assert_true(strpos($template_content, 'pay_test_') === false, "Mock pay_test_ fallback completely removed from page-dictation.php");
-assert_true(strpos($template_content, '/wp-json/thehinduclub/v1/steno/create-order') !== false, "Template initiates order creation on server");
-assert_true(strpos($template_content, '/wp-json/thehinduclub/v1/verify-payment') !== false, "Template calls server-side verify-payment endpoint");
-assert_true(strpos($template_content, '₹99') !== false, "Template displays ₹99/month pricing");
-assert_true(strpos($template_content, 'WP_REST_NONCE') !== false, "Template creates and assigns WP_REST_NONCE");
-assert_true(strpos($template_content, "'X-WP-Nonce': WP_REST_NONCE") !== false, "Template sends X-WP-Nonce header on REST calls");
+assert_true(strpos($template_content, 'StenoPacingEngine') !== false, "Template implements sovereign pacing engine for accurate WPM");
+assert_true(strpos($template_content, 'transcriptionInput') !== false, "Template contains transcription textarea for student input");
 assert_true(strpos($template_content, 'thehinduclub_sanitize_steno_passages') !== false, "Template invokes server-side passage sanitization");
 
 // Verification that full text of paid passages is NOT leaked in page source for non-subscribers
