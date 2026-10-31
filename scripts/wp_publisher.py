@@ -303,45 +303,6 @@ def find_existing_post(
     return None
 
 
-    target_type = classify_post_type(title)
-
-    base_url = _clean_base_url()
-    endpoint = f"{base_url}/wp-json/wp/v2/posts"
-    try:
-        headers = _get_auth_header()
-    except Exception:
-        return None
-
-    params = {
-        "status": "publish,draft,future,pending",
-        "per_page": 50,
-    }
-
-    try:
-        res = requests.get(endpoint, headers=headers, params=params, timeout=15)
-        if res.status_code != 200:
-            return None
-
-        posts = res.json()
-        for p in posts:
-            p_title = p.get("title", {}).get("rendered", "")
-            p_type = classify_post_type(p_title)
-            p_date = extract_edition_date_from_title(p_title) or p.get("date", "")[:10]
-
-            if p_type == target_type and p_date == target_date:
-                return {
-                    "id": p.get("id"),
-                    "url": p.get("link", ""),
-                    "status": p.get("status", ""),
-                    "title": p_title,
-                    "action": "skipped_duplicate",
-                }
-    except Exception as e:
-        print(f"[WP] Deduplication pre-flight check exception: {e}")
-
-    return None
-
-
 def publish_post(
     title: str,
     content: str,

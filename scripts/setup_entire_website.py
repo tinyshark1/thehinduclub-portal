@@ -399,24 +399,24 @@ def setup_website():
         print("\n[4/4] Verifying and Publishing Initial Starter Content...")
         try:
             from daily_poster import generate_current_affairs, build_post_html
-        content, date_str, date_short = generate_current_affairs()
-        title = f"Daily Current Affairs: {date_str} | For UPSC, SSC & Banking Exams | TheHindu.Club"
-        
-        # Check if already published
-        check_res = requests.get(f"{base_url}/wp-json/wp/v2/posts", headers=headers, params={"search": "Current Affairs"})
-        already = False
-        if check_res.status_code == 200:
-            for p in check_res.json():
-                if date_str in p.get("title", {}).get("rendered", ""):
-                    already = True
-                    print(f"  ℹ️ Current Affairs for {date_str} already exists (ID: {p.get('id')})")
-                    break
-        if not already:
-            html = build_post_html(content, date_str)
-            publish_post(title=title, content=html, categories=["Daily Current Affairs", "Current Affairs"])
-            print(f"  ✅ Published: '{title}'")
-    except (Exception, SystemExit, BaseException) as e:
-        print(f"  ⚠️ Current Affairs publish note: {e}")
+            content, date_str, date_short = generate_current_affairs()
+            title = f"Daily Current Affairs: {date_str} | For UPSC, SSC & Banking Exams | TheHindu.Club"
+            
+            # Check if already published
+            check_res = requests.get(f"{base_url}/wp-json/wp/v2/posts", headers=headers, params={"search": "Current Affairs"})
+            already = False
+            if check_res.status_code == 200:
+                for p in check_res.json():
+                    if date_str in p.get("title", {}).get("rendered", ""):
+                        already = True
+                        print(f"  ℹ️ Current Affairs for {date_str} already exists (ID: {p.get('id')})")
+                        break
+            if not already:
+                html = build_post_html(content, date_str)
+                publish_post(title=title, content=html, categories=["Daily Current Affairs", "Current Affairs"])
+                print(f"  ✅ Published: '{title}'")
+        except (Exception, SystemExit, BaseException) as e:
+            print(f"  ⚠️ Current Affairs publish note: {e}")
 
     # Delay to avoid hitting free-tier 5 req/min quota
     print("  ⏳ Waiting 12 seconds to respect AI API free-tier quotas...")
