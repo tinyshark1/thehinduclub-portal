@@ -214,6 +214,25 @@ $rest_nonce = wp_create_nonce('wp_rest');
           </div>
         </div>
 
+                <!-- ERROR ALERT BANNER (Shown if SpeechSynthesis fails) -->
+        <div id="stenoPacingErrorAlert" class="hidden p-4 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs space-y-2">
+          <div class="flex items-start gap-2">
+            <span class="text-base text-rose-600 dark:text-rose-400">⚠️</span>
+            <div class="space-y-1">
+              <strong class="font-bold block text-sm">Audio Playback Error</strong>
+              <p id="stenoPacingErrorMessage">Speech synthesis failed to play audio.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 pt-1">
+            <button type="button" onclick="window.stenoRestartTest()" class="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded font-mono font-bold text-xs transition">
+              Retry Test
+            </button>
+            <span class="text-[11px] text-rose-600 dark:text-rose-400">
+              Check browser sound permissions or install a local TTS voice in Windows/Android settings.
+            </span>
+          </div>
+        </div>
+
         <!-- STAGE 1: IDLE / READY (Passage Text Strictly Hidden) -->
         <div id="stageIdle" class="p-8 rounded-xl bg-slate-50/70 dark:bg-night-950 border border-slate-200 dark:border-night-border text-center space-y-4">
           <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-2xl shadow-xs">
@@ -460,12 +479,13 @@ $rest_nonce = wp_create_nonce('wp_rest');
 
   // --- PACING ENGINE ---
   class StenoPacingEngine {
-    constructor(text, wpm, lang, onUpdate, onEnd) {
+    constructor(text, wpm, lang, onUpdate, onEnd, onError) {
       this.rawText = text;
       this.wpm = wpm;
       this.lang = lang;
       this.onUpdate = onUpdate;
       this.onEnd = onEnd;
+      this.onError = onError;
       
       this.chunks = this.splitIntoChunks(text);
       this.totalWords = this.chunks.reduce((sum, c) => sum + c.words, 0);
@@ -485,12 +505,8 @@ $rest_nonce = wp_create_nonce('wp_rest');
         this.voice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix)) || voices[0] || null;
       }
 
-      // Calculate baseline rate based on target WPM
-      this.baseRate = 0.9;
-      if (this.wpm <= 65) this.baseRate = 0.8;
-      else if (this.wpm >= 115) this.baseRate = 1.15;
-      else if (this.wpm >= 95) this.baseRate = 1.0;
-      else this.baseRate = 0.9;
+      // Base speech rate for target WPM
+      this.baseRate = Math.max(0.5, Math.min(2.0, this.wpm / 90.0));
     }
 
     splitIntoChunks(rawText, maxWords = 10) {
@@ -562,9 +578,34 @@ $rest_nonce = wp_create_nonce('wp_rest');
       const chunk = this.chunks[this.chunkIdx];
       const u = new SpeechSynthesisUtterance(chunk.text);
       if (this.voice) u.voice = this.voice;
-      u.rate = this.baseRate;
       u.pitch = 1.0;
       u.lang = this.lang || 'en-IN';
+
+      // Dynamic pacing calculation to prevent falling behind
+      const currentElapsed = (performance.now() - this.startTime) / 1000;
+      const targetCumulative = (this.wordsSpoken / this.wpm) * 60;
+      const drift = currentElapsed - targetCumulative;
+
+      let rate = this.baseRate;
+      let delaySec = 0;
+
+      if (drift > 0.2) {
+        // Voice fell behind schedule! Speed up dynamically to catch up
+        const normalChunkDur = (chunk.words / this.wpm) * 60;
+        const targetChunkDur = Math.max(0.4, normalChunkDur - drift);
+        const speedBoost = normalChunkDur / targetChunkDur;
+        rate = Math.min(2.0, Math.max(0.7, this.baseRate * speedBoost));
+        delaySec = 0.01;
+      } else if (drift < -0.1) {
+        // Ahead of schedule: natural base rate with measured pause
+        rate = this.baseRate;
+        delaySec = Math.max(0.05, -drift);
+      } else {
+        rate = this.baseRate;
+        delaySec = 0.05;
+      }
+
+      u.rate = rate;
 
       u.onend = () => {
         if (this.isCancelled || this.isPaused) return;
@@ -572,16 +613,16 @@ $rest_nonce = wp_create_nonce('wp_rest');
         this.chunkIdx++;
 
         const elapsedSec = (performance.now() - this.startTime) / 1000;
-        const targetCumulativeSec = (this.wordsSpoken / this.wpm) * 60;
-        const delaySec = Math.max(0.05, targetCumulativeSec - elapsedSec);
+        const measuredWpm = Math.round((this.wordsSpoken / (elapsedSec / 60)) || 0);
 
         if (this.onUpdate) {
           this.onUpdate({
             wordsSpoken: this.wordsSpoken,
             totalWords: this.totalWords,
             elapsedSec: elapsedSec,
-            measuredWPM: Math.round((this.wordsSpoken / (elapsedSec / 60)) || 0),
-            targetWPM: this.wpm
+            measuredWPM: measuredWpm,
+            targetWPM: this.wpm,
+            driftSec: drift
           });
         }
 
@@ -589,23 +630,24 @@ $rest_nonce = wp_create_nonce('wp_rest');
       };
 
       u.onerror = (e) => {
-        console.warn('TTS utterance event:', e);
+        console.error('SpeechSynthesis utterance error:', e);
         if (this.isCancelled) return;
-        this.wordsSpoken += chunk.words;
-        this.chunkIdx++;
-        this.speakNextChunk();
+        if (e.error === 'canceled' || e.error === 'interrupted') return;
+
+        this.stop();
+        const errDetails = e.error ? `Speech synthesis error (${e.error})` : 'Speech synthesis failed to play audio';
+        if (this.onError) {
+          this.onError(errDetails);
+        }
       };
 
       if (window.speechSynthesis) {
         window.speechSynthesis.speak(u);
       } else {
-        // Fallback simulation if SpeechSynthesis unavailable
-        const durSec = (chunk.words / this.wpm) * 60;
-        this.timerId = setTimeout(() => {
-          this.wordsSpoken += chunk.words;
-          this.chunkIdx++;
-          this.speakNextChunk();
-        }, durSec * 1000);
+        this.stop();
+        if (this.onError) {
+          this.onError('Browser does not support Speech Synthesis API.');
+        }
       }
     }
   }
@@ -744,6 +786,10 @@ $rest_nonce = wp_create_nonce('wp_rest');
     const isHindi = (currentPassage.language && currentPassage.language.toLowerCase() === 'hindi');
     const langCode = isHindi ? 'hi-IN' : 'en-IN';
 
+    // Hide any previous error banner
+    const alertEl = document.getElementById('stenoPacingErrorAlert');
+    if (alertEl) alertEl.classList.add('hidden');
+
     pacingEngine = new StenoPacingEngine(
       currentPassage.content,
       targetWPM,
@@ -765,6 +811,18 @@ $rest_nonce = wp_create_nonce('wp_rest');
       function() {
         // On Dictation End -> Switch to Transcription
         startTranscriptionPhase();
+      },
+      function(errorMsg) {
+        // Explicit error reporting instead of silently skipping
+        setExamStage('idle');
+        const errAlert = document.getElementById('stenoPacingErrorAlert');
+        const errMsg = document.getElementById('stenoPacingErrorMessage');
+        if (errAlert && errMsg) {
+          errMsg.innerText = errorMsg;
+          errAlert.classList.remove('hidden');
+        } else {
+          alert('Dictation error: ' + errorMsg);
+        }
       }
     );
 

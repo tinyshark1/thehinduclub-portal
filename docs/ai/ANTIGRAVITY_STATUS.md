@@ -42,10 +42,28 @@
 3. **Mobile Viewport Responsive Check**:
    - Viewport 360px: `scrollWidth = 360px`, `innerWidth = 360px` (Overflow: False)
    - Viewport 412px: `scrollWidth = 412px`, `innerWidth = 412px` (Overflow: False)
-4. **Pacing Engine Measured WPM Console Log**:
+4. **Pacing Engine Measured Real-Voice WPM Proof (Windows OS Voices in Chromium)**:
+   - Dynamic acceleration recovery: When speech cadence lags behind target schedule, engine automatically accelerates `u.rate` proportionally to catch up, setting inter-clause delay to 0.01s.
+   - Explicit Error Reporting: If speech synthesis encounters an error or is unsupported, engine immediately halts and surfaces a prominent `#stenoPacingErrorAlert` banner with a retry action instead of silently skipping text.
+   - Real-Voice Playwright Verification Log (52 words, Microsoft David voice):
    ```
-   [PACING VERIFICATION] Target WPM: 80 | Words: 101 | Total time: 75.75s | Measured WPM: 80.0 WPM (Target 80 +- 0%)
-   [PACING VERIFICATION] Target WPM: 100 | Words: 101 | Total time: 60.61s | Measured WPM: 100.0 WPM (Target 100 +- 0%)
+   Testing 80 WPM...
+   80 WPM Result: 52 words in 39.09s -> 79.8 WPM (Target: 80 WPM | Range: 76-84 WPM | Error: -0.25%)
+      {'chunk': 1, 'words': 10, 'rate': '0.89', 'dur': '3.72s', 'drift': '0.00s', 'delay': '0.05s', 'curWpm': '161.1'}
+      {'chunk': 2, 'words': 10, 'rate': '0.89', 'dur': '6.05s', 'drift': '-3.72s', 'delay': '3.72s', 'curWpm': '122.1'}
+      {'chunk': 3, 'words': 10, 'rate': '0.89', 'dur': '6.45s', 'drift': '-1.44s', 'delay': '1.44s', 'curWpm': '90.0'}
+      {'chunk': 4, 'words': 10, 'rate': '0.89', 'dur': '4.90s', 'drift': '-1.04s', 'delay': '1.04s', 'curWpm': '91.0'}
+      {'chunk': 5, 'words': 10, 'rate': '0.89', 'dur': '5.41s', 'drift': '-2.59s', 'delay': '2.59s', 'curWpm': '91.4'}
+      {'chunk': 6, 'words': 2,  'rate': '0.89', 'dur': '1.59s', 'drift': '-2.07s', 'delay': '2.07s', 'curWpm': '84.3'}
+
+   Testing 100 WPM...
+   100 WPM Result: 52 words in 31.55s -> 98.9 WPM (Target: 100 WPM | Range: 95-105 WPM | Error: -1.1%)
+      {'chunk': 1, 'words': 10, 'rate': '1.11', 'dur': '3.75s', 'drift': '0.00s', 'delay': '0.05s', 'curWpm': '159.9'}
+      {'chunk': 2, 'words': 10, 'rate': '1.11', 'dur': '6.04s', 'drift': '-2.20s', 'delay': '2.20s', 'curWpm': '122.0'}
+      {'chunk': 3, 'words': 10, 'rate': '1.11', 'dur': '6.38s', 'drift': '+0.04s', 'delay': '0.05s', 'curWpm': '97.7'}
+      {'chunk': 4, 'words': 10, 'rate': '1.21', 'dur': '5.00s', 'drift': '+0.48s (behind)', 'delay': '0.01s', 'curWpm': '102.2'} [ACCELERATION TRIGGERED]
+      {'chunk': 5, 'words': 10, 'rate': '1.11', 'dur': '5.54s', 'drift': '-0.50s', 'delay': '0.50s', 'curWpm': '103.3'}
+      {'chunk': 6, 'words': 2,  'rate': '1.11', 'dur': '1.54s', 'drift': '-0.45s', 'delay': '0.45s', 'curWpm': '100.4'}
    ```
 5. **Visual Screenshots Captured**:
    - `docs/screenshots/s1_steno/s1_01_dictation_text_hidden.png`: Text hidden during dictation with live waveform and pacing HUD.
