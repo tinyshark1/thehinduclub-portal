@@ -448,6 +448,40 @@ none
   - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
   - `pytest -q`: 101 passed in 38.35s.
 
+### M4 — Sign-In Modal, Placeholders & Copy Polish
+- **Status**: Completed
+- **Changes**:
+  1. **Purged Paid/Pro/Unrestricted Access Copy (`footer.php:192`, `:1161`)**:
+     - Aligned sign-in subtext strictly with 100% free sovereign access:
+       * `footer.php:192`: "Sign in to your 100% free account to sync study bookmarks, mock history & typing scores across devices."
+       * `footer.php:1161`: "Sign in to your 100% free account to sync study bookmarks, mock history & typing scores across devices."
+     - Replaced "Member" badge with "Aspirant" badge in user vault dropdown.
+  2. **Removed Placeholder Identities from Markup (Empty for Unauthenticated Visitors)**:
+     - `footer.php:411`: Cleared literal `Aditya Sharma` text node from `#vaultUserNameText` (empty string; populated strictly by JS for logged-in users).
+     - `footer.php:278`: Cleared literal `user@example.com` text node from `#otpTargetEmailLabel`.
+     - `footer.php:317`: Cleared literal `user@example.com` text node from `#profileEmailBadge`.
+     - `footer.php:414`: Cleared literal `user@example.com` text node from `#vaultUserEmailText`.
+     - `footer.php:415`: Cleared literal `UPSC Civil Services` text node from `#vaultUserExamText`.
+     - `header.php:520`: Cleared literal `candidate@example.com` text node from `#dropdownUserEmail`.
+     - `header.php:517`: Cleared literal `Candidate` text node from `#dropdownUserName`.
+     - `header.php:519`: Cleared literal `UPSC Civil Services` text node from `#dropdownUserExam`.
+     - Preserved legitimate input form placeholders (`placeholder="candidate@example.com"`, `placeholder="e.g. Aditya Sharma"`).
+  3. **Purged "100% Ad-Free" Claims (3 Places Across Repo)**:
+     - `footer.php:479`: Replaced "100% ad-free study deck" with "sovereign digital study deck".
+     - `page-about.php:22`: Replaced "sovereign, ad-free educational portal" with "sovereign educational portal".
+     - `page-tools.php`: Replaced "High-precision, ad-free, sovereign tools" with "High-precision sovereign tools".
+     - Prepared codebase for planned Google AdSense integration without visitor claim contradictions.
+
+- **Verification**:
+  - `php -l theme/thehinduclub/footer.php`: No syntax errors.
+  - `php -l theme/thehinduclub/header.php`: No syntax errors.
+  - `php -l theme/thehinduclub/page-about.php`: No syntax errors.
+  - `php -l theme/thehinduclub/page-tools.php`: No syntax errors.
+  - `python scratch/test_m4_proof.py`: Passed (grep audit returned 0 non-placeholder matches for `Aditya Sharma`, `user@example.com`, `candidate@example.com`, and `100% ad-free`).
+  - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
+  - `pytest -q`: 101 passed in 39.88s.
+
+
 
 
 ### Questions for Claude

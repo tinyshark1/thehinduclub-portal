@@ -189,7 +189,7 @@
           </a>
         </div>
         <h3 class="text-lg font-bold text-ashoka-900 dark:text-white font-cinzel" id="authModalTitle">The Hindu Club Aspirant Vault</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400" id="otpModalSubtext">Instant email verification for unrestricted access to all current affairs PDFs & tools.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400" id="otpModalSubtext">Sign in to your 100% free account to sync study bookmarks, mock history & typing scores across devices.</p>
       </div>
 
       <!-- VIEW 1: ENTER EMAIL (STEP 1: OTP OR PASSWORD) -->
@@ -275,7 +275,7 @@
         <div class="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs flex items-center justify-between">
           <div class="truncate">
             <span class="text-slate-500 dark:text-slate-400">Code sent to: </span>
-            <strong id="otpTargetEmailLabel" class="text-slate-800 dark:text-white font-mono">user@example.com</strong>
+            <strong id="otpTargetEmailLabel" class="text-slate-800 dark:text-white font-mono"></strong>
           </div>
           <button onclick="backToStep1()" class="text-emerald-700 dark:text-emerald-400 font-bold hover:underline text-[11px] ml-2 shrink-0">Change</button>
         </div>
@@ -314,7 +314,7 @@
             <span>✓</span>
             <span class="font-mono uppercase">Verified Aspirant Email</span>
           </div>
-          <p class="text-slate-700 dark:text-slate-300 font-semibold truncate" id="profileEmailBadge">user@example.com</p>
+          <p class="text-slate-700 dark:text-slate-300 font-semibold truncate" id="profileEmailBadge"></p>
         </div>
 
         <!-- 10 Avatars Selection Grid -->
@@ -408,11 +408,11 @@
             </div>
             <div class="truncate">
               <div class="flex items-center gap-1.5 text-officer-green dark:text-emerald-400 font-bold">
-                <span id="vaultUserNameText">Aditya Sharma</span>
-                <span class="text-[10px] font-mono px-1.5 py-0.2 bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200 rounded font-bold">Member</span>
+                <span id="vaultUserNameText"></span>
+                <span class="text-[10px] font-mono px-1.5 py-0.2 bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200 rounded font-bold">Aspirant</span>
               </div>
-              <p class="text-[11px] text-slate-600 dark:text-slate-300" id="vaultUserEmailText">user@example.com</p>
-              <p class="text-[10px] text-slate-500 font-mono" id="vaultUserExamText">UPSC Civil Services</p>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300" id="vaultUserEmailText"></p>
+              <p class="text-[10px] text-slate-500 font-mono" id="vaultUserExamText"></p>
             </div>
           </div>
 
@@ -476,7 +476,7 @@
           <span>🔒</span> 100% Free Aspirant Privacy Promise:
         </div>
         <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-normal">
-          Direct PDF downloads with official TheHindu.Club seal • Instant access unblocked • 100% ad-free study deck.
+          Direct PDF downloads with official TheHindu.Club seal • Instant access unblocked • sovereign digital study deck.
         </p>
       </div>
 
@@ -1158,7 +1158,7 @@
         document.getElementById('profileSetupArea').classList.add('hidden');
         document.getElementById('otpVerifiedVaultArea').classList.add('hidden');
         document.getElementById('authModalTitle').innerText = 'The Hindu Club Aspirant Vault';
-        document.getElementById('otpModalSubtext').innerText = 'Instant verification for unrestricted access to all current affairs PDFs & tools.';
+        document.getElementById('otpModalSubtext').innerText = 'Sign in to your 100% free account to sync study bookmarks, mock history & typing scores across devices.';
         const savedName = localStorage.getItem('thc_subscriber_name');
         const nameInp = document.getElementById('otpNameInput');
         if (nameInp && savedName) nameInp.value = savedName;

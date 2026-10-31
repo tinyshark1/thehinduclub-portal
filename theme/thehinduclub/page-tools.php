@@ -183,7 +183,7 @@ $tool_count = count($tools);
       <?php echo $tool_count; ?> Digital Tools &amp; Aspirant Utilities Hub
     </h1>
     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl mx-auto leading-relaxed">
-      High-precision, ad-free, sovereign tools designed specifically for Indian competitive examination candidates (SSC CGL/CHSL, UPSC Civil Services, IBPS/SBI PO, and Railways). No subscriptions, no paywalls, zero data tracking.
+      High-precision sovereign tools designed specifically for Indian competitive examination candidates (SSC CGL/CHSL, UPSC Civil Services, IBPS/SBI PO, and Railways). No subscriptions, no paywalls, zero data tracking.
     </p>
   </section>
 

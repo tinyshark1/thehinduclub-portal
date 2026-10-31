@@ -514,10 +514,10 @@
             <div class="p-2.5 bg-slate-50 dark:bg-night-800 rounded-lg space-y-0.5 border border-slate-100 dark:border-night-borderSubtle">
               <div class="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                 <span id="dropdownAvatarIcon">🏛️</span>
-                <span id="dropdownUserName">Candidate</span>
+                <span id="dropdownUserName"></span>
               </div>
-              <p class="text-[10px] text-officer-green dark:text-emerald-400 font-sans" id="dropdownUserExam">UPSC Civil Services</p>
-              <p class="text-[10px] text-slate-500 truncate" id="dropdownUserEmail">candidate@example.com</p>
+              <p class="text-[10px] text-officer-green dark:text-emerald-400 font-sans" id="dropdownUserExam"></p>
+              <p class="text-[10px] text-slate-500 truncate" id="dropdownUserEmail"></p>
             </div>
 
             <div class="pt-1 space-y-0.5">
