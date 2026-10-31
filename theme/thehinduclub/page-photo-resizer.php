@@ -351,91 +351,16 @@ get_header(); ?>
   <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-5 sm:p-6 shadow-sm space-y-4 transition-colors">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-night-border pb-3">
       <h3 class="text-sm font-bold text-ashoka-900 dark:text-white font-mono uppercase">
-        📋 Official Exam Upload Guidelines (2026 Reference Matrix)
+        📋 Official Exam Upload Guidelines (Authoritative Reference Matrix)
       </h3>
       <span class="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-md">
-        Verified with RRB CEN 01/2024, UPSC OTR & SSC Portal
+        Verified with RRB CEN, UPSC OTR, SSC &amp; IBPS Gazettes
       </span>
     </div>
 
-    <div class="overflow-x-auto text-xs">
-      <table class="w-full text-left border-collapse">
-        <thead>
-          <tr class="bg-slate-100 dark:bg-night-800 text-slate-700 dark:text-slate-300 font-mono uppercase border-b border-slate-200 dark:border-night-border">
-            <th class="p-2.5">Exam Commission</th>
-            <th class="p-2.5">Document</th>
-            <th class="p-2.5">Allowed Size</th>
-            <th class="p-2.5">Dimensions</th>
-            <th class="p-2.5">Mandatory Rules & Pitfalls</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-100 dark:divide-night-border">
-          <!-- RAILWAYS RRB -->
-          <tr class="hover:bg-slate-50 dark:hover:bg-night-850 bg-amber-50/30 dark:bg-amber-950/20">
-            <td class="p-2.5 font-bold font-mono text-amber-900 dark:text-amber-300">Railways (RRB ALP / NTPC / Tech / Group D)</td>
-            <td class="p-2.5 font-bold">Passport Photo</td>
-            <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">30 to 70 KB</td>
-            <td class="p-2.5 font-mono">35mm x 45mm (350x450 px)</td>
-            <td class="p-2.5 text-slate-600 dark:text-slate-300">White background, straight frontal face. No sunglasses/caps. Strict CEN 01/2024 size band.</td>
-          </tr>
-          <tr class="hover:bg-slate-50 dark:hover:bg-night-850 bg-amber-50/30 dark:bg-amber-950/20">
-            <td class="p-2.5 font-bold font-mono text-amber-900 dark:text-amber-300">Railways (RRB ALP / NTPC / Tech)</td>
-            <td class="p-2.5 font-bold">Signature</td>
-            <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">30 to 70 KB</td>
-            <td class="p-2.5 font-mono">50mm x 20mm (280x112 px)</td>
-            <td class="p-2.5 text-rose-600 dark:text-rose-400 font-medium">⚠️ RUNNING HANDWRITING ONLY. Signatures in CAPITAL / BLOCK letters are rejected!</td>
-          </tr>
-
-          <!-- UPSC -->
-          <tr class="hover:bg-slate-50 dark:hover:bg-night-850 bg-purple-50/30 dark:bg-purple-950/20">
-            <td class="p-2.5 font-bold font-mono text-purple-900 dark:text-purple-300">UPSC OTR (Civil Services CSE / NDA / CDS)</td>
-            <td class="p-2.5 font-bold">Passport Photo</td>
-            <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">20 to 300 KB</td>
-            <td class="p-2.5 font-mono">350x350 to 1000x1000 px</td>
-            <td class="p-2.5 text-purple-800 dark:text-purple-300">⚠️ MANDATORY: Candidate Name & Date of Photo (within 10 days) stamped at bottom. 3/4th face.</td>
-          </tr>
-          <tr class="hover:bg-slate-50 dark:hover:bg-night-850 bg-purple-50/30 dark:bg-purple-950/20">
-            <td class="p-2.5 font-bold font-mono text-purple-900 dark:text-purple-300">UPSC OTR (CSE / NDA / CDS / CAPF)</td>
-            <td class="p-2.5 font-bold">Signature</td>
-            <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">20 to 300 KB</td>
-            <td class="p-2.5 font-mono">350x350 to 1000x1000 px</td>
-            <td class="p-2.5 text-slate-600 dark:text-slate-300">Black ink pen on white paper. Clear scan without pixelation.</td>
-          </tr>
-
-          <!-- SSC -->
-          <tr class="hover:bg-slate-50 dark:hover:bg-night-850">
-            <td class="p-2.5 font-bold font-mono">SSC (CGL / CHSL / MTS / GD)</td>
-            <td class="p-2.5">Passport Photo</td>
-            <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">20 to 50 KB</td>
-            <td class="p-2.5 font-mono">3.5 x 4.5 cm (350x450 px)</td>
-            <td class="p-2.5 text-slate-500">Live capture / uploaded photo. No cap, mask or spectacles.</td>
-          </tr>
-          <tr class="hover:bg-slate-50 dark:hover:bg-night-850">
-            <td class="p-2.5 font-bold font-mono">SSC (CGL / CHSL / MTS)</td>
-            <td class="p-2.5">Signature</td>
-            <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">10 to 20 KB</td>
-            <td class="p-2.5 font-mono">4.0 x 2.0 cm (280x140 px)</td>
-            <td class="p-2.5 text-slate-500">Black/blue ink on clean white paper.</td>
-          </tr>
-
-          <!-- BANKING -->
-          <tr class="hover:bg-slate-50 dark:hover:bg-night-850">
-            <td class="p-2.5 font-bold font-mono">IBPS / SBI PO & Clerk</td>
-            <td class="p-2.5 font-bold text-amber-600 dark:text-amber-400">Declaration</td>
-            <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">50 to 100 KB</td>
-            <td class="p-2.5 font-mono">800 x 400 px (10x5 cm)</td>
-            <td class="p-2.5 text-slate-500">Black ink pen. Candidate's own handwriting. NO ALL CAPS.</td>
-          </tr>
-          <tr class="hover:bg-slate-50 dark:hover:bg-night-850">
-            <td class="p-2.5 font-bold font-mono">IBPS / SBI PO & Clerk</td>
-            <td class="p-2.5">Left Thumb (LTI)</td>
-            <td class="p-2.5 font-mono text-officer-green dark:text-emerald-400 font-bold">20 to 50 KB</td>
-            <td class="p-2.5 font-mono">240 x 240 px (3x3 cm)</td>
-            <td class="p-2.5 text-slate-500">Blue or black ink pad. Clear ridges without smudges.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <?php if (function_exists('thehinduclub_render_photo_specs_table')) {
+      thehinduclub_render_photo_specs_table();
+    } ?>
   </div>
 
   <!-- AdSense Ad Slot (After Tool) -->

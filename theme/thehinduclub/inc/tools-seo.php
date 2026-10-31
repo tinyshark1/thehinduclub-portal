@@ -54,7 +54,7 @@ function thehinduclub_get_tools_seo_registry() {
             'faqs'          => array(
                 array(
                     'q' => 'What are the official photo dimensions for SSC CGL/CHSL online forms?',
-                    'a' => 'Staff Selection Commission (SSC) notifications require photographs to be in JPEG/JPG format, between 20 KB and 50 KB in file size, with dimensions of approximately 3.5 cm width by 4.5 cm height (132x170 pixels).',
+                    'a' => 'Staff Selection Commission (SSC) notifications require photographs to be in JPEG/JPG format, between 20 KB and 50 KB in file size, with dimensions of 3.5 cm width by 4.5 cm height (350x450 pixels) and Name/Date of Photo (DOP) stamped at the bottom. Last verified with SSC CGL 2026 Official Notice Section 8.2 (checked 31 October 2026).',
                 ),
                 array(
                     'q' => 'Is my passport photo uploaded to your server when I resize it?',
@@ -66,7 +66,7 @@ function thehinduclub_get_tools_seo_registry() {
                 ),
                 array(
                     'q' => 'What is the required signature file size for UPSC and SSC?',
-                    'a' => 'For both UPSC and SSC, signature images must be between 10 KB and 20 KB in size, formatted as JPG/JPEG, with dimensions of approximately 4.0 cm width by 2.0 cm height.',
+                    'a' => 'For SSC, signature images must be between 10 KB and 20 KB in size (approx 4.0x2.0 cm / 280x140 px). For UPSC OTR, signatures must be between 20 KB and 300 KB (350x350 to 1000x1000 px). For Railways RRB, signatures must be 30 to 70 KB in running handwriting. All formatted as JPG/JPEG (checked 31 October 2026).',
                 ),
             ),
         ),
@@ -79,7 +79,7 @@ function thehinduclub_get_tools_seo_registry() {
             'faqs'          => array(
                 array(
                     'q' => 'What is the qualifying typing speed for SSC CGL Data Entry Speed Test (DEST)?',
-                    'a' => 'SSC CGL requires a minimum speed of 2,000 key depressions over 15 minutes on a computer, which translates to approximately 27 words per minute (WPM).',
+                    'a' => 'SSC CGL requires a minimum speed of 2,000 key depressions over 15 minutes on a computer, which translates to approximately 27 words per minute (WPM) calculated using the official formula: (Total Key Depressions / 5) / Test Minutes (2000 / 5 / 15 = 26.67 WPM).',
                 ),
                 array(
                     'q' => 'How does the tool calculate Gross WPM, Net WPM, and Key Depressions (KDPH)?',

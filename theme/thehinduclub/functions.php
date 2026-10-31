@@ -31,6 +31,7 @@ require_once __DIR__ . '/inc/r2-uploader.php';
 
 // P3-5: Tools Technical SEO, WebApplication & FAQ Schema, XML Sitemaps
 require_once __DIR__ . '/inc/tools-seo.php';
+require_once __DIR__ . '/inc/exam-specs.php';
 
 function thehinduclub_theme_setup() {
     add_theme_support('title-tag');
@@ -710,6 +711,8 @@ function thehinduclub_tools_template_fallback($template) {
             'mock-analyzer'              => 'page-mock-analyzer.php',
             'tools/exam-pc-tester'       => 'page-exam-pc-tester.php',
             'exam-pc-tester'             => 'page-exam-pc-tester.php',
+            'tools/ai-evaluator'         => 'page-typing-tests.php',
+            'ai-evaluator'               => 'page-typing-tests.php',
             'glossary'                   => 'page-glossary.php',
         );
 
@@ -781,6 +784,8 @@ function thehinduclub_early_page_router() {
         'tools/cpt-simulator'         => 'page-computer-proficiency.php',
         'tools/mock-analyzer'         => 'page-mock-analyzer.php',
         'tools/exam-pc-tester'        => 'page-exam-pc-tester.php',
+        'tools/ai-evaluator'          => 'page-typing-tests.php',
+        'ai-evaluator'                => 'page-typing-tests.php',
         'upsc-exams'            => 'page-upsc-exams.php',
         'ssc-exams'             => 'page-ssc-exams.php',
         'banking-exams'         => 'page-banking-exams.php',

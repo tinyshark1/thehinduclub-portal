@@ -238,7 +238,7 @@ get_header(); ?>
     <div class="p-4 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 space-y-2">
       <span class="text-2xl">📷</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">UPSC OTR Document Resizer</h3>
-      <p class="text-slate-600 dark:text-slate-400 text-[11px]">Compress photo (20–300 KB) & signature (20–300 KB) strictly complying with UPSC One-Time Registration specs.</p>
+      <p class="text-slate-600 dark:text-slate-400 text-[11px]">Compress photo (20–300 KB, 350x350–1000x1000 px) & signature (20–300 KB) complying with official UPSC OTR notice (checked 31 Oct 2026).</p>
       <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="inline-block text-amber-600 dark:text-amber-400 font-bold hover:underline">Resize OTR Docs →</a>
     </div>
   </div>

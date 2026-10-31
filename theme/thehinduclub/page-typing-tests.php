@@ -221,7 +221,7 @@ get_header(); ?>
       <div class="p-3.5 bg-white dark:bg-night-900 rounded-xl border border-slate-200 dark:border-night-border space-y-1">
         <span class="font-bold text-ashoka-900 dark:text-white font-mono">1. SSC CGL/CHSL DEST</span>
         <p class="text-slate-600 dark:text-slate-400 leading-relaxed text-[11px]">
-          2000 key depressions in 15 mins (~35 WPM). Full mistakes (omission, substitution) and Half mistakes (spacing, capitalization). Max 5–7% error limit.
+          2,000 key depressions in 15 mins (~27 WPM, official formula: key depressions / 5 / minutes). Full mistakes (omission, substitution) and Half mistakes (spacing, capitalization). Max 5–7% error limit.
         </p>
       </div>
 
@@ -323,7 +323,7 @@ get_header(); ?>
               <h2 id="activeTestTitle" class="text-sm font-bold text-ashoka-900 dark:text-white">Test 1: Digital Public Infrastructure & UPI</h2>
               <div id="hudCandidateInfo"></div>
             </div>
-            <p id="activeTestSub" class="text-[11px] text-slate-500 font-mono">Official DEST Pattern • Target: 2000 Keystrokes (~35 WPM)</p>
+            <p id="activeTestSub" class="text-[11px] text-slate-500 font-mono">Official DEST Pattern • Target: 2000 Keystrokes (~27 WPM via key depressions / 5 / minutes)</p>
           </div>
         </div>
 

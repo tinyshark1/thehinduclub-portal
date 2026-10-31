@@ -248,7 +248,7 @@ get_header(); ?>
     <div class="p-4 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 space-y-2">
       <span class="text-2xl">✍️</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">IBPS Declaration & Sign Resizer</h3>
-      <p class="text-slate-600 dark:text-slate-400 text-[11px]">Resize handwritten declaration (50–100 KB) and signature (10–20 KB). Downloaded with mandatory -thehinduclub suffix.</p>
+      <p class="text-slate-600 dark:text-slate-400 text-[11px]">Resize handwritten declaration (50–100 KB, 800x400 px), left thumb (20–50 KB), and signature (10–20 KB) per IBPS notice (checked 31 Oct 2026).</p>
       <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="inline-block text-sky-600 dark:text-sky-400 font-bold hover:underline">Format Banking Docs →</a>
     </div>
 

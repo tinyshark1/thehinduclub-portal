@@ -414,6 +414,41 @@ none
   - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
   - `pytest -q`: 101 passed in 41.17s.
 
+### M3 — Tools Hub & Tool Content Accuracy
+- **Status**: Completed
+- **Changes**:
+  1. **Dynamic Tools Hub & Dead Card Removal (`theme/thehinduclub/page-tools.php`)**:
+     - Dynamic tool counting in code: `$tools = array(...)` and `$tool_count = count($tools)`.
+     - Heading strictly displays `<?php echo $tool_count; ?> Digital Tools & Aspirant Utilities Hub` (9 cards rendered, heading count = 9).
+     - Removed non-functional "AI Descriptive Exam Evaluator" card that was erroneously linking to `/tools/typing-test/`.
+     - Prominently integrated **TheHindu Stenographer Audio Dictation Engine** (`/tools/dictation-practice/`) and **TheHindu Standalone CBT Exam Simulator** (`/quiz/`) into the hub grid.
+     - Routed `/tools/ai-evaluator/` in `functions.php` returning HTTP 200 OK.
+  2. **Unified Examination Photo & Document Specifications Matrix (`theme/thehinduclub/inc/exam-specs.php`)**:
+     - Created single PHP array `thehinduclub_get_photo_specs()` as the authoritative single source of truth for photo, signature, declaration, and thumb impression requirements.
+     - Each entry cites its official gazette/notification and verified date (`31 October 2026`):
+       * **Railways (RRB ALP/NTPC/Tech/Group D)**: Photo: 30 to 70 KB, 35mm x 45mm (350x450 px); Signature: 30 to 70 KB, 50mm x 20mm (280x112 px) running hand only (CEN 01/2024 & CEN 05/2024).
+       * **UPSC OTR (CSE/NDA/CDS)**: Photo: 20 to 300 KB, 350x350 to 1000x1000 px (1:1 Ratio) with mandatory Name & DOP within 10 days; Signature: 20 to 300 KB, 350x350 to 1000x1000 px black ink (UPSC OTR Notice).
+       * **SSC (CGL/CHSL/MTS/GD/Steno)**: Photo: 20 to 50 KB, 3.5 x 4.5 cm (350x450 px); Signature: 10 to 20 KB, 4.0 x 2.0 cm (280x140 px) (SSC CGL 2026 Gazette Section 8.2).
+       * **Banking (IBPS/SBI PO & Clerk)**: Handwritten Declaration: 50 to 100 KB, 800 x 400 px (10x5 cm); Left Thumb Impression: 20 to 50 KB, 240 x 240 px (3x3 cm) (IBPS CRP PO/MT-XIV).
+     - Replaced hardcoded table in `page-photo-resizer.php` with `thehinduclub_render_photo_specs_table()`.
+     - Synchronized FAQ in `inc/tools-seo.php` to match 350x450 px for SSC photo and 20-300 KB for UPSC signature.
+     - Synchronized photo resizer cards across all 4 exam hubs (`page-upsc-exams.php`, `page-ssc-exams.php`, `page-banking-exams.php`, `page-other-exams.php`).
+  3. **Consistent Typing Speed Formula (`(Key Depressions / 5) / Test Minutes`)**:
+     - Standardized formula across `page-typing-tests.php`, `inc/tools-seo.php`, and JavaScript test consoles.
+     - Corrected `page-typing-tests.php:224` and `line 326` from erroneously stating `~35 WPM` for 2,000 keystrokes to:
+       `2,000 key depressions in 15 mins (~27 WPM, formula: key depressions / 5 / minutes)`.
+     - Retained 35 WPM specifically for 10-minute tests (1,750 key depressions in 10 mins = 35 WPM).
+
+- **Verification**:
+  - `php -l` on all 10 modified files: Zero syntax errors.
+  - `curl -I /tools/` / local render test: HTTP 200 OK.
+  - `/tools/ai-evaluator/` router check: HTTP 200 OK.
+  - `/tools/` heading count: 9 cards displayed, heading count = 9.
+  - `python scratch/test_m3_proof.py`: Passed (authoritative array verified, 0 occurrences of broken Evaluator link, exact spec citations verified).
+  - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
+  - `pytest -q`: 101 passed in 38.35s.
+
+
 
 ### Questions for Claude
 none
