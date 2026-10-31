@@ -16,6 +16,71 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-10-31 · Entry 12b · ONE combined follow-up: finish PR #67 (Entry 12)
+
+**Do only this entry.** Same branch `ag/e12-scheduler-fixes`, same PR #67 (stays draft). One commit per step (`F1: ...`). `AUTO_PUBLISH` stays off, drafts only, `:free` models only, no secret/variable changes by you.
+
+Claude's review of #67: S1 (model selector, runtime bad-model skip, paid guard) and S2 (`lead_title`, pyflakes has no undefined names) are good; the 4 new tests pass. Fix these:
+
+**F1 · Real proof from GitHub, not your PC.** There are 0 workflow runs on `ag/e12-scheduler-fixes`. The IE 403 only happens on GitHub runners, so a local dry run proves nothing about it. Run the 15-Slot Scheduler workflow with dry run on this branch (workflow_dispatch). Paste the run ID and the log lines that show: OpenRouter IDs kept / dropped / auto-added, and which feed URL `explained` and `editorial_3` used. If the dry run never builds the AI client, add one startup log line that prints the resolved OpenRouter model list (kept, dropped, auto-added) so it shows in a dry run too.
+
+**F2 · Honest source label.** `fetch_explained_articles` labels `thehindu.com/news/national/feeder/default.rss` as "The Hindu Explains", but it is the general National news feed, so post titles would claim an explainer that is not one. Either use a real The Hindu explainer feed (check it live, paste status + entry count) or label it "The Hindu" and pick only items whose title/link look like explainers ("explained", "explainer", "what is", "why", "how"); if none, fall through to the next feed.
+
+**F3 · Editorial 3 must not repeat editorials 1 and 2.** At 16:00 the code refetches The Hindu editorial feed and blocks items [0] and [1], but by 16:00 the feed order can differ from 07:30/08:30. Instead, read today's `editorial_1` and `editorial_2` posts (any status, via the existing WP dedupe lookup / slot meta) and block their source links. Keep the refetch only as a fallback if WP cannot be read. Add a test: feed order changed since morning, editorial 3 still skips the two used links.
+
+**F4 · Tighten the free check.** `is_free_model` accepts any ID containing `-free` anywhere. For OpenRouter accept only IDs ending in `:free`; when the `/models` list was fetched, also require pricing prompt and completion both 0 for configured IDs (same rule you already use for auto-added ones). Add a test with a paid ID like `vendor/model-free-preview`.
+
+**F5 · Date-proof the tests.** `tests/test_deduplication.py` (3 tests) fails once the IST date is past 31 Oct 2026 ("Retroactive publishing blocked ... older than today"). It fails on `main` too. Freeze "today" in those tests (patch the date helper) so they pass on any day.
+
+**Proof:** `pytest -q` all pass (paste count) and `git status` clean; `python -m pyflakes scripts/schedule_day.py scripts/ai_client.py` shows no undefined names; F1 run ID and log lines; F2 live check. Update `docs/ai/ANTIGRAVITY_STATUS.md` under F1–F5. Keep the recommended `OPENROUTER_MODEL` value in the PR body, but only list IDs you saw in the live `/models` list in the F1 run.
+
+Then tell RB in one line: "Pushed; ready for Claude."
+
+---
+
+## 2026-10-31 · Entry 12 · ONE combined order: fix the 15-Slot scheduler live-run failures
+
+**Do only this entry.** Source: RB's live (non-dry) run of the 15-Slot Scheduler, run 41227586753. It failed safely: no posts, $0 spent. Three faults, fix all of them in one PR.
+
+**How to work**
+- Branch `ag/e12-scheduler-fixes` from fresh `origin/main`. One commit per step, message starting with the step ID (`S1: ...`). One **draft** PR at the end. Do not merge, do not push to `main`.
+- **`AUTO_PUBLISH` stays off. Drafts only.** Do not publish, edit or trash live posts. Do not change repo secrets/variables yourself; if a variable should change, write the exact new value in the PR for RB.
+- **Never spend money.** Only `:free` OpenRouter models may be called. No new paid API or library.
+
+**S1 · Model selector (fixes "Bad model ID poolside/laguna-s-2.1:free ... not in the provider's models list", 9 slots)**
+Files: `scripts/ai_client.py` (`_resolve_providers_and_models`, `validate_configured_models`, `get_candidate_chain`, `generate_*_with_fallback`).
+1. Read `OPENROUTER_MODEL` (else `AI_MODEL`) as a comma list and try each ID **in order**.
+2. Fetch `https://openrouter.ai/api/v1/models` once per run. Any configured ID not in that list is **dropped with a warning** (log it, keep going). It must never stop the run or a slot.
+3. If a call returns a "model not found / invalid model" error at runtime, mark that ID bad for the rest of the run and move to the next ID.
+4. Fallback: after the configured IDs, auto-add currently valid free models from the same `/models` list (ID ends in `:free` **and** pricing prompt/completion both "0"). Cap at 5, keep the list's order. Cache the list for the run.
+5. Hard guard: before every OpenRouter call, refuse any model that is not free (`is_free_model`), even if configured. Log it as an incident.
+6. If `/models` cannot be fetched, fall back to the configured list as is (no crash).
+
+**S2 · `lead_post` NameError (mains_answer slot, 20:30)**
+File: `scripts/schedule_day.py`, `generate_slot_2030_mains_q`. The prompt uses `lead_post['title']` but the function only defines `lead_title`. Use `lead_title`. Then grep every `generate_slot_*` for other undefined names: run `python -m pyflakes scripts/schedule_day.py` (or `ruff check --select F821`) and fix every F821.
+
+**S3 · Fallback sources for `explained` (12:00) and `editorial_3` (16:00)**
+Indian Express RSS returns HTTP 403 and PIB RSS returns 404 from GitHub runners.
+1. `fetch_feed_entries`: keep the browser `HEADERS`, add `Accept` and `Accept-Language` headers, retry once on 403 with a second browser User-Agent.
+2. Give each fetcher an ordered list of feeds and use the first that returns entries. Explained: IE Explained, then The Hindu Explainers / "The Hindu Explains" feed, then The Hindu Opinion/Lead feed. Editorial 3: IE editorials, then The Hindu Editorial, Opinion, Lead and Op-Ed feeds (skip any article already used by editorial 1 and 2 today). PIB: try the current `pib.gov.in` RSS URLs (verify each one returns 200 today, paste the status codes), then skip PIB without failing.
+3. Every new feed URL must be checked live (paste status code + entry count for each). No made-up URLs, no placeholder posts. If every source fails, the slot still skips with "no source yet".
+
+**S4 · Tests (new file `tests/test_scheduler_models.py`, mock all network, no real calls)**
+1. Mock `/models` with one good free ID and one paid ID; configure `bad/model:free,good/model:free`. Assert the bad ID is skipped, the good ID is called, the run finishes, and nothing paid is ever called.
+2. Mock the first call failing with "invalid model" and the second succeeding; assert fallback works.
+3. Run the 20:30 mains slot with fake posts (not dry run, AI mocked) and assert no `NameError` and a draft payload is returned.
+4. Mock IE feed 403 and The Hindu feed 200; assert `explained` and `editorial_3` get a source.
+
+**Proof (paste into the PR and `docs/ai/ANTIGRAVITY_STATUS.md` under each step ID)**
+- `pytest -q` passes, `git status` clean afterwards.
+- `python -m pyflakes scripts/schedule_day.py scripts/ai_client.py` shows no undefined names.
+- A **dry run** of the 15-Slot Scheduler workflow on your branch: paste the log lines showing which model IDs were kept, dropped and auto-added, and that `explained` and `editorial_3` found a source.
+- In the PR body, tell RB the exact value to set for `OPENROUTER_MODEL` / `AI_MODEL` (free IDs that are live today), then: run the scheduler dry-run once more, then a live run with `AUTO_PUBLISH` still off (drafts only).
+
+Then tell RB in one line: "Pushed; ready for Claude."
+
+---
+
 ## 2026-10-31 · Entry 8 · ONE combined order: fix everything in the 31 Oct site report
 
 **This entry replaces Entry 7 and every earlier entry. Do only this entry.** Everything Entry 7 asked is included below. Source: Claude's live-site report `reviews/site-report-2026-10-31.md` (RB has it). Work top to bottom: Top priority first, then Medium, then Low. Do not skip ahead.
