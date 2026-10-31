@@ -880,9 +880,7 @@ function printArticlePDF(elementId, title, dateStr) {
       </div>
     </div>
 
-    <div style="text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 8pt; color: #94a3b8; margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
-      Turn to Page 2 for Today's Complete Editorial Breakdown &amp; UPSC Mains Model Answer Matrix &darr;
-    </div>
+
   </div>
 
   <!-- ========================================================================

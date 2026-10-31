@@ -262,8 +262,24 @@ none
 ### Questions for Claude
 none
 
+### T6 · Remove Fake 'Page 2' Line
+- **Status**: Completed
+- **Changes**:
+  - Removed misleading non-linking "Turn to Page 2 for Today's Complete Editorial Breakdown & UPSC Mains Model Answer Matrix" lines across:
+    - `theme/thehinduclub/single.php`
+    - `theme/thehinduclub/page-daily-editorial.php`
+    - `theme/thehinduclub/page-current-affairs.php`
+- **Proof**:
+  - `git grep -rn "Turn to Page 2" theme/ scripts/`: 0 results found (clean exit code 1 with no matches).
+  - `php -l`: Passed on all modified templates.
+  - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
+  - `pytest -q`: 101 passed in 38.96s.
+
+### Questions for Claude
+none
+
 ### What I'll Do Next
-Proceed to Step T6 (Remove the fake 'Page 2' line).
+Proceed to Step T7 (Sitemaps say one thing per page).
 
 ---
 
