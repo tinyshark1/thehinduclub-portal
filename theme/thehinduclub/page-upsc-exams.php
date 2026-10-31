@@ -70,7 +70,7 @@ get_header(); ?>
 
       <!-- 3-TIER TABS -->
       <div class="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-night-800 rounded-xl text-xs font-bold" id="upscTabs">
-        <button onclick="filterUpscStatus('all')" class="upsc-tab active px-3 py-1.5 rounded-lg bg-white dark:bg-night-700 text-ashoka-900 dark:text-white shadow-xs transition">All (5)</button>
+        <button onclick="filterUpscStatus('all')" class="upsc-tab active px-3 py-1.5 rounded-lg bg-white dark:bg-night-700 text-ashoka-900 dark:text-white shadow-xs transition">All (6)</button>
         <button onclick="filterUpscStatus('active')" class="upsc-tab px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-ashoka-900 dark:hover:text-white transition">🟢 Active</button>
         <button onclick="filterUpscStatus('upcoming')" class="upsc-tab px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-ashoka-900 dark:hover:text-white transition">🟡 Upcoming (2027)</button>
         <button onclick="filterUpscStatus('closed')" class="upsc-tab px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-ashoka-900 dark:hover:text-white transition">⚪ Concluded / Closed</button>
@@ -104,8 +104,9 @@ get_header(); ?>
               <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="block text-[11px] text-sky-600 dark:text-sky-400 hover:underline mt-0.5">Check Cutoff in Reckoner →</a>
             </td>
             <td class="p-3.5 align-top font-mono text-[11px]">
-              <span class="text-slate-500 dark:text-slate-400 block">Registration Closed 05 Mar</span>
-              <span class="font-bold text-ashoka-800 dark:text-sky-400">Mains Concluded • Interview Soon</span>
+              <span class="text-slate-500 dark:text-slate-400 block">Registration Closed 05 Mar 2026</span>
+              <span class="font-bold text-ashoka-800 dark:text-sky-400">Mains Concluded • Mains Evaluation / DAF-II Expected</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 block mt-0.5 font-sans">Verified: UPSC CSE 2026 Notice (checked 31 Oct 2026)</span>
             </td>
             <td class="p-3.5 align-top text-center">
               <span class="inline-block bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-night-border px-2 py-0.5 rounded font-mono text-[10px] font-bold">APPLICATION CLOSED</span>
@@ -129,7 +130,8 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top font-mono text-[11px]">
               <span class="text-amber-600 dark:text-amber-400 font-bold block">Notice: 10 Feb 2027</span>
-              <span class="font-bold text-indigo-600 dark:text-indigo-400">CSE Prelims: 23 May 2027</span>
+              <span class="font-bold text-indigo-600 dark:text-indigo-400">CSE Prelims: 23 May 2027 (Sunday)</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 block mt-0.5 font-sans">Verified: UPSC Annual Calendar (checked 31 Oct 2026)</span>
             </td>
             <td class="p-3.5 align-top text-center">
               <span class="inline-block bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 px-2 py-0.5 rounded font-mono text-[10px] font-bold">🟡 UPCOMING</span>
@@ -153,7 +155,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top font-mono text-[11px]">
               <span class="text-amber-600 dark:text-amber-400 font-bold block">Notice: 11 Dec 2026</span>
-              <span class="font-bold text-slate-700 dark:text-slate-300">Exam: 13 April 2027</span>
+              <span class="font-bold text-slate-700 dark:text-slate-300">Exam: 18 April 2027 (Sunday)</span>
             </td>
             <td class="p-3.5 align-top text-center">
               <span class="inline-block bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 px-2 py-0.5 rounded font-mono text-[10px] font-bold">🟡 UPCOMING</span>
@@ -162,6 +164,33 @@ get_header(); ?>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://upsc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">UPSC Portal ↗</a>
               <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_UPSC_CDS_I_2027_Notification_Digest.pdf'); ?>
+            </td>
+          </tr>
+
+          
+          <!-- ESE 2027 UPCOMING -->
+          <tr class="upsc-row hover:bg-slate-50/80 dark:hover:bg-night-800/60 transition" data-status="upcoming">
+            <td class="p-3.5 align-top">
+              <strong class="text-sm text-slate-900 dark:text-white block">Engineering Services Examination (ESE 2027)</strong>
+              <span class="text-slate-500 dark:text-slate-400 text-[11px]">Civil, Mechanical, Electrical, Electronics &amp; Telecom Engineering</span>
+            </td>
+            <td class="p-3.5 align-top text-right font-mono font-bold text-slate-900 dark:text-slate-200">232 (Est.)</td>
+            <td class="p-3.5 align-top text-slate-600 dark:text-slate-400">
+              Degree in Engineering in relevant engineering discipline (21–30 Yrs as of 01-01-2027)
+              <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="block text-[11px] text-sky-600 dark:text-sky-400 hover:underline mt-0.5">Check Cutoff in Reckoner →</a>
+            </td>
+            <td class="p-3.5 align-top font-mono text-[11px]">
+              <span class="text-amber-600 dark:text-amber-400 font-bold block">Notice: 18 Sep 2026</span>
+              <span class="font-bold text-slate-700 dark:text-slate-300">Prelims: 07 Feb 2027 (Sunday)</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 block mt-0.5 font-sans">Verified: UPSC Calendar Notice (checked 31 Oct 2026)</span>
+            </td>
+            <td class="p-3.5 align-top text-center">
+              <span class="inline-block bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 px-2 py-0.5 rounded font-mono text-[10px] font-bold">🟡 UPCOMING</span>
+              <p class="text-[10px] text-amber-600 dark:text-amber-400 mt-1">Calendar Announced</p>
+            </td>
+            <td class="p-3.5 align-top text-center space-y-1">
+              <a href="https://upsc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">UPSC Portal ↗</a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_UPSC_ESE_2027_Notification_Digest.pdf'); ?>
             </td>
           </tr>
 
@@ -177,7 +206,8 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top font-mono text-[11px]">
               <span class="text-slate-500 dark:text-slate-400 block">Registration Closed</span>
-              <span class="font-bold text-slate-700 dark:text-slate-300">Written Exam Concluded 01 Sept</span>
+              <span class="font-bold text-slate-700 dark:text-slate-300">Written Exam Concluded 01 Sept 2026</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 block mt-0.5 font-sans">Verified: UPSC NDA II Notice (checked 31 Oct 2026)</span>
             </td>
             <td class="p-3.5 align-top text-center">
               <span class="inline-block bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-night-border px-2 py-0.5 rounded font-mono text-[10px] font-bold">APPLICATION CLOSED</span>
@@ -201,7 +231,8 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top font-mono text-[11px]">
               <span class="text-slate-500 dark:text-slate-400 block">Registration Closed</span>
-              <span class="font-bold text-slate-700 dark:text-slate-300">Written Exam Concluded 04 Aug</span>
+              <span class="font-bold text-slate-700 dark:text-slate-300">Written Exam Concluded 04 Aug 2026</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 block mt-0.5 font-sans">Verified: UPSC CAPF AC Notice (checked 31 Oct 2026)</span>
             </td>
             <td class="p-3.5 align-top text-center">
               <span class="inline-block bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-night-border px-2 py-0.5 rounded font-mono text-[10px] font-bold">APPLICATION CLOSED</span>

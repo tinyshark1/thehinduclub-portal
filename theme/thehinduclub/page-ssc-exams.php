@@ -189,6 +189,59 @@ get_header(); ?>
             </td>
           </tr>
 
+          
+          <!-- SSC CPO 2026 -->
+          <tr class="ssc-row hover:bg-slate-50/80 dark:hover:bg-night-800/60 transition" data-status="closed">
+            <td class="p-3.5 align-top">
+              <strong class="text-sm text-slate-900 dark:text-white block">SSC CPO (Sub-Inspector in Delhi Police &amp; CAPFs 2026)</strong>
+              <span class="text-slate-500 dark:text-slate-400 text-[11px]">Sub-Inspector (Executive) in Delhi Police &amp; SI (GD) in BSF, CISF, CRPF, ITBP, SSB</span>
+            </td>
+            <td class="p-3.5 align-top text-right font-mono font-bold text-slate-900 dark:text-slate-200">4,187</td>
+            <td class="p-3.5 align-top text-slate-600 dark:text-slate-400">
+              Bachelor's Degree in Any Discipline + LMV Driving License for Delhi Police (20–25 Yrs)
+              <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="block text-[11px] text-sky-600 dark:text-sky-400 hover:underline mt-0.5">Check Cutoff in Reckoner →</a>
+            </td>
+            <td class="p-3.5 align-top font-mono text-[11px]">
+              <span class="text-slate-500 dark:text-slate-400 block">Registration Concluded 28 Mar 2026</span>
+              <span class="font-bold text-slate-700 dark:text-slate-300">Paper-I Concluded • PET/PST Stage</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 block mt-0.5 font-sans">Verified: SSC Notice 3/1/2026-P&amp;P-II (checked 31 Oct 2026)</span>
+            </td>
+            <td class="p-3.5 align-top text-center">
+              <span class="inline-block bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-night-border px-2 py-0.5 rounded font-mono text-[10px] font-bold">APPLICATION CLOSED</span>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">PET / PST Physical Stage</p>
+            </td>
+            <td class="p-3.5 align-top text-center space-y-1">
+              <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">SSC Portal ↗</a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_CPO_2026_Notification_Digest.pdf'); ?>
+            </td>
+          </tr>
+
+          <!-- SSC STENOGRAPHER GRADE C & D 2026 -->
+          <tr class="ssc-row hover:bg-slate-50/80 dark:hover:bg-night-800/60 transition" data-status="active">
+            <td class="p-3.5 align-top">
+              <strong class="text-sm text-slate-900 dark:text-white block">SSC Stenographer Grade 'C' &amp; 'D' Examination 2026</strong>
+              <span class="text-slate-500 dark:text-slate-400 text-[11px]">Stenographer Gr C (Group B Non-Gazetted) &amp; Gr D (Group C) across Ministries</span>
+            </td>
+            <td class="p-3.5 align-top text-right font-mono font-bold text-slate-900 dark:text-slate-200">2,006</td>
+            <td class="p-3.5 align-top text-slate-600 dark:text-slate-400">
+              12th Standard Pass from a recognized Board (18–30 Yrs Gr C / 18–27 Yrs Gr D)
+              <a href="<?php echo esc_url(home_url('/tools/dictation-practice/')); ?>" class="block text-[11px] text-amber-600 dark:text-amber-400 font-bold hover:underline mt-0.5">Practice Steno Dictation →</a>
+            </td>
+            <td class="p-3.5 align-top font-mono text-[11px]">
+              <span class="text-officer-green dark:text-emerald-400 font-bold block">Admit Card Stage</span>
+              <span class="font-bold text-slate-700 dark:text-slate-300">CBT Exam: Dec 2026 (80/100 WPM Skill)</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 block mt-0.5 font-sans">Verified: SSC Notice 3/2/2026-P&amp;P-II (checked 31 Oct 2026)</span>
+            </td>
+            <td class="p-3.5 align-top text-center">
+              <span class="inline-block bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 px-2 py-0.5 rounded font-mono text-[10px] font-bold">🟢 ONGOING</span>
+              <p class="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1">CBT in Dec 2026</p>
+            </td>
+            <td class="p-3.5 align-top text-center space-y-1">
+              <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">SSC Portal ↗</a>
+              <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_Steno_2026_Notification_Digest.pdf'); ?>
+            </td>
+          </tr>
+
           <!-- CGL 2027 UPCOMING -->
           <tr class="ssc-row hover:bg-slate-50/80 dark:hover:bg-night-800/60 transition" data-status="upcoming">
             <td class="p-3.5 align-top">

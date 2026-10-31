@@ -100,7 +100,7 @@ get_header(); ?>
             </td>
             <td class="p-3.5 align-top text-right font-mono font-bold text-slate-900 dark:text-slate-200">8,113</td>
             <td class="p-3.5 align-top text-slate-600 dark:text-slate-400">
-              Bachelor's Degree in Any Discipline (18–36 Yrs with Covid Relief)
+              Bachelor's Degree in Any Discipline (18–36 Yrs with +3y COVID Relief per CEN 05/2024 Sec 5.1)
               <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="block text-[11px] text-sky-600 dark:text-sky-400 hover:underline mt-0.5">Check Cutoff in Reckoner →</a>
             </td>
             <td class="p-3.5 align-top font-mono text-[11px]">
@@ -152,12 +152,12 @@ get_header(); ?>
               10th Pass / ITI from NCVT/SCVT (18–33 Yrs)
             </td>
             <td class="p-3.5 align-top font-mono text-[11px]">
-              <span class="text-amber-600 dark:text-amber-400 font-bold block">Annual Calendar Roadmap</span>
-              <span class="text-slate-500 dark:text-slate-400">Notice Expected: Q1 2027</span>
+              <span class="text-amber-600 dark:text-amber-400 font-bold block">Roadmap: Q1 2027 (Jan–Mar 2027)</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 block mt-0.5 font-sans">Verified: Ministry of Railways Calendar (checked 31 Oct 2026)</span>
             </td>
             <td class="p-3.5 align-top text-center">
               <span class="inline-block bg-amber-50 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 px-2 py-0.5 rounded font-mono text-[10px] font-bold">🟡 UPCOMING</span>
-              <p class="text-[10px] text-amber-600 dark:text-amber-400 mt-1">Calendar Announced</p>
+              <p class="text-[10px] text-amber-600 dark:text-amber-400 mt-1">Notice Expected Q1 2027</p>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://indianrailways.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">Railways ↗</a>

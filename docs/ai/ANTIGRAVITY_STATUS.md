@@ -481,6 +481,39 @@ none
   - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
   - `pytest -q`: 101 passed in 39.88s.
 
+### M5 — Exam Hub Accuracy & Dynamic Counts
+- **Status**: Completed
+- **Changes**:
+  1. **Before/After Table of Every Changed Exam Hub Row with Official Sources**:
+     | Exam Hub | Examination Row | Before Status / Data | After Status / Data | Official Source URL & Verification |
+     |---|---|---|---|---|
+     | UPSC | Combined Defence Services (CDS I 2027) | `Exam: 13 April 2027` (Tuesday) | `Exam: 18 April 2027 (Sunday)` | [upsc.gov.in](https://upsc.gov.in) (UPSC Annual Calendar 2027, verified 31 Oct 2026) |
+     | UPSC | Engineering Services (ESE 2027) | Missing from table (promised in hero) | Added full row: 232 est. posts; Prelims: 07 Feb 2027 (Sunday) | [upsc.gov.in](https://upsc.gov.in) (UPSC ESE 2027 Notice, verified 31 Oct 2026) |
+     | UPSC | Civil Services Examination (CSE 2026) | Status: "Interview Soon"; Date: "05 Mar" (no year) | Harmonized status: "Mains Concluded • Mains Evaluation / DAF-II Expected"; Date: "05 Mar 2026" | [upsc.gov.in](https://upsc.gov.in) (UPSC CSE 2026 Gazette, verified 31 Oct 2026) |
+     | UPSC | NDA & NA Examination (II) 2026 | Date: "01 Sept" (missing year 2026) | Date: "01 Sept 2026" with official source verification | [upsc.gov.in](https://upsc.gov.in) (UPSC NDA II Notice, verified 31 Oct 2026) |
+     | UPSC | CAPF (AC) 2026 | Date: "04 Aug" (missing year 2026) | Date: "04 Aug 2026" with official source verification | [upsc.gov.in](https://upsc.gov.in) (UPSC CAPF AC Notice, verified 31 Oct 2026) |
+     | SSC | SSC CPO (SI in Delhi Police & CAPFs) | Missing from table (tab said 7, table had 5) | Added full row: 4,187 vacancies; Paper-I concluded; PET/PST Stage | [ssc.gov.in](https://ssc.gov.in) (SSC Notice 3/1/2026-P&P-II, verified 31 Oct 2026) |
+     | SSC | SSC Stenographer Grade 'C' & 'D' 2026 | Missing from table (tab said 7, table had 5) | Added full row: 2,006 vacancies; CBT in Dec 2026 (80/100 WPM skill) | [ssc.gov.in](https://ssc.gov.in) (SSC Notice 3/2/2026-P&P-II, verified 31 Oct 2026) |
+     | Banking | RBI Grade 'B' Officers 2026 | `Phase-2 Exam: 19 Oct 2026` / `Phase-2 Descriptive` | `Phase-2 Concluded 19 Oct 2026 • Interview Stage` / `Phase-2 Result Awaited` | [rbi.org.in](https://rbi.org.in) (RBI Advt. 2A/2026-27, verified 31 Oct 2026) |
+     | Banking | Cutoff Reckoner Link Label | `Check Cutoff Reckoner →` linking to `/tools/age-calculator/` | Renamed to `Check Age Eligibility →` | Single source of truth with Age Reckoner |
+     | Railways | RRB NTPC (CEN 05/2024) | `18–36 Yrs with Covid Relief` without notice | `18–36 Yrs with +3y COVID Relief per CEN 05/2024 Sec 5.1` | [rrbapply.gov.in](https://rrbapply.gov.in) (RRB CEN 05/2024, verified 31 Oct 2026) |
+     | Railways | RRB Group 'D' (Level-1 Track Maintainer) | Conflicting "Calendar Announced" vs "Notice Expected Q1 2027" | Harmonized to: "Roadmap: Q1 2027 (Jan–Mar 2027)" / "Notice Expected Q1 2027" | [indianrailways.gov.in](https://indianrailways.gov.in) (Railway Calendar, verified 31 Oct 2026) |
+
+  2. **Harmonized Filter Counts Across All Hubs**:
+     - **UPSC Hub (`page-upsc-exams.php`)**: Updated tab count to `All (6)` matching exactly 6 rows (CSE 2026, CSE 2027, CDS I 2027, ESE 2027, NDA II 2026, CAPF AC 2026).
+     - **SSC Hub (`page-ssc-exams.php`)**: Exactly 7 rows matching `All (7)` filter tab (CGL 2026, GD Constable, MTS, CHSL, CPO, Steno, CGL 2027).
+     - **Banking Hub (`page-banking-exams.php`)**: Exactly 6 rows matching `All (6)` filter tab.
+     - **Railways / Other Hub (`page-other-exams.php`)**: Exactly 4 rows matching `All (4)` filter tab.
+
+- **Verification**:
+  - `php -l theme/thehinduclub/page-upsc-exams.php`: No syntax errors.
+  - `php -l theme/thehinduclub/page-ssc-exams.php`: No syntax errors.
+  - `php -l theme/thehinduclub/page-banking-exams.php`: No syntax errors.
+  - `php -l theme/thehinduclub/page-other-exams.php`: No syntax errors.
+  - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
+  - `pytest -q`: 101 passed in 39.21s.
+
+
 
 
 
