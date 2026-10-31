@@ -1456,3 +1456,23 @@ Established the 6 canonical post sections:
 - `pytest tests/test_section_links_sync.py`: 2 passed in 0.46s.
   * Verified home page card links render canonical section URLs for editorial, quiz, and current affairs.
   * Verified XML sitemap post permalink generation includes canonical section prefix (`/upsc-exams/basic-structure-doctrine/`).
+
+
+---
+
+## [Entry 10 · Step B5]: Post Recategorisation & Meta Migration Script
+
+### 1. Zero-Disruption Backfill Architecture: `scripts/recategorise_posts.py`
+- Built `scripts/recategorise_posts.py` to reconcile existing posts into the new canonical section architecture.
+- For every post in WordPress:
+  * Reads `thc_type` meta; if missing, infers slot content type from title using `classify_post_type()`.
+  * Computes the canonical menu section (`editorial-analysis`, `current-affairs`, `quiz`, `upsc-exams`, `other-exams`, `glossary`).
+  * Validates that the post has the matching primary category assigned. If missing, assigns it.
+  * Sets `thc_type` post meta.
+- Operates in `--dry-run` by default (0 writes made). Requires explicit `--execute` flag for live migration.
+
+### 2. Verification Proof
+- `pytest tests/test_recategorise_posts.py`: 3 passed in 0.35s.
+  * `test_dry_run_changes_nothing`: PASSED (verifies 0 HTTP POST requests made in dry-run).
+  * `test_execute_updates_categories_and_meta`: PASSED (verifies category IDs and `thc_type` updated via REST API).
+  * `test_posts_already_in_correct_section_are_untouched`: PASSED (verifies posts already aligned are untouched).
