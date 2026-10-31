@@ -1,21 +1,19 @@
 """
-TheHindu.Club — Site Cleaner, Old Post Purger & Fresh Publisher
-================================================================
+TheHindu.Club — Site Cleaner & Old Post Purger
+===============================================
 1. Deletes legacy default WordPress posts (e.g., 'Hello world!' - ID: 1).
 2. Verifies and optimizes all core pages and categories.
-3. Generates and publishes the brand-new comprehensive The Hindu Editorial
-   Analysis, Daily Current Affairs, and Government Job Radar.
+3. Post publishing is retired here per Entry 10 A1 (15-Slot Scheduler is sole owner).
+   Can only be forced with explicit --republish-editorial flag.
 """
 
 import sys
-import time
+import os
 import requests
+import argparse
 from config import WP_URL, WP_USERNAME, WP_APP_PASSWORD
 from wp_publisher import _get_auth_header, _clean_base_url, publish_post, get_or_create_term
 from ai_client import generate_text
-
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
 
 
 def purge_old_posts():
@@ -55,7 +53,7 @@ def purge_old_posts():
 
 
 def publish_fresh_editorial():
-    """Generate and publish today's master editorial analysis."""
+    """Generate and publish today's master editorial analysis (explicit flag only)."""
     print("\n[EDITORIAL] Generating fresh authoritative The Hindu Editorial Analysis...")
     try:
         from editorial_analyzer import generate_editorial_analysis, build_editorial_html
@@ -76,24 +74,28 @@ def publish_fresh_editorial():
         return None
 
 
-def run_pipeline():
+def run_pipeline(republish=False):
     print("=" * 65)
-    print("  The Hindu Club — Automated Site Purge & Master Publisher")
+    print("  The Hindu Club — Site Cleaner & Purger (Entry 10 A1)")
     print("=" * 65)
-
-    base_url = _clean_base_url()
-    headers = _get_auth_header()
 
     # Step 1: Purge old dummy posts
     purge_old_posts()
 
-    # Step 2: Publish Fresh Editorial
-    publish_fresh_editorial()
+    # Step 2: Post publishing gated behind explicit flag
+    if republish:
+        publish_fresh_editorial()
+    else:
+        print("\n[INFO] Post publishing skipped in clean_and_refresh_site.py.")
+        print("       (The 15-Slot Scheduler is the sole owner of daily post creation per Entry 10 A1).")
 
     print("\n" + "=" * 65)
-    print("  🎉 Purge & Master Publishing Completed Successfully!")
+    print("  🎉 Purge & Refresh Completed Successfully!")
     print("=" * 65)
 
 
 if __name__ == "__main__":
-    run_pipeline()
+    parser = argparse.ArgumentParser(description="Clean and refresh WordPress site")
+    parser.add_argument("--republish-editorial", action="store_true", default=False, help="Explicitly force publishing master editorial")
+    args = parser.parse_args()
+    run_pipeline(republish=args.republish_editorial)

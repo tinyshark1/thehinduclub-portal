@@ -107,6 +107,18 @@ jobs:
           echo "Executing: python scripts/schedule_day.py $ARGS"
           python scripts/schedule_day.py $ARGS
 
+      - name: Share Published Posts to Telegram
+        if: success()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ vars.TELEGRAM_CHANNEL_ID != '' && vars.TELEGRAM_CHANNEL_ID || secrets.TELEGRAM_CHANNEL_ID }}
+          TELEGRAM_ENABLED: ${{ vars.TELEGRAM_ENABLED }}
+          WP_URL: ${{ vars.WP_URL != '' && vars.WP_URL || secrets.WP_URL }}
+          WP_USERNAME: ${{ secrets.WP_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+        run: |
+          PYTHONPATH=scripts python scripts/telegram_sharer.py
+
       - name: Health Check (Alert on < 12 Slots, No Auto-Repair)
         if: github.event.schedule == '30 23 * * *' || inputs.window == 'all'
         env:

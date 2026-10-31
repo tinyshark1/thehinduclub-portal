@@ -122,8 +122,7 @@ def setup_website():
     cats = [
         "Daily Current Affairs",
         "The Hindu Editorial Analysis",
-        "Government Job Notifications",
-        "Exam Study Material & Notes",
+                "Exam Study Material & Notes",
         "Free Tools & Utilities",
     ]
     for c in cats:
@@ -228,7 +227,7 @@ def setup_website():
     <ul>
         <li><strong>Daily Editorial Analysis:</strong> Rigorous policy evaluations mapped to UPSC GS Papers I, II, III & IV.</li>
         <li><strong>5-Minute Current Affairs:</strong> Factual, high-yield digests optimized for SSC, Banking, and State PSC Prelims.</li>
-        <li><strong>Verified Job Radar:</strong> Direct links to official government employment notifications.</li>
+        <li><strong>Competitive Exam Resources:</strong> Direct resources and syllabus breakdowns for UPSC, SSC and State PSC examinations.</li>
         <li><strong>Free Client-Side Tools:</strong> Privacy-first document formatters, typing simulators, and age calculators that process 100% in your browser.</li>
     </ul>
     <p><strong>Join our Telegram community:</strong> <a href="https://t.me/thehindubackups" target="_blank">@thehindubackups</a></p>
@@ -393,10 +392,13 @@ def setup_website():
     create_or_update_page("Free Examination Tools & Utilities Directory", "tools", tools_html)
 
 
-    # 4. Starter Content (Current Affairs & Job Radar)
-    print("\n[4/4] Verifying and Publishing Initial Starter Content...")
-    try:
-        from daily_poster import generate_current_affairs, build_post_html
+    # 4. Starter Content (Gated per Entry 10 A1: 15-Slot Scheduler is the sole daily owner)
+    if not os.environ.get("CREATE_STARTER_POSTS") and "--create-starter-posts" not in sys.argv:
+        print("\n[4/4] Skipping starter post publishing: 15-Slot Scheduler is the sole daily owner per Entry 10 A1.")
+    else:
+        print("\n[4/4] Verifying and Publishing Initial Starter Content...")
+        try:
+            from daily_poster import generate_current_affairs, build_post_html
         content, date_str, date_short = generate_current_affairs()
         title = f"Daily Current Affairs: {date_str} | For UPSC, SSC & Banking Exams | TheHindu.Club"
         

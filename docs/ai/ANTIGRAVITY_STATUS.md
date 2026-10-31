@@ -1163,3 +1163,41 @@ ALL M1 CHECKS PASSED PERFECTLY
   Use this code on <a href="' . esc_url(home_url('/')) . '" style="color: #046A38; font-weight: 700; text-decoration: none;">TheHindu.Club</a> to sync your study bookmarks, mock history and scorecards across:
   ```
 - **Verification**: Zero occurrences of `unrestricted` across the entire codebase (`git grep -i unrestricted` returns 0 hits).
+
+
+---
+
+## [Entry 10 · Step A1]: One Owner per Post & Workflows Hardening
+
+### 1. Workflow Triggers Updated
+- **`.github/workflows/daily_15_scheduler.yml`**: Designated as the sole daily autonomous scheduler for all 15 post types. Added Telegram broadcasting step running `python scripts/telegram_sharer.py` after each scheduled window.
+- **`.github/workflows/daily_publish.yml`**: Removed `schedule:` cron triggers. Retained `workflow_dispatch:` for manual intervention only.
+- **`.github/workflows/daily_editorial_scanner.yml`**: Removed `schedule:` cron triggers. Retained `workflow_dispatch:` for manual intervention only.
+
+### 2. Maintenance Scripts Guarded
+- **`scripts/clean_and_refresh_site.py`**: Gated `publish_fresh_editorial()` behind an explicit `--republish-editorial` flag (default `False`). The script only purges dummy posts by default and never publishes new posts or job posts.
+- **`scripts/setup_entire_website.py`**: Removed `"Government Job Notifications"` from categories list. Gated starter post publishing in section 4 behind explicit `--create-starter-posts` flag / `CREATE_STARTER_POSTS` env var (default `False`).
+- **`scripts/fix_tools_live.py`**: Gated tool post creation behind `--create-tool-posts` / `CREATE_TOOL_POSTS` (default `False`), ensuring tools remain native WordPress pages. Removed legacy "Job Radar" copy.
+
+### 3. Post Type Ownership Matrix
+| Post Type | thc_type | Statutory Time (IST) | Scheduled Creator | Manual Dispatch Fallback |
+| :--- | :--- | :--- | :--- | :--- |
+| What to Read in The Hindu Today | `what_to_read` | 06:00 IST | `schedule_day.py` (Morning) | `daily_dispatch.py` (refuses if exists) |
+| Daily Current Affairs Digest | `current_affairs` | 07:00 IST | `schedule_day.py` (Morning) | `daily_dispatch.py` (refuses if exists) |
+| Editorial Analysis 1 (Primary) | `editorial_1` | 08:00 IST | `schedule_day.py` (Morning) | `editorial_scanner.py` / `daily_dispatch.py` (refuses if exists) |
+| Editorial Analysis 2 (Secondary) | `editorial_2` | 09:15 IST | `schedule_day.py` (Morning) | None (`schedule_day.py` only) |
+| Daily UPSC Prelims Quiz | `quiz` | 10:30 IST | `schedule_day.py` (Morning) | None (`schedule_day.py` only) |
+| PIB Daily Fact-Sheet (Morning) | `pib_1` | 12:00 IST | `schedule_day.py` (Midday) | None (`schedule_day.py` only) |
+| Indian Express Explained Decoded | `explained` | 13:15 IST | `schedule_day.py` (Midday) | None (`schedule_day.py` only) |
+| The Hindu Editorial in Hindi | `hindi_editorial` | 14:30 IST | `schedule_day.py` (Midday) | None (`schedule_day.py` only) |
+| State PSC Daily Focus | `state_psc` | 15:30 IST | `schedule_day.py` (Midday) | None (`schedule_day.py` only) |
+| Editorial Analysis 3 / Op-Ed | `editorial_3` | 16:30 IST | `schedule_day.py` (Evening) | None (`schedule_day.py` only) |
+| Static Concept of the Day | `concept` | 17:30 IST | `schedule_day.py` (Evening) | None (`schedule_day.py` only) |
+| PIB Daily Fact-Sheet (Evening) | `pib_2` | 18:30 IST | `schedule_day.py` (Evening) | None (`schedule_day.py` only) |
+| Mains Daily Answer Writing | `mains_answer` | 19:45 IST | `schedule_day.py` (Evening) | None (`schedule_day.py` only) |
+| Daily Current Affairs Recap | `evening_recap` | 21:00 IST | `schedule_day.py` (Evening) | None (`schedule_day.py` only) |
+| Tomorrow's Reading Plan | `reading_plan` | 22:00 IST | `schedule_day.py` (Evening) | None (`schedule_day.py` only) |
+
+### 4. Verification Proof
+- `git grep "schedule:" .github/workflows`: Only `daily_15_scheduler.yml` and `generate_reports.yml` (reporting only) remain.
+- `pytest -q`: 101 passed in 41.30s.

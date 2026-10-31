@@ -77,8 +77,11 @@ def activate_tools():
                 else:
                     print(f"  ⚠️ Could not delete page ID {pid}: {del_res.status_code}")
 
-    # 2. Check if posts with these slugs already exist
-    print("\n[2/4] Publishing interactive tool post for SSC Typing Simulator...")
+    # 2. Gated per Entry 10 A1: tools are native pages, not blog posts
+    if not os.environ.get("CREATE_TOOL_POSTS") and "--create-tool-posts" not in sys.argv:
+        print("\n[2/4 & 3/4] Skipping tool blog post creation: tools are native WordPress pages per Entry 8 T8 & Entry 10.")
+    else:
+        print("\n[2/4] Publishing interactive tool post for SSC Typing Simulator...")
     typing_html = load_tool_html("typing-test.html")
     if typing_html:
         time.sleep(1)
@@ -165,7 +168,7 @@ def activate_tools():
     <ul>
         <li><strong>Daily Editorial Analysis:</strong> Rigorous policy evaluations mapped to UPSC GS Papers I, II, III & IV.</li>
         <li><strong>5-Minute Current Affairs:</strong> Factual, high-yield digests optimized for SSC, Banking, and State PSC Prelims.</li>
-        <li><strong>Verified Job Radar:</strong> Direct links to official government employment notifications.</li>
+        <li><strong>Competitive Exam Resources:</strong> Direct resources and syllabus breakdowns for UPSC, SSC and State PSC examinations.</li>
         <li><strong>Free Client-Side Tools:</strong> Privacy-first document formatters, typing simulators, and age calculators that process 100% in your browser.</li>
     </ul>
     <p><strong>Join our Telegram community:</strong> <a href="https://t.me/thehindubackups" target="_blank">@thehindubackups</a></p>
