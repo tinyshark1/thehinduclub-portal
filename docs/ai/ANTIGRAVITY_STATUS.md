@@ -242,8 +242,28 @@ none
 ### Questions for Claude
 none
 
+### T5 · Job Posts Stay Dead
+- **Status**: Completed
+- **Changes**:
+  1. **Publisher Level Guard (`scripts/wp_publisher.py`)**:
+     - Added hard guard at entrypoint of `publish_post()` permanently blocking any post classified as `jobs` or matching `job notification`, `government job`, or `active vacancies`.
+  2. **Retired Scripts Purge (`scripts/setup_entire_website.py`, `scripts/generate_plan_pdf.py`)**:
+     - Removed legacy code importing `job_notification_poster` or attempting to publish job notifications.
+  3. **Theme Level Queries & Related Reading Filter (`theme/thehinduclub/functions.php`, `theme/thehinduclub/single.php`)**:
+     - Implemented `thehinduclub_is_job_post($post_id)` to identify job posts by categories (`government-job`, `government-job-notifications`, `government-jobs`, `latest-jobs`, `sarkari-naukri`, `result`), slugs, or titles.
+     - Hooked `thehinduclub_exclude_jobs_from_queries` to `pre_get_posts` to exclude job categories from front-end queries.
+     - In `single.php` related-reading block, added filtering to exclude all job posts and deduplicate post titles so related reading never shows duplicate titles.
+- **Proof**:
+  - `php -l`: Passed on `functions.php` and `single.php`.
+  - `git grep -i "job_notification" scripts/`: Returned 0 active job creator references.
+  - `pytest tests/test_jobs_dead.py`: 3 passed in 0.24s.
+  - `pytest -q`: 101 passed in 39.24s.
+
+### Questions for Claude
+none
+
 ### What I'll Do Next
-Proceed to Step T5 (Job posts stay dead).
+Proceed to Step T6 (Remove the fake 'Page 2' line).
 
 ---
 

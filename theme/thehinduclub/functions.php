@@ -2391,3 +2391,47 @@ function thc_get_post_display_date($post = null, $format = 'd M Y') {
     return get_the_date($format, $post_obj);
 }
 
+/**
+ * T5 Guard: Check if a post is a retired government job notification post.
+ */
+function thehinduclub_is_job_post($post_id) {
+    $p = get_post($post_id);
+    if (!$p) return false;
+    $slug = $p->post_name;
+    if (preg_match('/^(latest-government-job|government-job|sarkari-naukri|job-notification|active-vacancies)/i', $slug) ||
+        strpos($slug, 'job-notification') !== false) {
+        return true;
+    }
+    $title = strtolower($p->post_title);
+    if (strpos($title, 'government job notification') !== false || strpos($title, 'sarkari naukri') !== false || strpos($title, 'active vacancies') !== false) {
+        return true;
+    }
+    $job_cats = array('government-job', 'government-job-notifications', 'government-jobs', 'latest-jobs', 'sarkari-naukri', 'result');
+    if (has_category($job_cats, $p)) {
+        return true;
+    }
+    return false;
+}
+
+/**
+ * T5 Guard: Exclude job categories and post types from main queries, home, listings, and search.
+ */
+function thehinduclub_exclude_jobs_from_queries($query) {
+    if (is_admin() || !$query->is_main_query()) {
+        return;
+    }
+    $job_cats = array('government-job', 'government-job-notifications', 'government-jobs', 'latest-jobs', 'sarkari-naukri', 'result');
+    $cat_ids = array();
+    foreach ($job_cats as $slug) {
+        $cat = function_exists('get_category_by_slug') ? get_category_by_slug($slug) : null;
+        if ($cat && isset($cat->term_id)) {
+            $cat_ids[] = $cat->term_id;
+        }
+    }
+    if (!empty($cat_ids)) {
+        $existing = (array) $query->get('category__not_in');
+        $query->set('category__not_in', array_unique(array_merge($existing, $cat_ids)));
+    }
+}
+add_action('pre_get_posts', 'thehinduclub_exclude_jobs_from_queries');
+

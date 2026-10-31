@@ -323,6 +323,26 @@ get_header(); ?>
                   }
               }
 
+              // T5 Guard: Filter out job posts and duplicate titles
+              $filtered_related = array();
+              $seen_titles = array(strtolower(trim(get_the_title($current_post_id))));
+
+              foreach ($related_posts as $rp) {
+                  if (function_exists('thehinduclub_is_job_post') && thehinduclub_is_job_post($rp->ID)) {
+                      continue;
+                  }
+                  $norm_title = strtolower(trim($rp->post_title));
+                  if (in_array($norm_title, $seen_titles)) {
+                      continue;
+                  }
+                  $seen_titles[] = $norm_title;
+                  $filtered_related[] = $rp;
+                  if (count($filtered_related) >= 4) {
+                      break;
+                  }
+              }
+              $related_posts = $filtered_related;
+
               // Cache for 12 hours
               set_transient($cache_key, $related_posts, 12 * HOUR_IN_SECONDS);
           }

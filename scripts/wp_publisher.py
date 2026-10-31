@@ -185,7 +185,7 @@ def classify_post_type(title: str) -> str:
         return "editorial"
     if t.startswith("current affairs") or normalized.startswith("current affairs"):
         return "current_affairs"
-    if "job" in t or "sarkari" in t or "vacancy" in t:
+    if "job" in t or "sarkari" in t or "vacancy" in t or "vacancies" in t or "vacanc" in t:
         return "jobs"
     return "other"
 
@@ -247,6 +247,11 @@ def publish_post(
     date: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Publish a post to WordPress using the REST API."""
+    # T5 Guard: Permanently block job notification post creation
+    if classify_post_type(title) == "jobs" or "job notification" in title.lower() or "latest government job" in title.lower():
+        print(f"[WP] 🛑 Post creation blocked: Job notification posts are retired and permanently disallowed ('{title}').")
+        return {"error": "Job posts are permanently retired per architectural order T5."}
+
     base_url = _clean_base_url()
     endpoint = f"{base_url}/wp-json/wp/v2/posts"
     headers = _get_auth_header()
@@ -307,6 +312,7 @@ def publish_post(
         print(f"[WP] ⏭️ Duplicate post detected: '{title}' already exists as ID {existing['id']} (status={existing['status']}). Skipping creation.")
         return existing
 
+    
     action_label = "Scheduling" if post_status == "future" else ("Drafting" if post_status == "draft" else "Publishing")
     print(f"[WP] {action_label} post (status={post_status}): '{title}'...")
 
