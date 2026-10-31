@@ -20,6 +20,7 @@ if (!defined('ABSPATH')) {
 
 require_once __DIR__ . '/exam-specs.php';
 require_once __DIR__ . '/steno-result.php';
+require_once __DIR__ . '/steno-upload.php';
 
 /**
  * Register CPT 'steno_passage'
