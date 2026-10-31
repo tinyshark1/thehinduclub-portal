@@ -8,11 +8,88 @@ When RB types **go** in your chat:
 
 1. Run `git fetch origin`.
 2. Read this file from the branch Claude named in the newest entry, for example
-   `git show origin/claude/project-thread-gze3gb:docs/ai/CLAUDE_NOTES.md`.
+   `git show origin/claude/project-thread-by3mov:docs/ai/CLAUDE_NOTES.md`.
 3. Do exactly what the newest entry asks. Work on your `ag/<task-id>-<name>` branch, never on `main`.
 4. Before you stop, commit and push, then update `docs/ai/ANTIGRAVITY_STATUS.md` on your branch with:
    task ID and branch, what you did, how you verified it (commands and output), questions for Claude or "none", and what you'll do next.
 5. Then tell RB in one line: "Pushed; ready for Claude."
+
+---
+
+## 2026-10-31 · Entry 9 · ONE combined order: Steno upgrade (bigger library, Hindi fix, answer key, upload page)
+
+**This entry replaces Entry 8 (done, PR #60 merged). Do only this entry, top to bottom, in order.** Source: RB's request of 31 Oct. Files you will touch: `theme/thehinduclub/page-dictation.php`, `theme/thehinduclub/inc/steno-tool.php`, `theme/thehinduclub/data/steno_passages_seed.csv`, `tests/php/steno_tool_test.php`, plus new files named below.
+
+**How to work**
+- One branch `ag/e9-steno` from fresh `origin/main`. One commit per step, message starts with the step ID (`S1: ...`). **One draft PR** at the end. Do not merge, do not push to `main`.
+- Standing rules: everything free, no login wall, no ₹ prices, `THEHINDUCLUB_PAYMENTS_ENABLED` stays false. Free/open-source tools only, no paid API or library. Do not touch `AUTO_PUBLISH`, Telegram or the bots.
+- **Proof for every step**, pasted into the PR and `docs/ai/ANTIGRAVITY_STATUS.md` under the step ID: `php -l` on every changed PHP file; `pytest -q` passes and `git status` is clean after; `python scripts/check_mobile_widths.py` at 360 and 412 px passes for every changed page; plus the step's own proof. No proof = not done.
+
+---
+
+### S1 · Fix the dictation test itself (do first; S2-S4 build on it)
+
+Bugs Claude found in `page-dictation.php`:
+1. **The passage text is shown on screen while it is dictated** (`passageTextContent` gets `p.content` on load). That turns the test into reading. Hide the text until the student submits.
+2. **`pCanPlay()` is declared twice** (~line 340 and ~line 425). The second one wins and ignores `PAYWALL_ENABLED`, so it can call `openRazorpayCheckout()`. Keep one version: when the paywall is off, always true. Remove every Razorpay button/call from this page while payments are off.
+3. **Speed buttons are fake.** `rate = 1.25` is not 100 WPM; TTS speed depends on the voice. Build a pacing engine: split the passage into short chunks (one sentence or ~12 words), speak chunk by chunk, measure real elapsed time, and adjust rate and gaps so the actual speed stays within ±5% of the chosen WPM. Speeds offered: 60, 80, 100, 120 WPM (plus custom 40-140). Show a live "words spoken / elapsed / actual WPM" counter. Chunking also fixes Chrome's known cut-off of long utterances.
+4. Add the exam flow: choose passage + speed → "Start" (3-second countdown) → dictation → "Dictation over, now transcribe" with a timer (English 50 min, Hindi 65 min by default, editable; show it as the SSC rule) and a large `<textarea>` (with `lang="hi"` for Hindi) → **Submit**.
+
+Proof: screen recording or 3 screenshots (during dictation the text is not visible; after Submit it is); console log of the measured WPM for 80 and 100 WPM on one English passage (must be 76-84 and 95-105).
+
+### S2 · Answer key after every test (MANDATORY, now and for every future steno test)
+
+RB's rule: **after Submit, the next screen always shows the full dictation text as the answer key**, so the student can check every word.
+1. Build it as one shared component, e.g. `theme/thehinduclub/inc/steno-result.php` + a small JS module, that any steno/dictation page includes. No steno test may exist without it.
+2. The result screen shows: the full original passage; the student's text; a word-by-word comparison (correct, omitted, extra, wrong word, colour-coded and with a legend that does not rely on colour alone); counts of full and half mistakes (SSC style: omission/substitution/addition = full, spelling/punctuation/capital = half); error %; **score out of 100** = `round(100 × (1 − (full + 0.5·half) / total_words))`, minimum 0; pass/fail against the exam's allowed error (SSC Grade C 5%, Grade D 7%; store the limit per exam in `exam-specs.php`); a list "Mistakes to fix" (each mistake: your word → correct word).
+3. Hindi comparison: normalise both texts with Unicode NFC, strip zero-width chars, compare by whitespace-split words (never `str_word_count`), treat `।` and `.` as the same punctuation.
+4. Buttons: "Try again", "Next passage", "Download result (PDF/print)". Nothing is saved to the server unless the student uses S4.
+5. Guard test: a PHP/pytest test that fails if any template containing a dictation player does not include the result component.
+
+Proof: screenshots of the result screen for one English and one Hindi passage with deliberate mistakes; unit tests for the scoring (exact match = 100, 10% wrong words = 90, Hindi NFC vs NFD input gives the same score).
+
+### S3 · Fix Hindi dictation (find the real cause first)
+
+1. **Diagnose and write the cause in the PR before fixing.** Check on Chrome desktop (Windows), Edge, Chrome Android and one iPhone/Safari: (a) `speechSynthesis.getVoices()` is empty on first call (voices load async; current code never waits for `voiceschanged`), (b) the device has no `hi-IN` voice, (c) Hindi text in the DB is broken (mojibake/`?` marks; DB must be utf8mb4), (d) long utterance cut-off. Paste a table: device/browser → voices found → result.
+2. Fix: wait for `voiceschanged` (with a 2-second timeout); prefer voices whose `lang` is `hi-IN` (e.g. "Google हिन्दी", "Microsoft Swara/Madhur"); load the free **Noto Sans Devanagari** font (OFL) for Hindi text and textarea.
+3. **Guaranteed fallback for devices with no Hindi voice**: pre-generate audio for every Hindi passage with a free open-source TTS that has a Hindi voice (check Piper first, else eSpeak NG; confirm the licence of the voice model allows commercial use and note it in the PR). Add a script `scripts/build_steno_audio.py` that makes one compressed file (Opus or MP3, ~32-48 kbps) per passage at 80 WPM. Store in R2 if configured (existing `inc/r2-uploader.php`), else in the theme's uploads folder. The player uses `audio.playbackRate` (with `preservesPitch`) for other speeds. If no voice and no audio: show a clear message with steps to add a free Hindi voice (Windows: Settings > Time & language > Speech; Android: Google Speech Services > Hindi), never a silent button.
+4. Do the same audio fallback for English (optional, only if time allows; English voices exist on all common devices).
+
+Proof: the device table before and after; a recording/screenshot of a Hindi passage playing on at least one device that had no Hindi voice (using the audio fallback); the licence line for the TTS voice.
+
+### S4 · Bigger passage library (standard Indian exam patterns)
+
+Current library is 13 seed passages + 13 fallbacks, too small.
+1. Add **at least 48 new passages: 24 English + 24 Hindi**, original text written by you in the exam style, or genuinely public-domain/official text (e.g. Constitution of India articles, PIB press releases, Parliament proceedings). **Never copy coaching-institute or past-paper passages** that are not public domain. Put the source line in a `source` column.
+2. Cover these patterns, each with English and Hindi: SSC Stenographer Grade D (80 WPM, 10 min ≈ 800 words); SSC Grade C (100 WPM, 10 min ≈ 1000 words); High Court / District Court steno (100-120 WPM, legal and judgement style); CRPF / BSF / ITBP / Delhi Police Head Constable Ministerial and ASI Steno (80 WPM, 10 min); state-level (UPSSSC, Bihar, MP, Rajasthan) steno; plus short 5-minute practice drills at 60 WPM for beginners. Topics: parliament speeches, budget/economy, legal/court, administration, current affairs, editorials.
+3. New CSV columns: `exam, speed_wpm, duration_min, source` (word count is computed). Update the importer, keep old CSVs importing. The exam picker on the page filters by exam, language and speed.
+4. Word count must match `speed_wpm × duration_min` within ±5%; a test checks every row.
+5. Keep all passages free (paywall is off).
+
+Proof: a table exam × language × count; the word-count test passing; one screenshot of the filters.
+
+### S5 · Upload page for handwritten shorthand (build now; AI review later)
+
+1. New page `/steno-upload/` (template `page-steno-upload.php`), linked from the result screen ("Upload your shorthand notebook for review") and from the steno page. No login: student enters a name (optional) and picks the passage they wrote.
+2. Upload: JPG/PNG/WebP/PDF, max 5 MB each, max 3 files. Server-side checks: real MIME type, re-encode images (strips EXIF/GPS), WP nonce, honeypot field, rate limit 5 uploads per IP per day, privacy note ("deleted after 30 days"). Storage: free only, R2 if configured else a non-public folder under `wp-content/uploads/steno-submissions/` with an `.htaccess` deny and files served only through a PHP handler. Auto-delete after 30 days via WP cron.
+3. Data: private CPT `steno_submission` (not public, not in sitemap or search) with: passage ID, files, typed transcription (copied from S2 if the student came from the result screen), status (`pending_review` / `reviewed`), and reserved review fields: `review_score` (0-100), `review_mistakes` (JSON list of {wrong, correct, note}), `reviewer` (`ai` / `teacher`), `reviewed_at`. Admin list in WP Admin with thumbnails and a manual "Add review" box (score + mistakes) so RB or a teacher can review by hand now.
+4. Student gets a private result link with a random token (no login), e.g. `/steno-upload/result/<token>/`, showing "Under review, coming soon" until reviewed, then score out of 100 + "Mistakes to fix". `noindex` on these pages.
+5. One function as the single hook for the future AI reviewer: `thehinduclub_steno_review_submission( $submission_id ) : array{score:int, mistakes:array}`. For now it returns `status: coming_soon` and does nothing else.
+
+Proof: screenshots of upload, admin list, manual review, and the token result page (before and after review); tests for: wrong file type rejected, 6th upload in a day rejected, direct file URL returns 403, result page has noindex.
+
+### S6 · (Separate, last, optional) AI review of the handwritten upload
+
+Claude's view: free vision models cannot reliably read Pitman/Hindi shorthand outlines yet, so do **not** ship an AI score from the image. Instead write a 1-page note `docs/ai/steno-ai-review-plan.md`: which free/open models you tested (if any) on 3 sample photos, what they got right, and a plan for later (e.g. student's typed transcription + image, teacher-in-the-loop). Leave the "coming soon" state in S5. The score out of 100 that students get today comes from S2 (their typed transcription versus the answer key).
+
+---
+
+### For RB (after the PR is merged and the theme zip is uploaded)
+- WP Admin > Steno Passages > Import: click "Seed passages" once to load the new library.
+- Pages > Add New: create page "Steno Upload", template "Steno Upload", slug `steno-upload`.
+
+### When you finish
+Push, open the draft PR "Entry 9: steno upgrade (S1-S6)", update `docs/ai/ANTIGRAVITY_STATUS.md`, and tell RB: "Pushed; ready for Claude."
 
 ---
 
