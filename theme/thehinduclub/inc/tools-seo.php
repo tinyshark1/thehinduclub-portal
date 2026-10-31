@@ -336,7 +336,7 @@ function thehinduclub_render_tool_faq_accordion($tool_slug = null) {
         return;
     }
     ?>
-    <section class="mt-12 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-6 shadow-sm" aria-labelledby="tool-faq-heading">
+    <section class="col-span-full w-full mt-12 bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-6 shadow-sm" aria-labelledby="tool-faq-heading">
         <div class="flex items-center gap-2 mb-4 border-b border-slate-100 dark:border-night-border pb-3">
             <span class="text-xl">💡</span>
             <h2 id="tool-faq-heading" class="text-base font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider font-mono">
