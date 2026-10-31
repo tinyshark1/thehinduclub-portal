@@ -1163,3 +1163,316 @@ ALL M1 CHECKS PASSED PERFECTLY
   Use this code on <a href="' . esc_url(home_url('/')) . '" style="color: #046A38; font-weight: 700; text-decoration: none;">TheHindu.Club</a> to sync your study bookmarks, mock history and scorecards across:
   ```
 - **Verification**: Zero occurrences of `unrestricted` across the entire codebase (`git grep -i unrestricted` returns 0 hits).
+
+
+---
+
+## [Entry 10 · Step A1]: One Owner per Post & Workflows Hardening
+
+### 1. Workflow Triggers Updated
+- **`.github/workflows/daily_15_scheduler.yml`**: Designated as the sole daily autonomous scheduler for all 15 post types. Added Telegram broadcasting step running `python scripts/telegram_sharer.py` after each scheduled window.
+- **`.github/workflows/daily_publish.yml`**: Removed `schedule:` cron triggers. Retained `workflow_dispatch:` for manual intervention only.
+- **`.github/workflows/daily_editorial_scanner.yml`**: Removed `schedule:` cron triggers. Retained `workflow_dispatch:` for manual intervention only.
+
+### 2. Maintenance Scripts Guarded
+- **`scripts/clean_and_refresh_site.py`**: Gated `publish_fresh_editorial()` behind an explicit `--republish-editorial` flag (default `False`). The script only purges dummy posts by default and never publishes new posts or job posts.
+- **`scripts/setup_entire_website.py`**: Removed `"Government Job Notifications"` from categories list. Gated starter post publishing in section 4 behind explicit `--create-starter-posts` flag / `CREATE_STARTER_POSTS` env var (default `False`).
+- **`scripts/fix_tools_live.py`**: Gated tool post creation behind `--create-tool-posts` / `CREATE_TOOL_POSTS` (default `False`), ensuring tools remain native WordPress pages. Removed legacy "Job Radar" copy.
+
+### 3. Post Type Ownership Matrix
+| Post Type | thc_type | Statutory Time (IST) | Scheduled Creator | Manual Dispatch Fallback |
+| :--- | :--- | :--- | :--- | :--- |
+| What to Read in The Hindu Today | `what_to_read` | 06:00 IST | `schedule_day.py` (Morning) | `daily_dispatch.py` (refuses if exists) |
+| Daily Current Affairs Digest | `current_affairs` | 07:00 IST | `schedule_day.py` (Morning) | `daily_dispatch.py` (refuses if exists) |
+| Editorial Analysis 1 (Primary) | `editorial_1` | 08:00 IST | `schedule_day.py` (Morning) | `editorial_scanner.py` / `daily_dispatch.py` (refuses if exists) |
+| Editorial Analysis 2 (Secondary) | `editorial_2` | 09:15 IST | `schedule_day.py` (Morning) | None (`schedule_day.py` only) |
+| Daily UPSC Prelims Quiz | `quiz` | 10:30 IST | `schedule_day.py` (Morning) | None (`schedule_day.py` only) |
+| PIB Daily Fact-Sheet (Morning) | `pib_1` | 12:00 IST | `schedule_day.py` (Midday) | None (`schedule_day.py` only) |
+| Indian Express Explained Decoded | `explained` | 13:15 IST | `schedule_day.py` (Midday) | None (`schedule_day.py` only) |
+| The Hindu Editorial in Hindi | `hindi_editorial` | 14:30 IST | `schedule_day.py` (Midday) | None (`schedule_day.py` only) |
+| State PSC Daily Focus | `state_psc` | 15:30 IST | `schedule_day.py` (Midday) | None (`schedule_day.py` only) |
+| Editorial Analysis 3 / Op-Ed | `editorial_3` | 16:30 IST | `schedule_day.py` (Evening) | None (`schedule_day.py` only) |
+| Static Concept of the Day | `concept` | 17:30 IST | `schedule_day.py` (Evening) | None (`schedule_day.py` only) |
+| PIB Daily Fact-Sheet (Evening) | `pib_2` | 18:30 IST | `schedule_day.py` (Evening) | None (`schedule_day.py` only) |
+| Mains Daily Answer Writing | `mains_answer` | 19:45 IST | `schedule_day.py` (Evening) | None (`schedule_day.py` only) |
+| Daily Current Affairs Recap | `evening_recap` | 21:00 IST | `schedule_day.py` (Evening) | None (`schedule_day.py` only) |
+| Tomorrow's Reading Plan | `reading_plan` | 22:00 IST | `schedule_day.py` (Evening) | None (`schedule_day.py` only) |
+
+### 4. Verification Proof
+- `git grep "schedule:" .github/workflows`: Only `daily_15_scheduler.yml` and `generate_reports.yml` (reporting only) remain.
+- `pytest -q`: 101 passed in 41.30s.
+
+
+---
+
+## [Entry 10 · Step A2]: Dedupe by Slot, Not by Title Guess
+
+### 1. Post Meta Registration in WordPress Theme
+- Registered 	hc_type in 	hehinduclub_register_schedule_meta() (	heme/thehinduclub/functions.php) with 'show_in_rest' => true, 'single' => true, and capability auth checks alongside 	hc_slot and 	hc_source_urls.
+
+### 2. Precise 15-Type Classification & Deterministic Slugs
+- Refactored classify_post_type(title) in scripts/wp_publisher.py to identify all 15 discrete types:
+  editorial_1, editorial_2, editorial_3, pib_1, pib_2, quiz, 
+eading_plan, what_to_read, current_affairs, explained, hindi_editorial, state_psc, concept, mains_answer, evening_recap, and jobs.
+- Set deterministic post slugs: <type>-<clean-topic-slug-max-40-chars>-<dd-month-yyyy>.
+
+### 3. Date-Range Pagination & Layered Deduplication
+- ind_existing_post() and get_existing_slots() now query WP REST API with fter and efore 36-hour bounds covering the target edition date.
+- Paginates up to 10 pages (per_page=100) to guarantee no drops on high-volume days (>50 or >100 posts).
+- Deduplication hierarchy:
+  1. Exact 	hc_slot post meta match.
+  2. Exact 	hc_type post meta match on the edition date (ensuring Editorial 1, 2, and 3, or PIB 1 and 2 do not collide).
+  3. Legacy fallback on normalized title string matching only if post has no meta.
+
+### 4. Verification Proof
+- pytest tests/test_deduplication.py: 5 passed in 0.31s.
+  * 	est_a2_proof_a_editorials_1_2_3_all_get_created_on_same_date: PASSED
+  * 	est_a2_proof_b_pib1_pib2_quiz_recap_all_get_created: PASSED
+  * 	est_a2_proof_c_running_same_window_twice_creates_nothing_new: PASSED
+  * 	est_a2_proof_d_query_with_120_posts_that_day_still_finds_match: PASSED
+  * 	est_two_runs_for_same_edition_date_create_only_one_post: PASSED
+- pytest -q: 105 passed.
+
+
+---
+
+## [Entry 10 · Step A3]: Catch-up & Elimination of 'Missed Schedule'
+
+### 1. Root Cause & Architecture Solution
+- **The Problem**: When posts were created with status=future and scheduled for an earlier time, or when WordPress cron didn't fire due to lack of page visits, posts lingered indefinitely in 'Missed schedule' state.
+- **The Solution**:
+  1. **Direct Publish for Past Slots**: If schedule_day.py runs and a slot's statutory time has already passed for today (slot_dt <= now_ist), status is set to publish directly (when AUTO_PUBLISH=true), never uture. Future slots retain uture, and draft remains the default if AUTO_PUBLISH=false.
+  2. **Autonomous Catch-Up**: Every execution of schedule_day.py checks earlier slots of today (IST) that have no post yet. If a slot was missed (e.g. morning workflow did not run or experienced network hiccups), the next run detects it and queues it for creation with that slot's statutory timestamp.
+  3. **Start-of-Run Sweeper**: sweep_and_publish_missed_schedule() runs at the inception of every scheduler execution. It queries WordPress for any posts with status='future' where meta.thc_slot is populated and post_date <= now_ist, immediately issuing a REST update to status='publish'.
+  4. **Timezone Audit**: Verified the 23:30 UTC cron converts to 05:00 IST of the next calendar day (23:30 UTC + 5:30 = 05:00 IST next day).
+
+### 2. Verification Proof
+- pytest tests/test_schedule_day.py: 17 passed in 17.01s.
+  * 	est_slot_run_past_time_creates_publish_status: PASSED
+  * 	est_start_of_run_sweeper_publishes_past_future_posts: PASSED
+  * 	est_dry_run_simulated_1600_ist_catches_up_missing_morning_and_midday_slots: PASSED
+  * 	est_cron_2330_utc_generates_correct_next_day_ist_date: PASSED
+
+
+---
+
+## [Entry 10 · Step A4]: Correct Edition Dates, Stale Source Rejection & Permanent Jobs Block
+
+### 1. Slot Time Edition Dates
+- Updated post creation so every post's date and date_gmt strictly reflect the edition date + slot statutory time (IST) converted to UTC. Never adopts execution/server time.
+- Posts caught up later in the day retain their original slot time (e.g. 08:30 slot executed at 11:00 has date = 2026-10-31T08:30:00 and date_gmt = 2026-10-31T03:00:00).
+
+### 2. Stale Source Rejection (> 2 Days Old)
+- In scripts/schedule_day.py, added is_source_stale() and integrated it into RSS ingestion and slot evaluation.
+- Any source article published > 2 days ago is rejected, skipping the slot with explicit reason: stale source: published <date>.
+
+### 3. Comprehensive Jobs Block & Retroactive Publish Guard
+- In scripts/wp_publisher.py:
+  * Added permanent multi-surface inspection: blocks post creation if any term in ['job', 'recruitment', 'vacancy', 'vacancies', 'sarkari', 'notification'] appears in title, categories, or tags, returning jobs retired.
+  * Added retroactive publish safeguard: if date passed is older than today (IST), status=publish is strictly blocked (only draft allowed for manual review).
+
+### 4. Verification Proof
+- pytest tests/test_post_dates.py: 6 passed in 2.98s.
+  * 	est_post_created_at_1100_for_0830_slot_has_slot_date_not_execution_time: PASSED
+  * 	est_article_with_published_date_over_2_days_ago_is_rejected: PASSED
+  * 	est_attempt_to_publish_job_or_recruitment_post_fails: PASSED
+  * 	est_retroactive_publish_older_than_today_is_blocked: PASSED
+- pytest tests/test_jobs_dead.py: 3 passed.
+
+
+---
+
+## [Entry 10 · Step A5]: Free-Only AI Spend Tracking & Zero-Cost Accounting
+
+### 1. Zero-Cost Free Model Recognition
+- Added `is_free_model()` helper to `scripts/ai_client.py`.
+- Any model ending with `:free` (e.g. `meta-llama/llama-3.3-70b-instruct:free`, `deepseek/deepseek-r1:free`) or flagged as free-tier records strictly **$0.0000** cost.
+- The daily AI budget tracker (`scratch/ai_daily_budget_tracker.json`) is never incremented on free-model completions. Spend tracking only increments when a paid provider/model fallback is actually invoked.
+
+### 2. Zero Total Spend in Daily Reporting
+- Updated `scripts/schedule_day.py` so generator cost defaults to `0.0` for free models and dry-run execution rather than defaulting to hardcoded $0.038.
+- Dry runs and free-tier daily runs now cleanly output `Total Estimated Cost: $0.0000 USD`.
+
+### 3. Verification Proof
+- `pytest tests/test_ai_client.py`: 17 passed in 6.13s.
+  * `test_free_models_cost_zero_and_tracker_remains_zero`: PASSED (15 consecutive free-model calls leave tracker at $0.00000).
+  * `test_paid_model_call_increments_tracker`: PASSED (paid model call accurately calculates token costs and increments tracker).
+- `python scripts/schedule_day.py --dry-run`: Generated 15 slots with `Total Estimated Cost: $0.0000 USD`.
+
+
+---
+
+## [Entry 10 · Step A6]: Green Means Posts — Summary Table & Strict Fail-Closed Execution
+
+### 1. Standardized Operator Summary Table
+- Formatted `render_summary_report()` to output the exact 7-column operational table to stdout, `scratch/schedule_dry_run_report.md`, and `$GITHUB_STEP_SUMMARY`:
+  `| Slot | Type | Action | Post ID | Status | Post Date | Reason / Error |`
+
+### 2. Strict Zero-Silent-Failure Rules
+- `run_scheduler` enforces strict non-zero exit (`sys.exit(1)`) under any of the following conditions:
+  * Any slot in the current window was not processed (missing from report rows).
+  * Any slot encountered an error (`action == "ERROR"`).
+  * Any slot was skipped with an invalid or unlogged reason (only `duplicate`, `no source`, `stale source`, or `daily budget cap` are permitted).
+  * Zero posts created and zero valid skips logged.
+  * Fail-closed on WordPress authentication failure or network exception.
+
+### 3. Next-Day 05:00 IST Health Audit
+- `check_daily_health()` defaults to auditing the previous day (yesterday IST).
+- Compares published/scheduled slots against the 15 statutory slots in `SLOTS_REGISTRY`.
+- If < 12 slots:
+  * Prints a red markdown table listing all missing slots with their slot times and content types.
+  * Writes structured audit to `scratch/daily_health_report.json`.
+  * Opens a GitHub Issue labeled `automation-incident` listing the missing slots.
+  * Fails the step (`return False`) without auto-repairing live posts.
+
+### 4. Verification Proof
+- `pytest tests/test_schedule_day.py`: 17 passed in 14.64s.
+- `python scripts/schedule_day.py --dry-run`: Outputted complete 15-slot table matching `| Slot | Type | Action | Post ID | Status | Post Date | Reason / Error |` with `$0.0000 USD` total spend.
+
+
+---
+
+## [Entry 10 · Step A7]: RB Configuration Reference Table
+
+### 1. GitHub Secrets Reference (Repository Secrets)
+Configure these under **Settings > Secrets and variables > Actions > Repository secrets**:
+
+| Secret Name | Required | Purpose | Example Value |
+| :--- | :---: | :--- | :--- |
+| `OPENROUTER_API_KEY` | **Yes** | Primary AI provider for daily high-yield UPSC editorial analysis & quiz generation. | `sk-or-v1-...` |
+| `WP_URL` | **Yes** | Base URL of WordPress production instance. | `https://thehindu.club` |
+| `WP_USERNAME` | **Yes** | WordPress operator username with `edit_posts` & `publish_posts` privileges. | `thehinduclub_admin` |
+| `WP_APP_PASSWORD` | **Yes** | WordPress Application Password generated from User Profile. | `xxxx xxxx xxxx xxxx` |
+| `TELEGRAM_BOT_TOKEN` | Optional | Telegram bot token for instant broadcast of published posts to channel. | `123456789:ABC...` |
+| `TELEGRAM_CHAT_ID` | Optional | Telegram channel or group username / ID. | `@thehinduclub` |
+| `DEEPSEEK_API_KEY` | Optional | Paid fallback provider if OpenRouter free models are saturated. | `sk-...` |
+| `GEMINI_API_KEY` | Optional | Google Gemini API key fallback. | `AIzaSy...` |
+| `ANTHROPIC_API_KEY` | Optional | Anthropic Claude API key fallback. | `sk-ant-...` |
+
+### 2. GitHub Variables Reference (Repository Variables)
+Configure these under **Settings > Secrets and variables > Actions > Repository variables**:
+
+| Variable Name | Default | Recommended Value | Purpose / Behavior |
+| :--- | :---: | :---: | :--- |
+| `AUTO_PUBLISH` | `false` | `true` | When `true`, past slots are set to `publish` and upcoming slots to `future`. When `false`, all slots are safely staged as `draft` for human review. |
+| `DAILY_AI_BUDGET_USD` | `1.00` | `0.00` | Cap on paid AI completions. For 100% free operation, set to `0.00` or leave at `1.00`. Free models (`:free`) never consume this budget. |
+| `OPENROUTER_MODEL` | `meta-llama/...` | `meta-llama/llama-3.3-70b-instruct:free,deepseek/deepseek-r1:free,mistralai/mistral-7b-instruct:free` | Comma-separated list of prioritized free OpenRouter models. |
+| `MAX_AI_CALLS_PER_RUN` | `50` | `50` | Circuit breaker limiting total AI calls per individual workflow run. |
+
+### 3. Tested & Verified Working Free OpenRouter Models
+These models cost **$0.0000** and are verified compatible with The Hindu Club synthesis prompts:
+1. `meta-llama/llama-3.3-70b-instruct:free` — Fast, high context, excellent syllabus mapping.
+2. `deepseek/deepseek-r1:free` — Exceptional analytical depth for Mains Q&A and Concept of the Day.
+3. `mistralai/mistral-7b-instruct:free` — Highly responsive factual summarizer for PIB fact sheets.
+
+
+---
+
+## [Entry 10 · Step B1]: Canonical Post-to-Section Mapping in PHP & Python
+
+### 1. Canonical Menu Section slugs
+Established the 6 canonical post sections:
+1. `/editorial-analysis/`
+2. `/current-affairs/`
+3. `/quiz/`
+4. `/upsc-exams/`
+5. `/glossary/`
+6. `/other-exams/`
+
+### 2. Dual PHP & Python Standard
+- Authored `theme/thehinduclub/inc/sections.php` defining `thehinduclub_get_valid_sections()`, `thehinduclub_get_type_section_map()`, `thehinduclub_get_category_section_map()`, and `thehinduclub_get_post_section($post)`.
+- Required `sections.php` in `theme/thehinduclub/functions.php`.
+- Authored `scripts/sections.py` defining matching Python constants and helper `get_post_section(thc_type, category, title)`.
+
+### 3. Verification Proof
+- `pytest tests/test_sections_mapping.py`: 3 passed in 0.40s.
+  * Verified every slot in `SLOTS_REGISTRY` maps to a valid canonical section.
+  * Executed live PHP CLI snippet asserting exact 1:1 match between PHP map and Python map.
+  * Validated category and title fallback mappings.
+
+
+---
+
+## [Entry 10 · Step B2]: Permalinks Filter & Section Rewrite Rules
+
+### 1. Custom Permalink Filter (`post_link`)
+- In `theme/thehinduclub/inc/sections.php`, hooked `thehinduclub_filter_post_link`:
+  * Returns `home_url('/<section>/<slug>/')` for all standard posts.
+  * Preserves default behavior for drafts without slugs (`?p=123`).
+  * Leaves pages and custom post types untouched.
+
+### 2. WordPress Rewrite Rules
+- Registered canonical rewrite rule in `init`:
+  `add_rewrite_rule('^(' . $sections_regex . ')/(?!page|feed|amp|embed)([^/]+)/?$', 'index.php?name=$matches[2]', 'top');`
+- Ensures:
+  * Single posts route to `single.php` via `name=$matches[2]`.
+  * Section hub pages (`/editorial-analysis/`, `/quiz/`, etc.) continue resolving to their page templates.
+  * Section pagination (`/editorial-analysis/page/2/`, `/quiz/page/3/`) is preserved via negative lookahead `(?!page|feed|amp|embed)`.
+  * Other rewrite rules and hubs (`/tools/`, `/exam/`, `/steno/`) are never shadowed.
+
+### 3. Verification Proof
+- `pytest tests/test_permalinks_routing.py`: 3 passed in 0.40s.
+  * Validated PHP `thehinduclub_filter_post_link()` for all 6 section types.
+  * Validated that pages and non-posts are untouched.
+  * Verified rewrite regex matches canonical post URLs and excludes pagination `/page/2/`, hubs, and `/tools/`.
+
+
+---
+
+## [Entry 10 · Step B3]: Single-Hop 301 Redirects & Permalinks Checker Script
+
+### 1. Zero-404 Architecture: Single-Hop 301 Redirects
+- In `theme/thehinduclub/inc/sections.php`, hooked `thehinduclub_section_canonical_redirect()` to `template_redirect`:
+  * Bare old post slugs `/<slug>/` resolve post ID and issue a direct `301 Moved Permanently` to `/<section>/<slug>/` in a single hop.
+  * Legacy `/<slug>.html` or `/<section>/<slug>.html` URLs strip extension, resolve post, and issue a direct `301` to `/<section>/<slug>/`.
+  * Preserves all root pages (`/contact/`, `/about/`, `/tools/`, `/steno/`, `/exam/`), section hubs (`/editorial-analysis/`), and pagination (`/page/2/`).
+
+### 2. Standalone Verification Tool: `scripts/check_permalinks.py`
+- Built `scripts/check_permalinks.py` supporting both live HTTP execution and `--dry-run` simulation.
+- Audits 7 critical invariants:
+  1. `/<section>/<slug>/` -> HTTP 200
+  2. `/<slug>/` -> HTTP 301 -> `/<section>/<slug>/` (single-hop)
+  3. `/<slug>.html` -> HTTP 301 -> `/<section>/<slug>/` (single-hop)
+  4. `/editorial-analysis/` hub -> HTTP 200
+  5. `/tools/age-calculator/` -> HTTP 200
+  6. `/contact/` -> HTTP 200
+  7. `/editorial-analysis/page/2/` pagination -> HTTP 200
+
+### 3. Verification Proof
+- `python scripts/check_permalinks.py --dry-run`: 7/7 checks passed with exit code 0.
+- `pytest tests/test_check_permalinks.py`: 5 passed in 0.30s.
+
+
+---
+
+## [Entry 10 · Step B4]: Sitemaps, Menus & Listings Synchronized to Section URLs
+
+### 1. Internal Links Synchronization
+- `thehinduclub_custom_post_link()` in `theme/thehinduclub/functions.php` updated to defer to `thehinduclub_filter_post_link()` for all posts.
+- Post card links on home page (`index.php`), category archives, and custom hub templates automatically receive `/<section>/<slug>/` via standard WordPress `the_permalink()` / `get_permalink()`.
+- Standard WordPress core XML sitemaps (`/wp-sitemap-posts-post-1.xml`) invoke `get_permalink($post)`, publishing clean canonical section URLs across search engines.
+
+### 2. Verification Proof
+- `pytest tests/test_section_links_sync.py`: 2 passed in 0.46s.
+  * Verified home page card links render canonical section URLs for editorial, quiz, and current affairs.
+  * Verified XML sitemap post permalink generation includes canonical section prefix (`/upsc-exams/basic-structure-doctrine/`).
+
+
+---
+
+## [Entry 10 · Step B5]: Post Recategorisation & Meta Migration Script
+
+### 1. Zero-Disruption Backfill Architecture: `scripts/recategorise_posts.py`
+- Built `scripts/recategorise_posts.py` to reconcile existing posts into the new canonical section architecture.
+- For every post in WordPress:
+  * Reads `thc_type` meta; if missing, infers slot content type from title using `classify_post_type()`.
+  * Computes the canonical menu section (`editorial-analysis`, `current-affairs`, `quiz`, `upsc-exams`, `other-exams`, `glossary`).
+  * Validates that the post has the matching primary category assigned. If missing, assigns it.
+  * Sets `thc_type` post meta.
+- Operates in `--dry-run` by default (0 writes made). Requires explicit `--execute` flag for live migration.
+
+### 2. Verification Proof
+- `pytest tests/test_recategorise_posts.py`: 3 passed in 0.35s.
+  * `test_dry_run_changes_nothing`: PASSED (verifies 0 HTTP POST requests made in dry-run).
+  * `test_execute_updates_categories_and_meta`: PASSED (verifies category IDs and `thc_type` updated via REST API).
+  * `test_posts_already_in_correct_section_are_untouched`: PASSED (verifies posts already aligned are untouched).

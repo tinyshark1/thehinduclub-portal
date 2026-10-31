@@ -1,9 +1,7 @@
 name: Daily Editorial Scanner Bot
 
 on:
-  schedule:
-    # 7:00 AM IST daily (IST is UTC + 5:30 -> 01:30 AM UTC)
-    - cron: '30 1 * * *'
+  # Manual trigger only (schedule trigger removed in Entry 10 A1: 15-Slot Scheduler is the sole daily owner)
   workflow_dispatch:
     inputs:
       preview:

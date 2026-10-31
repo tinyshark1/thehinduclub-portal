@@ -287,3 +287,125 @@ def test_check_daily_health_fail_closed_on_unknown(monkeypatch):
     result = check_daily_health("2026-10-26")
     assert result is False
 
+
+
+# ---------------------------------------------------------------------------
+# 8. Step A3: Catch-up & Elimination of "Missed schedule"
+# ---------------------------------------------------------------------------
+
+def test_slot_run_past_time_creates_publish_status(monkeypatch):
+    """When schedule_day runs and slot time is in the past for today, status is publish directly (not future)."""
+    import schedule_day
+    monkeypatch.setattr("schedule_day.AUTO_PUBLISH", True)
+    now_simulated = datetime(2026, 10, 31, 16, 0, tzinfo=IST)
+
+    monkeypatch.setattr("schedule_day.get_existing_slots", lambda d: {"slots": set(), "types": set(), "posts": []})
+    mock_publish = MagicMock(return_value={"id": 999, "url": "https://thehindu.club/test-post/"})
+    monkeypatch.setattr("schedule_day.publish_post", mock_publish)
+
+    mock_gen = lambda *args, **kwargs: {
+        "title": "The Hindu Editorial Analysis: 31 October 2026",
+        "content": "<p>Analysis</p>",
+        "categories": ["Editorial Analysis"],
+        "tags": ["UPSC"],
+        "sources": [{"title": "Editorial", "link": "https://www.thehindu.com/test"}],
+        "cost": 0.0,
+    }
+
+    new_registry = []
+    for item in schedule_day.SLOTS_REGISTRY:
+        if item[0] == "07:30":
+            new_registry.append((item[0], item[1], item[2], item[3], mock_gen, item[5]))
+        else:
+            new_registry.append(item)
+    monkeypatch.setattr("schedule_day.SLOTS_REGISTRY", new_registry)
+
+    run_scheduler(slot_filter="2026-10-31_0730", dry_run=False, now_dt=now_simulated)
+
+    assert mock_publish.call_count == 1
+    call_kwargs = mock_publish.call_args[1]
+    assert call_kwargs["status"] == "publish", f"Expected 'publish' for past slot, got {call_kwargs['status']}"
+    assert call_kwargs["date"] == "2026-10-31T07:30:00"
+
+
+def test_start_of_run_sweeper_publishes_past_future_posts(monkeypatch):
+    """Sweeper finds past posts with status=future and thc_slot, and updates them to publish."""
+    now_simulated = datetime(2026, 10, 31, 12, 0, tzinfo=IST)
+
+    mock_future_posts = [
+        # Past post with thc_slot -> should be published
+        {
+            "id": 101,
+            "title": {"rendered": "Missed Morning Post"},
+            "date": "2026-10-31T08:30:00",
+            "status": "future",
+            "meta": {"thc_slot": "2026-10-31_0830"},
+        },
+        # Future post with thc_slot (14:30 > 12:00) -> should NOT be published
+        {
+            "id": 102,
+            "title": {"rendered": "Upcoming Afternoon Post"},
+            "date": "2026-10-31T14:30:00",
+            "status": "future",
+            "meta": {"thc_slot": "2026-10-31_1430"},
+        },
+        # Past post without thc_slot -> should NOT be touched
+        {
+            "id": 103,
+            "title": {"rendered": "User Scheduled Post"},
+            "date": "2026-10-31T07:00:00",
+            "status": "future",
+            "meta": {},
+        },
+    ]
+
+    mock_get = MagicMock()
+    mock_get.return_value.status_code = 200
+    mock_get.return_value.json.return_value = mock_future_posts
+
+    mock_post = MagicMock()
+    mock_post.return_value.status_code = 200
+
+    monkeypatch.setattr("schedule_day.requests.get", mock_get)
+    monkeypatch.setattr("schedule_day.requests.post", mock_post)
+
+    from schedule_day import sweep_and_publish_missed_schedule
+    swept = sweep_and_publish_missed_schedule(
+        now_ist=now_simulated,
+        base_url="https://thehindu.club",
+        username="admin",
+        app_password="pwd",
+        dry_run=False,
+    )
+
+    assert swept == 1
+    assert mock_post.call_count == 1
+    post_url = mock_post.call_args[0][0]
+    post_payload = mock_post.call_args[1]["json"]
+    assert post_url.endswith("/posts/101")
+    assert post_payload == {"status": "publish"}
+
+
+def test_dry_run_simulated_1600_ist_catches_up_missing_morning_and_midday_slots(monkeypatch, capsys):
+    """Running scheduler at 16:00 IST with evening window auto-catches up missing earlier slots."""
+    now_simulated = datetime(2026, 10, 31, 16, 0, tzinfo=IST)
+    monkeypatch.setattr("schedule_day.get_existing_slots", lambda d: {"slots": set(), "types": set(), "posts": []})
+
+    # Run evening window at 16:00 IST (simulated)
+    run_scheduler(window="evening", dry_run=True, now_dt=now_simulated)
+    captured = capsys.readouterr().out
+
+    # Should detect earlier morning and midday slots as missed and queue them
+    assert "[AUTO-CATCHUP] Missed earlier slot detected: [06:00] What to Read" in captured
+    assert "[AUTO-CATCHUP] Missed earlier slot detected: [07:30] Editorial Analysis 1" in captured
+    assert "[AUTO-CATCHUP] Missed earlier slot detected: [13:00] Daily Quiz (10 MCQs)" in captured
+
+
+def test_cron_2330_utc_generates_correct_next_day_ist_date():
+    """Verify 23:30 UTC corresponds to 05:00 IST of the next calendar day."""
+    utc_time = datetime(2026, 10, 31, 23, 30, 0, tzinfo=timezone.utc)
+    ist_time = utc_time.astimezone(IST)
+
+    assert ist_time.hour == 5
+    assert ist_time.minute == 0
+    assert ist_time.strftime("%Y-%m-%d") == "2026-11-01"

@@ -503,5 +503,39 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
         self.assertTrue(any("budget cap reached" in inc.get("error", "").lower() for inc in incidents))
 
 
+    def test_free_models_cost_zero_and_tracker_remains_zero(self):
+        """A5 Proof: 15 calls with free model (:free) record $0.00 spend and leave tracker at $0.00."""
+        from scripts.ai_client import record_ai_cost, get_daily_ai_cost, reset_daily_ai_cost
+
+        reset_daily_ai_cost(0.0)
+        self.assertEqual(get_daily_ai_cost(), 0.0)
+
+        for _ in range(15):
+            cost = record_ai_cost(
+                provider="openrouter",
+                model="meta-llama/llama-3.3-70b-instruct:free",
+                prompt_text="Detailed UPSC prompt with extensive analytical instructions",
+                output_text="Exhaustive high-yield editorial analysis with 2000 words content",
+            )
+            self.assertEqual(cost, 0.0)
+
+        self.assertEqual(get_daily_ai_cost(), 0.0)
+
+    def test_paid_model_call_increments_tracker(self):
+        """A5 Proof: calling a paid model accurately estimates tokens and increments daily spend tracker."""
+        from scripts.ai_client import record_ai_cost, get_daily_ai_cost, reset_daily_ai_cost
+
+        reset_daily_ai_cost(0.0)
+        self.assertEqual(get_daily_ai_cost(), 0.0)
+
+        cost = record_ai_cost(
+            provider="deepseek",
+            model="deepseek-chat",
+            prompt_text="Prompt " * 500,
+            output_text="Response " * 1000,
+        )
+        self.assertGreater(cost, 0.0)
+        self.assertAlmostEqual(get_daily_ai_cost(), cost, places=4)
+
 if __name__ == "__main__":
     unittest.main()

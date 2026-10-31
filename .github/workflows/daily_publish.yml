@@ -19,16 +19,7 @@
 name: Daily Auto-Publish
 
 on:
-  # Run daily:
-  # - 1:00 AM UTC (6:30 AM IST) — What to Read in The Hindu Today
-  # - 1:30 AM UTC (7:00 AM IST) — Daily Current Affairs
-  # - 2:30 AM UTC (8:00 AM IST) — Editorial Analysis & Model Answers
-  schedule:
-    - cron: '0 1 * * *'    # 6:30 AM IST — What to Read in The Hindu
-    - cron: '30 1 * * *'   # 7:00 AM IST — Current Affairs
-    - cron: '30 2 * * *'   # 8:00 AM IST — Editorial Analysis
-  
-  # Allow manual trigger from GitHub Actions UI
+  # Manual trigger only (schedule trigger removed in Entry 10 A1: 15-Slot Scheduler is the sole daily owner)
   workflow_dispatch:
     inputs:
       post_type:
