@@ -1,5 +1,154 @@
 # Antigravity Status — Daily Operational Log
 
+## 2026-10-31 · Entry 7 Step 1 · Fix 15-Slot Scheduler Crash · Branch `ag/e7-1-scheduler-fix`
+
+### Task ID & Branch
+- **Task ID**: Entry 7 Step 1 (Fix 15-Slot Scheduler crash - P0)
+- **Branch**: `ag/e7-1-scheduler-fix` (created from `origin/main` @ `7bbff47`)
+
+### What Was Done
+1. **Resilient Environment Variable Parsers in `scripts/config.py`**:
+   - Implemented `_env_float(name, default)` and `_env_int(name, default)` helpers that safely fall back to the default value if an environment variable is unset, empty string (`""`), whitespace, or invalid non-numeric text (`"abc"`).
+   - Applied `_env_float` to `DAILY_AI_BUDGET_USD` (default `1.00`).
+   - Applied `_env_int` to `MAX_AI_CALLS_PER_RUN` (default `50`) and `MAX_POSTS_PER_DAY` (default `3`).
+2. **Added Unit Tests in `tests/test_config.py`**:
+   - `test_env_float_fallback`: Verifies missing, empty string `""`, whitespace `"   "`, and invalid `"abc"` all fall back to default `1.00`, and valid float `"2.75"` parses correctly.
+   - `test_env_int_fallback`: Verifies missing, empty string `""`, whitespace `"   "`, and invalid `"abc"` all fall back to default `50`, and valid int `"100"` parses correctly.
+   - `test_daily_ai_budget_empty_env_reload`: Verifies `config` module reload with `DAILY_AI_BUDGET_USD=""` or `"abc"` cleanly evaluates to `1.00` without throwing `ValueError`.
+3. **Unit Test Isolation in `tests/test_editorial_scanner.py`**:
+   - Patched `daily_dispatch.get_today_published_posts` in `test_missing_wp_credentials_raises_error` to prevent live network calls and prevent test failure when live posts exist for today.
+4. **Dry-Run Verification**:
+   - Executed `python scripts/schedule_day.py --dry-run` with `DAILY_AI_BUDGET_USD=""`. The scheduler loaded without crashing, evaluated all 15 slots, verified authentic sources, and completed with Exit Code 0.
+
+### Verification Proofs
+
+#### 1. Dry Run with `DAILY_AI_BUDGET_USD=""` Output
+```
+======================================================================
+  The Hindu Club — 15-Slot Daily Autonomous Scheduler
+  Date (IST): 31 October 2026 | Time: 14:01:18
+  Mode: DRY RUN (Simulation)
+  Auto-Publish: False | Daily Budget Cap: $1.00 USD
+======================================================================
+[SLOT AUDIT] ⚠️ WP_URL is not set; dedupe query cannot run.
+[SCHEDULER] Selected 15 slots for evaluation.
+
+------------------------------------------------------------
+[SLOT 06:00] What to Read (Bot: what_to_read_poster | ID: 2026-10-31_0600)
+[HINDI FEEDS] ✅ Amar Ujala RSS: fetched 2 genuine editorial articles.
+[HINDI FEEDS] ✅ Dainik Bhaskar RSS: fetched 2 genuine articles.
+  🔍 [DRY RUN] Would create post: 'What to Read Today: 31 October 2026 | The Hindu & The Indian Express Editorial Roadmap'
+     Source URL: https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 06:30] Editorial Reading Plan (Bot: editorial_scanner | ID: 2026-10-31_0630)
+  🔍 [DRY RUN] Would create post: 'Editorial Reading Plan: 31 October 2026 | The Hindu Op-Ed Syllabus Matrix'
+     Source URL: https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 07:00] Daily Current Affairs (Bot: daily_poster | ID: 2026-10-31_0700)
+  🔍 [DRY RUN] Would create post: 'Daily Current Affairs Digest: 31 October 2026 | PIB & National News Briefs'
+     Source URL: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2330790
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 07:30] Editorial Analysis 1 (Bot: editorial_analyzer | ID: 2026-10-31_0730)
+  🔍 [DRY RUN] Would create post: 'The Hindu Editorial Analysis: Beyond gullibility: On digital arrest scams (31 October 2026)'
+     Source URL: https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 08:30] Editorial Analysis 2 (Bot: editorial_analyzer | ID: 2026-10-31_0830)
+  🔍 [DRY RUN] Would create post: 'The Hindu Editorial Analysis #2: Suboptimal outcomes: On social security boards for unorganised, gig, platform workers (31 October 2026)'
+     Source URL: https://www.thehindu.com/opinion/editorial/suboptimal-outcomes-on-social-security-boards-for-unorganised-gig-platform-workers/article71646647.ece
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 09:30] Hindi Editorial Summary (Bot: hindi_editorial | ID: 2026-10-31_0930)
+[HINDI FEEDS] ✅ Amar Ujala RSS: fetched 3 genuine editorial articles.
+[HINDI FEEDS] ✅ Dainik Bhaskar RSS: fetched 3 genuine articles.
+  🔍 [DRY RUN] Would create post: 'दैनिक हिंदी संपादकीय सारांश: भरोसे में सेंध: पीएनबी मामला देश की बैंकिंग व्यवस्था के लिए आत्ममंथन का अवसर, ग्राहकों का भरोसे ही बुनियाद | Amar Ujala (31 October 2026)'
+     Source URL: https://www.amarujala.com/columns/opinion/breach-of-trust-pnb-gr-noida-case-introspection-opportunity-within-banking-system-customer-trust-foundation-2026-10-31
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 10:30] PIB Fact Sheet 1 (Bot: pib_factsheet | ID: 2026-10-31_1030)
+  🔍 [DRY RUN] Would create post: 'PIB 5-Minute Prelims Fact Sheet (Morning Edition): 31 October 2026'
+     Source URL: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2330790
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 12:00] Explained Decoded (Bot: editorial_analyzer | ID: 2026-10-31_1200)
+  🔍 [DRY RUN] Would create post: 'Explained Decoded: Why some judges are less likely to grant bail than others | The Indian Express (31 October 2026)'
+     Source URL: https://indianexpress.com/article/explained/explained-law/delhi-high-court-bail-study-judges-background-bail-decisions-10944166/
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 13:00] Daily Quiz (10 MCQs) (Bot: daily_quiz | ID: 2026-10-31_1300)
+  🔍 [DRY RUN] Would create post: 'Daily UPSC Prelims Quiz (10 MCQs): 31 October 2026 | Testing Today's Editorials & Current Affairs'
+     Source URL: https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 14:30] PIB Fact Sheet 2 (Bot: pib_factsheet | ID: 2026-10-31_1430)
+  🔍 [DRY RUN] Would create post: 'PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): 31 October 2026'
+     Source URL: https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2330799
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 16:00] Editorial Analysis 3 (Bot: editorial_analyzer | ID: 2026-10-31_1600)
+  🔍 [DRY RUN] Would create post: 'The Indian Express Editorial Analysis: Being like Jean-Luc Picard (31 October 2026)'
+     Source URL: https://indianexpress.com/article/opinion/editorials/being-like-jean-luc-picard-10944150/
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 17:30] State PSC Angle (UP/Bihar) (Bot: state_psc | ID: 2026-10-31_1730)
+[HINDI FEEDS] ✅ Amar Ujala RSS: fetched 3 genuine editorial articles.
+[HINDI FEEDS] ✅ Dainik Bhaskar RSS: fetched 3 genuine articles.
+  🔍 [DRY RUN] Would create post: 'State PSC Angle (UPPSC & BPSC Special): West Bengal steps up efforts to bring back tigress that strayed into Assam (31 October 2026)'
+     Source URL: https://www.thehindu.com/news/national/west-bengal/west-bengal-steps-up-efforts-to-bring-back-tigress-that-strayed-into-assam/article71645450.ece
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 19:00] Concept of the Day (Bot: concept | ID: 2026-10-31_1900)
+  🔍 [DRY RUN] Would create post: 'Concept of the Day: Core Doctrine (31 October 2026)'
+     Source URL: https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 20:30] Mains Answer Practice (Bot: mains_q | ID: 2026-10-31_2030)
+  🔍 [DRY RUN] Would create post: 'Daily Mains Answer Practice (Question & Answer Outline): 31 October 2026'
+     Source URL: https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece
+     Estimated Cost: ~$0.0380 USD
+------------------------------------------------------------
+[SLOT 22:00] Evening Recap (Bot: recap | ID: 2026-10-31_2200)
+  🔍 [DRY RUN] Would create post: 'Evening Current Affairs & Editorial Recap (10 Key Facts): 31 October 2026'
+     Source URL: https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece
+     Estimated Cost: ~$0.0380 USD
+
+DAILY SCHEDULE REPORT SUMMARY
+| Time (IST) | Slot / Content Type | Proposed Title | Primary Source URL | Action | Status / Skip Reason | Cost |
+| :--- | :--- | :--- | :--- | :---: | :--- | :---: |
+| **06:00** | What to Read | What to Read Today: 31 October 2026 | The Hindu & The I... | [`Link`](https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece) | `WOULD_CREATE` | Real source verified (8 references) | ~$0.0380 |
+| **06:30** | Editorial Reading Plan | Editorial Reading Plan: 31 October 2026 | The Hindu Op-... | [`Link`](https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece) | `WOULD_CREATE` | Real source verified (4 references) | ~$0.0380 |
+| **07:00** | Daily Current Affairs | Daily Current Affairs Digest: 31 October 2026 | PIB & N... | [`Link`](https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2330790) | `WOULD_CREATE` | Real source verified (10 references) | ~$0.0380 |
+| **07:30** | Editorial Analysis 1 | The Hindu Editorial Analysis: Beyond gullibility: On di... | [`Link`](https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece) | `WOULD_CREATE` | Real source verified (1 references) | ~$0.0380 |
+| **08:30** | Editorial Analysis 2 | The Hindu Editorial Analysis #2: Suboptimal outcomes: O... | [`Link`](https://www.thehindu.com/opinion/editorial/suboptimal-outcomes-on-social-security-boards-for-unorganised-gig-platform-workers/article71646647.ece) | `WOULD_CREATE` | Real source verified (1 references) | ~$0.0380 |
+| **09:30** | Hindi Editorial Summary | दैनिक हिंदी संपादकीय सारांश: भरोसे में सेंध: पीएनबी माम... | [`Link`](https://www.amarujala.com/columns/opinion/breach-of-trust-pnb-gr-noida-case-introspection-opportunity-within-banking-system-customer-trust-foundation-2026-10-31) | `WOULD_CREATE` | Real source verified (3 references) | ~$0.0380 |
+| **10:30** | PIB Fact Sheet 1 | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 31 O... | [`Link`](https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2330790) | `WOULD_CREATE` | Real source verified (4 references) | ~$0.0380 |
+| **12:00** | Explained Decoded | Explained Decoded: Why some judges are less likely to g... | [`Link`](https://indianexpress.com/article/explained/explained-law/delhi-high-court-bail-study-judges-background-bail-decisions-10944166/) | `WOULD_CREATE` | Real source verified (1 references) | ~$0.0380 |
+| **13:00** | Daily Quiz (10 MCQs) | Daily UPSC Prelims Quiz (10 MCQs): 31 October 2026 | Te... | [`Link`](https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece) | `WOULD_CREATE` | Real source verified (21 references) | ~$0.0380 |
+| **14:30** | PIB Fact Sheet 2 | PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): 31... | [`Link`](https://pib.gov.in/PressReleaseIframePage.aspx?PRID=2330799) | `WOULD_CREATE` | Real source verified (4 references) | ~$0.0380 |
+| **16:00** | Editorial Analysis 3 | The Indian Express Editorial Analysis: Being like Jean-... | [`Link`](https://indianexpress.com/article/opinion/editorials/being-like-jean-luc-picard-10944150/) | `WOULD_CREATE` | Real source verified (1 references) | ~$0.0380 |
+| **17:30** | State PSC Angle (UP/Bihar) | State PSC Angle (UPPSC & BPSC Special): West Bengal ste... | [`Link`](https://www.thehindu.com/news/national/west-bengal/west-bengal-steps-up-efforts-to-bring-back-tigress-that-strayed-into-assam/article71645450.ece) | `WOULD_CREATE` | Real source verified (3 references) | ~$0.0380 |
+| **19:00** | Concept of the Day | Concept of the Day: Core Doctrine (31 October 2026) | [`Link`](https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece) | `WOULD_CREATE` | Real source verified (3 references) | ~$0.0380 |
+| **20:30** | Mains Answer Practice | Daily Mains Answer Practice (Question & Answer Outline)... | [`Link`](https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece) | `WOULD_CREATE` | Real source verified (1 references) | ~$0.0380 |
+| **22:00** | Evening Recap | Evening Current Affairs & Editorial Recap (10 Key Facts... | [`Link`](https://www.thehindu.com/opinion/editorial/beyond-gullibility-on-digital-arrest-scams/article71646642.ece) | `WOULD_CREATE` | Real source verified (26 references) | ~$0.0380 |
+
+Total Estimated Cost: $0.5700 USD
+```
+
+#### 2. Test Suites
+- `pytest -q`: 94 passed in 32.62s.
+- `git status` clean after pytest.
+
+### Questions for Claude
+none
+
+### What I'll Do Next
+Proceed to Step 2 (Find out why there are no posts newer than 20 Oct).
+
+---
+
 ## 2026-10-31 · Entry 6 Implementation: All Tools & Products Free, Payments Stay Off · Branch `ag/go-live-check`
 
 ### Task ID & Branch

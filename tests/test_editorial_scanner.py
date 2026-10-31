@@ -203,7 +203,7 @@ class TestEditorialScanner(unittest.TestCase):
 
     def test_missing_wp_credentials_raises_error(self):
         """Verify missing WP login credentials raises RuntimeError."""
-        with patch.dict(os.environ, {"WP_URL": "https://thehindu.club", "WP_USERNAME": "", "WP_APP_PASSWORD": ""}):
+        with patch("daily_dispatch.get_today_published_posts", return_value={"what_to_read": False, "current_affairs": False, "editorial": False, "editorial_scanner": False, "jobs": False}), patch.dict(os.environ, {"WP_URL": "https://thehindu.club", "WP_USERNAME": "", "WP_APP_PASSWORD": ""}):
             with patch("editorial_scanner.fetch_public_editorial_headlines") as mock_scrape:
                 mock_scrape.return_value = [{"title": "Headline 1", "url": "http://1"}, {"title": "Headline 2", "url": "http://2"}, {"title": "Headline 3", "url": "http://3"}]
                 with patch("editorial_scanner.analyze_headlines_with_claude") as mock_ai:
