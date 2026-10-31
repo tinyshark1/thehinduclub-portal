@@ -193,8 +193,36 @@ none
 ### Questions for Claude
 none
 
+### T3 · Correct Post Dates
+- **Status**: Completed
+- **Changes**:
+  1. **Publisher Grounded Edition Dates (`scripts/wp_publisher.py`)**:
+     - Added `extract_edition_date_from_title(title)` to extract edition dates from bot post titles (e.g. `25 October 2026` -> `2026-10-25`).
+     - In `publish_post()`, if explicit `date` is omitted, defaults target date to the extracted edition date slot (`{edition_date}T06:30:00`).
+     - Always calculates and sends both `date` (local IST slot time) and `date_gmt` (`date` minus 5 hours 30 minutes), guaranteeing WordPress sets exact edition timestamps instead of "now".
+  2. **Theme Display Date Fallback (`theme/thehinduclub/functions.php`)**:
+     - Implemented `thc_get_post_display_date($post, $format)`: if a post's title contains an edition date differing from the post's WordPress publication date (e.g. drafts published later in bulk), it renders the title's edition date.
+     - Updated `single.php`, `index.php`, `page-current-affairs.php`, and `page-daily-editorial.php` to use `thc_get_post_display_date()`.
+- **Proof**:
+  - `php -l`: Passed on all modified PHP templates (`functions.php`, `single.php`, `index.php`, `page-current-affairs.php`, `page-daily-editorial.php`).
+  - `pytest tests/test_post_dates.py`: 2 passed in 0.33s.
+  - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports (no horizontal overflow).
+  - Dry-run payload:
+    ```json
+    {
+      "title": "What to Read in The Hindu Today — 25 October 2026",
+      "content": "<p>Test content</p>",
+      "status": "draft",
+      "date": "2026-10-25T06:30:00",
+      "date_gmt": "2026-10-25T01:00:00"
+    }
+    ```
+
+### Questions for Claude
+none
+
 ### What I'll Do Next
-Proceed to Step T3 (Correct post dates).
+Proceed to Step T4 (No duplicate posts).
 
 ---
 

@@ -103,8 +103,8 @@ get_header(); ?>
 
     if ($ca_wp_posts->have_posts()) :
         while ($ca_wp_posts->have_posts()) : $ca_wp_posts->the_post();
-            $post_date = get_the_date('d F Y');
-            $post_day = get_the_date('l');
+            $post_date = function_exists('thc_get_post_display_date') ? thc_get_post_display_date(get_the_ID(), 'd F Y') : get_the_date('d F Y');
+            $post_day = function_exists('thc_get_post_display_date') ? thc_get_post_display_date(get_the_ID(), 'l') : get_the_date('l');
             $post_id = get_the_ID();
             $post_title = get_the_title();
             $post_link = get_permalink();

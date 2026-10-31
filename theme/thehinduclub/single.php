@@ -28,7 +28,7 @@ get_header(); ?>
                   </p>
                 </div>
                 <div style="text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 8.5pt; color: #64748b;">
-                  <div>Published: <?php echo get_the_date('d M Y'); ?></div>
+                  <div>Published: <?php echo esc_html(thc_get_post_display_date(get_the_ID(), 'd M Y')); ?></div>
                   <div>UPSC CSE • SSC CGL • BANKING • STATE PSC</div>
                 </div>
               </div>
@@ -174,7 +174,7 @@ get_header(); ?>
               ?>
             </span>
             <span class="text-slate-400">•</span>
-            <span class="text-slate-500 dark:text-slate-400">Published: <?php echo get_the_date('d M Y'); ?></span>
+            <span class="text-slate-500 dark:text-slate-400">Published: <?php echo esc_html(thc_get_post_display_date(get_the_ID(), 'd M Y')); ?></span>
             <span class="text-slate-400">•</span>
             <span class="text-slate-500 dark:text-slate-400">⏱️ 5 Min Read</span>
           </div>
@@ -375,7 +375,7 @@ get_header(); ?>
                         </a>
                       </h4>
                       <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono mt-1 pt-1 border-t border-slate-100 dark:border-night-borderSubtle">
-                        <span><?php echo esc_html(get_the_date('d M Y', $rel_post->ID)); ?></span>
+                        <span><?php echo esc_html(thc_get_post_display_date($rel_post->ID, 'd M Y')); ?></span>
                         <span class="text-ashoka-700 dark:text-sky-400 font-bold">Read &rarr;</span>
                       </div>
                     </div>

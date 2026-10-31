@@ -20,6 +20,8 @@ import mimetypes
 from pathlib import Path
 from typing import List, Optional, Dict, Any
 
+from datetime import datetime, timedelta
+import re
 import requests
 
 from config import WP_URL, WP_USERNAME, WP_APP_PASSWORD
@@ -151,6 +153,25 @@ def upload_media(file_path: Path, alt_text: str = "") -> Optional[Dict[str, Any]
         return None
 
 
+
+def extract_edition_date_from_title(title: str) -> Optional[str]:
+    """Extract edition date from post title (e.g. '25 October 2026') and return YYYY-MM-DD."""
+    m = re.search(
+        r"\b(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{4})\b",
+        title,
+        re.I
+    )
+    if m:
+        day, month_str, year = m.group(1), m.group(2), m.group(3)
+        for fmt in ("%d %B %Y", "%d %b %Y"):
+            try:
+                dt = datetime.strptime(f"{day} {month_str} {year}", fmt)
+                return dt.strftime("%Y-%m-%d")
+            except ValueError:
+                pass
+    return None
+
+
 def publish_post(
     title: str,
     content: str,
@@ -191,8 +212,23 @@ def publish_post(
         "status": post_status,
     }
 
-    if date:
-        payload["date"] = date
+    # Set WP date and date_gmt to the edition date (IST, slot time), never "now"
+    target_date = date
+    if not target_date:
+        edition_d = extract_edition_date_from_title(title)
+        if edition_d:
+            target_date = f"{edition_d}T06:30:00"
+
+    if target_date:
+        if len(target_date) == 10:
+            target_date = f"{target_date}T06:30:00"
+        payload["date"] = target_date
+        try:
+            dt_local = datetime.fromisoformat(target_date)
+            dt_gmt = dt_local - timedelta(hours=5, minutes=30)
+            payload["date_gmt"] = dt_gmt.strftime("%Y-%m-%dT%H:%M:%S")
+        except Exception:
+            pass
     if cat_ids:
         payload["categories"] = cat_ids
     if tag_ids:

@@ -103,7 +103,7 @@ $today_short = $ist_now->format('d M Y');
       if ($lead_query->have_posts()) :
           while ($lead_query->have_posts()) : $lead_query->the_post();
               $lead_id = get_the_ID();
-              $lead_date = get_the_date('d F Y');
+              $lead_date = function_exists('thc_get_post_display_date') ? thc_get_post_display_date(get_the_ID(), 'd F Y') : get_the_date('d F Y');
               $lead_title = get_the_title();
               $lead_permalink = get_permalink();
       ?>
@@ -387,8 +387,8 @@ $today_short = $ist_now->format('d M Y');
           if ($archive_query->have_posts()) :
               while ($archive_query->have_posts()) : $archive_query->the_post();
                   $arc_id = get_the_ID();
-                  $arc_date = get_the_date('d M Y');
-                  $arc_day = get_the_date('l');
+                  $arc_date = function_exists('thc_get_post_display_date') ? thc_get_post_display_date($arc_post->ID, 'd M Y') : get_the_date('d M Y');
+                  $arc_day = function_exists('thc_get_post_display_date') ? thc_get_post_display_date($arc_post->ID, 'l') : get_the_date('l');
                   $arc_title = get_the_title();
                   $arc_link = get_permalink();
           ?>

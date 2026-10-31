@@ -2365,3 +2365,29 @@ function thehinduclub_sitemaps_exclude_post_types($post_types) {
     return $post_types;
 }
 add_filter('wp_sitemaps_post_types', 'thehinduclub_sitemaps_exclude_post_types');
+
+/**
+ * Return display date for a post.
+ * If title contains an edition date (e.g. 25 October 2026) that differs
+ * from the post's published date, return the edition date formatted.
+ */
+function thc_get_post_display_date($post = null, $format = 'd M Y') {
+    $post_obj = get_post($post);
+    if (!$post_obj) {
+        return get_the_date($format, $post);
+    }
+    $title = $post_obj->post_title;
+    // Look for edition date in title: e.g. "25 October 2026" or "25 Oct 2026"
+    if (preg_match('/\b(\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4})\b/i', $title, $m)) {
+        $edition_ts = strtotime($m[1]);
+        if ($edition_ts !== false) {
+            $wp_date_str = get_the_date('Y-m-d', $post_obj);
+            $edition_date_str = date('Y-m-d', $edition_ts);
+            if ($edition_date_str !== $wp_date_str) {
+                return function_exists('date_i18n') ? date_i18n($format, $edition_ts) : date($format, $edition_ts);
+            }
+        }
+    }
+    return get_the_date($format, $post_obj);
+}
+

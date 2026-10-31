@@ -389,7 +389,7 @@ if (empty($skip_items)) {
                   <?php endif; ?>
                 </div>
                 <span class="text-[10px] text-slate-400 font-sans">
-                  <?php echo esc_html(get_the_date('d M Y')); ?>
+                  <?php echo esc_html(thc_get_post_display_date(get_the_ID(), 'd M Y')); ?>
                 </span>
               </div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2 hover:text-ashoka-700 dark:hover:text-amber-400 transition mb-1.5">
