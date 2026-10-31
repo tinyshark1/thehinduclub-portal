@@ -1415,3 +1415,29 @@ Established the 6 canonical post sections:
   * Validated PHP `thehinduclub_filter_post_link()` for all 6 section types.
   * Validated that pages and non-posts are untouched.
   * Verified rewrite regex matches canonical post URLs and excludes pagination `/page/2/`, hubs, and `/tools/`.
+
+
+---
+
+## [Entry 10 · Step B3]: Single-Hop 301 Redirects & Permalinks Checker Script
+
+### 1. Zero-404 Architecture: Single-Hop 301 Redirects
+- In `theme/thehinduclub/inc/sections.php`, hooked `thehinduclub_section_canonical_redirect()` to `template_redirect`:
+  * Bare old post slugs `/<slug>/` resolve post ID and issue a direct `301 Moved Permanently` to `/<section>/<slug>/` in a single hop.
+  * Legacy `/<slug>.html` or `/<section>/<slug>.html` URLs strip extension, resolve post, and issue a direct `301` to `/<section>/<slug>/`.
+  * Preserves all root pages (`/contact/`, `/about/`, `/tools/`, `/steno/`, `/exam/`), section hubs (`/editorial-analysis/`), and pagination (`/page/2/`).
+
+### 2. Standalone Verification Tool: `scripts/check_permalinks.py`
+- Built `scripts/check_permalinks.py` supporting both live HTTP execution and `--dry-run` simulation.
+- Audits 7 critical invariants:
+  1. `/<section>/<slug>/` -> HTTP 200
+  2. `/<slug>/` -> HTTP 301 -> `/<section>/<slug>/` (single-hop)
+  3. `/<slug>.html` -> HTTP 301 -> `/<section>/<slug>/` (single-hop)
+  4. `/editorial-analysis/` hub -> HTTP 200
+  5. `/tools/age-calculator/` -> HTTP 200
+  6. `/contact/` -> HTTP 200
+  7. `/editorial-analysis/page/2/` pagination -> HTTP 200
+
+### 3. Verification Proof
+- `python scripts/check_permalinks.py --dry-run`: 7/7 checks passed with exit code 0.
+- `pytest tests/test_check_permalinks.py`: 5 passed in 0.30s.
