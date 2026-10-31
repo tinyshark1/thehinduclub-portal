@@ -1042,27 +1042,27 @@ get_header(); ?>
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono text-xs pt-2">
         <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
           <span class="text-slate-300 text-[10px] block">FINAL NET SCORE</span>
-          <strong class="text-xl text-amber-400 font-extrabold" id="scoreFinalMarks">0.00</strong>
+          <strong class="text-xl text-amber-400 font-extrabold" id="scoreFinalMarks">—</strong>
         </div>
         <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
           <span class="text-slate-300 text-[10px] block">PREDICTED RANK</span>
-          <strong class="text-xl text-sky-300 font-extrabold" id="scoreRank">Rank 142</strong>
+          <strong class="text-xl text-sky-300 font-extrabold" id="scoreRank">—</strong>
         </div>
         <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
           <span class="text-slate-300 text-[10px] block">PERCENTILE</span>
-          <strong class="text-xl text-emerald-400 font-extrabold" id="scorePercentile">98.4%</strong>
+          <strong class="text-xl text-emerald-400 font-extrabold" id="scorePercentile">—</strong>
         </div>
         <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
           <span class="text-slate-300 text-[10px] block">ACCURACY RATE</span>
-          <strong class="text-xl text-emerald-300 font-extrabold" id="scoreAccuracy">0%</strong>
+          <strong class="text-xl text-emerald-300 font-extrabold" id="scoreAccuracy">—</strong>
         </div>
         <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
           <span class="text-slate-300 text-[10px] block">CORRECT / WRONG</span>
-          <strong class="text-xl text-white font-extrabold" id="scoreCounts">0 / 0</strong>
+          <strong class="text-xl text-white font-extrabold" id="scoreCounts">—</strong>
         </div>
         <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
           <span class="text-slate-300 text-[10px] block">TIME CONSUMED</span>
-          <strong class="text-xl text-purple-300 font-extrabold" id="scoreTimeTaken">0m</strong>
+          <strong class="text-xl text-purple-300 font-extrabold" id="scoreTimeTaken">—</strong>
         </div>
       </div>
     </div>
@@ -4376,10 +4376,9 @@ get_header(); ?>
           <div class="text-[11px] text-slate-500 font-mono">
             +${pkg.posMarks.toFixed(2)} / -${pkg.negMarks.toFixed(2)}
           </div>
-          <button onclick="selectPackageAndOpenInstructions('${pkg.id}')" class="px-5 py-2.5 bg-officer-green hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow transition font-mono flex items-center gap-1.5">
-            <span>Start Free Mock</span>
-            <span>&rarr;</span>
-          </button>
+          <a href="<?php echo esc_url(home_url('/exam/')); ?>${pkg.id}/" target="_blank" rel="noopener" class="px-5 py-2.5 bg-officer-green hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow transition font-mono flex items-center gap-1.5">
+            <span>Launch CBT Mock ↗</span>
+          </a>
         </div>
       `;
       grid.appendChild(card);

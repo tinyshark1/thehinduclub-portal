@@ -101,7 +101,7 @@ get_header(); ?>
             <td class="p-3.5 align-top text-right font-mono font-bold text-slate-900 dark:text-slate-200">2,000</td>
             <td class="p-3.5 align-top text-slate-600 dark:text-slate-400">
               Graduation in Any Discipline (21–30 Yrs)
-              <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="block text-[11px] text-sky-600 dark:text-sky-400 hover:underline mt-0.5">Check Cutoff Reckoner →</a>
+              <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="block text-[11px] text-sky-600 dark:text-sky-400 hover:underline mt-0.5">Check Age Eligibility →</a>
             </td>
             <td class="p-3.5 align-top font-mono text-[11px]">
               <span class="text-amber-600 dark:text-amber-400 font-bold block">Notice: November 2026</span>
@@ -176,12 +176,13 @@ get_header(); ?>
               Min 60% Marks in Graduation (21–30 Yrs)
             </td>
             <td class="p-3.5 align-top font-mono text-[11px]">
-              <span class="text-slate-500 dark:text-slate-400 block">Registration Closed 16 Aug</span>
-              <span class="font-bold text-sky-600 dark:text-sky-400">Phase-2 Exam: 19 Oct 2026</span>
+              <span class="text-slate-500 dark:text-slate-400 block">Registration Closed 16 Aug 2026</span>
+              <span class="font-bold text-slate-700 dark:text-slate-300">Phase-2 Concluded 19 Oct 2026 • Interview Stage</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-400 block mt-0.5 font-sans">Verified: RBI Advt. 2A/2026-27 (checked 31 Oct 2026)</span>
             </td>
             <td class="p-3.5 align-top text-center">
               <span class="inline-block bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-night-border px-2 py-0.5 rounded font-mono text-[10px] font-bold">APPLICATION CLOSED</span>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Phase-2 Descriptive</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">Phase-2 Result Awaited / Interview</p>
             </td>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://rbi.org.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">RBI Portal ↗</a>
@@ -248,22 +249,22 @@ get_header(); ?>
     <div class="p-4 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 space-y-2">
       <span class="text-2xl">✍️</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">IBPS Declaration & Sign Resizer</h3>
-      <p class="text-slate-600 dark:text-slate-400 text-[11px]">Resize handwritten declaration (50–100 KB) and signature (10–20 KB). Downloaded with mandatory -thehinduclub suffix.</p>
-      <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="inline-block text-sky-600 dark:text-sky-400 font-bold hover:underline">Format Banking Docs →</a>
+      <p class="text-slate-600 dark:text-slate-400 text-[11px]">Resize handwritten declaration (50–100 KB, 800x400 px), left thumb (20–50 KB), and signature (10–20 KB) per IBPS notice (checked 31 Oct 2026).</p>
+      <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="inline-block text-sky-600 dark:text-sky-400 font-bold hover:underline">Format Banking Docs →</a>
     </div>
 
     <div class="p-4 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 space-y-2">
       <span class="text-2xl">🎂</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">Banking Age Reckoner</h3>
       <p class="text-slate-600 dark:text-slate-400 text-[11px]">Instant statutory age reckoning for SBI PO (21–30) and IBPS Clerk (20–28) with statutory category relaxations.</p>
-      <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="inline-block text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Check Banking Age →</a>
+      <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="inline-block text-emerald-600 dark:text-emerald-400 font-bold hover:underline">Check Banking Age →</a>
     </div>
 
     <div class="p-4 rounded-xl border border-slate-200 dark:border-night-border bg-white dark:bg-night-900 space-y-2">
       <span class="text-2xl">📰</span>
       <h3 class="font-bold text-ashoka-900 dark:text-white">Daily Financial Current Affairs</h3>
       <p class="text-slate-600 dark:text-slate-400 text-[11px]">Daily Banking Awareness, RBI MPC decisions, Repo Rate updates, and SEBI circulars condensed for Mains.</p>
-      <a href="<?php echo esc_url(home_url('/#current-affairs')); ?>" class="inline-block text-amber-600 dark:text-amber-400 font-bold hover:underline">Read Today's Radar →</a>
+      <a href="<?php echo esc_url(home_url('/current-affairs/')); ?>" class="inline-block text-amber-600 dark:text-amber-400 font-bold hover:underline">Read Today's Radar →</a>
     </div>
   </div>
 

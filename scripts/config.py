@@ -34,6 +34,31 @@ if _env_path.exists():
 
 
 # ---------------------------------------------------------------------------
+# Resilient Environment Variable Parsers
+# ---------------------------------------------------------------------------
+def _env_float(name: str, default: float) -> float:
+    """Read a float environment variable, falling back to default if unset, empty, or invalid."""
+    val = os.environ.get(name)
+    if val is None or not str(val).strip():
+        return default
+    try:
+        return float(str(val).strip())
+    except (ValueError, TypeError):
+        return default
+
+
+def _env_int(name: str, default: int) -> int:
+    """Read an int environment variable, falling back to default if unset, empty, or invalid."""
+    val = os.environ.get(name)
+    if val is None or not str(val).strip():
+        return default
+    try:
+        return int(str(val).strip())
+    except (ValueError, TypeError):
+        return default
+
+
+# ---------------------------------------------------------------------------
 # Platform Configuration ('wordpress' or 'blogger')
 # ---------------------------------------------------------------------------
 PUBLISH_PLATFORM = os.environ.get("PUBLISH_PLATFORM", "wordpress").lower()
@@ -72,8 +97,8 @@ CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-3-5-haiku-20241022").strip
 EDITORIAL_BOT_MODEL = os.environ.get("EDITORIAL_BOT_MODEL", "claude-3-5-haiku-20241022")
 
 # API Call Limits per run
-MAX_AI_CALLS_PER_RUN = int(os.environ.get("MAX_AI_CALLS_PER_RUN", "50"))
-DAILY_AI_BUDGET_USD = float(os.environ.get("DAILY_AI_BUDGET_USD", "1.00"))
+MAX_AI_CALLS_PER_RUN = _env_int("MAX_AI_CALLS_PER_RUN", 50)
+DAILY_AI_BUDGET_USD = _env_float("DAILY_AI_BUDGET_USD", 1.00)
 
 # API Keys (strictly from environment / GitHub Secrets)
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
@@ -142,7 +167,7 @@ else:
 GEMINI_MODEL = "gemini-2.0-flash"
 
 # Maximum posts per day (to avoid Blogger API rate limits)
-MAX_POSTS_PER_DAY = 3
+MAX_POSTS_PER_DAY = _env_int("MAX_POSTS_PER_DAY", 3)
 
 # Post labels/tags
 DEFAULT_LABELS = ["Daily Current Affairs", "CURRENT AFFAIRS", "For UPSC IAS Preparation"]

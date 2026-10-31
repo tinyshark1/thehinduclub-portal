@@ -36,6 +36,8 @@ except ImportError:
     AUTO_PUBLISH = os.environ.get("AUTO_PUBLISH", "false").strip().lower() in ("true", "1", "yes")
     TELEGRAM_ENABLED = os.environ.get("TELEGRAM_ENABLED", "false").strip().lower() in ("true", "1", "yes")
 
+LAST_RUN_OUTCOME = "created"
+
 
 def get_today_published_posts(wp_url=None, username=None, app_password=None):
     """
@@ -73,7 +75,7 @@ def get_today_published_posts(wp_url=None, username=None, app_password=None):
     if user and pwd:
         auth = (user, pwd)
         params = {
-            "status": "publish,draft,future",
+            "status": "publish,draft,future,pending",
             "per_page": 50,
         }
     else:
@@ -138,18 +140,55 @@ def get_today_published_posts(wp_url=None, username=None, app_password=None):
 
 
 def run_script(script_name):
-    """Run a publishing script in the same interpreter."""
+    """Run a publishing script in the same interpreter and update LAST_RUN_OUTCOME."""
+    global LAST_RUN_OUTCOME
     script_path = os.path.join(os.path.dirname(__file__), script_name)
     print(f"\n============================================================")
     print(f"[DISPATCHER] Launching: {script_name}...")
     print(f"============================================================")
     cmd = [sys.executable, script_path]
-    res = subprocess.run(cmd)
+    res = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
+    if res.stdout:
+        sys.stdout.write(res.stdout)
+        sys.stdout.flush()
+    if res.stderr:
+        sys.stderr.write(res.stderr)
+        sys.stderr.flush()
+
     if res.returncode != 0:
         print(f"[DISPATCHER] ❌ Error: {script_name} exited with code {res.returncode}")
+        LAST_RUN_OUTCOME = "error"
         return False
+
+    out_lower = (res.stdout or "").lower()
+    if "skipped: no real source" in out_lower or "no real source" in out_lower:
+        print(f"[DISPATCHER] ℹ️ {script_name} logged skip: no real source.")
+        LAST_RUN_OUTCOME = "skipped: no real source"
+        return True
+
     print(f"[DISPATCHER] ✅ {script_name} completed successfully.")
+    LAST_RUN_OUTCOME = "created"
     return True
+
+
+def dispatch_bot(script_name, bot_key, published, skipped_reasons, errors):
+    """Evaluate and run a bot, tracking created count vs skipped reasons."""
+    if published.get(bot_key):
+        msg = f"{bot_key.replace('_', ' ').title()} already exists for today. Skipping duplicate."
+        print(f"[DISPATCHER] ⏭️ {msg}")
+        skipped_reasons.append(f"already exists: {bot_key}")
+        return 0
+
+    ok = run_script(script_name)
+    if not ok:
+        errors.append(f"{script_name} exited with error")
+        return 0
+
+    if "skipped" in LAST_RUN_OUTCOME.lower():
+        skipped_reasons.append(LAST_RUN_OUTCOME)
+        return 0
+
+    return 1
 
 
 def main():
@@ -163,116 +202,77 @@ def main():
 
     published = get_today_published_posts()
     if published == "unknown":
-        print("[DISPATCHER] 🛑 Published post status is unknown (query failed or threw). Failing closed: skipping post creation.")
-        return
+        print("[DISPATCHER] 🛑 Published post status is unknown (query failed or threw). Failing closed: stopping run to prevent duplicate posts.")
+        sys.exit(1)
+
+    posts_created = 0
+    skipped_reasons = []
+    errors = []
 
     if action == "what_to_read":
-        if published.get("what_to_read"):
-            print("[DISPATCHER] ⏭️ What to Read already exists for today. Skipping duplicate.")
-            return
-        run_script("what_to_read_poster.py")
-        return
+        posts_created += dispatch_bot("what_to_read_poster.py", "what_to_read", published, skipped_reasons, errors)
     elif action in ("editorial_scanner", "scanner"):
-        if published.get("editorial_scanner"):
-            print("[DISPATCHER] ⏭️ Editorial Scanner already exists for today. Skipping duplicate.")
-            return
-        run_script("editorial_scanner.py")
-        return
+        posts_created += dispatch_bot("editorial_scanner.py", "editorial_scanner", published, skipped_reasons, errors)
     elif action == "editorial":
-        if published.get("editorial"):
-            print("[DISPATCHER] ⏭️ Editorial Analysis already exists for today. Skipping duplicate.")
-            return
-        run_script("editorial_analyzer.py")
-        return
+        posts_created += dispatch_bot("editorial_analyzer.py", "editorial", published, skipped_reasons, errors)
     elif action == "current_affairs":
-        if published.get("current_affairs"):
-            print("[DISPATCHER] ⏭️ Daily Current Affairs already exists for today. Skipping duplicate.")
-            return
-        run_script("daily_poster.py")
-        return
+        posts_created += dispatch_bot("daily_poster.py", "current_affairs", published, skipped_reasons, errors)
     elif action == "all":
-        if not published.get("what_to_read"):
-            run_script("what_to_read_poster.py")
-            time.sleep(5)
-        else:
-            print("[DISPATCHER] ⏭️ What to Read already exists for today. Skipping duplicate.")
-
-        if not published.get("editorial_scanner"):
-            run_script("editorial_scanner.py")
-            time.sleep(5)
-        else:
-            print("[DISPATCHER] ⏭️ Editorial Scanner already exists for today. Skipping duplicate.")
-
-        if not published.get("current_affairs"):
-            run_script("daily_poster.py")
-            time.sleep(5)
-        else:
-            print("[DISPATCHER] ⏭️ Daily Current Affairs already exists for today. Skipping duplicate.")
-
-        if not published.get("editorial"):
-            run_script("editorial_analyzer.py")
-        else:
-            print("[DISPATCHER] ⏭️ Editorial Analysis already exists for today. Skipping duplicate.")
-        return
-
-    # AUTO MODE (Determines what to run based on schedule and missing posts)
-    # Explicit schedule matching
-    if schedule == "0 1 * * *" or schedule == "00 1 * * *":
+        posts_created += dispatch_bot("what_to_read_poster.py", "what_to_read", published, skipped_reasons, errors)
+        time.sleep(2)
+        posts_created += dispatch_bot("editorial_scanner.py", "editorial_scanner", published, skipped_reasons, errors)
+        time.sleep(2)
+        posts_created += dispatch_bot("daily_poster.py", "current_affairs", published, skipped_reasons, errors)
+        time.sleep(2)
+        posts_created += dispatch_bot("editorial_analyzer.py", "editorial", published, skipped_reasons, errors)
+    elif schedule in ("0 1 * * *", "00 1 * * *"):
         # 6:30 AM IST
-        if not published.get("what_to_read"):
-            run_script("what_to_read_poster.py")
-        else:
-            print("[DISPATCHER] ⏭️ What to Read already exists for today. Skipping duplicate.")
-        return
+        posts_created += dispatch_bot("what_to_read_poster.py", "what_to_read", published, skipped_reasons, errors)
     elif schedule == "30 1 * * *":
         # 7:00 AM IST
-        if not published.get("current_affairs"):
-            run_script("daily_poster.py")
-        else:
-            print("[DISPATCHER] ⏭️ Daily Current Affairs already exists for today. Skipping duplicate.")
-        return
-    elif schedule == "0 2 * * *" or schedule == "00 2 * * *":
+        posts_created += dispatch_bot("daily_poster.py", "current_affairs", published, skipped_reasons, errors)
+    elif schedule in ("0 2 * * *", "00 2 * * *"):
         # 7:30 AM IST
-        if not published.get("editorial_scanner"):
-            run_script("editorial_scanner.py")
-        else:
-            print("[DISPATCHER] ⏭️ Editorial Scanner already exists for today. Skipping duplicate.")
-        return
+        posts_created += dispatch_bot("editorial_scanner.py", "editorial_scanner", published, skipped_reasons, errors)
     elif schedule == "30 2 * * *":
         # 8:00 AM IST
-        if not published.get("editorial"):
-            run_script("editorial_analyzer.py")
-        else:
-            print("[DISPATCHER] ⏭️ Editorial Analysis already exists for today. Skipping duplicate.")
-        return
+        posts_created += dispatch_bot("editorial_analyzer.py", "editorial", published, skipped_reasons, errors)
+    else:
+        # AUTO MODE: Fallback / Jitter-Resilient Logic: Check current IST time and publish missing posts
+        now_ist = datetime.now(IST)
+        hour = now_ist.hour
+        print(f"[DISPATCHER] Current IST Time: {now_ist.strftime('%H:%M:%S')} (Hour: {hour})")
 
-    # Fallback / Jitter-Resilient Logic: Check current IST time and publish any missing posts
-    now_ist = datetime.now(IST)
-    hour = now_ist.hour
-    minute = now_ist.minute
-    print(f"[DISPATCHER] Current IST Time: {now_ist.strftime('%H:%M:%S')} (Hour: {hour})")
+        slot_evaluated = False
+        if hour >= 6:
+            slot_evaluated = True
+            posts_created += dispatch_bot("what_to_read_poster.py", "what_to_read", published, skipped_reasons, errors)
+            time.sleep(2)
 
-    # In morning hours or catch-up runs:
-    if not published.get("what_to_read") and hour >= 6:
-        run_script("what_to_read_poster.py")
-        time.sleep(15)
-        published["what_to_read"] = True
+        if hour >= 7:
+            slot_evaluated = True
+            posts_created += dispatch_bot("editorial_scanner.py", "editorial_scanner", published, skipped_reasons, errors)
+            time.sleep(2)
+            posts_created += dispatch_bot("daily_poster.py", "current_affairs", published, skipped_reasons, errors)
+            time.sleep(2)
 
-    if not published.get("editorial_scanner") and hour >= 7:
-        run_script("editorial_scanner.py")
-        time.sleep(15)
-        published["editorial_scanner"] = True
+        if hour >= 8:
+            slot_evaluated = True
+            posts_created += dispatch_bot("editorial_analyzer.py", "editorial", published, skipped_reasons, errors)
 
-    if not published.get("current_affairs") and hour >= 7:
-        run_script("daily_poster.py")
-        time.sleep(15)
-        published["current_affairs"] = True
+        if not slot_evaluated:
+            skipped_reasons.append(f"no slots due for current IST hour ({hour})")
 
-    if not published.get("editorial") and hour >= 8:
-        run_script("editorial_analyzer.py")
-        published["editorial"] = True
+    if errors:
+        print(f"\n[DISPATCHER] ❌ One or more publishing tasks failed: {errors}")
+        sys.exit(1)
 
-    print("\n[DISPATCHER] ✅ Dispatch cycle complete.")
+    if posts_created == 0 and not skipped_reasons:
+        print("\n[DISPATCHER] ❌ Zero posts created without a logged skip reason ('already exists' or 'skipped: no real source').")
+        sys.exit(1)
+
+    print(f"\n[DISPATCHER] ✅ Dispatch cycle complete. Created: {posts_created}, Skips: {len(skipped_reasons)}")
+    sys.exit(0)
 
 
 if __name__ == "__main__":

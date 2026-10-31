@@ -420,26 +420,7 @@ def setup_website():
     print("  ⏳ Waiting 12 seconds to respect AI API free-tier quotas...")
     time.sleep(12)
 
-    try:
-        from job_notification_poster import generate_job_notifications, build_notification_html
-        j_content, j_date_str = generate_job_notifications()
-        j_title = f"Latest Government Job Notifications: {j_date_str} | Active Vacancies | TheHindu.Club"
-        
-        # Check if already published
-        check_j = requests.get(f"{base_url}/wp-json/wp/v2/posts", headers=headers, params={"search": "Job Notifications"})
-        already_j = False
-        if check_j.status_code == 200:
-            for p in check_j.json():
-                if j_date_str in p.get("title", {}).get("rendered", ""):
-                    already_j = True
-                    print(f"  ℹ️ Job Notifications for {j_date_str} already exists (ID: {p.get('id')})")
-                    break
-        if not already_j:
-            j_html = build_notification_html(j_content, j_date_str)
-            publish_post(title=j_title, content=j_html, categories=["Government Job Notifications", "Vacancies"])
-            print(f"  ✅ Published: '{j_title}'")
-    except (Exception, SystemExit, BaseException) as e:
-        print(f"  ⚠️ Job Notifications publish note: {e}")
+    # Job notification poster retired per T5 architecture order
 
     print("\n" + "=" * 60)
     print("  🎉 Entire Website Setup Completed Successfully!")

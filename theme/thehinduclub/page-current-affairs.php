@@ -36,10 +36,14 @@ get_header(); ?>
         </div>
 
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 no-print">
-          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" class="inline-flex items-center justify-center gap-2 bg-officer-green hover:bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg transition transform hover:-translate-y-0.5">
-            <span>📄</span>
-            <span>Monthly PDF (Sep 2026)</span>
-          </a>
+          <?php 
+          $sept_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf';
+          if (file_exists($sept_pdf)) : ?>
+            <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" class="inline-flex items-center justify-center gap-2 bg-officer-green hover:bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg transition transform hover:-translate-y-0.5">
+              <span>📄</span>
+              <span>Monthly PDF (Sep 2026)</span>
+            </a>
+          <?php endif; ?>
           <a href="<?php echo esc_url(home_url('/quiz/')); ?>" class="inline-flex items-center justify-center gap-2 bg-kesar-500 hover:bg-kesar-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow transition">
             <span>🎯</span>
             <span>Daily Current Affairs Quiz</span>
@@ -91,36 +95,51 @@ get_header(); ?>
   <div id="caDailyContainer" class="space-y-6">
 
     <?php
-    // Query published Current Affairs posts from WordPress if available
-    $ca_wp_posts = new WP_Query(array(
-        'posts_per_page' => 5,
+    $ca_paged = (get_query_var('paged')) ? get_query_var('paged') : ((get_query_var('page')) ? get_query_var('page') : 1);
+    $ca_query = new WP_Query(array(
+        'posts_per_page' => 10,
+        'paged'          => $ca_paged,
         'category_name'  => 'daily-current-affairs,current-affairs,ca,daily-ca',
         'post_status'    => 'publish',
         'orderby'        => 'date',
-        'order'          => 'DESC',
-        'post__not_in'   => array(42)
+        'order'          => 'DESC'
     ));
 
-    if ($ca_wp_posts->have_posts()) :
-        while ($ca_wp_posts->have_posts()) : $ca_wp_posts->the_post();
-            $post_date = get_the_date('d F Y');
-            $post_day = get_the_date('l');
-            $post_id = get_the_ID();
+    if (!$ca_query->have_posts()) {
+        $ca_query = new WP_Query(array(
+            'posts_per_page' => 10,
+            'paged'          => $ca_paged,
+            'post_status'    => 'publish',
+            'orderby'        => 'date',
+            'order'          => 'DESC'
+        ));
+    }
+
+    if ($ca_query->have_posts()) :
+        $is_first_ca = true;
+        while ($ca_query->have_posts()) : $ca_query->the_post();
+            $post_id    = get_the_ID();
+            $post_date  = function_exists('thc_get_post_display_date') ? thc_get_post_display_date($post_id, 'd F Y') : get_the_date('d F Y');
+            $post_day   = function_exists('thc_get_post_display_date') ? thc_get_post_display_date($post_id, 'l') : get_the_date('l');
             $post_title = get_the_title();
-            $post_link = get_permalink();
+            $post_link  = get_permalink();
     ?>
 
-      <div class="bg-white dark:bg-night-900 border-2 border-emerald-500/40 dark:border-emerald-400/30 rounded-2xl p-6 shadow-sm space-y-4 transition-colors" id="ca-post-<?php echo esc_attr($post_id); ?>">
+      <div class="bg-white dark:bg-night-900 border <?php echo $is_first_ca ? 'border-2 border-emerald-500/40 dark:border-emerald-400/30' : 'border-slate-200 dark:border-night-border'; ?> rounded-2xl p-6 shadow-sm space-y-4 transition-colors" id="ca-post-<?php echo esc_attr($post_id); ?>">
         
         <!-- Day Banner -->
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-night-border pb-3">
           <div class="flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
+            <?php if ($is_first_ca) : ?>
+              <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
+            <?php endif; ?>
             <h2 class="font-cinzel text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
               <?php echo esc_html($post_date); ?>
             </h2>
             <span class="text-xs font-mono text-slate-500 dark:text-slate-400">(<?php echo esc_html($post_day); ?>)</span>
-            <span class="bg-emerald-100 dark:bg-emerald-950/80 text-officer-green dark:text-emerald-300 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">PUBLISHED DISPATCH</span>
+            <span class="bg-emerald-100 dark:bg-emerald-950/80 text-officer-green dark:text-emerald-300 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">
+              <?php echo $is_first_ca ? 'LATEST DISPATCH' : 'PUBLISHED DISPATCH'; ?>
+            </span>
           </div>
 
           <!-- Direct Date-Wise PDF Download & Quiz -->
@@ -187,123 +206,28 @@ get_header(); ?>
         </div>
       </div>
 
-    <?php
+    <?php 
+            $is_first_ca = false;
         endwhile;
-        wp_reset_postdata();
-    endif;
-    ?>
 
-    <!-- Structured Chronological Date Dispatches (Descending Daily Order) -->
-    <?php
-    $current_date_str = date('d F Y');
-    $current_day_str = date('l');
-
-    $daily_editions = array(
-        array(
-            'id' => 'ca-day-19',
-            'date_str' => $current_date_str,
-            'day' => $current_day_str,
-            'is_today' => true,
-            'capsules' => array(
-                array('cat' => 'Economy & Banking', 'color' => 'emerald', 'title' => 'RBI Liquidity Management & Commercial Bank LCR Guidelines Announced', 'desc' => 'The Reserve Bank updated run-off factors for digital banking deposits and fine-tuned Standing Deposit Facility absorption corridors to support festive credit expansion.'),
-                array('cat' => 'Polity & Constitution', 'color' => 'purple', 'title' => 'Supreme Court on Article 21 & Under-Trial Incarcerations', 'desc' => 'Apex Court issues binding guidelines directing trial courts to conclude bail hearings within 14 days under the Bharatiya Nagarik Suraksha Sanhita (BNSS).'),
-                array('cat' => 'Science & Space', 'color' => 'sky', 'title' => 'ISRO Completes Pre-Flight Qualification of Gaganyaan Parachute Deceleration Systems', 'desc' => 'Terminal apex drogue and main cluster parachutes successfully evaluated at Sriharikota for crew survival envelope safety margins.'),
-                array('cat' => 'International Relations', 'color' => 'amber', 'title' => 'India & ASEAN Finalize Digital Cross-Border Remittance Protocol in Vientiane', 'desc' => 'Real-time linkage between UPI and regional payment switches across 5 ASEAN member states to slash transaction markups for MSME exporters.')
-            )
-        ),
-        array(
-            'id' => 'ca-day-18',
-            'date_str' => '18 October 2026',
-            'day' => 'Sunday',
-            'is_today' => false,
-            'capsules' => array(
-                array('cat' => 'Ecology & Biodiversity', 'color' => 'sky', 'title' => 'Great Nicobar Port Ecological Monitoring: Wildlife Sanctuary Buffers Established', 'desc' => 'Ministry of Environment mandates satellite-guided conservation corridors for Nicobar megapodes and Leatherback turtle nesting sites.'),
-                array('cat' => 'Judiciary & Governance', 'color' => 'purple', 'title' => 'Election Commission Initiates Special Summary Revision for Electoral Rolls', 'desc' => 'Special enrollment drives targeting 18-19 age cohort across all parliamentary constituencies using upgraded ECINET 2.0 portal.'),
-                array('cat' => 'Energy & Resources', 'color' => 'amber', 'title' => 'National Green Hydrogen Mission: Tranche-II Electrolyser Subsidies Disbursed', 'desc' => 'Solar Energy Corporation of India (SECI) allocates indigenous manufacturing capacities to 8 green energy consortiums.')
-            )
-        ),
-        array(
-            'id' => 'ca-day-17',
-            'date_str' => '17 October 2026',
-            'day' => 'Saturday',
-            'is_today' => false,
-            'capsules' => array(
-                array('cat' => 'Polity & Federalism', 'color' => 'purple', 'title' => '16th Finance Commission Finalizes State Allocation Hearing Schedule', 'desc' => 'Commission will evaluate coastal trade contribution factors alongside 2011 census demographic performance incentives.'),
-                array('cat' => 'Defence & Security', 'color' => 'rose', 'title' => 'Defence Acquisition Council (DAC) Clears Indigenous Submarine Sonar Suites', 'desc' => 'DRDO-developed naval sonar and ultra-lightweight towed array sonars granted Acceptance of Necessity (AoN).'),
-                array('cat' => 'Agriculture & Rural', 'color' => 'emerald', 'title' => 'Kharif Foodgrain Output Estimates Released: 164.7 Million Tonnes', 'desc' => 'Record paddy procurement targets established across Punjab, Haryana, and Andhra Pradesh amid robust monsoon rainfall.')
-            )
-        ),
-        array(
-            'id' => 'ca-day-16',
-            'date_str' => '16 October 2026',
-            'day' => 'Friday',
-            'is_today' => false,
-            'capsules' => array(
-                array('cat' => 'Environment & Climate', 'color' => 'sky', 'title' => 'Air Quality Commission Implements GRAP Stage II Across Delhi-NCR', 'desc' => 'Ban on diesel generator sets and intensified mechanized sweeping activated as seasonal stubble burning index spikes.'),
-                array('cat' => 'Economy & Trade', 'color' => 'emerald', 'title' => 'Merchandise Export Volumes Rise 4.2% YoY Led by Engineering Goods', 'desc' => 'Trade deficit narrows to $21.4 Billion as non-petroleum, non-gems imports register moderate contraction.')
-            )
-        ),
-        array(
-            'id' => 'ca-day-15',
-            'date_str' => '15 October 2026',
-            'day' => 'Thursday',
-            'is_today' => false,
-            'capsules' => array(
-                array('cat' => 'Science & Health', 'color' => 'sky', 'title' => 'Ayushman Bharat Senior Citizen 70+ Universal Coverage Rollout Commences', 'desc' => 'National Health Authority registers over 1.2 million elderly beneficiaries within first 72 hours of digital Aadhaar e-KYC onboarding.'),
-                array('cat' => 'Judiciary & Law', 'color' => 'purple', 'title' => 'Sub-Classification of Scheduled Castes: State Assemblies Move Motions', 'desc' => 'States debate targeted internal quota matrices following Supreme Court 7-judge Constitution bench ruling in Davinder Singh case.')
-            )
-        )
-    );
-
-    foreach ($daily_editions as $edition) : ?>
-
-      <div class="bg-white dark:bg-night-900 border <?php echo $edition['is_today'] ? 'border-2 border-emerald-500 shadow-md' : 'border-slate-200 dark:border-night-border'; ?> rounded-2xl p-6 shadow-sm space-y-4 transition-colors" id="<?php echo esc_attr($edition['id']); ?>">
-        
-        <!-- Day Banner -->
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-night-border pb-3">
-          <div class="flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full <?php echo $edition['is_today'] ? 'bg-emerald-500 animate-ping' : 'bg-slate-400'; ?>"></span>
-            <h2 class="font-cinzel text-lg sm:text-xl font-bold text-slate-900 dark:text-white" <?php if ($edition['is_today']) echo 'data-auto-date="long"'; ?>>
-              <?php echo esc_html($edition['date_str']); ?>
-            </h2>
-            <span class="text-xs font-mono text-slate-500 dark:text-slate-400" <?php if ($edition['is_today']) echo 'data-auto-day="long"'; ?>>(<?php echo esc_html($edition['day']); ?>)</span>
-            <?php if ($edition['is_today']) : ?>
-              <span class="bg-emerald-100 dark:bg-emerald-950/80 text-officer-green dark:text-emerald-300 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">TODAY'S LIVE DISPATCH</span>
-            <?php endif; ?>
-          </div>
-
-          <!-- Direct Date-Wise PDF Download & Quiz -->
-          <div class="flex items-center gap-2 no-print">
-            <button onclick="printCAPostPDF('<?php echo esc_attr($edition['id']); ?>', 'Current Affairs: <?php echo esc_js($edition['date_str']); ?>', '<?php echo esc_js($edition['date_str']); ?>')" class="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-night-border px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition">
-              <span>📥</span>
-              <span>Download Day PDF</span>
-            </button>
-            <a href="<?php echo esc_url(home_url('/quiz/?date=' . urlencode($edition['date_str']))); ?>" class="inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition">
-              <span>🎯 Take Quiz</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- News Capsules Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <?php foreach ($edition['capsules'] as $cap) : ?>
-            <div class="p-4 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200/80 dark:border-night-borderSubtle space-y-2">
-              <span class="text-[10px] font-mono uppercase font-bold text-<?php echo $cap['color']; ?>-600 dark:text-<?php echo $cap['color']; ?>-400 bg-<?php echo $cap['color']; ?>-50 dark:bg-<?php echo $cap['color']; ?>-950/40 px-2.5 py-0.5 rounded border border-<?php echo $cap['color']; ?>-200 dark:border-<?php echo $cap['color']; ?>-800">
-                <?php echo esc_html($cap['cat']); ?>
-              </span>
-              <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
-                <?php echo esc_html($cap['title']); ?>
-              </h3>
-              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-sans">
-                <?php echo esc_html($cap['desc']); ?>
-              </p>
+        // Real pagination links
+        if ($ca_query->max_num_pages > 1) : ?>
+          <div class="flex items-center justify-between border-t border-slate-200 dark:border-night-border pt-4 font-mono text-xs">
+            <div>
+              <?php previous_posts_link('&larr; Newer Dispatches', $ca_query->max_num_pages); ?>
             </div>
-          <?php endforeach; ?>
-        </div>
-
+            <span class="text-slate-400">Page <?php echo esc_html($ca_paged); ?> of <?php echo esc_html($ca_query->max_num_pages); ?></span>
+            <div>
+              <?php next_posts_link('Older Dispatches &rarr;', $ca_query->max_num_pages); ?>
+            </div>
+          </div>
+        <?php endif;
+        wp_reset_postdata();
+    else : ?>
+      <div class="p-8 text-center text-slate-500 font-mono text-xs border border-dashed border-slate-200 dark:border-night-border rounded-xl">
+        No current affairs dispatches found in the archive.
       </div>
-
-    <?php endforeach; ?>
+    <?php endif; ?>
 
   </div>
 
@@ -322,9 +246,15 @@ get_header(); ?>
           In-depth synthesis of the week's top policy, legislative, and international bilateral summits. Features 25 practice MCQs and 2 Mains answer blueprints.
         </p>
         <div class="pt-2">
-          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Weekly_Oct_Week3_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-officer-green hover:bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow">
-            <span>📥 Download Week 3 PDF</span>
-          </a>
+          <?php 
+          $w3_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Weekly_Oct_Week3_2026.pdf';
+          if (file_exists($w3_pdf)) : ?>
+            <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Weekly_Oct_Week3_2026.pdf'); ?>" download="TheHinduClub_Weekly_Oct_Week3_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-officer-green hover:bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow">
+              <span>📥 Download Week 3 PDF</span>
+            </a>
+          <?php else : ?>
+            <span class="text-[11px] font-mono text-slate-400 italic">Weekly dossier compiled in monthly digest</span>
+          <?php endif; ?>
         </div>
       </div>
 
@@ -334,12 +264,18 @@ get_header(); ?>
         </span>
         <h3 class="font-cinzel text-lg font-bold text-slate-900 dark:text-white">Mid-October Weekly Digest</h3>
         <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-          Comprehensive review of the RBI Monetary Policy, Great Nicobar Island clearances, and Nobel Prize in Economics (Acemoglu, Johnson & Robinson).
+          Comprehensive review of the RBI Monetary Policy, Great Nicobar Island clearances, and Bilateral Diplomatic Engagements.
         </p>
         <div class="pt-2">
-          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Weekly_Oct_Week2_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-ashoka-800 hover:bg-ashoka-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow">
-            <span>📥 Download Week 2 PDF [thehindu.club]</span>
-          </a>
+          <?php 
+          $w2_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Weekly_Oct_Week2_2026.pdf';
+          if (file_exists($w2_pdf)) : ?>
+            <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Weekly_Oct_Week2_2026.pdf'); ?>" download="TheHinduClub_Weekly_Oct_Week2_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-ashoka-800 hover:bg-ashoka-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow">
+              <span>📥 Download Week 2 PDF</span>
+            </a>
+          <?php else : ?>
+            <span class="text-[11px] font-mono text-slate-400 italic">Weekly dossier compiled in monthly digest</span>
+          <?php endif; ?>
         </div>
       </div>
 
@@ -352,9 +288,15 @@ get_header(); ?>
           GST Revenue collections, Swachh Bharat Mission 10-year anniversary milestone evaluations, and Clean Energy infrastructure project launches.
         </p>
         <div class="pt-2">
-          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Weekly_Oct_Week1_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-ashoka-800 hover:bg-ashoka-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow">
-            <span>📥 Download Week 1 PDF [thehindu.club]</span>
-          </a>
+          <?php 
+          $w1_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Weekly_Oct_Week1_2026.pdf';
+          if (file_exists($w1_pdf)) : ?>
+            <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Weekly_Oct_Week1_2026.pdf'); ?>" download="TheHinduClub_Weekly_Oct_Week1_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-ashoka-800 hover:bg-ashoka-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow">
+              <span>📥 Download Week 1 PDF</span>
+            </a>
+          <?php else : ?>
+            <span class="text-[11px] font-mono text-slate-400 italic">Weekly dossier compiled in monthly digest</span>
+          <?php endif; ?>
         </div>
       </div>
 
@@ -384,9 +326,15 @@ get_header(); ?>
         <p class="text-xs text-slate-600 dark:text-slate-400">
           Independence Day national policy reviews, Union Budget impact assessments, and monsoon session legislative tracker.
         </p>
-        <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_August_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-ashoka-800 hover:bg-ashoka-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
-          <span>📥 Download PDF (Free) &rarr;</span>
-        </a>
+        <?php 
+        $aug_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Monthly_Digest_August_2026.pdf';
+        if (file_exists($aug_pdf)) : ?>
+          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_August_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_August_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-ashoka-800 hover:bg-ashoka-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
+            <span>📥 Download August 2026 PDF (Free) &rarr;</span>
+          </a>
+        <?php else : ?>
+          <span class="text-[11px] font-mono text-slate-400 italic">Monthly compendium archived</span>
+        <?php endif; ?>
       </div>
 
       <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-6 shadow-sm space-y-3">
@@ -395,9 +343,15 @@ get_header(); ?>
         <p class="text-xs text-slate-600 dark:text-slate-400">
           Economic Survey 2026-27 detailed breakdown, SCO Summit multilateral analysis, and space policy breakthroughs.
         </p>
-        <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_July_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-ashoka-800 hover:bg-ashoka-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
-          <span>📥 Download PDF (Free) &rarr;</span>
-        </a>
+        <?php 
+        $jul_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Monthly_Digest_July_2026.pdf';
+        if (file_exists($jul_pdf)) : ?>
+          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_July_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_July_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-ashoka-800 hover:bg-ashoka-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
+            <span>📥 Download July 2026 PDF (Free) &rarr;</span>
+          </a>
+        <?php else : ?>
+          <span class="text-[11px] font-mono text-slate-400 italic">Monthly compendium archived</span>
+        <?php endif; ?>
       </div>
 
     </div>
@@ -580,7 +534,7 @@ get_header(); ?>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Compress to exact 20–50 KB (UPSC, SSC, Banking) offline in canvas with Date-of-Photo (DOP) stamp generator.
           </p>
-          <a href="https://www.thehindu.club/tools/photo-resizer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/photo-resizer</a>
+          <a href="https://www.thehindu.club/tools/photo-resizer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/tools/photo-resizer</a>
         </div>
 
         <!-- Tool 2 -->
@@ -602,7 +556,7 @@ get_header(); ?>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Calculate exact age as of 01-08-2026 with statutory relaxations (OBC: 3y, SC/ST: 5y, PwBD: 10y) across 15+ commissions.
           </p>
-          <a href="https://www.thehindu.club/tools/age-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/age-calculator</a>
+          <a href="https://www.thehindu.club/tools/age-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/tools/age-calculator</a>
         </div>
 
         <!-- Tool 4 -->
@@ -613,7 +567,7 @@ get_header(); ?>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Multi-shift normalizer & percentile estimator. Calculates shift difficulty coefficient and predicted Cutoff index.
           </p>
-          <a href="https://www.thehindu.club/tools/rank-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/rank-calculator</a>
+          <a href="https://www.thehindu.club/tools/rank-calculator/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/tools/rank-calculator</a>
         </div>
 
         <!-- Tool 5 -->
@@ -624,7 +578,7 @@ get_header(); ?>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Interactive hands-on Excel spreadsheet & PowerPoint module simulator for SSC CGL Tier-2 Module-I qualifying cutoff.
           </p>
-          <a href="https://www.thehindu.club/tools/computer-proficiency/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/computer-proficiency</a>
+          <a href="https://www.thehindu.club/tools/computer-proficiency/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/tools/computer-proficiency</a>
         </div>
 
         <!-- Tool 6 -->
@@ -635,7 +589,7 @@ get_header(); ?>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Negative mark auditor that analyzes unforced errors, blind guessing penalties, and accuracy vs speed quadrants.
           </p>
-          <a href="https://www.thehindu.club/tools/mock-analyzer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/mock-analyzer</a>
+          <a href="https://www.thehindu.club/tools/mock-analyzer/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/tools/mock-analyzer</a>
         </div>
 
         <!-- Tool 7 -->
@@ -646,7 +600,7 @@ get_header(); ?>
           <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
             Tests key switch latency, detects sticky/ghost keys, and audits TCS iON browser compatibility before test day.
           </p>
-          <a href="https://www.thehindu.club/tools/exam-pc-tester/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/exam-pc-tester</a>
+          <a href="https://www.thehindu.club/tools/exam-pc-tester/" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/tools/exam-pc-tester</a>
         </div>
 
         <!-- Tool 8 -->
@@ -677,9 +631,7 @@ get_header(); ?>
       </div>
     </div>
 
-    <div style="text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 8pt; color: #94a3b8; margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
-      Turn to Page 2 for Today's Current Affairs Dispatch &rarr;
-    </div>
+
   </div>
 
   <div class="print-header">

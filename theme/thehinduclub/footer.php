@@ -30,13 +30,13 @@
         <div>
           <h4 class="font-bold text-amber-400 uppercase font-mono mb-2">Digital Platforms Suite</h4>
           <ul class="space-y-1.5 text-slate-300">
-            <li><a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="hover:text-white transition">📷 Photo & Sign Resizer (20–70 KB)</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="hover:text-white transition">📷 Photo & Sign Resizer (20–70 KB)</a></li>
             <li><a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="hover:text-white transition">⌨️ 22 Typing Tests & AI Evaluator</a></li>
-            <li><a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" class="hover:text-white transition">🔝 Score & Rank Predictor</a></li>
-            <li><a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" class="hover:text-white transition">💻 Computer CPT Exam Simulator</a></li>
-            <li><a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" class="hover:text-white transition">📊 Mock Performance & Leakage Tracker</a></li>
-            <li><a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" class="hover:text-white transition">🛠️ Exam PC Diagnostics & Key Tester</a></li>
-            <li><a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="hover:text-white transition">🎂 Official Age Cutoff Reckoner</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/rank-calculator/')); ?>" class="hover:text-white transition">🔝 Score & Rank Predictor</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/computer-proficiency/')); ?>" class="hover:text-white transition">💻 Computer CPT Exam Simulator</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/mock-analyzer/')); ?>" class="hover:text-white transition">📊 Mock Performance & Leakage Tracker</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/exam-pc-tester/')); ?>" class="hover:text-white transition">🛠️ Exam PC Diagnostics & Key Tester</a></li>
+            <li><a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="hover:text-white transition">🎂 Official Age Cutoff Reckoner</a></li>
             <li><a href="<?php echo esc_url(home_url('/tools/')); ?>" class="hover:text-white transition">🛠️ All Digital Platforms Hub</a></li>
           </ul>
         </div>
@@ -112,7 +112,7 @@
           <div class="font-bold text-slate-900 dark:text-white">📰 16th Finance Commission & Article 270 Analysis</div>
           <div class="text-slate-500 dark:text-slate-400">GS Paper II • Published today at 07:00 IST</div>
         </a>
-        <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+        <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
           <div class="font-bold text-sky-600 dark:text-sky-400">📷 SSC / UPSC Photo Resizer (20–50 KB)</div>
           <div class="text-slate-500 dark:text-slate-400">Client-side offline image compressor with DOP stamp</div>
         </a>
@@ -189,7 +189,7 @@
           </a>
         </div>
         <h3 class="text-lg font-bold text-ashoka-900 dark:text-white font-cinzel" id="authModalTitle">The Hindu Club Aspirant Vault</h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400" id="otpModalSubtext">Instant email verification for unrestricted access to all current affairs PDFs & tools.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400" id="otpModalSubtext">Sign in to your 100% free account to sync study bookmarks, mock history & typing scores across devices.</p>
       </div>
 
       <!-- VIEW 1: ENTER EMAIL (STEP 1: OTP OR PASSWORD) -->
@@ -275,7 +275,7 @@
         <div class="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs flex items-center justify-between">
           <div class="truncate">
             <span class="text-slate-500 dark:text-slate-400">Code sent to: </span>
-            <strong id="otpTargetEmailLabel" class="text-slate-800 dark:text-white font-mono">user@example.com</strong>
+            <strong id="otpTargetEmailLabel" class="text-slate-800 dark:text-white font-mono"></strong>
           </div>
           <button onclick="backToStep1()" class="text-emerald-700 dark:text-emerald-400 font-bold hover:underline text-[11px] ml-2 shrink-0">Change</button>
         </div>
@@ -314,7 +314,7 @@
             <span>✓</span>
             <span class="font-mono uppercase">Verified Aspirant Email</span>
           </div>
-          <p class="text-slate-700 dark:text-slate-300 font-semibold truncate" id="profileEmailBadge">user@example.com</p>
+          <p class="text-slate-700 dark:text-slate-300 font-semibold truncate" id="profileEmailBadge"></p>
         </div>
 
         <!-- 10 Avatars Selection Grid -->
@@ -408,11 +408,11 @@
             </div>
             <div class="truncate">
               <div class="flex items-center gap-1.5 text-officer-green dark:text-emerald-400 font-bold">
-                <span id="vaultUserNameText">Aditya Sharma</span>
-                <span class="text-[10px] font-mono px-1.5 py-0.2 bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200 rounded font-bold">Member</span>
+                <span id="vaultUserNameText"></span>
+                <span class="text-[10px] font-mono px-1.5 py-0.2 bg-emerald-200 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200 rounded font-bold">Aspirant</span>
               </div>
-              <p class="text-[11px] text-slate-600 dark:text-slate-300" id="vaultUserEmailText">user@example.com</p>
-              <p class="text-[10px] text-slate-500 font-mono" id="vaultUserExamText">UPSC Civil Services</p>
+              <p class="text-[11px] text-slate-600 dark:text-slate-300" id="vaultUserEmailText"></p>
+              <p class="text-[10px] text-slate-500 font-mono" id="vaultUserExamText"></p>
             </div>
           </div>
 
@@ -430,7 +430,7 @@
           <!-- Bundled Theme Monthly Digest PDF with zero 404 guarantee -->
           <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" target="_blank" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
             <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span>📄</span> 2026 Monthly Current Affairs Digest
+              <span>📄</span> September 2026 Monthly Current Affairs Digest
             </span>
             <span class="text-[11px] text-officer-green dark:text-emerald-400 font-mono font-bold">PDF ↓</span>
           </a>
@@ -476,7 +476,7 @@
           <span>🔒</span> 100% Free Aspirant Privacy Promise:
         </div>
         <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-normal">
-          Direct PDF downloads with official TheHindu.Club seal • Instant access unblocked • 100% ad-free study deck.
+          Direct PDF downloads with official TheHindu.Club seal • Instant access unblocked • sovereign digital study deck.
         </p>
       </div>
 
@@ -850,13 +850,13 @@
     // OMNISEARCH MODAL & REAL-TIME SEARCH ENGINE
     // ==========================================
     const THC_SEARCH_INDEX = [
-      { title: 'SSC / UPSC Photo Resizer (20–50 KB)', desc: 'Client-side offline image compressor with DOP stamp', url: '<?php echo esc_url(home_url('/photo-resizer/')); ?>', category: 'Digital Tool', icon: '📷' },
+      { title: 'SSC / UPSC Photo Resizer (20–50 KB)', desc: 'Client-side offline image compressor with DOP stamp', url: '<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>', category: 'Digital Tool', icon: '📷' },
       { title: 'Multi-Exam Descriptive & DEST Typing Simulator', desc: '22 Real exam interfaces for SSC, Banking PO & RRB', url: '<?php echo esc_url(home_url('/tools/typing-test/')); ?>', category: 'CBT Simulator', icon: '⌨️' },
-      { title: 'Exam Age & Cutoff Reckoner (2026)', desc: 'Instant eligibility calculator across UPSC, SSC & IBPS', url: '<?php echo esc_url(home_url('/age-calculator/')); ?>', category: 'Digital Tool', icon: '🗓️' },
-      { title: 'Rank & Raw-to-Normalized Score Calculator', desc: 'Normalized percentile & shift difficulty estimator', url: '<?php echo esc_url(home_url('/rank-calculator/')); ?>', category: 'Digital Tool', icon: '📊' },
-      { title: 'Computer Proficiency Test (CPT) Simulator', desc: 'Excel, PowerPoint & Word tests for SSC & Banking', url: '<?php echo esc_url(home_url('/computer-proficiency/')); ?>', category: 'Skill Test', icon: '💻' },
-      { title: 'Exam Hall PC & Hardware Tester', desc: 'Zero-latency keyboard & mouse key-event latency tester', url: '<?php echo esc_url(home_url('/exam-pc-tester/')); ?>', category: 'Digital Tool', icon: '🖥️' },
-      { title: 'Mock Test Score & Accuracy Analyzer', desc: 'Subject-wise negative marking audit & speed analytics', url: '<?php echo esc_url(home_url('/mock-analyzer/')); ?>', category: 'Analytics', icon: '📈' },
+      { title: 'Exam Age & Cutoff Reckoner (2026)', desc: 'Instant eligibility calculator across UPSC, SSC & IBPS', url: '<?php echo esc_url(home_url('/tools/age-calculator/')); ?>', category: 'Digital Tool', icon: '🗓️' },
+      { title: 'Rank & Raw-to-Normalized Score Calculator', desc: 'Normalized percentile & shift difficulty estimator', url: '<?php echo esc_url(home_url('/tools/rank-calculator/')); ?>', category: 'Digital Tool', icon: '📊' },
+      { title: 'Computer Proficiency Test (CPT) Simulator', desc: 'Excel, PowerPoint & Word tests for SSC & Banking', url: '<?php echo esc_url(home_url('/tools/computer-proficiency/')); ?>', category: 'Skill Test', icon: '💻' },
+      { title: 'Exam Hall PC & Hardware Tester', desc: 'Zero-latency keyboard & mouse key-event latency tester', url: '<?php echo esc_url(home_url('/tools/exam-pc-tester/')); ?>', category: 'Digital Tool', icon: '🖥️' },
+      { title: 'Mock Test Score & Accuracy Analyzer', desc: 'Subject-wise negative marking audit & speed analytics', url: '<?php echo esc_url(home_url('/tools/mock-analyzer/')); ?>', category: 'Analytics', icon: '📈' },
       { title: 'UPSC Civil Services Central Hub', desc: 'GS Paper I-IV syllabus matrix & Mains model blueprints', url: '<?php echo esc_url(home_url('/upsc-exams/')); ?>', category: 'Exam Hub', icon: '🏛️' },
       { title: 'SSC & Railways Sovereign Resource Desk', desc: 'CGL Tier-2 architecture, GS Master Vault & PYQs', url: '<?php echo esc_url(home_url('/ssc-exams/')); ?>', category: 'Exam Hub', icon: '⚡' },
       { title: '100 Golden Rules of English Grammar Compendium', desc: 'Universal PDF for SSC CGL, CHSL, CDS & Banking PO', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_100_Golden_Rules_English_Grammar_Mastery_2026.pdf'); ?>', category: 'PDF Vault', icon: '📘' },
@@ -903,7 +903,7 @@
             <div class="font-bold text-slate-900 dark:text-white">📰 16th Finance Commission & Article 270 Analysis</div>
             <div class="text-slate-500 dark:text-slate-400">GS Paper II • Centre-State devolution breakdown</div>
           </a>
-          <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
+          <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="block p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 border border-transparent hover:border-slate-200 dark:hover:border-night-border transition">
             <div class="font-bold text-sky-600 dark:text-sky-400">📷 SSC / UPSC Photo Resizer (20–50 KB)</div>
             <div class="text-slate-500 dark:text-slate-400">Client-side offline image compressor with DOP stamp</div>
           </a>
@@ -1158,7 +1158,7 @@
         document.getElementById('profileSetupArea').classList.add('hidden');
         document.getElementById('otpVerifiedVaultArea').classList.add('hidden');
         document.getElementById('authModalTitle').innerText = 'The Hindu Club Aspirant Vault';
-        document.getElementById('otpModalSubtext').innerText = 'Instant verification for unrestricted access to all current affairs PDFs & tools.';
+        document.getElementById('otpModalSubtext').innerText = 'Sign in to your 100% free account to sync study bookmarks, mock history & typing scores across devices.';
         const savedName = localStorage.getItem('thc_subscriber_name');
         const nameInp = document.getElementById('otpNameInput');
         if (nameInp && savedName) nameInp.value = savedName;

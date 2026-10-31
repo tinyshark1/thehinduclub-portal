@@ -28,7 +28,7 @@ get_header(); ?>
                   </p>
                 </div>
                 <div style="text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 8.5pt; color: #64748b;">
-                  <div>Published: <?php echo get_the_date('d M Y'); ?></div>
+                  <div>Published: <?php echo esc_html(thc_get_post_display_date(get_the_ID(), 'd M Y')); ?></div>
                   <div>UPSC CSE • SSC CGL • BANKING • STATE PSC</div>
                 </div>
               </div>
@@ -58,12 +58,12 @@ get_header(); ?>
                 <!-- Tool 1 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    📷 <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" style="color: #1e40af; text-decoration: underline;">Exam Photo & Signature Resizer</a>
+                    📷 <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" style="color: #1e40af; text-decoration: underline;">Exam Photo & Signature Resizer</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     Compress to exact 20–50 KB (UPSC, SSC, Banking) offline in canvas with Date-of-Photo (DOP) stamp generator.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/photo-resizer</a>
+                  <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Launch Resizer → thehindu.club/tools/photo-resizer</a>
                 </div>
 
                 <!-- Tool 2 -->
@@ -80,56 +80,56 @@ get_header(); ?>
                 <!-- Tool 3 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    🎂 <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" style="color: #1e40af; text-decoration: underline;">Official Age & Cutoff Reckoner</a>
+                    🎂 <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" style="color: #1e40af; text-decoration: underline;">Official Age & Cutoff Reckoner</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     Calculate exact age as of 01-08-2026 with statutory relaxations (OBC: 3y, SC/ST: 5y, PwBD: 10y) across 15+ commissions.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/age-calculator</a>
+                  <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Check Cutoff → thehindu.club/tools/age-calculator</a>
                 </div>
 
                 <!-- Tool 4 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    🔝 <a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" style="color: #1e40af; text-decoration: underline;">TheHindu Score & Rank Predictor</a>
+                    🔝 <a href="<?php echo esc_url(home_url('/tools/rank-calculator/')); ?>" style="color: #1e40af; text-decoration: underline;">TheHindu Score & Rank Predictor</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     Multi-shift normalizer & percentile estimator. Calculates shift difficulty coefficient and predicted Cutoff index.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/rank-calculator/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/rank-calculator</a>
+                  <a href="<?php echo esc_url(home_url('/tools/rank-calculator/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Predict Rank → thehindu.club/tools/rank-calculator</a>
                 </div>
 
                 <!-- Tool 5 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    💻 <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" style="color: #1e40af; text-decoration: underline;">Computer CPT Exam Simulator</a>
+                    💻 <a href="<?php echo esc_url(home_url('/tools/computer-proficiency/')); ?>" style="color: #1e40af; text-decoration: underline;">Computer CPT Exam Simulator</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     Interactive hands-on Excel spreadsheet & PowerPoint module simulator for SSC CGL Tier-2 Module-I qualifying cutoff.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/computer-proficiency/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/computer-proficiency</a>
+                  <a href="<?php echo esc_url(home_url('/tools/computer-proficiency/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Practice CPT → thehindu.club/tools/computer-proficiency</a>
                 </div>
 
                 <!-- Tool 6 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    📊 <a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" style="color: #1e40af; text-decoration: underline;">Mock Performance & Leakage Tracker</a>
+                    📊 <a href="<?php echo esc_url(home_url('/tools/mock-analyzer/')); ?>" style="color: #1e40af; text-decoration: underline;">Mock Performance & Leakage Tracker</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     Negative mark auditor that analyzes unforced errors, blind guessing penalties, and accuracy vs speed quadrants.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/mock-analyzer/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/mock-analyzer</a>
+                  <a href="<?php echo esc_url(home_url('/tools/mock-analyzer/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Audit Mocks → thehindu.club/tools/mock-analyzer</a>
                 </div>
 
                 <!-- Tool 7 -->
                 <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; background: #ffffff;">
                   <div style="font-weight: bold; color: #0A192F; margin-bottom: 2px;">
-                    🛠️ <a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" style="color: #1e40af; text-decoration: underline;">Exam PC & Keyboard Diagnostics</a>
+                    🛠️ <a href="<?php echo esc_url(home_url('/tools/exam-pc-tester/')); ?>" style="color: #1e40af; text-decoration: underline;">Exam PC & Keyboard Diagnostics</a>
                   </div>
                   <p style="color: #64748b; margin: 0; font-size: 7.5pt; line-height: 1.3;">
                     Tests key switch latency, detects sticky/ghost keys, and audits TCS iON browser compatibility before test day.
                   </p>
-                  <a href="<?php echo esc_url(home_url('/exam-pc-tester/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/exam-pc-tester</a>
+                  <a href="<?php echo esc_url(home_url('/tools/exam-pc-tester/')); ?>" style="display: inline-block; margin-top: 3px; font-family: 'JetBrains Mono', monospace; font-size: 7pt; color: #046A38; font-weight: bold;">Benchmark PC → thehindu.club/tools/exam-pc-tester</a>
                 </div>
 
                 <!-- Tool 8 -->
@@ -161,9 +161,7 @@ get_header(); ?>
               </div>
             </div>
 
-            <div style="text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 8pt; color: #94a3b8; margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
-              Turn to Page 2 for Today's Complete Editorial Breakdown &amp; UPSC Mains Model Answer Matrix &darr;
-            </div>
+
           </div>
 
           <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
@@ -174,7 +172,7 @@ get_header(); ?>
               ?>
             </span>
             <span class="text-slate-400">•</span>
-            <span class="text-slate-500 dark:text-slate-400">Published: <?php echo get_the_date('d M Y'); ?></span>
+            <span class="text-slate-500 dark:text-slate-400">Published: <?php echo esc_html(thc_get_post_display_date(get_the_ID(), 'd M Y')); ?></span>
             <span class="text-slate-400">•</span>
             <span class="text-slate-500 dark:text-slate-400">⏱️ 5 Min Read</span>
           </div>
@@ -233,23 +231,23 @@ get_header(); ?>
               <span class="text-[10px] font-mono text-officer-green dark:text-emerald-400 font-bold">HIGH-YIELD RECALL</span>
             </div>
             <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">
-              Q. In competitive examination answers, which constitutional principle harmonizes fiscal devolution with state autonomy under Article 280?
+              Q. Under Article 280 of the Constitution of India, which institutional body is constituted by the President to recommend the distribution of net tax proceeds between the Union and the States?
             </p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
-              <button onclick="handleQuickDrill(this, true, 'Cooperative Federalism balances equitable revenue redistribution under Article 280 while preserving state fiscal capacity and policy autonomy.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
-                <span>(B) Cooperative Federalism</span>
+              <button onclick="handleQuickDrill(this, true, 'Article 280 mandates that the President shall constitute a Finance Commission every fifth year to recommend net tax devolution principles and grants-in-aid under Article 275.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(A) Finance Commission</span>
                 <span class="drill-mark hidden font-bold"></span>
               </button>
-              <button onclick="handleQuickDrill(this, false, 'Cooperative Federalism balances equitable revenue redistribution under Article 280 while preserving state fiscal capacity and policy autonomy.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
-                <span>(A) Unitary Centralization</span>
+              <button onclick="handleQuickDrill(this, false, 'Article 280 mandates that the President shall constitute a Finance Commission every fifth year to recommend net tax devolution principles and grants-in-aid under Article 275.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(B) GST Council (Art 279A)</span>
                 <span class="drill-mark hidden font-bold"></span>
               </button>
-              <button onclick="handleQuickDrill(this, false, 'Cooperative Federalism balances equitable revenue redistribution under Article 280 while preserving state fiscal capacity and policy autonomy.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
-                <span>(C) Financial Emergency (Art 360)</span>
+              <button onclick="handleQuickDrill(this, false, 'Article 280 mandates that the President shall constitute a Finance Commission every fifth year to recommend net tax devolution principles and grants-in-aid under Article 275.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(C) Inter-State Council (Art 263)</span>
                 <span class="drill-mark hidden font-bold"></span>
               </button>
-              <button onclick="handleQuickDrill(this, false, 'Cooperative Federalism balances equitable revenue redistribution under Article 280 while preserving state fiscal capacity and policy autonomy.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
-                <span>(D) Judicial Review (Art 32)</span>
+              <button onclick="handleQuickDrill(this, false, 'Article 280 mandates that the President shall constitute a Finance Commission every fifth year to recommend net tax devolution principles and grants-in-aid under Article 275.')" class="p-2.5 rounded-lg border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 text-left transition flex items-center justify-between">
+                <span>(D) NITI Aayog</span>
                 <span class="drill-mark hidden font-bold"></span>
               </button>
             </div>
@@ -323,6 +321,26 @@ get_header(); ?>
                   }
               }
 
+              // T5 Guard: Filter out job posts and duplicate titles
+              $filtered_related = array();
+              $seen_titles = array(strtolower(trim(get_the_title($current_post_id))));
+
+              foreach ($related_posts as $rp) {
+                  if (function_exists('thehinduclub_is_job_post') && thehinduclub_is_job_post($rp->ID)) {
+                      continue;
+                  }
+                  $norm_title = strtolower(trim($rp->post_title));
+                  if (in_array($norm_title, $seen_titles)) {
+                      continue;
+                  }
+                  $seen_titles[] = $norm_title;
+                  $filtered_related[] = $rp;
+                  if (count($filtered_related) >= 4) {
+                      break;
+                  }
+              }
+              $related_posts = $filtered_related;
+
               // Cache for 12 hours
               set_transient($cache_key, $related_posts, 12 * HOUR_IN_SECONDS);
           }
@@ -375,7 +393,7 @@ get_header(); ?>
                         </a>
                       </h4>
                       <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono mt-1 pt-1 border-t border-slate-100 dark:border-night-borderSubtle">
-                        <span><?php echo esc_html(get_the_date('d M Y', $rel_post->ID)); ?></span>
+                        <span><?php echo esc_html(thc_get_post_display_date($rel_post->ID, 'd M Y')); ?></span>
                         <span class="text-ashoka-700 dark:text-sky-400 font-bold">Read &rarr;</span>
                       </div>
                     </div>
@@ -423,7 +441,7 @@ get_header(); ?>
     <div class="p-5 rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border shadow-sm space-y-3">
       <h4 class="text-xs font-mono uppercase font-bold text-officer-green dark:text-emerald-400">Fast Aspirant Engines</h4>
       <div class="space-y-2 text-xs">
-        <a href="<?php echo esc_url(home_url('/photo-resizer/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition gap-2">
+        <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition gap-2">
           <span class="font-bold text-slate-800 dark:text-white truncate">📷 Photo Resizer (20–50 KB)</span>
           <span class="text-slate-400 shrink-0">→</span>
         </a>
@@ -431,7 +449,7 @@ get_header(); ?>
           <span class="font-bold text-slate-800 dark:text-white truncate">⌨️ Multi-Exam Typing Test</span>
           <span class="text-slate-400 shrink-0">→</span>
         </a>
-        <a href="<?php echo esc_url(home_url('/age-calculator/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition gap-2">
+        <a href="<?php echo esc_url(home_url('/tools/age-calculator/')); ?>" class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-night-800 hover:bg-slate-100 transition gap-2">
           <span class="font-bold text-slate-800 dark:text-white truncate">🎂 Age & Cutoff Reckoner</span>
           <span class="text-slate-400 shrink-0">→</span>
         </a>

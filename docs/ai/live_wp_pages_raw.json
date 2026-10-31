@@ -1,0 +1,1064 @@
+[
+  {
+    "id": 34,
+    "date": "2026-10-12T18:53:05",
+    "date_gmt": "2026-10-12T18:53:05",
+    "guid": {
+      "rendered": "https://thehindu.club/tools/"
+    },
+    "modified": "2026-10-12T18:53:05",
+    "modified_gmt": "2026-10-12T18:53:05",
+    "slug": "tools",
+    "status": "publish",
+    "type": "page",
+    "link": "https://thehindu.club/tools/",
+    "title": {
+      "rendered": "Free Examination Tools &#038; Utilities Directory"
+    },
+    "content": {
+      "rendered": "<div class=\"prose dark:prose-invert max-w-none space-y-6\">\n<h2>Free Examination Utilities &#038; Document Tools</h2>\n<p>All tools run 100% in your browser using HTML5 Canvas and JavaScript. No documents are uploaded to our servers, ensuring total privacy.</p>\n<div class=\"grid grid-cols-1 md:grid-cols-3 gap-6 not-prose my-6\">\n<div class=\"p-6 rounded-2xl bg-white dark:bg-night-800 border border-slate-200 dark:border-night-border shadow-sm\">\n<h3 class=\"text-lg font-bold mb-2\">\ud83d\udcf7 Photo &#038; Signature Resizer</h3>\n<p class=\"text-xs text-slate-600 dark:text-slate-400 mb-4\">Compress images to 20\u201350 KB with UPSC, SSC, and IBPS presets and Date of Photograph (DOP) stamp.</p>\n<p>                <a href=\"/photo-resizer/\" class=\"inline-block bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition\">Open Resizer \u2192</a>\n            </div>\n<div class=\"p-6 rounded-2xl bg-white dark:bg-night-800 border border-slate-200 dark:border-night-border shadow-sm\">\n<h3 class=\"text-lg font-bold mb-2\">\u2328\ufe0f SSC Typing Simulator</h3>\n<p class=\"text-xs text-slate-600 dark:text-slate-400 mb-4\">15-minute official DEST simulator with real-time WPM, accuracy %, and 2000 KDPH key depression tracker.</p>\n<p>                <a href=\"/typing-test/\" class=\"inline-block bg-officer-green hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition\">Start Test \u2192</a>\n            </div>\n<div class=\"p-6 rounded-2xl bg-white dark:bg-night-800 border border-slate-200 dark:border-night-border shadow-sm\">\n<h3 class=\"text-lg font-bold mb-2\">\ud83c\udf82 Age Eligibility Reckoner</h3>\n<p class=\"text-xs text-slate-600 dark:text-slate-400 mb-4\">Calculate exact age in years, months, days and verify statutory cutoff eligibility for UR, OBC, SC, ST, EWS.</p>\n<p>                <a href=\"/age-calculator/\" class=\"inline-block bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-4 py-2 rounded-lg transition\">Check Eligibility \u2192</a>\n            </div>\n</p></div>\n</p></div>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "<p>Free Examination Utilities &#038; Document Tools All tools run 100% in your browser using HTML5 Canvas and JavaScript. No documents are uploaded to our servers, ensuring total privacy. \ud83d\udcf7 Photo &#038; Signature Resizer Compress images to 20\u201350 KB with UPSC, SSC, and IBPS presets and Date of Photograph (DOP) stamp. Open Resizer \u2192 \u2328\ufe0f SSC [&hellip;]</p>\n",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "parent": 0,
+    "menu_order": 0,
+    "comment_status": "closed",
+    "ping_status": "closed",
+    "template": "",
+    "meta": {
+      "footnotes": ""
+    },
+    "class_list": [
+      "post-34",
+      "page",
+      "type-page",
+      "status-publish",
+      "hentry"
+    ],
+    "_hostinger_reach_plugin_has_subscription_block": false,
+    "_hostinger_reach_plugin_is_elementor": false,
+    "_links": {
+      "self": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/34",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/types/page"
+        }
+      ],
+      "author": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/users/1"
+        }
+      ],
+      "replies": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/comments?post=34"
+        }
+      ],
+      "version-history": [
+        {
+          "count": 0,
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/34/revisions"
+        }
+      ],
+      "wp:attachment": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/media?parent=34"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 33,
+    "date": "2026-10-12T18:53:03",
+    "date_gmt": "2026-10-12T18:53:03",
+    "guid": {
+      "rendered": "https://thehindu.club/upsc-cse-materials/"
+    },
+    "modified": "2026-10-12T18:53:03",
+    "modified_gmt": "2026-10-12T18:53:03",
+    "slug": "upsc-cse-materials",
+    "status": "publish",
+    "type": "page",
+    "link": "https://thehindu.club/upsc-cse-materials/",
+    "title": {
+      "rendered": "UPSC CSE IAS Materials, Syllabus &#038; Foundation Notes"
+    },
+    "content": {
+      "rendered": "<div class=\"prose dark:prose-invert max-w-none space-y-4\">\n<h2>UPSC CSE IAS Study Materials &#038; Foundation Guide</h2>\n<p>A comprehensive repository of standard foundational texts, GS paper breakdowns, and high-yield revision resources for the Civil Services Examination.</p>\n<h3>1. Standard Foundational Reference Books</h3>\n<ul>\n<li><strong>Polity &#038; Constitution (GS II):</strong> <em>Indian Polity</em> by M. Laxmikanth</li>\n<li><strong>Modern Indian History (GS I):</strong> <em>A Brief History of Modern India</em> (Spectrum) by Rajiv Ahir</li>\n<li><strong>Geography (GS I):</strong> NCERT Class XI &#038; XII (Physical &#038; Human Geography) + GC Leong</li>\n<li><strong>Indian Economy (GS III):</strong> <em>Indian Economy</em> by Nitin Singhania / Ramesh Singh + Union Budget &#038; Economic Survey</li>\n<li><strong>Environment &#038; Ecology (GS III):</strong> Shankar IAS Environment / PMF IAS</li>\n<li><strong>Ethics, Integrity &#038; Aptitude (GS IV):</strong> Lexicon for Ethics + Subba Rao</li>\n</ul>\n<h3>2. Digital Study Aids &#038; Fast Utilities</h3>\n<p>Explore our free client-side tools designed for examination form filling and preparation:</p>\n<ul>\n<li><a href=\"/photo-resizer/\">Exam Photo &#038; Signature Resizer (20\u201350 KB)</a></li>\n<li><a href=\"/typing-test/\">15-Minute Official DEST Typing Simulator</a></li>\n<li><a href=\"/age-calculator/\">Statutory Age &#038; Cut-off Eligibility Reckoner</a></li>\n</ul></div>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "<p>UPSC CSE IAS Study Materials &#038; Foundation Guide A comprehensive repository of standard foundational texts, GS paper breakdowns, and high-yield revision resources for the Civil Services Examination. 1. Standard Foundational Reference Books Polity &#038; Constitution (GS II): Indian Polity by M. Laxmikanth Modern Indian History (GS I): A Brief History of Modern India (Spectrum) by [&hellip;]</p>\n",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "parent": 0,
+    "menu_order": 0,
+    "comment_status": "closed",
+    "ping_status": "closed",
+    "template": "",
+    "meta": {
+      "footnotes": ""
+    },
+    "class_list": [
+      "post-33",
+      "page",
+      "type-page",
+      "status-publish",
+      "hentry"
+    ],
+    "_hostinger_reach_plugin_has_subscription_block": false,
+    "_hostinger_reach_plugin_is_elementor": false,
+    "_links": {
+      "self": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/33",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/types/page"
+        }
+      ],
+      "author": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/users/1"
+        }
+      ],
+      "replies": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/comments?post=33"
+        }
+      ],
+      "version-history": [
+        {
+          "count": 0,
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/33/revisions"
+        }
+      ],
+      "wp:attachment": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/media?parent=33"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 32,
+    "date": "2026-10-12T18:53:01",
+    "date_gmt": "2026-10-12T18:53:01",
+    "guid": {
+      "rendered": "https://thehindu.club/how-to-download-the-hindu-newspaper-pdf/"
+    },
+    "modified": "2026-10-12T18:53:01",
+    "modified_gmt": "2026-10-12T18:53:01",
+    "slug": "how-to-download-the-hindu-newspaper-pdf",
+    "status": "publish",
+    "type": "page",
+    "link": "https://thehindu.club/how-to-download-the-hindu-newspaper-pdf/",
+    "title": {
+      "rendered": "How To Read &#038; Analyze The Hindu Newspaper for UPSC CSE"
+    },
+    "content": {
+      "rendered": "<div class=\"prose dark:prose-invert max-w-none space-y-4\">\n<h2>How to Read &#038; Analyze The Hindu Newspaper for UPSC CSE (Complete Guide)</h2>\n<p>For decades, <em>The Hindu</em> has remained the cornerstone of Civil Services Examination preparation. However, reading a 24-page broadsheet without a strategy consumes 3 to 4 hours daily\u2014time an aspirant cannot afford.</p>\n<h3>1. The 60-Minute Reading Rule</h3>\n<p>An ideal newspaper reading session must not exceed <strong>45 to 60 minutes</strong>. The objective is not general reading, but extracting syllabus-relevant policy evaluations.</p>\n<h3>2. What to Read vs. What to Skip</h3>\n<table class=\"w-full text-left border-collapse border border-slate-300 dark:border-night-border text-sm\">\n<thead>\n<tr class=\"bg-slate-100 dark:bg-night-800\">\n<th class=\"p-2 border\">Section</th>\n<th class=\"p-2 border\">Action</th>\n<th class=\"p-2 border\">Syllabus Link</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td class=\"p-2 border\">Editorial &#038; Op-Ed (Center Pages)</td>\n<td class=\"p-2 border font-bold text-emerald-600 dark:text-emerald-400\">Must Read</td>\n<td class=\"p-2 border\">GS Papers II &#038; III (Governance, Economy, Security)</td>\n</tr>\n<tr>\n<td class=\"p-2 border\">National News &#038; Supreme Court Verdicts</td>\n<td class=\"p-2 border font-bold text-emerald-600 dark:text-emerald-400\">Must Read</td>\n<td class=\"p-2 border\">GS Paper II (Polity, Constitution)</td>\n</tr>\n<tr>\n<td class=\"p-2 border\">Economy &#038; Business</td>\n<td class=\"p-2 border font-bold text-emerald-600 dark:text-emerald-400\">Must Read</td>\n<td class=\"p-2 border\">GS Paper III (Macroeconomics, Monetary Policy)</td>\n</tr>\n<tr>\n<td class=\"p-2 border\">City/Regional Crime &#038; Political Rallies</td>\n<td class=\"p-2 border font-bold text-red-600 dark:text-red-400\">Completely Skip</td>\n<td class=\"p-2 border\">Zero UPSC Weightage</td>\n</tr>\n</tbody>\n</table>\n<h3>3. Daily Editorial Summaries &#038; Model Answers</h3>\n<p>Short on time? You can read our structured daily breakdown mapped directly to GS syllabus points with model answers every morning on <a href=\"/#editorial-analysis\">The Hindu Club Editorial Deck</a>.</p>\n</p></div>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "<p>How to Read &#038; Analyze The Hindu Newspaper for UPSC CSE (Complete Guide) For decades, The Hindu has remained the cornerstone of Civil Services Examination preparation. However, reading a 24-page broadsheet without a strategy consumes 3 to 4 hours daily\u2014time an aspirant cannot afford. 1. The 60-Minute Reading Rule An ideal newspaper reading session must [&hellip;]</p>\n",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "parent": 0,
+    "menu_order": 0,
+    "comment_status": "closed",
+    "ping_status": "closed",
+    "template": "",
+    "meta": {
+      "footnotes": ""
+    },
+    "class_list": [
+      "post-32",
+      "page",
+      "type-page",
+      "status-publish",
+      "hentry"
+    ],
+    "_hostinger_reach_plugin_has_subscription_block": false,
+    "_hostinger_reach_plugin_is_elementor": false,
+    "_links": {
+      "self": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/32",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/types/page"
+        }
+      ],
+      "author": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/users/1"
+        }
+      ],
+      "replies": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/comments?post=32"
+        }
+      ],
+      "version-history": [
+        {
+          "count": 0,
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/32/revisions"
+        }
+      ],
+      "wp:attachment": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/media?parent=32"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 31,
+    "date": "2026-10-12T18:52:59",
+    "date_gmt": "2026-10-12T18:52:59",
+    "guid": {
+      "rendered": "https://thehindu.club/telegram/"
+    },
+    "modified": "2026-10-12T18:52:59",
+    "modified_gmt": "2026-10-12T18:52:59",
+    "slug": "telegram",
+    "status": "publish",
+    "type": "page",
+    "link": "https://thehindu.club/telegram/",
+    "title": {
+      "rendered": "Join Telegram Channel for Daily PDFs &#038; Study Notes"
+    },
+    "content": {
+      "rendered": "<div class=\"space-y-6\">\n<div class=\"bg-sky-50 dark:bg-night-800 p-6 rounded-2xl border border-sky-200 dark:border-sky-900/50\">\n<h2 class=\"text-2xl font-bold text-sky-900 dark:text-sky-300 mb-2\">\ud83d\udcf2 Official Telegram Community (@thehindubackups)</h2>\n<p class=\"text-slate-700 dark:text-slate-300 mb-4\">Join over <strong>10,000+ serious competitive examination aspirants</strong> receiving distilled, high-yield examination resources daily at 07:00 AM IST.</p>\n<p>            <a href=\"https://t.me/thehindubackups\" target=\"_blank\" rel=\"noopener\" class=\"inline-flex items-center gap-2 bg-sky-600 hover:bg-sky-500 text-white font-bold px-6 py-3 rounded-xl transition text-sm\"><br />\n                Join @thehindubackups on Telegram \u2192<br />\n            </a>\n        </div>\n<div class=\"prose dark:prose-invert max-w-none\">\n<h3>What You Receive Daily on the Channel:</h3>\n<ul>\n<li><strong>07:00 AM IST:</strong> 5-Minute Prelims Current Affairs Flashcard (Factual &#038; Objective).</li>\n<li><strong>08:00 AM IST:</strong> The Hindu Daily Editorial Analysis mapped to UPSC GS Papers I, II, III &#038; IV.</li>\n<li><strong>11:00 AM IST:</strong> Official Gazetted &#038; Non-Gazetted Employment Radar (UPSC, SSC, Banking, State PSCs).</li>\n<li><strong>Monthly Compilations:</strong> Distilled Current Affairs PDF digests with zero clutter.</li>\n</ul>\n<p><em>Note: We do not distribute pirated content. All editorial commentary, model answers, and summaries are original pedagogical works produced by The Hindu Club editorial desk under Fair Use.</em></p>\n</p></div>\n</p></div>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "<p>\ud83d\udcf2 Official Telegram Community (@thehindubackups) Join over 10,000+ serious competitive examination aspirants receiving distilled, high-yield examination resources daily at 07:00 AM IST. Join @thehindubackups on Telegram \u2192 What You Receive Daily on the Channel: 07:00 AM IST: 5-Minute Prelims Current Affairs Flashcard (Factual &#038; Objective). 08:00 AM IST: The Hindu Daily Editorial Analysis mapped to [&hellip;]</p>\n",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "parent": 0,
+    "menu_order": 0,
+    "comment_status": "closed",
+    "ping_status": "closed",
+    "template": "",
+    "meta": {
+      "footnotes": ""
+    },
+    "class_list": [
+      "post-31",
+      "page",
+      "type-page",
+      "status-publish",
+      "hentry"
+    ],
+    "_hostinger_reach_plugin_has_subscription_block": false,
+    "_hostinger_reach_plugin_is_elementor": false,
+    "_links": {
+      "self": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/31",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/types/page"
+        }
+      ],
+      "author": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/users/1"
+        }
+      ],
+      "replies": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/comments?post=31"
+        }
+      ],
+      "version-history": [
+        {
+          "count": 0,
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/31/revisions"
+        }
+      ],
+      "wp:attachment": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/media?parent=31"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 30,
+    "date": "2026-10-12T18:52:57",
+    "date_gmt": "2026-10-12T18:52:57",
+    "guid": {
+      "rendered": "https://thehindu.club/contact/"
+    },
+    "modified": "2026-10-12T18:52:57",
+    "modified_gmt": "2026-10-12T18:52:57",
+    "slug": "contact",
+    "status": "publish",
+    "type": "page",
+    "link": "https://thehindu.club/contact/",
+    "title": {
+      "rendered": "Contact The Hindu Club"
+    },
+    "content": {
+      "rendered": "<h2>Contact Us</h2>\n<p>Have a question, feedback, or need help with any of our exam tools? We would love to hear from you!</p>\n<p><strong>Official Telegram Community:</strong> <a href=\"https://t.me/thehindubackups\" target=\"_blank\">@thehindubackups</a> (10,000+ Aspirants)</p>\n<p><strong>Official Channel:</strong> The Hindu Club</p>\n<p>We typically respond to community inquiries within 24 hours.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "<p>Contact Us Have a question, feedback, or need help with any of our exam tools? We would love to hear from you! Official Telegram Community: @thehindubackups (10,000+ Aspirants) Official Channel: The Hindu Club We typically respond to community inquiries within 24 hours.</p>\n",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "parent": 0,
+    "menu_order": 0,
+    "comment_status": "closed",
+    "ping_status": "closed",
+    "template": "",
+    "meta": {
+      "footnotes": ""
+    },
+    "class_list": [
+      "post-30",
+      "page",
+      "type-page",
+      "status-publish",
+      "hentry"
+    ],
+    "_hostinger_reach_plugin_has_subscription_block": false,
+    "_hostinger_reach_plugin_is_elementor": false,
+    "_links": {
+      "self": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/30",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/types/page"
+        }
+      ],
+      "author": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/users/1"
+        }
+      ],
+      "replies": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/comments?post=30"
+        }
+      ],
+      "version-history": [
+        {
+          "count": 0,
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/30/revisions"
+        }
+      ],
+      "wp:attachment": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/media?parent=30"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 29,
+    "date": "2026-10-12T18:52:55",
+    "date_gmt": "2026-10-12T18:52:55",
+    "guid": {
+      "rendered": "https://thehindu.club/disclaimer/"
+    },
+    "modified": "2026-10-12T18:52:55",
+    "modified_gmt": "2026-10-12T18:52:55",
+    "slug": "disclaimer",
+    "status": "publish",
+    "type": "page",
+    "link": "https://thehindu.club/disclaimer/",
+    "title": {
+      "rendered": "Disclaimer &#038; Editorial Policy"
+    },
+    "content": {
+      "rendered": "<h2>Disclaimer</h2>\n<p>The information provided by <strong>The Hindu Club</strong> on thehindu.club is for general educational and informational purposes only. All information on the Site is provided in good faith.</p>\n<h3>Educational Fair Use</h3>\n<p>Our daily editorial analyses and current affairs summaries are synthesized educational commentaries intended to assist candidates preparing for competitive examinations such as UPSC CSE, SSC CGL, IBPS PO, and State PSCs. Candidates are advised to cross-reference with official gazettes and commission notifications for definitive dates and rules.</p>\n<h3>Affiliate Disclosure</h3>\n<p>The Hindu Club may contain links to affiliate partners such as Testbook and Amazon. If you click on an affiliate link and make a purchase, we may receive a small commission at no additional cost to you. This supports our server operations and allows us to keep all tools 100% free.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "<p>Disclaimer The information provided by The Hindu Club on thehindu.club is for general educational and informational purposes only. All information on the Site is provided in good faith. Educational Fair Use Our daily editorial analyses and current affairs summaries are synthesized educational commentaries intended to assist candidates preparing for competitive examinations such as UPSC CSE, [&hellip;]</p>\n",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "parent": 0,
+    "menu_order": 0,
+    "comment_status": "closed",
+    "ping_status": "closed",
+    "template": "",
+    "meta": {
+      "footnotes": ""
+    },
+    "class_list": [
+      "post-29",
+      "page",
+      "type-page",
+      "status-publish",
+      "hentry"
+    ],
+    "_hostinger_reach_plugin_has_subscription_block": false,
+    "_hostinger_reach_plugin_is_elementor": false,
+    "_links": {
+      "self": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/29",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/types/page"
+        }
+      ],
+      "author": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/users/1"
+        }
+      ],
+      "replies": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/comments?post=29"
+        }
+      ],
+      "version-history": [
+        {
+          "count": 0,
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/29/revisions"
+        }
+      ],
+      "wp:attachment": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/media?parent=29"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 28,
+    "date": "2026-10-12T18:52:52",
+    "date_gmt": "2026-10-12T18:52:52",
+    "guid": {
+      "rendered": "https://thehindu.club/about/"
+    },
+    "modified": "2026-10-12T18:52:52",
+    "modified_gmt": "2026-10-12T18:52:52",
+    "slug": "about",
+    "status": "publish",
+    "type": "page",
+    "link": "https://thehindu.club/about/",
+    "title": {
+      "rendered": "About The Hindu Club"
+    },
+    "content": {
+      "rendered": "<h2>About The Hindu Club</h2>\n<p>Welcome to <strong>The Hindu Club</strong> (<em>thehindu.club</em>) \u2014 an authoritative, zero-confusion competitive examination portal designed to bridge the gap between daily national headlines and the final merit list: <strong>\u0905\u0916\u093c\u092c\u093e\u0930 \u0938\u0947 \u0905\u092b\u093c\u0938\u0930 \u0924\u0915</strong>.</p>\n<p>Serving over 10,000+ serious aspirants through our community, we provide structured, distraction-free study materials:</p>\n<ul>\n<li><strong>Daily Editorial Analysis:</strong> Rigorous policy evaluations mapped to UPSC GS Papers I, II, III &#038; IV.</li>\n<li><strong>5-Minute Current Affairs:</strong> Factual, high-yield digests optimized for SSC, Banking, and State PSC Prelims.</li>\n<li><strong>Verified Job Radar:</strong> Direct links to official government employment notifications.</li>\n<li><strong>Free Client-Side Tools:</strong> Privacy-first document formatters, typing simulators, and age calculators that process 100% in your browser.</li>\n</ul>\n<p><strong>Join our Telegram community:</strong> <a href=\"https://t.me/thehindubackups\" target=\"_blank\">@thehindubackups</a></p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "<p>About The Hindu Club Welcome to The Hindu Club (thehindu.club) \u2014 an authoritative, zero-confusion competitive examination portal designed to bridge the gap between daily national headlines and the final merit list: \u0905\u0916\u093c\u092c\u093e\u0930 \u0938\u0947 \u0905\u092b\u093c\u0938\u0930 \u0924\u0915. Serving over 10,000+ serious aspirants through our community, we provide structured, distraction-free study materials: Daily Editorial Analysis: Rigorous policy evaluations [&hellip;]</p>\n",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "parent": 0,
+    "menu_order": 0,
+    "comment_status": "closed",
+    "ping_status": "closed",
+    "template": "",
+    "meta": {
+      "footnotes": ""
+    },
+    "class_list": [
+      "post-28",
+      "page",
+      "type-page",
+      "status-publish",
+      "hentry"
+    ],
+    "_hostinger_reach_plugin_has_subscription_block": false,
+    "_hostinger_reach_plugin_is_elementor": false,
+    "_links": {
+      "self": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/28",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/types/page"
+        }
+      ],
+      "author": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/users/1"
+        }
+      ],
+      "replies": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/comments?post=28"
+        }
+      ],
+      "version-history": [
+        {
+          "count": 0,
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/28/revisions"
+        }
+      ],
+      "wp:attachment": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/media?parent=28"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 27,
+    "date": "2026-10-12T18:52:49",
+    "date_gmt": "2026-10-12T18:52:49",
+    "guid": {
+      "rendered": "https://thehindu.club/age-calculator/"
+    },
+    "modified": "2026-10-12T18:52:49",
+    "modified_gmt": "2026-10-12T18:52:49",
+    "slug": "age-calculator",
+    "status": "publish",
+    "type": "page",
+    "link": "https://thehindu.club/age-calculator/",
+    "title": {
+      "rendered": "Government Exam Age Calculator"
+    },
+    "content": {
+      "rendered": "<style>\n        :root {\n            --primary: #0369a1;\n            --primary-light: #e0f2fe;\n            --accent: #059669;\n            --accent-light: #d1fae5;\n            --danger: #dc2626;\n            --warning: #f59e0b;\n            --bg: #f8fafc;\n            --card: #ffffff;\n            --text: #1e293b;\n            --text-muted: #64748b;\n            --border: #e2e8f0;\n            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);\n            --radius: 12px;\n        }</p>\n<p>        * { margin: 0; padding: 0; box-sizing: border-box; }</p>\n<p>        body {\n            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;\n            background: var(--bg);\n            color: var(--text);\n            line-height: 1.6;\n            min-height: 100vh;\n        }</p>\n<p>        .header {\n            background: linear-gradient(135deg, #0369a1 0%, #0c4a6e 100%);\n            color: white;\n            padding: 24px 16px;\n            text-align: center;\n        }\n        .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }\n        .header p { font-size: 13px; opacity: 0.85; }</p>\n<p>        .container {\n            max-width: 600px;\n            margin: 0 auto;\n            padding: 16px;\n        }</p>\n<p>        .card {\n            background: var(--card);\n            border-radius: var(--radius);\n            padding: 20px;\n            margin-bottom: 16px;\n            box-shadow: var(--shadow);\n            border: 1px solid var(--border);\n        }</p>\n<p>        .card h2 {\n            font-size: 16px;\n            font-weight: 600;\n            margin-bottom: 16px;\n            color: var(--primary);\n            display: flex;\n            align-items: center;\n            gap: 8px;\n        }</p>\n<p>        .form-group {\n            margin-bottom: 14px;\n        }\n        .form-group label {\n            display: block;\n            font-size: 13px;\n            font-weight: 500;\n            color: var(--text-muted);\n            margin-bottom: 6px;\n        }\n        .form-group input, .form-group select {\n            width: 100%;\n            padding: 10px 12px;\n            border: 2px solid var(--border);\n            border-radius: 8px;\n            font-size: 15px;\n            font-family: inherit;\n            transition: border-color 0.2s;\n            background: white;\n        }\n        .form-group input:focus, .form-group select:focus {\n            outline: none;\n            border-color: var(--primary);\n        }</p>\n<p>        .row {\n            display: grid;\n            grid-template-columns: 1fr 1fr;\n            gap: 12px;\n        }</p>\n<p>        .btn {\n            width: 100%;\n            padding: 12px;\n            background: linear-gradient(135deg, #0369a1, #0c4a6e);\n            color: white;\n            border: none;\n            border-radius: 8px;\n            font-size: 15px;\n            font-weight: 600;\n            cursor: pointer;\n            transition: transform 0.1s, box-shadow 0.2s;\n            font-family: inherit;\n        }\n        .btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(3,105,161,0.4); }\n        .btn:active { transform: translateY(0); }</p>\n<p>        .result-box {\n            display: none;\n            background: linear-gradient(135deg, #ecfdf5, #d1fae5);\n            border: 2px solid var(--accent);\n            border-radius: var(--radius);\n            padding: 20px;\n            margin-top: 16px;\n            text-align: center;\n            animation: fadeIn 0.3s ease;\n        }\n        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }</p>\n<p>        .age-display {\n            font-size: 32px;\n            font-weight: 700;\n            color: var(--accent);\n            margin: 8px 0;\n        }\n        .age-detail {\n            font-size: 14px;\n            color: var(--text-muted);\n        }</p>\n<p>        .eligibility-table {\n            width: 100%;\n            border-collapse: collapse;\n            margin-top: 16px;\n            font-size: 13px;\n        }\n        .eligibility-table th {\n            background: var(--primary);\n            color: white;\n            padding: 8px 10px;\n            text-align: left;\n            font-weight: 600;\n        }\n        .eligibility-table td {\n            padding: 8px 10px;\n            border-bottom: 1px solid var(--border);\n        }\n        .eligibility-table tr:nth-child(even) { background: var(--primary-light); }</p>\n<p>        .status-eligible {\n            color: var(--accent);\n            font-weight: 600;\n        }\n        .status-not-eligible {\n            color: var(--danger);\n            font-weight: 600;\n        }\n        .status-check {\n            color: var(--warning);\n            font-weight: 600;\n        }</p>\n<p>        .cta-banner {\n            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\n            border-radius: var(--radius);\n            padding: 20px;\n            text-align: center;\n            color: white;\n            margin-top: 16px;\n        }\n        .cta-banner p { font-size: 14px; font-weight: 600; margin-bottom: 10px; }\n        .cta-banner a {\n            display: inline-block;\n            background: white;\n            color: #667eea;\n            font-weight: 600;\n            padding: 8px 20px;\n            border-radius: 20px;\n            text-decoration: none;\n            font-size: 13px;\n        }</p>\n<p>        .footer {\n            text-align: center;\n            padding: 20px;\n            font-size: 12px;\n            color: var(--text-muted);\n        }\n        .footer a { color: var(--primary); text-decoration: none; }\n    </style>\n<div class=\"header\">\n<h1>\ud83e\uddee Government Exam Age Calculator</h1>\n<p>Check your eligibility with category-wise age relaxation</p>\n</div>\n<div class=\"container\">\n<div class=\"card\">\n<h2>\ud83d\udcdd Enter Your Details</h2>\n<div class=\"form-group\">\n            <label for=\"dob\">Date of Birth</label><br />\n            <input type=\"date\" id=\"dob\" max=\"2010-12-31\">\n        </div>\n<div class=\"form-group\">\n            <label for=\"cutoff\">Cut-Off Date (as per notification)</label><br />\n            <input type=\"date\" id=\"cutoff\">\n        </div>\n<div class=\"row\">\n<div class=\"form-group\">\n                <label for=\"category\">Category</label><br />\n                <select id=\"category\"><option value=\"general\">General / EWS</option><option value=\"obc\">OBC (Non-Creamy Layer)</option><option value=\"sc\">SC</option><option value=\"st\">ST</option></select>\n            </div>\n<div class=\"form-group\">\n                <label for=\"pwbd\">PwBD?</label><br />\n                <select id=\"pwbd\"><option value=\"no\">No</option><option value=\"yes\">Yes (PwBD)</option></select>\n            </div>\n</p></div>\n<div class=\"form-group\">\n            <label for=\"gender\">Gender</label><br />\n            <select id=\"gender\"><option value=\"male\">Male</option><option value=\"female\">Female</option><option value=\"other\">Other</option></select>\n        </div>\n<p>        <button class=\"btn\" onclick=\"calculateAge()\">Calculate Age &#038; Check Eligibility</button></p>\n<div id=\"result\" class=\"result-box\">\n<p class=\"age-detail\">Your Age as on Cut-Off Date:</p>\n<p class=\"age-display\" id=\"ageDisplay\">\n<p class=\"age-detail\" id=\"ageExact\">\n</p></div>\n</p></div>\n<div class=\"card\" id=\"eligibilityCard\" style=\"display:none;\">\n<h2>\ud83d\udccb Exam Eligibility Check</h2>\n<p style=\"font-size:13px; color:var(--text-muted); margin-bottom:12px;\">\n            Based on your age (<span id=\"userAgeSpan\"></span>) and category (<span id=\"userCatSpan\"></span>):\n        </p>\n<table class=\"eligibility-table\">\n<thead>\n<tr>\n<th>Exam</th>\n<th>Age Limit</th>\n<th>Your Status</th>\n</tr>\n</thead>\n<tbody id=\"eligibilityBody\">\n            </tbody>\n</table>\n<p style=\"font-size:11px; color:var(--text-muted); margin-top:12px; font-style:italic;\">\n            * Age limits shown include applicable relaxation for your category. Always verify with official notification.\n        </p>\n</p></div>\n<div class=\"cta-banner\">\n<p>\ud83d\udcda Start Preparing for Government Exams Today</p>\n<p>        <a href=\"https://testbook.com/?ref=thehinduclub\" target=\"_blank\" rel=\"nofollow sponsored\">Try Testbook Free \u2192</a>\n    </div>\n<div class=\"footer\">\n<p>Built by <a href=\"https://www.thehindu.club\">TheHindu.Club</a> \u2014 Your Free Exam Companion</p>\n<p style=\"margin-top:4px;\">\n            <a href=\"https://t.me/thehindubackups\">\ud83d\udcf1 Join Telegram</a> \u2022<br />\n            <a href=\"https://www.thehindu.club\">\ud83d\udcf0 Daily Current Affairs</a>\n        </p>\n</p></div>\n</div>\n<p><script>\n// Exam age limits: [minAge, maxAge_General, OBC_relaxation, SC_ST_relaxation, PwBD_relaxation]\nconst EXAMS = [\n    { name: \"SSC CGL\",          min: 18, max: 32, obc: 3, scst: 5, pwbd: 10 },\n    { name: \"SSC CHSL\",         min: 18, max: 27, obc: 3, scst: 5, pwbd: 10 },\n    { name: \"SSC MTS\",          min: 18, max: 27, obc: 3, scst: 5, pwbd: 10 },\n    { name: \"UPSC CSE\",         min: 21, max: 32, obc: 3, scst: 5, pwbd: 10 },\n    { name: \"UPSC CDS\",         min: 19, max: 25, obc: 0, scst: 0, pwbd: 0 },\n    { name: \"UPSC NDA\",         min: 16, max: 19, obc: 0, scst: 0, pwbd: 0 },\n    { name: \"IBPS PO\",          min: 20, max: 30, obc: 3, scst: 5, pwbd: 10 },\n    { name: \"IBPS Clerk\",       min: 20, max: 28, obc: 3, scst: 5, pwbd: 10 },\n    { name: \"SBI PO\",           min: 21, max: 30, obc: 3, scst: 5, pwbd: 10 },\n    { name: \"SBI Clerk\",        min: 20, max: 28, obc: 3, scst: 5, pwbd: 10 },\n    { name: \"RBI Grade B\",      min: 21, max: 30, obc: 3, scst: 5, pwbd: 10 },\n    { name: \"RRB NTPC (Grad.)\", min: 18, max: 33, obc: 3, scst: 5, pwbd: 10 },\n    { name: \"RRB Group D\",      min: 18, max: 33, obc: 3, scst: 5, pwbd: 10 },\n    { name: \"CTET\",             min: 18, max: 99, obc: 0, scst: 0, pwbd: 0 },\n    { name: \"State PSC (Avg.)\", min: 21, max: 40, obc: 3, scst: 5, pwbd: 10 },\n];</p>\n<p>function calculateAge() {\n    const dobInput = document.getElementById('dob').value;\n    const cutoffInput = document.getElementById('cutoff').value;\n    const category = document.getElementById('category').value;\n    const isPwbd = document.getElementById('pwbd').value === 'yes';</p>\n<p>    if (!dobInput) { alert('Please enter your Date of Birth'); return; }</p>\n<p>    const dob = new Date(dobInput);\n    const cutoff = cutoffInput ? new Date(cutoffInput) : new Date();</p>\n<p>    if (dob >= cutoff) { alert('Date of Birth must be before the Cut-Off Date'); return; }</p>\n<p>    // Calculate exact age\n    let years = cutoff.getFullYear() - dob.getFullYear();\n    let months = cutoff.getMonth() - dob.getMonth();\n    let days = cutoff.getDate() - dob.getDate();</p>\n<p>    if (days < 0) {\n        months--;\n        const prevMonth = new Date(cutoff.getFullYear(), cutoff.getMonth(), 0);\n        days += prevMonth.getDate();\n    }\n    if (months < 0) {\n        years--;\n        months += 12;\n    }\n\n    // Display result\n    document.getElementById('ageDisplay').textContent = `${years} Years`;\n    document.getElementById('ageExact').textContent = `${years} years, ${months} months, ${days} days`;\n    document.getElementById('result').style.display = 'block';\n\n    // Eligibility check\n    const categoryLabel = { general: 'General', obc: 'OBC', sc: 'SC', st: 'ST' }[category];\n    document.getElementById('userAgeSpan').textContent = `${years} yrs ${months} mo`;\n    document.getElementById('userCatSpan').textContent = categoryLabel + (isPwbd ? ' + PwBD' : '');\n\n    const tbody = document.getElementById('eligibilityBody');\n    tbody.innerHTML = '';\n\n    const ageDecimal = years + (months / 12) + (days / 365);\n\n    EXAMS.forEach(exam => {\n        let maxAge = exam.max;\n        if (category === 'obc') maxAge += exam.obc;\n        else if (category === 'sc' || category === 'st') maxAge += exam.scst;\n        if (isPwbd) maxAge += exam.pwbd;</p>\n<p>        let status, statusClass;\n        if (ageDecimal < exam.min) {\n            status = '\u23f3 Too Young';\n            statusClass = 'status-check';\n        } else if (ageDecimal <= maxAge) {\n            status = '\u2705 Eligible';\n            statusClass = 'status-eligible';\n        } else {\n            status = '\u274c Over Age';\n            statusClass = 'status-not-eligible';\n        }\n\n        const limitText = `${exam.min}\u2013${maxAge} yrs`;\n\n        const row = document.createElement('tr');\n        row.innerHTML = `\n            \n\n<td><strong>${exam.name}</strong></td>\n<td>${limitText}</td>\n<td class=\"${statusClass}\">${status}</td>\n<p>        `;\n        tbody.appendChild(row);\n    });</p>\n<p>    document.getElementById('eligibilityCard').style.display = 'block';\n    document.getElementById('eligibilityCard').scrollIntoView({ behavior: 'smooth', block: 'start' });\n}</p>\n<p>// Set default cutoff to today\ndocument.getElementById('cutoff').valueAsDate = new Date();\n</script></p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "<p>\ud83e\uddee Government Exam Age Calculator Check your eligibility with category-wise age relaxation \ud83d\udcdd Enter Your Details Date of Birth Cut-Off Date (as per notification) Category General / EWSOBC (Non-Creamy Layer)SCST PwBD? NoYes (PwBD) Gender MaleFemaleOther Calculate Age &#038; Check Eligibility Your Age as on Cut-Off Date: \ud83d\udccb Exam Eligibility Check Based on your age () [&hellip;]</p>\n",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "parent": 0,
+    "menu_order": 0,
+    "comment_status": "closed",
+    "ping_status": "closed",
+    "template": "",
+    "meta": {
+      "footnotes": ""
+    },
+    "class_list": [
+      "post-27",
+      "page",
+      "type-page",
+      "status-publish",
+      "hentry"
+    ],
+    "_hostinger_reach_plugin_has_subscription_block": false,
+    "_hostinger_reach_plugin_is_elementor": false,
+    "_links": {
+      "self": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/27",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/types/page"
+        }
+      ],
+      "author": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/users/1"
+        }
+      ],
+      "replies": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/comments?post=27"
+        }
+      ],
+      "version-history": [
+        {
+          "count": 0,
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/27/revisions"
+        }
+      ],
+      "wp:attachment": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/media?parent=27"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 26,
+    "date": "2026-10-12T18:52:46",
+    "date_gmt": "2026-10-12T18:52:46",
+    "guid": {
+      "rendered": "https://thehindu.club/typing-test/"
+    },
+    "modified": "2026-10-12T18:52:46",
+    "modified_gmt": "2026-10-12T18:52:46",
+    "slug": "typing-test",
+    "status": "publish",
+    "type": "page",
+    "link": "https://thehindu.club/typing-test/",
+    "title": {
+      "rendered": "SSC Typing Speed Simulator (DEST)"
+    },
+    "content": {
+      "rendered": "<style>\n        :root {\n            --primary: #0284c7;\n            --primary-dark: #0369a1;\n            --primary-light: #f0f9ff;\n            --accent: #16a34a;\n            --danger: #dc2626;\n            --bg: #f8fafc;\n            --card: #ffffff;\n            --text: #0f172a;\n            --text-muted: #64748b;\n            --border: #e2e8f0;\n            --radius: 12px;\n            --shadow: 0 4px 6px -1px rgba(0,0,0,0.08);\n        }</p>\n<p>        * { margin: 0; padding: 0; box-sizing: border-box; }</p>\n<p>        body {\n            font-family: 'Inter', sans-serif;\n            background: var(--bg);\n            color: var(--text);\n            line-height: 1.6;\n            min-height: 100vh;\n        }</p>\n<p>        .header {\n            background: linear-gradient(135deg, #075985 0%, #0284c7 100%);\n            color: white;\n            padding: 24px 16px;\n            text-align: center;\n        }\n        .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }\n        .header p { font-size: 13px; opacity: 0.9; }</p>\n<p>        .container {\n            max-width: 900px;\n            margin: 0 auto;\n            padding: 16px;\n        }</p>\n<p>        .card {\n            background: var(--card);\n            border-radius: var(--radius);\n            padding: 20px;\n            margin-bottom: 16px;\n            box-shadow: var(--shadow);\n            border: 1px solid var(--border);\n        }</p>\n<p>        /* Controls row */\n        .controls-grid {\n            display: grid;\n            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));\n            gap: 12px;\n            align-items: center;\n        }</p>\n<p>        .form-group label {\n            display: block;\n            font-size: 12px;\n            font-weight: 600;\n            margin-bottom: 4px;\n            color: var(--text-muted);\n            text-transform: uppercase;\n            letter-spacing: 0.5px;\n        }</p>\n<p>        select, button {\n            width: 100%;\n            padding: 10px 12px;\n            border-radius: 8px;\n            border: 1px solid var(--border);\n            font-size: 14px;\n            background: white;\n            color: var(--text);\n            font-weight: 500;\n        }</p>\n<p>        .btn-action {\n            background: var(--accent);\n            color: white;\n            border: none;\n            cursor: pointer;\n            font-weight: 700;\n            transition: all 0.2s;\n        }\n        .btn-action:hover { opacity: 0.9; }\n        .btn-reset {\n            background: #e2e8f0;\n            color: #334155;\n            border: none;\n            cursor: pointer;\n            font-weight: 600;\n        }</p>\n<p>        /* Live metrics HUD */\n        .hud-grid {\n            display: grid;\n            grid-template-columns: repeat(5, 1fr);\n            gap: 10px;\n            margin-bottom: 16px;\n        }\n        .hud-box {\n            background: var(--primary-light);\n            border: 1px solid #bae6fd;\n            border-radius: 8px;\n            padding: 12px 8px;\n            text-align: center;\n        }\n        .hud-val {\n            font-size: 22px;\n            font-weight: 800;\n            color: var(--primary-dark);\n            line-height: 1.2;\n        }\n        .hud-lbl {\n            font-size: 11px;\n            font-weight: 600;\n            color: var(--text-muted);\n            text-transform: uppercase;\n            margin-top: 2px;\n        }</p>\n<p>        /* Passage box */\n        .passage-card {\n            background: #fafafa;\n            border: 1px solid #d4d4d8;\n            border-radius: 8px;\n            padding: 18px;\n            max-height: 220px;\n            overflow-y: auto;\n            font-family: 'JetBrains Mono', monospace;\n            font-size: 15px;\n            line-height: 1.8;\n            user-select: none;\n            margin-bottom: 16px;\n            white-space: pre-wrap;\n        }</p>\n<p>        /* Input textarea */\n        .typing-input {\n            width: 100%;\n            height: 180px;\n            padding: 16px;\n            border-radius: 8px;\n            border: 2px solid var(--border);\n            font-family: 'JetBrains Mono', monospace;\n            font-size: 15px;\n            line-height: 1.8;\n            outline: none;\n            resize: vertical;\n            transition: border-color 0.2s;\n        }\n        .typing-input:focus {\n            border-color: var(--primary);\n        }</p>\n<p>        /* Result Modal */\n        .modal-overlay {\n            display: none;\n            position: fixed;\n            top: 0; left: 0; right: 0; bottom: 0;\n            background: rgba(15, 23, 42, 0.7);\n            z-index: 999;\n            align-items: center;\n            justify-content: center;\n            padding: 16px;\n        }\n        .modal-card {\n            background: white;\n            border-radius: var(--radius);\n            max-width: 520px;\n            width: 100%;\n            padding: 28px;\n            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);\n            text-align: center;\n        }\n        .modal-card h2 { font-size: 22px; margin-bottom: 8px; }\n        .scorecard-table {\n            width: 100%;\n            border-collapse: collapse;\n            margin: 18px 0;\n            font-size: 14px;\n        }\n        .scorecard-table td {\n            padding: 10px 12px;\n            border-bottom: 1px solid var(--border);\n            text-align: left;\n        }\n        .scorecard-table td:last-child {\n            text-align: right;\n            font-weight: 700;\n        }</p>\n<p>        .status-badge {\n            display: inline-block;\n            padding: 6px 16px;\n            border-radius: 20px;\n            font-size: 14px;\n            font-weight: 700;\n            margin-bottom: 12px;\n        }\n        .status-pass { background: #dcfce7; color: #15803d; }\n        .status-fail { background: #fee2e2; color: #b91c1c; }</p>\n<p>        /* Banner styling */\n        .banner {\n            border-radius: var(--radius);\n            padding: 16px;\n            margin-top: 16px;\n            text-align: center;\n            color: white;\n        }\n        .banner-testbook {\n            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);\n        }\n        .banner a {\n            display: inline-block;\n            background: white;\n            color: #1e293b;\n            font-weight: 700;\n            padding: 8px 20px;\n            border-radius: 20px;\n            text-decoration: none;\n            font-size: 13px;\n            margin-top: 8px;\n        }</p>\n<p>        @media (max-width: 600px) {\n            .hud-grid { grid-template-columns: repeat(3, 1fr); }\n            .hud-grid .hud-box:last-child { grid-column: span 3; }\n        }\n    </style>\n<header class=\"header\">\n<h1>\u2328\ufe0f SSC Typing Test Simulator (DEST 2026)</h1>\n<p>Official exam pattern simulation for SSC CGL, CHSL, MTS &#038; Railway RRB NTPC</p>\n</header>\n<div class=\"container\">\n<p>        <!-- Controls Card --></p>\n<div class=\"card\">\n<div class=\"controls-grid\">\n<div class=\"form-group\">\n                    <label>Exam Mode</label><br />\n                    <select id=\"examMode\" onchange=\"changeMode()\"><option value=\"15\">SSC CGL DEST \u2014 15 Mins (2000 Depressions)</option><option value=\"10\">SSC CHSL \u2014 10 Mins (1750 Depressions)</option><option value=\"5\">Warm-up \u2014 5 Minutes Practice</option><option value=\"2\">Speed Test \u2014 2 Minutes Sprint</option></select>\n                </div>\n<div class=\"form-group\">\n                    <label>Passage Topic</label><br />\n                    <select id=\"topicSelect\" onchange=\"changeTopic()\"><option value=\"admin\">Good Governance &#038; Public Administration</option><option value=\"economy\">Indian Economy &#038; Digital Transformation</option><option value=\"editorial\">The Hindu Editorial: Sustainable Development</option><option value=\"history\">Modern Indian History &#038; Constitution</option></select>\n                </div>\n<div class=\"form-group\">\n                    <label>&nbsp;</label><br />\n                    <button class=\"btn-action\" id=\"startBtn\" onclick=\"toggleTest()\">\ud83d\ude80 Start Test</button>\n                </div>\n<div class=\"form-group\">\n                    <label>&nbsp;</label><br />\n                    <button class=\"btn-reset\" onclick=\"resetTest()\">\ud83d\udd04 Reset</button>\n                </div>\n</p></div>\n</p></div>\n<p>        <!-- Live Metrics HUD --></p>\n<div class=\"hud-grid\">\n<div class=\"hud-box\">\n<div class=\"hud-val\" id=\"timeDisplay\">15:00</div>\n<div class=\"hud-lbl\">Time Left</div>\n</p></div>\n<div class=\"hud-box\">\n<div class=\"hud-val\" id=\"keystrokesDisplay\">0</div>\n<div class=\"hud-lbl\">Depressions</div>\n</p></div>\n<div class=\"hud-box\">\n<div class=\"hud-val\" id=\"wpmDisplay\">0</div>\n<div class=\"hud-lbl\">Net WPM</div>\n</p></div>\n<div class=\"hud-box\">\n<div class=\"hud-val\" id=\"accuracyDisplay\">100%</div>\n<div class=\"hud-lbl\">Accuracy</div>\n</p></div>\n<div class=\"hud-box\">\n<div class=\"hud-val\" id=\"errorRateDisplay\">0.0%</div>\n<div class=\"hud-lbl\">Error Rate</div>\n</p></div>\n</p></div>\n<p>        <!-- Passage Card --></p>\n<div class=\"card\" style=\"padding-bottom: 12px;\">\n<div style=\"display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;\">\n                <span style=\"font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;\">Original Passage</span><br />\n                <span style=\"font-size: 12px; color: var(--text-muted);\" id=\"passageStats\">Words: ~350 \u2022 Characters: ~2100</span>\n            </div>\n<div class=\"passage-card\" id=\"passageText\">Loading passage&#8230;</div>\n<p>            <textarea\n                class=\"typing-input\"\n                id=\"typeInput\"\n                placeholder=\"Click 'Start Test' or simply start typing here to begin the countdown...\"\n                disabled\n                oninput=\"handleTyping()\"\n            ></textarea>\n        </div>\n<p>        <!-- Examination Rules Guidance --></p>\n<div class=\"card\" style=\"font-size: 13px; color: var(--text-muted);\">\n            <strong style=\"color: var(--text);\">SSC Typing Evaluation Rules:</strong></p>\n<ul style=\"padding-left: 20px; margin-top: 6px;\">\n<li><strong>SSC CGL:</strong> Minimum speed of 27 WPM (approx 2000 key depressions in 15 mins). Allowed error limit: UR 5%, OBC/EWS 7%, SC/ST 10%.</li>\n<li><strong>SSC CHSL:</strong> English typing requires 35 WPM (10500 KDPH / ~1750 key depressions in 10 mins).</li>\n<li>Backspace and Arrow keys are allowed during the test, exactly like the real SSC exam interface.</li>\n</ul></div>\n<p>        <!-- Testbook Affiliate Banner --></p>\n<div class=\"banner banner-testbook\">\n<h3 style=\"font-size: 16px; margin-bottom: 4px;\">\ud83c\udfaf Ace Your SSC Tier 1 &#038; Tier 2 Preparation</h3>\n<p style=\"font-size: 13px; opacity: 0.9;\">Mock tests, previous year papers &#038; typing practice for SSC CGL 2026</p>\n<p>            <a href=\"https://testbook.com/?ref=thehinduclub\" target=\"_blank\" rel=\"nofollow sponsored\">Practice on Testbook \u2192</a>\n        </div>\n</p></div>\n<p>    <!-- Results Modal --></p>\n<div class=\"modal-overlay\" id=\"resultModal\">\n<div class=\"modal-card\">\n<div id=\"modalBadge\" class=\"status-badge status-pass\">QUALIFIED</div>\n<h2>Performance Scorecard</h2>\n<p style=\"font-size: 13px; color: var(--text-muted);\">Evaluation based on official SSC DEST criteria</p>\n<table class=\"scorecard-table\">\n<tr>\n<td>Total Key Depressions</td>\n<td id=\"resDepressions\">0</td>\n</tr>\n<tr>\n<td>Gross Speed</td>\n<td id=\"resGrossWpm\">0 WPM</td>\n</tr>\n<tr>\n<td>Net Speed</td>\n<td id=\"resNetWpm\">0 WPM</td>\n</tr>\n<tr>\n<td>Accuracy</td>\n<td id=\"resAccuracy\">0%</td>\n</tr>\n<tr>\n<td>Total Errors Count</td>\n<td id=\"resErrors\">0</td>\n</tr>\n<tr>\n<td>Error Percentage</td>\n<td id=\"resErrorPct\">0%</td>\n</tr>\n</table>\n<div style=\"display: flex; gap: 10px;\">\n                <button class=\"btn-action\" style=\"flex: 1;\" onclick=\"closeModalAndReset()\">Practice Again</button><br />\n                <a href=\"https://t.me/thehindubackups\" target=\"_blank\" style=\"flex: 1; text-decoration: none;\"><br />\n                    <button class=\"btn-reset\" style=\"width: 100%; background: #0284c7; color: white;\">Join Telegram</button><br />\n                </a>\n            </div>\n</p></div>\n</p></div>\n<p>    <script>\n        const PASSAGES = {\n            admin: \"Good governance is the cornerstone of a vibrant democracy and effective public administration. In recent decades, administrative reforms in India have laid immense emphasis on transparency, accountability, and citizen-centric delivery mechanisms. The implementation of modern digital portals, single-window clearances, and direct benefit transfers has substantially minimized leakages in government welfare schemes. Furthermore, public servants are expected to balance administrative efficiency with institutional empathy, ensuring that the most marginalized sections of society receive timely justice and welfare benefits. Continuous capacity building and technological upgradation among administrative personnel remain essential to navigate complex modern challenges.\",\n            economy: \"India's journey toward becoming a multi-trillion dollar economy is driven by robust macroeconomic fundamentals, demographic dividends, and rapid technological adoption. The expansion of digital public infrastructure such as unified payments, open networks, and biometric identification has established an unprecedented formalization of the informal sector. Simultaneously, strategic initiatives focusing on domestic manufacturing, semiconductor development, and renewable energy integration are enhancing India's resilience against external economic shocks. Maintaining sustained capital expenditure while balancing fiscal discipline will be pivotal in elevating millions out of poverty and ensuring inclusive, sustainable economic prosperity.\",\n            editorial: \"Sustainable development necessitates a balanced equilibrium between economic growth, environmental stewardship, and social justice. As climate variability poses severe threats to agricultural productivity and water security, policymakers must embrace resilient farming methodologies, renewable energy transitions, and comprehensive urban planning. Environmental degradation cannot be treated as an acceptable cost of industrial advancement. Instead, forward-looking economic policies must incentivize green technologies, protect indigenous biodiversity, and ensure that developmental benefits are distributed equitably across all demographic segments of society.\",\n            history: \"The Indian national movement witnessed extraordinary dedication and philosophical diversity, culminating in the attainment of freedom in nineteen forty-seven. The drafting of the Indian Constitution under the visionary leadership of Dr. B. R. Ambedkar laid the democratic bedrock of the republic. By guaranteeing fundamental rights, establishing an independent judiciary, and mandating universal adult suffrage, the Constitution empowered millions of citizens across diverse linguistic, regional, and cultural identities, ensuring lasting stability, sovereignty, and constitutional fraternity.\"\n        };</p>\n<p>        let timer = null;\n        let totalDuration = 15 * 60;\n        let remainingSeconds = totalDuration;\n        let isRunning = false;\n        let testStarted = false;</p>\n<p>        function changeTopic() {\n            if (isRunning) resetTest();\n            const topic = document.getElementById('topicSelect').value;\n            const text = PASSAGES[topic] || PASSAGES.admin;\n            document.getElementById('passageText').textContent = text;\n            const words = text.trim().split(/\\s+/).length;\n            document.getElementById('passageStats').textContent = `Words: ~${words} \u2022 Characters: ~${text.length}`;\n        }</p>\n<p>        function changeMode() {\n            if (isRunning) resetTest();\n            totalDuration = parseInt(document.getElementById('examMode').value) * 60;\n            remainingSeconds = totalDuration;\n            updateTimerDisplay();\n        }</p>\n<p>        function updateTimerDisplay() {\n            const mins = Math.floor(remainingSeconds / 60);\n            const secs = remainingSeconds % 60;\n            document.getElementById('timeDisplay').textContent =\n                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;\n        }</p>\n<p>        function toggleTest() {\n            if (!isRunning) {\n                startTest();\n            } else {\n                finishTest();\n            }\n        }</p>\n<p>        function startTest() {\n            isRunning = true;\n            testStarted = true;\n            document.getElementById('startBtn').textContent = '\u23f9\ufe0f Submit Test';\n            document.getElementById('startBtn').style.background = '#dc2626';\n            const input = document.getElementById('typeInput');\n            input.disabled = false;\n            input.focus();</p>\n<p>            timer = setInterval(() => {\n                remainingSeconds--;\n                updateTimerDisplay();\n                updateMetrics();\n                if (remainingSeconds <= 0) {\n                    clearInterval(timer);\n                    finishTest();\n                }\n            }, 1000);\n        }\n\n        function handleTyping() {\n            if (!testStarted &#038;&#038; !isRunning) {\n                startTest();\n            }\n            updateMetrics();\n        }\n\n        function updateMetrics() {\n            const orig = document.getElementById('passageText').textContent;\n            const typed = document.getElementById('typeInput').value;\n\n            const depressions = typed.length;\n            document.getElementById('keystrokesDisplay').textContent = depressions;\n\n            const timeSpent = Math.max(1, totalDuration - remainingSeconds);\n            const minutesSpent = timeSpent / 60;\n\n            const grossWpm = Math.round((depressions / 5) / minutesSpent);\n\n            // Compute errors\n            let errors = 0;\n            const minLen = Math.min(orig.length, typed.length);\n            for (let i = 0; i < minLen; i++) {\n                if (orig[i] !== typed[i]) errors++;\n            }\n            if (typed.length > orig.length) {\n                errors += (typed.length - orig.length);\n            }</p>\n<p>            const errorPct = typed.length > 0 ? ((errors / typed.length) * 100).toFixed(1) : '0.0';\n            const netWpm = Math.max(0, Math.round(grossWpm - (errors / minutesSpent)));\n            const accuracy = typed.length > 0 ? Math.max(0, (100 - (errors / typed.length) * 100)).toFixed(1) : '100';</p>\n<p>            document.getElementById('wpmDisplay').textContent = netWpm;\n            document.getElementById('accuracyDisplay').textContent = accuracy + '%';\n            document.getElementById('errorRateDisplay').textContent = errorPct + '%';\n        }</p>\n<p>        function finishTest() {\n            clearInterval(timer);\n            isRunning = false;\n            document.getElementById('typeInput').disabled = true;\n            document.getElementById('startBtn').textContent = '\ud83d\ude80 Start Test';\n            document.getElementById('startBtn').style.background = 'var(--accent)';</p>\n<p>            // Populate Scorecard Modal\n            const orig = document.getElementById('passageText').textContent;\n            const typed = document.getElementById('typeInput').value;\n            const timeSpent = Math.max(1, totalDuration - remainingSeconds);\n            const minutesSpent = timeSpent / 60;\n            const depressions = typed.length;</p>\n<p>            let errors = 0;\n            const minLen = Math.min(orig.length, typed.length);\n            for (let i = 0; i < minLen; i++) {\n                if (orig[i] !== typed[i]) errors++;\n            }\n            if (typed.length > orig.length) errors += (typed.length - orig.length);</p>\n<p>            const grossWpm = Math.round((depressions / 5) / minutesSpent);\n            const netWpm = Math.max(0, Math.round(grossWpm - (errors / minutesSpent)));\n            const errorPct = typed.length > 0 ? ((errors / typed.length) * 100).toFixed(2) : '0.00';\n            const accuracy = typed.length > 0 ? Math.max(0, (100 - (errors / typed.length) * 100)).toFixed(1) : '100';</p>\n<p>            document.getElementById('resDepressions').textContent = depressions;\n            document.getElementById('resGrossWpm').textContent = grossWpm + ' WPM';\n            document.getElementById('resNetWpm').textContent = netWpm + ' WPM';\n            document.getElementById('resAccuracy').textContent = accuracy + '%';\n            document.getElementById('resErrors').textContent = errors;\n            document.getElementById('resErrorPct').textContent = errorPct + '%';</p>\n<p>            // Check SSC cutoff (e.g., 27 WPM, < 7% error)\n            const badge = document.getElementById('modalBadge');\n            if (netWpm >= 27 && parseFloat(errorPct) <= 7.0) {\n                badge.textContent = '\u2705 QUALIFIED (DEST Cleared)';\n                badge.className = 'status-badge status-pass';\n            } else {\n                badge.textContent = '\u26a0\ufe0f NEEDS PRACTICE';\n                badge.className = 'status-badge status-fail';\n            }\n\n            document.getElementById('resultModal').style.display = 'flex';\n        }\n\n        function closeModalAndReset() {\n            document.getElementById('resultModal').style.display = 'none';\n            resetTest();\n        }\n\n        function resetTest() {\n            clearInterval(timer);\n            isRunning = false;\n            testStarted = false;\n            remainingSeconds = totalDuration;\n            updateTimerDisplay();\n            document.getElementById('typeInput').value = '';\n            document.getElementById('typeInput').disabled = true;\n            document.getElementById('startBtn').textContent = '\ud83d\ude80 Start Test';\n            document.getElementById('startBtn').style.background = 'var(--accent)';\n            document.getElementById('keystrokesDisplay').textContent = '0';\n            document.getElementById('wpmDisplay').textContent = '0';\n            document.getElementById('accuracyDisplay').textContent = '100%';\n            document.getElementById('errorRateDisplay').textContent = '0.0%';\n        }\n\n        // Initialize passage &#038; timer\n        changeTopic();\n        changeMode();\n    </script></p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "<p>\u2328\ufe0f SSC Typing Test Simulator (DEST 2026) Official exam pattern simulation for SSC CGL, CHSL, MTS &#038; Railway RRB NTPC Exam Mode SSC CGL DEST \u2014 15 Mins (2000 Depressions)SSC CHSL \u2014 10 Mins (1750 Depressions)Warm-up \u2014 5 Minutes PracticeSpeed Test \u2014 2 Minutes Sprint Passage Topic Good Governance &#038; Public AdministrationIndian Economy &#038; Digital [&hellip;]</p>\n",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "parent": 0,
+    "menu_order": 0,
+    "comment_status": "closed",
+    "ping_status": "closed",
+    "template": "",
+    "meta": {
+      "footnotes": ""
+    },
+    "class_list": [
+      "post-26",
+      "page",
+      "type-page",
+      "status-publish",
+      "hentry"
+    ],
+    "_hostinger_reach_plugin_has_subscription_block": false,
+    "_hostinger_reach_plugin_is_elementor": false,
+    "_links": {
+      "self": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/26",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/types/page"
+        }
+      ],
+      "author": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/users/1"
+        }
+      ],
+      "replies": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/comments?post=26"
+        }
+      ],
+      "version-history": [
+        {
+          "count": 0,
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/26/revisions"
+        }
+      ],
+      "wp:attachment": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/media?parent=26"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "date": "2026-10-11T20:20:37",
+    "date_gmt": "2026-10-11T20:20:37",
+    "guid": {
+      "rendered": "https://thehindu.club/photo-resizer/"
+    },
+    "modified": "2026-10-11T20:20:37",
+    "modified_gmt": "2026-10-11T20:20:37",
+    "slug": "photo-resizer",
+    "status": "publish",
+    "type": "page",
+    "link": "https://thehindu.club/photo-resizer/",
+    "title": {
+      "rendered": "Photo, Signature &#038; Declaration Resizer"
+    },
+    "content": {
+      "rendered": "<p>Official 4-in-1 Document Resizer for UPSC, SSC, IBPS, SBI PO &#038; Railways.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "<p>Official 4-in-1 Document Resizer for UPSC, SSC, IBPS, SBI PO &#038; Railways.</p>\n",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "parent": 0,
+    "menu_order": 0,
+    "comment_status": "closed",
+    "ping_status": "closed",
+    "template": "page-photo-resizer.php",
+    "meta": {
+      "footnotes": ""
+    },
+    "class_list": [
+      "post-10",
+      "page",
+      "type-page",
+      "status-publish",
+      "hentry"
+    ],
+    "_hostinger_reach_plugin_has_subscription_block": false,
+    "_hostinger_reach_plugin_is_elementor": false,
+    "_links": {
+      "self": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/10",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/types/page"
+        }
+      ],
+      "author": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/users/1"
+        }
+      ],
+      "replies": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/comments?post=10"
+        }
+      ],
+      "version-history": [
+        {
+          "count": 0,
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/10/revisions"
+        }
+      ],
+      "wp:attachment": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/media?parent=10"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "date": "2026-10-11T17:27:45",
+    "date_gmt": "2026-10-11T17:27:45",
+    "guid": {
+      "rendered": "https://thehindu.club/?page_id=3"
+    },
+    "modified": "2026-10-12T18:56:49",
+    "modified_gmt": "2026-10-12T18:56:49",
+    "slug": "privacy-policy",
+    "status": "publish",
+    "type": "page",
+    "link": "https://thehindu.club/privacy-policy/",
+    "title": {
+      "rendered": "Privacy Policy"
+    },
+    "content": {
+      "rendered": "<h2>Privacy Policy</h2>\n<p>Last updated: October 2026</p>\n<p>At <strong>The Hindu Club</strong> (thehindu.club), accessible from our website, one of our main priorities is the privacy of our visitors. This Privacy Policy document outlines the types of information collected and how it is used.</p>\n<h3>1. In-Browser Client-Side Tools (Zero Server Uploads)</h3>\n<p>Our document compression and formatting tools (including the Photo, Signature, and Declaration Resizer) process images exclusively within your browser using the HTML5 Canvas API. Your photos, signatures, and personal documents are <strong>never uploaded to our servers</strong>, never stored, and never transmitted to third parties.</p>\n<h3>2. Cookies and Web Beacons</h3>\n<p>Like any other website, The Hindu Club uses cookies to store information including visitors&#8217; preferences and the pages on the website that the visitor accessed or visited. The information is used to optimize the users&#8217; experience by customizing our web page content based on visitors&#8217; browser type and device theme settings (dark/light mode).</p>\n<h3>3. Contact Us</h3>\n<p>If you have additional questions or require more information about our Privacy Policy, do not hesitate to reach out to us via our community on Telegram: <a href=\"https://t.me/thehindubackups\">@thehindubackups</a>.</p>\n",
+      "protected": false
+    },
+    "excerpt": {
+      "rendered": "<p>Privacy Policy Last updated: October 2026 At The Hindu Club (thehindu.club), accessible from our website, one of our main priorities is the privacy of our visitors. This Privacy Policy document outlines the types of information collected and how it is used. 1. In-Browser Client-Side Tools (Zero Server Uploads) Our document compression and formatting tools (including [&hellip;]</p>\n",
+      "protected": false
+    },
+    "author": 1,
+    "featured_media": 0,
+    "parent": 0,
+    "menu_order": 0,
+    "comment_status": "closed",
+    "ping_status": "open",
+    "template": "",
+    "meta": {
+      "footnotes": ""
+    },
+    "class_list": [
+      "post-3",
+      "page",
+      "type-page",
+      "status-publish",
+      "hentry"
+    ],
+    "_hostinger_reach_plugin_has_subscription_block": false,
+    "_hostinger_reach_plugin_is_elementor": false,
+    "_links": {
+      "self": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/3",
+          "targetHints": {
+            "allow": [
+              "GET"
+            ]
+          }
+        }
+      ],
+      "collection": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/pages"
+        }
+      ],
+      "about": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/types/page"
+        }
+      ],
+      "author": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/users/1"
+        }
+      ],
+      "replies": [
+        {
+          "embeddable": true,
+          "href": "https://thehindu.club/wp-json/wp/v2/comments?post=3"
+        }
+      ],
+      "version-history": [
+        {
+          "count": 1,
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/3/revisions"
+        }
+      ],
+      "predecessor-version": [
+        {
+          "id": 35,
+          "href": "https://thehindu.club/wp-json/wp/v2/pages/3/revisions/35"
+        }
+      ],
+      "wp:attachment": [
+        {
+          "href": "https://thehindu.club/wp-json/wp/v2/media?parent=3"
+        }
+      ],
+      "curies": [
+        {
+          "name": "wp",
+          "href": "https://api.w.org/{rel}",
+          "templated": true
+        }
+      ]
+    }
+  }
+]

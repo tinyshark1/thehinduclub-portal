@@ -389,7 +389,7 @@ if (empty($skip_items)) {
                   <?php endif; ?>
                 </div>
                 <span class="text-[10px] text-slate-400 font-sans">
-                  <?php echo esc_html(get_the_date('d M Y')); ?>
+                  <?php echo esc_html(thc_get_post_display_date(get_the_ID(), 'd M Y')); ?>
                 </span>
               </div>
               <h3 class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2 hover:text-ashoka-700 dark:hover:text-amber-400 transition mb-1.5">
@@ -464,7 +464,7 @@ if (empty($skip_items)) {
       </a>
 
       <!-- 4. Typing Simulator -->
-      <a href="<?php echo esc_url(home_url('/typing-test/')); ?>" class="p-3.5 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border hover:border-ashoka-600 dark:hover:border-amber-400 transition group shadow-2xs">
+      <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="p-3.5 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border hover:border-ashoka-600 dark:hover:border-amber-400 transition group shadow-2xs">
         <div class="flex items-center gap-2 mb-1">
           <span class="text-xl group-hover:scale-110 transition-transform">⌨️</span>
           <strong class="text-slate-900 dark:text-white font-bold group-hover:text-ashoka-700 dark:group-hover:text-amber-400">Typing Test</strong>
