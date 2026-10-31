@@ -111,6 +111,46 @@ $rest_nonce = wp_create_nonce('wp_rest');
           </span>
         </div>
 
+                <!-- S4 FILTER CONTROLS: EXAM / LANGUAGE / SPEED -->
+        <div class="space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-night-850 border border-slate-200 dark:border-night-border text-xs font-mono">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-700 dark:text-slate-300">Filter Passages (<span id="visiblePassageCount"><?php echo count($passages); ?></span>):</span>
+            <button type="button" onclick="resetPassageFilters()" class="text-[10px] text-officer-green hover:underline">Reset</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase">Exam</label>
+              <select id="filterExam" onchange="applyPassageFilters()" class="w-full mt-0.5 p-1 rounded bg-white dark:bg-night-900 border border-slate-300 dark:border-night-border text-[11px] text-slate-800 dark:text-white">
+                <option value="all">All Exams</option>
+                <option value="ssc_d">SSC Grade D</option>
+                <option value="ssc_c">SSC Grade C</option>
+                <option value="high_court">High Court</option>
+                <option value="police">Police ASI</option>
+                <option value="state">State PSC</option>
+                <option value="practice">Practice (60)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase">Language</label>
+              <select id="filterLanguage" onchange="applyPassageFilters()" class="w-full mt-0.5 p-1 rounded bg-white dark:bg-night-900 border border-slate-300 dark:border-night-border text-[11px] text-slate-800 dark:text-white">
+                <option value="all">All</option>
+                <option value="english">English</option>
+                <option value="hindi">Hindi</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 uppercase">Speed</label>
+              <select id="filterSpeed" onchange="applyPassageFilters()" class="w-full mt-0.5 p-1 rounded bg-white dark:bg-night-900 border border-slate-300 dark:border-night-border text-[11px] text-slate-800 dark:text-white">
+                <option value="all">All</option>
+                <option value="60">60 WPM</option>
+                <option value="80">80 WPM</option>
+                <option value="100">100 WPM</option>
+                <option value="120">120 WPM</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <div class="space-y-2 max-h-[580px] overflow-y-auto pr-1" id="passageList">
           <?php foreach ($passages as $idx => $p): 
             $is_locked = $paywall_enabled && !$p['is_free'] && !$is_subscriber;
@@ -125,7 +165,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
             <button type="button" 
                     onclick="loadPassage(<?php echo $p['id']; ?>)" 
                     class="passage-tile w-full text-left p-3 rounded-xl border transition flex flex-col gap-1.5 <?php echo $idx === 0 ? 'border-officer-green bg-emerald-50/50 dark:bg-emerald-950/30' : 'border-slate-200 dark:border-night-border hover:border-slate-400 bg-white dark:bg-night-850'; ?>"
-                    data-passage-id="<?php echo esc_attr($p['id']); ?>"
+                    data-passage-id="<?php echo esc_attr($p['id']); ?>" data-exam="<?php echo esc_attr(strtolower($p['exam_type'] ?? 'ssc_d')); ?>" data-lang="<?php echo esc_attr(strtolower($p['language'] ?? 'english')); ?>" data-speed="<?php echo esc_attr($p['speed_wpm'] ?? 80); ?>"
                     data-locked="<?php echo $is_locked ? 'true' : 'false'; ?>">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5">
@@ -680,6 +720,41 @@ $rest_nonce = wp_create_nonce('wp_rest');
   }
 
   // --- PASSAGE SELECTION ---
+    // --- S4 PASSAGE FILTERS ---
+  window.applyPassageFilters = function() {
+    const fExam = document.getElementById('filterExam').value;
+    const fLang = document.getElementById('filterLanguage').value;
+    const fSpeed = document.getElementById('filterSpeed').value;
+
+    let visibleCount = 0;
+    document.querySelectorAll('.passage-tile').forEach(tile => {
+      const e = tile.getAttribute('data-exam') || '';
+      const l = tile.getAttribute('data-lang') || '';
+      const s = tile.getAttribute('data-speed') || '';
+
+      const matchExam = (fExam === 'all' || e.includes(fExam) || fExam.includes(e));
+      const matchLang = (fLang === 'all' || l === fLang);
+      const matchSpeed = (fSpeed === 'all' || s === fSpeed);
+
+      if (matchExam && matchLang && matchSpeed) {
+        tile.classList.remove('hidden');
+        visibleCount++;
+      } else {
+        tile.classList.add('hidden');
+      }
+    });
+
+    const countEl = document.getElementById('visiblePassageCount');
+    if (countEl) countEl.innerText = visibleCount;
+  };
+
+  window.resetPassageFilters = function() {
+    document.getElementById('filterExam').value = 'all';
+    document.getElementById('filterLanguage').value = 'all';
+    document.getElementById('filterSpeed').value = 'all';
+    applyPassageFilters();
+  };
+
   window.loadPassage = function(id) {
     const p = PASSAGES.find(x => x.id === id);
     if (!p) return;

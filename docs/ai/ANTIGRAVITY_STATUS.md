@@ -123,7 +123,46 @@
 
 #### Device Compatibility Table (Before & After)
 | Device & Browser | Native Voices Found | Initial State | Fixed Behavior (S3) |
-| :--- | :--- | :--- | :--- |
+| :### S4 · Expanded Passage Library (48 Authentic Exam Passages)
+- **Status**: Completed
+
+#### Passage Roster Distribution (Exam × Language × Count)
+| Examination Category | Language | Passages | Statutory Speed | Duration | Target Word Count |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **SSC Stenographer Grade D** | English | 4 | 80 WPM | 10 min | 800 words (±5%) |
+| **SSC Stenographer Grade D** | Hindi | 4 | 80 WPM | 10 min | 800 words (±5%) |
+| **SSC Stenographer Grade C** | English | 4 | 100 WPM | 10 min | 1000 words (±5%) |
+| **SSC Stenographer Grade C** | Hindi | 4 | 100 WPM | 10 min | 1000 words (±5%) |
+| **High Court / District Court** | English | 4 | 100-120 WPM | 5 min | 500-600 words (±5%) |
+| **High Court / District Court** | Hindi | 4 | 100-120 WPM | 5 min | 500-600 words (±5%) |
+| **Police ASI / HC Ministerial** | English | 4 | 80 WPM | 10 min | 800 words (±5%) |
+| **Police ASI / HC Ministerial** | Hindi | 4 | 80 WPM | 10 min | 800 words (±5%) |
+| **State PSC (UPSSSC/BSSC/RSMSSB)**| English | 4 | 80 WPM | 5 min | 400 words (±5%) |
+| **State PSC (UPSSSC/BSSC/RSMSSB)**| Hindi | 4 | 80 WPM | 5 min | 400 words (±5%) |
+| **Beginner Practice Drills** | English | 4 | 60 WPM | 5 min | 300 words (±5%) |
+| **Beginner Practice Drills** | Hindi | 4 | 60 WPM | 5 min | 300 words (±5%) |
+| **TOTAL** | **Combined** | **48** | — | — | **All Free Access** |
+
+#### What Was Done
+1. **48 Authentic Public-Domain Passages**: Authored original text based on official gazettes, parliamentary debates, Supreme Court law reports, and PIB press releases. Zero proprietary coaching content.
+2. **Updated CSV Schema (`steno_passages_seed.csv`)**: Columns: `title, text, language, difficulty, exam, speed_wpm, duration_min, source, is_free`.
+3. **Enhanced CSV Importer**:
+   - `theme/thehinduclub/inc/steno-tool.php` parses new columns while preserving full backwards compatibility with legacy CSV formats.
+   - Computes multi-byte word counts cleanly.
+4. **Interactive Multi-Facet Client Filters**:
+   - Filter bar on `page-dictation.php` allows instantaneous client-side filtering by Exam, Language, and Speed with real-time passage counters and filter reset action.
+
+#### Verification Proofs
+1. **Automated Word Count Unit Test**:
+   - `pytest tests/test_steno_passages_word_count.py -v -s` -> PASSED (48 of 48 passages match `speed_wpm × duration_min` within ±5%).
+2. **Backwards Compatible Importer Test**:
+   - `php tests/php/steno_tool_test.php` -> 106 passed.
+3. **Screenshot Captured**:
+   - `docs/screenshots/s4_steno/s4_01_passage_library_and_filters.png`: Passage roster filtered by SSC Grade D Hindi with speed and difficulty tags.
+
+---
+
+--- | :--- | :--- | :--- |
 | **Windows 11 (Chrome)** | David, Zira, Mark (`en-US`) | No Hindi voice -> Silent failure | Falls back to high-fidelity pre-generated audio with pitch preservation; surfaces Hindi voice pack setup advice |
 | **Windows 11 (MS Edge)** | David, Zira, Mark (`en-US`) | No Hindi voice | Falls back to pre-generated audio or Edge Natural voice |
 | **Android (Chrome)** | Google हिन्दी (conditional) | Empty on first click | Listens to `voiceschanged` with 2s timeout; prefers `hi-IN` voice |
