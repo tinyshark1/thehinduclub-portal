@@ -70,6 +70,51 @@
    - `docs/screenshots/s1_steno/s1_02_transcription_phase.png`: Transcription phase with statutory timer (50 min) and large `<textarea>`.
    - `docs/screenshots/s1_steno/s1_03_after_submit_text_revealed.png`: Text revealed upon submission.
 
+### S2 · Answer Key & Evaluation Engine After Every Test (Mandatory Component)
+- **Status**: Completed
+
+#### What Was Done
+1. **Shared Answer Key Component (`inc/steno-result.php` & `inc/exam-specs.php`)**:
+   - Implemented `thehinduclub_render_steno_result_component()` as a shared, modular evaluation module.
+   - Wired directly into `theme/thehinduclub/page-dictation.php` (`#stenoResultMount`), guaranteed to reveal the full dictation answer key upon transcription submission.
+2. **Needleman-Wunsch Word-by-Word Alignment & Multi-Modal Legend**:
+   - Optimal sequence alignment between original passage and student transcription.
+   - Accessible diff rendering with both color coding and explicit textual markers (`[OMIT]`, `[SUB]`, `[EXTRA]`, `[HALF]`, `[CORRECT]`), ensuring candidates who are color-blind can distinguish error categories easily.
+3. **Official SSC Stenographer Grading Rubric**:
+   - Full Mistakes (1.0 penalty): Omissions, complete word substitutions, and unauthorized additions.
+   - Half Mistakes (0.5 penalty): Minor spelling errors (Levenshtein distance $\le 2$ on words $\ge 4$ characters), capitalization variations, and punctuation differences.
+   - Scoring Formula: $\text{Score} = \text{round}\left(100 \times \left(1 - \frac{\text{full} + 0.5 \times \text{half}}{\text{total\_words}}\right)\right)$, bounded at minimum 0.
+   - Cutoff benchmarking: Dynamic qualification assessment against statutory exam limits defined in `theme/thehinduclub/inc/exam-specs.php` (SSC Grade C 5.0%, SSC Grade D 7.0%, High Court 5.0%, Police ASI 10.0%, State Commission 8.0%).
+4. **Devanagari (Hindi) Linguistic Normalization**:
+   - Unicode NFC canonical decomposition/composition to ensure identical representation across OS input methods.
+   - Strips zero-width characters (ZWJ, ZWNJ, BOM, soft hyphens).
+   - Word tokenization via whitespace splitting (`preg_split('/\s+/u')`) avoiding multi-byte corruption from `str_word_count`.
+   - Normalizes Purna Viram (`।`, `॥`) and standard period (`.`) as equivalent punctuation tokens.
+5. **Interactive Controls & Print/Export**:
+   - Action buttons: "Try Again" (resets exam), "Next Passage", "Download Result (Print/PDF)" using clean `@media print` CSS, and "Upload Shorthand Notebook" pre-populating submission queries.
+6. **Guard Verification**:
+   - Guard test enforces that any template containing a dictation player must include the steno result component.
+
+#### Verification Proofs
+1. **PHP Unit Tests (`tests/php/steno_result_test.php` & `tests/php/steno_tool_test.php`)**:
+   - `php tests/php/steno_result_test.php` -> 22 passed, 0 failed.
+     - Exact match = Score 100, 0 mistakes, qualified.
+     - 10% wrong words = Score 90, 10.0% error rate, disqualified for SSC Grade D.
+     - Half mistakes = 0.5 penalty each, spelling distance $\le 2$ recognized.
+     - Hindi NFC vs NFD input = Identical score 100.
+     - Hindi ZWJ and period equivalence = 0 full mistakes.
+     - Cutoff limits: Grade C 5.0%, Grade D 7.0%, High Court 5.0%.
+     - Guard test: `page-dictation.php` includes result component.
+   - `php tests/php/steno_tool_test.php` -> 106 passed, 0 failed.
+2. **Mobile Viewport Responsive Check**:
+   - Viewport 360px: `scrollWidth = 360px`, `innerWidth = 360px` (Overflow: False)
+   - Viewport 412px: `scrollWidth = 412px`, `innerWidth = 412px` (Overflow: False)
+3. **Screenshots Captured**:
+   - `docs/screenshots/s2_steno/s2_01_english_result_with_mistakes.png`: English test result screen with multi-modal diff, mistakes audit table, score banner, and print controls.
+   - `docs/screenshots/s2_steno/s2_02_hindi_result_with_mistakes.png`: Hindi test result screen with Devanagari diff, spelling error audit, and cutoff evaluation.
+
+---
+
 ---
 
 ## 2026-10-31 · Entry 8 · Fix All Items in 31 Oct Site Report · Branch g/e8-fix-all

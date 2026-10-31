@@ -14,6 +14,8 @@
  * @version 2.4.3
  */
 
+require_once __DIR__ . '/inc/steno-result.php';
+
 get_header();
 
 $paywall_enabled = thehinduclub_steno_paywall_enabled();
@@ -428,7 +430,7 @@ $rest_nonce = wp_create_nonce('wp_rest');
             </div>
 
             <!-- S2 Placeholder Container: Shared steno-result component mounts here -->
-            <div id="stenoResultMount"></div>
+            <div id="stenoResultMount"><?php if (function_exists("thehinduclub_render_steno_result_component")) thehinduclub_render_steno_result_component(); ?></div>
           </div>
         </div>
 
@@ -903,9 +905,17 @@ $rest_nonce = wp_create_nonce('wp_rest');
     document.getElementById('resTranscribedWords').innerText = studWords;
     document.getElementById('resCompletionRate').innerText = rate + '%';
 
-    // Hook for S2 Result Component (if available)
-    if (window.renderStenoAnswerKeyAudit) {
-      window.renderStenoAnswerKeyAudit(originalText, studentText, currentPassage.language);
+    // Hook for S2 Result Component (Answer Key & Audit)
+    if (window.StenoResultEngine && typeof window.StenoResultEngine.renderResult === 'function') {
+      window.StenoResultEngine.renderResult(originalText, studentText, {
+        examKey: currentPassage.exam_key || currentPassage.exam_type || 'ssc_d',
+        lang: currentPassage.language || 'english',
+        category: 'ur',
+        passageId: currentPassage.id,
+        passageTitle: currentPassage.title,
+        originalText: originalText,
+        studentText: studentText
+      });
     }
   };
 
