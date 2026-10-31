@@ -16,6 +16,28 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-10-31 · Entry 12b · ONE combined follow-up: finish PR #67 (Entry 12)
+
+**Do only this entry.** Same branch `ag/e12-scheduler-fixes`, same PR #67 (stays draft). One commit per step (`F1: ...`). `AUTO_PUBLISH` stays off, drafts only, `:free` models only, no secret/variable changes by you.
+
+Claude's review of #67: S1 (model selector, runtime bad-model skip, paid guard) and S2 (`lead_title`, pyflakes has no undefined names) are good; the 4 new tests pass. Fix these:
+
+**F1 · Real proof from GitHub, not your PC.** There are 0 workflow runs on `ag/e12-scheduler-fixes`. The IE 403 only happens on GitHub runners, so a local dry run proves nothing about it. Run the 15-Slot Scheduler workflow with dry run on this branch (workflow_dispatch). Paste the run ID and the log lines that show: OpenRouter IDs kept / dropped / auto-added, and which feed URL `explained` and `editorial_3` used. If the dry run never builds the AI client, add one startup log line that prints the resolved OpenRouter model list (kept, dropped, auto-added) so it shows in a dry run too.
+
+**F2 · Honest source label.** `fetch_explained_articles` labels `thehindu.com/news/national/feeder/default.rss` as "The Hindu Explains", but it is the general National news feed, so post titles would claim an explainer that is not one. Either use a real The Hindu explainer feed (check it live, paste status + entry count) or label it "The Hindu" and pick only items whose title/link look like explainers ("explained", "explainer", "what is", "why", "how"); if none, fall through to the next feed.
+
+**F3 · Editorial 3 must not repeat editorials 1 and 2.** At 16:00 the code refetches The Hindu editorial feed and blocks items [0] and [1], but by 16:00 the feed order can differ from 07:30/08:30. Instead, read today's `editorial_1` and `editorial_2` posts (any status, via the existing WP dedupe lookup / slot meta) and block their source links. Keep the refetch only as a fallback if WP cannot be read. Add a test: feed order changed since morning, editorial 3 still skips the two used links.
+
+**F4 · Tighten the free check.** `is_free_model` accepts any ID containing `-free` anywhere. For OpenRouter accept only IDs ending in `:free`; when the `/models` list was fetched, also require pricing prompt and completion both 0 for configured IDs (same rule you already use for auto-added ones). Add a test with a paid ID like `vendor/model-free-preview`.
+
+**F5 · Date-proof the tests.** `tests/test_deduplication.py` (3 tests) fails once the IST date is past 31 Oct 2026 ("Retroactive publishing blocked ... older than today"). It fails on `main` too. Freeze "today" in those tests (patch the date helper) so they pass on any day.
+
+**Proof:** `pytest -q` all pass (paste count) and `git status` clean; `python -m pyflakes scripts/schedule_day.py scripts/ai_client.py` shows no undefined names; F1 run ID and log lines; F2 live check. Update `docs/ai/ANTIGRAVITY_STATUS.md` under F1–F5. Keep the recommended `OPENROUTER_MODEL` value in the PR body, but only list IDs you saw in the live `/models` list in the F1 run.
+
+Then tell RB in one line: "Pushed; ready for Claude."
+
+---
+
 ## 2026-10-31 · Entry 12 · ONE combined order: fix the 15-Slot scheduler live-run failures
 
 **Do only this entry.** Source: RB's live (non-dry) run of the 15-Slot Scheduler, run 41227586753. It failed safely: no posts, $0 spent. Three faults, fix all of them in one PR.
