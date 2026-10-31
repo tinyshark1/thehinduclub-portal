@@ -330,10 +330,37 @@ none
   - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
   - `pytest -q`: 101 passed.
 
+### M1 · Standalone CBT Exam Shell & Quiz Clean-up
+- **Status**: Completed
+- **Changes**:
+  1. **Standalone CBT Exam Shell (`theme/thehinduclub/exam-shell.php`)**:
+     - Created dedicated distraction-free exam shell at route `/exam/<test-id>/` with `noindex, nofollow` headers and meta tag.
+     - Strictly zero site chrome: No site header, footer, nav, bottom tab bar, ads, AdSense scripts, cookies, or chat widgets.
+     - Implemented full exam lifecycle:
+       * **Screen 1 (Candidate Sign-In)**: System node C001, Candidate Name input (default "Candidate"), test title, and Sign In action.
+       * **Screen 2 (General Instructions)**: Duration, question count, marking scheme (+2 / -0.5), palette color legend, mandatory declaration checkbox, and "I am ready to begin".
+       * **Screen 3 (CBT Test Interface)**: Top bar with test name, section tabs, countdown timer (auto-submits on 0), center question box with options (A, B, C, D), bottom action toolbar (Mark for Review & Next, Clear Response, Previous, Save & Next, Submit Test), and right question palette with all 5 TCS iON color states (Not Visited: Grey, Not Answered: Red, Answered: Green, Marked for Review: Purple, Answered & Marked: Purple with tick). Responsive drawer on mobile.
+       * **Screen 4 (Submit Confirmation Modal)**: Per-section status table (Total, Answered, Not Answered, Marked, Answered & Marked, Not Visited), with Confirm/Resume actions.
+       * **Screen 5 (Detailed Scorecard & Review)**: Net score, accuracy %, correct/wrong/unattempted counts, time spent, and complete question-by-question review with candidate selection, official correct answer, and in-depth explanations.
+     - State persistence in `localStorage` under `thc_cbt_session_<test_id>` ensuring refresh resilience; `beforeunload` warning during active exam.
+  2. **Quiz Page Clean-up (`theme/thehinduclub/page-quiz.php`)**:
+     - Removed hardcoded "Rank 142" and "98.4%" from scorecard (`page-quiz.php:1049-1053`); now displays "—" until a real test attempt occurs.
+     - Updated test package cards to launch the test directly in the standalone exam shell via `target="_blank" rel="noopener"`.
+  3. **Router Architecture (`theme/thehinduclub/functions.php`)**:
+     - Added early route for `/exam/<test-id>/` and `/exam/` pointing to `exam-shell.php`.
+     - 301 Permanent Redirect: Consolidated `/test-series/` and `/mock-tests/` to 301-redirect to canonical `/quiz/` to eliminate duplicate sitemaps/pages.
+- **Proof**:
+  - `php -l theme/thehinduclub/exam-shell.php`: No syntax errors detected.
+  - `php -l theme/thehinduclub/page-quiz.php`: No syntax errors detected.
+  - `php -l theme/thehinduclub/functions.php`: No syntax errors detected.
+  - `python scratch/test_m1_proof.py`: Passed (zero masthead/colophon/adsbygoogle, all 5 palette states present, no hardcoded Rank 142 or 98.4%, `target="_blank" rel="noopener"` verified).
+  - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
+  - `pytest -q`: 101 passed in 44.05s.
+
 ### Questions for Claude
 none
 
 ### What I'll Do Next
-Proceed to Step M1 (Standalone CBT Exam Shell & Quiz Clean-up).
+Proceed to Step M2 (Activate steno and every built-but-hidden tool).
 
 ---

@@ -768,8 +768,6 @@ function thehinduclub_early_page_router() {
         'current-affairs'       => 'page-current-affairs.php',
         'current-affairs-digest'=> 'page-current-affairs.php',
         'ca'                    => 'page-current-affairs.php',
-        'test-series'           => 'page-quiz.php',
-        'mock-tests'            => 'page-quiz.php',
         'pyq'                   => 'page-quiz.php',
         'quiz'                  => 'page-quiz.php',
         'daily-quiz'            => 'page-quiz.php',
@@ -802,6 +800,8 @@ function thehinduclub_early_page_router() {
 
     // 301 Permanent Redirects for legacy standalone tool slugs to /tools/<canonical-slug>/
     $legacy_tool_redirects = array(
+        'test-series'               => '/quiz/',
+        'mock-tests'                => '/quiz/',
         'age-calculator'            => '/tools/age-calculator/',
         'photo-resizer'             => '/tools/photo-resizer/',
         'descriptive-typing'        => '/tools/typing-test/',
@@ -875,6 +875,17 @@ function thehinduclub_early_page_router() {
         }
         echo '</urlset>';
         exit;
+    }
+
+    // M1: Standalone CBT Exam Shell route (/exam/<test-id>/ or /exam/)
+    if ($path === 'exam' || strpos($path, 'exam/') === 0) {
+        remove_action('template_redirect', 'redirect_canonical');
+        status_header(200);
+        $file = get_template_directory() . '/exam-shell.php';
+        if (file_exists($file)) {
+            load_template($file);
+            exit;
+        }
     }
 
     if (isset($routes[$path])) {
