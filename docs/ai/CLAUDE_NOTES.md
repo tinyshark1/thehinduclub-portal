@@ -16,6 +16,49 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-10-31 · Entry 12 · ONE combined order: fix the 15-Slot scheduler live-run failures
+
+**Do only this entry.** Source: RB's live (non-dry) run of the 15-Slot Scheduler, run 41227586753. It failed safely: no posts, $0 spent. Three faults, fix all of them in one PR.
+
+**How to work**
+- Branch `ag/e12-scheduler-fixes` from fresh `origin/main`. One commit per step, message starting with the step ID (`S1: ...`). One **draft** PR at the end. Do not merge, do not push to `main`.
+- **`AUTO_PUBLISH` stays off. Drafts only.** Do not publish, edit or trash live posts. Do not change repo secrets/variables yourself; if a variable should change, write the exact new value in the PR for RB.
+- **Never spend money.** Only `:free` OpenRouter models may be called. No new paid API or library.
+
+**S1 · Model selector (fixes "Bad model ID poolside/laguna-s-2.1:free ... not in the provider's models list", 9 slots)**
+Files: `scripts/ai_client.py` (`_resolve_providers_and_models`, `validate_configured_models`, `get_candidate_chain`, `generate_*_with_fallback`).
+1. Read `OPENROUTER_MODEL` (else `AI_MODEL`) as a comma list and try each ID **in order**.
+2. Fetch `https://openrouter.ai/api/v1/models` once per run. Any configured ID not in that list is **dropped with a warning** (log it, keep going). It must never stop the run or a slot.
+3. If a call returns a "model not found / invalid model" error at runtime, mark that ID bad for the rest of the run and move to the next ID.
+4. Fallback: after the configured IDs, auto-add currently valid free models from the same `/models` list (ID ends in `:free` **and** pricing prompt/completion both "0"). Cap at 5, keep the list's order. Cache the list for the run.
+5. Hard guard: before every OpenRouter call, refuse any model that is not free (`is_free_model`), even if configured. Log it as an incident.
+6. If `/models` cannot be fetched, fall back to the configured list as is (no crash).
+
+**S2 · `lead_post` NameError (mains_answer slot, 20:30)**
+File: `scripts/schedule_day.py`, `generate_slot_2030_mains_q`. The prompt uses `lead_post['title']` but the function only defines `lead_title`. Use `lead_title`. Then grep every `generate_slot_*` for other undefined names: run `python -m pyflakes scripts/schedule_day.py` (or `ruff check --select F821`) and fix every F821.
+
+**S3 · Fallback sources for `explained` (12:00) and `editorial_3` (16:00)**
+Indian Express RSS returns HTTP 403 and PIB RSS returns 404 from GitHub runners.
+1. `fetch_feed_entries`: keep the browser `HEADERS`, add `Accept` and `Accept-Language` headers, retry once on 403 with a second browser User-Agent.
+2. Give each fetcher an ordered list of feeds and use the first that returns entries. Explained: IE Explained, then The Hindu Explainers / "The Hindu Explains" feed, then The Hindu Opinion/Lead feed. Editorial 3: IE editorials, then The Hindu Editorial, Opinion, Lead and Op-Ed feeds (skip any article already used by editorial 1 and 2 today). PIB: try the current `pib.gov.in` RSS URLs (verify each one returns 200 today, paste the status codes), then skip PIB without failing.
+3. Every new feed URL must be checked live (paste status code + entry count for each). No made-up URLs, no placeholder posts. If every source fails, the slot still skips with "no source yet".
+
+**S4 · Tests (new file `tests/test_scheduler_models.py`, mock all network, no real calls)**
+1. Mock `/models` with one good free ID and one paid ID; configure `bad/model:free,good/model:free`. Assert the bad ID is skipped, the good ID is called, the run finishes, and nothing paid is ever called.
+2. Mock the first call failing with "invalid model" and the second succeeding; assert fallback works.
+3. Run the 20:30 mains slot with fake posts (not dry run, AI mocked) and assert no `NameError` and a draft payload is returned.
+4. Mock IE feed 403 and The Hindu feed 200; assert `explained` and `editorial_3` get a source.
+
+**Proof (paste into the PR and `docs/ai/ANTIGRAVITY_STATUS.md` under each step ID)**
+- `pytest -q` passes, `git status` clean afterwards.
+- `python -m pyflakes scripts/schedule_day.py scripts/ai_client.py` shows no undefined names.
+- A **dry run** of the 15-Slot Scheduler workflow on your branch: paste the log lines showing which model IDs were kept, dropped and auto-added, and that `explained` and `editorial_3` found a source.
+- In the PR body, tell RB the exact value to set for `OPENROUTER_MODEL` / `AI_MODEL` (free IDs that are live today), then: run the scheduler dry-run once more, then a live run with `AUTO_PUBLISH` still off (drafts only).
+
+Then tell RB in one line: "Pushed; ready for Claude."
+
+---
+
 ## 2026-10-31 · Entry 8 · ONE combined order: fix everything in the 31 Oct site report
 
 **This entry replaces Entry 7 and every earlier entry. Do only this entry.** Everything Entry 7 asked is included below. Source: Claude's live-site report `reviews/site-report-2026-10-31.md` (RB has it). Work top to bottom: Top priority first, then Medium, then Low. Do not skip ahead.
