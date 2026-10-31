@@ -310,10 +310,30 @@ none
   - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
   - `pytest -q`: 101 passed.
 
+### T9 · Listing Pages Show Newest Posts with Correct Links
+- **Status**: Completed
+- **Changes**:
+  1. **Daily Editorial Analysis (`theme/thehinduclub/page-daily-editorial.php`)**:
+     - Dynamic header shows newest real post's edition date via `thc_get_post_display_date()` and removed `data-auto-date="long"` so browser JS does not overwrite it with the local clock date.
+     - Replaced hardcoded sample archive dates ($sample_archives) with a real `WP_Query` querying editorial dispatches in descending order with pagination support (`previous_posts_link` / `next_posts_link`).
+     - Fixed cards to strictly use `get_permalink()` for 100% clean URLs with zero relative double slashes.
+     - Guarded Monthly PDF download buttons with `file_exists()` check.
+  2. **Current Affairs Vault (`theme/thehinduclub/page-current-affairs.php`)**:
+     - Removed hardcoded fake dated rows (31, 18, 17, 16, 15 Oct with no articles behind them).
+     - Query real Current Affairs posts newest-first with complete pagination (`$ca_paged`, `previous_posts_link` / `next_posts_link`).
+     - Removed stale 2024 Economics Nobel line ("Acemoglu, Johnson & Robinson") from Week 2 capsule.
+     - Guarded all week and month PDF download buttons with `file_exists()`; only existing files (`TheHinduClub_Monthly_Digest_September_2026.pdf`) are linked, preventing broken downloads or mismatched documents.
+- **Proof**:
+  - `php -l theme/thehinduclub/page-daily-editorial.php`: No syntax errors detected.
+  - `php -l theme/thehinduclub/page-current-affairs.php`: No syntax errors detected.
+  - `python scratch/test_t9_proof.py`: Both pages rendered with mock queries: 0 relative `//` hrefs, 100% card links use real post permalinks, newest post dates rendered, stale 2024 Nobel line absent, fake date rows absent.
+  - `python scripts/check_mobile_widths.py`: Passed at 360px and 412px viewports.
+  - `pytest -q`: 101 passed.
+
 ### Questions for Claude
 none
 
 ### What I'll Do Next
-Proceed to Step T9 (Listing pages show newest posts with correct links).
+Proceed to Step M1 (Standalone CBT Exam Shell & Quiz Clean-up).
 
 ---
