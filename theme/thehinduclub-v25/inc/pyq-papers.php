@@ -62,7 +62,10 @@ function thehinduclub_get_pyq_papers($exam_slug = null, $family = null, $year = 
                 $raw = file_get_contents($p);
                 $decoded = json_decode($raw, true);
                 if (is_array($decoded) && !empty($decoded)) {
-                    $papers = $decoded;
+                    // E21-5: The hub shows a paper only if its r2_url is present in the JSON
+                    $papers = array_values(array_filter($decoded, function($item) {
+                        return !empty($item['r2_url']);
+                    }));
                     break;
                 }
             }
