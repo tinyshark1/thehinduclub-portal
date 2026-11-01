@@ -395,12 +395,14 @@ class MultiProviderAIClient:
                 valid_ids, free_models = fetch_openrouter_models_registry()
                 if valid_ids:
                     kept_models: List[str] = []
+                    dropped_models: List[str] = []
                     for m_id in models:
                         # Hard guard: reject non-free OpenRouter models
                         if not is_free_model("openrouter", m_id):
                             warn_msg = f"[AI ENGINE] 🛑 Hard guard: configured OpenRouter model '{m_id}' is not free. Dropping."
                             print(warn_msg)
                             log_incident("zero_cost_guard", warn_msg)
+                            dropped_models.append(m_id)
                             continue
 
                         # Check if in live registry
@@ -408,9 +410,12 @@ class MultiProviderAIClient:
                             warn_msg = f"Bad model ID '{m_id}' configured for OpenRouter. The model is not in the provider's models list; dropped."
                             print(f"[AI ENGINE] ⚠️ {warn_msg}")
                             log_incident("ai_client_model_selector", warn_msg)
+                            dropped_models.append(m_id)
                             continue
 
                         kept_models.append(m_id)
+
+                    pure_kept = list(kept_models)
 
                     # Auto-add currently valid free models as safety fallback (capped at 5)
                     auto_added: List[str] = []
@@ -426,6 +431,7 @@ class MultiProviderAIClient:
                         print(f"[AI ENGINE] Using top live free OpenRouter models: {kept_models}")
 
                     self.models_by_provider["openrouter"] = kept_models
+                    print(f"[AI ENGINE] OpenRouter Resolution -> Kept: {pure_kept} | Dropped: {dropped_models} | Auto-added: {auto_added}")
                     print(f"  ✅ OpenRouter verified model list ({len(kept_models)}): {kept_models}")
                 else:
                     print(f"  ⚠️ OpenRouter models registry unavailable, retaining configured list: {models}")

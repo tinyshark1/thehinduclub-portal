@@ -1327,6 +1327,16 @@ def run_scheduler(
     print(f"  Auto-Publish: {AUTO_PUBLISH} | Daily Budget Cap: ${DAILY_AI_BUDGET_USD:.2f} USD")
     print("=" * 70)
 
+    # Pre-flight OpenRouter model registry resolution & logging (shows kept, dropped, auto-added in dry run)
+    try:
+        try:
+            from ai_client import MultiProviderAIClient
+        except ImportError:
+            from scripts.ai_client import MultiProviderAIClient
+        MultiProviderAIClient(skip_startup_model_check=False)
+    except Exception as e:
+        print(f"[STARTUP] ⚠️ Pre-flight AI models check: {e}")
+
     # 0. Start-of-run sweeper: immediately publish any past "future" posts
     swept = sweep_and_publish_missed_schedule(now_ist=now_ist, dry_run=dry_run)
     if swept > 0:
