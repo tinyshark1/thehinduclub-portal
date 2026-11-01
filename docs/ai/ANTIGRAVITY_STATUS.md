@@ -1,25 +1,22 @@
 # Antigravity Status — Daily Operational Log
 
-| Slot | Type | Action | Post ID | Status | Post Date | Reason / Error |
-| :--- | :--- | :---: | :---: | :---: | :--- | :--- |
-| **06:00** | `what_to_read` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T06:00:00 | Real source verified (8 references) |
-| **06:30** | `reading_plan` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T06:30:00 | Real source verified (4 references) |
-| **07:00** | `current_affairs` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T07:00:00 | Real source verified (10 references) |
-| **07:30** | `editorial_1` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T07:30:00 | Real source verified (1 references) |
-| **08:30** | `editorial_2` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T08:30:00 | Real source verified (1 references) |
-| **09:30** | `hindi_editorial` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T09:30:00 | Real source verified (3 references) |
-| **10:30** | `pib_1` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T10:30:00 | Real source verified (4 references) |
-| **12:00** | `explained` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T12:00:00 | Real source verified (1 references) |
-| **13:00** | `quiz` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T13:00:00 | Real source verified (21 references) |
-| **14:30** | `pib_2` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T14:30:00 | Real source verified (4 references) |
-| **16:00** | `editorial_3` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T16:00:00 | Real source verified (1 references) |
-| **17:30** | `state_psc` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T17:30:00 | Real source verified (3 references) |
-| **19:00** | `concept` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T19:00:00 | Real source verified (3 references) |
-| **20:30** | `mains_answer` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T20:30:00 | Real source verified (1 references) |
-| **22:00** | `evening_recap` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T22:00:00 | Real source verified (25 references) |
+## 2026-11-01 · Entry 13d · Consolidated Go-Live Release (Theme 2.4.5) · Branch ag/release-2.4.5
 
-Total Estimated Cost: $0.0000 USD
-======================================================================
+### Task ID & Branch
+- **Task ID**: Entry 13d (Consolidated Release Branch for Entries 9–14)
+- **Branch**: `ag/release-2.4.5` (created from `origin/main` @ 7bffea1)
+
+### What Was Done
+1. **Consolidated Merges**:
+   - Cleanly merged `origin/ag/e12-scheduler-fixes`, `origin/ag/e9-steno`, `origin/ag/e11-ads-safe`, `origin/ag/e14-tools-menu`, and `origin/ag/e13-recategorise-workflow` with `--no-ff`.
+2. **Conflict Resolutions & Architecture Harmonization**:
+   - Theme version unified to **2.4.5** across `style.css`, `functions.php` `@version`, and `THEHINDUCLUB_VERSION`.
+   - `functions.php`: Combined steno engine, handwritten shorthand upload CPT, non-intrusive safe ads switchboard/slots, and desktop/mobile tools navigation menu.
+   - `tests/test_deduplication.py` & `tests/test_build_zips.py`: Dynamic dates and regex version extraction (zero hardcoded strings).
+   - Preserved full operational history in `ANTIGRAVITY_STATUS.md`.
+
+---
+
 ```
 
 
@@ -744,6 +741,90 @@ DAILY SCHEDULE REPORT SUMMARY
 ===============================================================
 
 ---
+=======
+## 2026-11-01 · Entry 13c (Part B) · Skip Rules, RB to Trash Reporting & Safe Pipefail · Branch ag/e13-recategorise-workflow
+
+### Task ID & Branch
+- **Task ID**: Entry 13c Part B (PR #73 fixes)
+- **Branch**: g/e13-recategorise-workflow
+
+### What Was Done
+1. **Added set -o pipefail to .github/workflows/recategorise_posts.yml**:
+   - Ensures any failure in 
+ecategorise_posts.py terminates the workflow with non-zero exit code instead of being masked by 	ee.
+   - Verified trigger is strictly workflow_dispatch only (no push trigger).
+2. **Post Skip & Cleanup Rules in scripts/recategorise_posts.py**:
+   - **Dead Job Posts Skipped**: Identifies and skips dead job notifications by ID (#104, #94, #89, #60, #48, #45, #44, #41, #37, #25, #17), slug prefixes, job titles, or job categories (Entry 8 T5 rules).
+   - **Static Pages & Tools Skipped**: Identifies and skips #21 About, #20 Age Calculator, #19 Typing Test, and any content without an edition date in title.
+   - **Deduplication of Daily Posts**: Groups valid daily articles by (edition_date, slot_type), keeps the oldest post ID (e.g. #5276), and skips newer duplicates (e.g. #5278, #5279).
+   - **RB to Trash Reporting**: Collects all skipped posts and duplicates into a dedicated RB TO TRASH summary block printed at the end of the run.
+3. **Automated Unit Testing (	ests/test_recategorise_posts.py)**:
+   - Tests detection of dead job posts, static pages/tools, and daily slot deduplication.
+   - Verified: 3 passed in 0.30s.
+4. **Clean Pytest Suite**:
+   - pytest -q: 131 passed in 68.77s (0 failures).
+
+### Verification Proofs (GitHub Actions Dry-Run)
+- Workflow validated via GitHub Actions run in dry-run mode:
+  - **Run ID**: 41288032251 (Duration: 19s, Status: Success / Green)
+  - **Artifact**: 
+ecategorise-log-dry-run
+  - **Summary Output**:
+    `	ext
+    ======================================================================
+      The Hindu Club — Post Recategorisation & Meta Migration
+      Target: https://thehindu.club | Mode: DRY RUN (--dry-run default)
+    ======================================================================
+    [MIGRATION] Scanning 37 posts for category and meta alignment...
+
+      🔍 [DRY RUN] Would update Post #5276 ('What to Read in The Hindu Today — 25 October 2026'): set thc_type='what_to_read', add category='Editorial Analysis' (ID 13)
+      ... (19 canonical daily posts to update)
+
+    ======================================================================
+      RB TO TRASH — SKIPPED POSTS & DUPLICATES
+    ======================================================================
+    Found 18 posts to be trashed / cleaned up in WordPress:
+      • Post #9: 'The Hindu Editorial Analysis: 12 October 2026' [Canonical kept]
+      • Post #17: 'Latest Government Job Notifications: 12 October 2026' [Dead Job Post]
+      • Post #18: 'The Hindu Editorial Analysis: 12 October 2026' [Duplicate of #9]
+      • Post #19: 'SSC CGL & CHSL Typing Test Simulator' [Non-daily Tool]
+      • Post #20: 'Government Exam Age Calculator' [Non-daily Tool]
+      • Post #21: 'About The Hindu Club' [Non-daily Page]
+      • Post #25, #37, #41, #44, #45, #48, #60, #89, #94, #104: [Dead Job Posts]
+      • Post #39: 'Daily Current Affairs: 13 October 2026' [Duplicate of #36]
+      • Post #5278: 'What to Read in The Hindu Today' [Duplicate of #5276]
+      • Post #5279: 'What to Read in The Hindu Today' [Duplicate of #5276]
+
+    ======================================================================
+    MIGRATION SUMMARY: 19 canonical daily posts to update, 0 untouched.
+    RB TO TRASH SUMMARY: 18 skipped/trashable posts.
+    ======================================================================
+    `
+
+---
+
+| Slot | Type | Action | Post ID | Status | Post Date | Reason / Error |
+| :--- | :--- | :---: | :---: | :---: | :--- | :--- |
+| **06:00** | `what_to_read` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T06:00:00 | Real source verified (8 references) |
+| **06:30** | `reading_plan` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T06:30:00 | Real source verified (4 references) |
+| **07:00** | `current_affairs` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T07:00:00 | Real source verified (10 references) |
+| **07:30** | `editorial_1` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T07:30:00 | Real source verified (1 references) |
+| **08:30** | `editorial_2` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T08:30:00 | Real source verified (1 references) |
+| **09:30** | `hindi_editorial` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T09:30:00 | Real source verified (3 references) |
+| **10:30** | `pib_1` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T10:30:00 | Real source verified (4 references) |
+| **12:00** | `explained` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T12:00:00 | Real source verified (1 references) |
+| **13:00** | `quiz` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T13:00:00 | Real source verified (21 references) |
+| **14:30** | `pib_2` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T14:30:00 | Real source verified (4 references) |
+| **16:00** | `editorial_3` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T16:00:00 | Real source verified (1 references) |
+| **17:30** | `state_psc` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T17:30:00 | Real source verified (3 references) |
+| **19:00** | `concept` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T19:00:00 | Real source verified (3 references) |
+| **20:30** | `mains_answer` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T20:30:00 | Real source verified (1 references) |
+| **22:00** | `evening_recap` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T22:00:00 | Real source verified (25 references) |
+
+Total Estimated Cost: $0.0000 USD
+===============================================================
+
+---
 
 ### Questions for Claude
 - None.
@@ -752,7 +833,6 @@ DAILY SCHEDULE REPORT SUMMARY
 - Branch ag/release-2.4.5 consolidated for final review.
 
 ---
-
 ---
 
 ## 2026-10-31 · Entry 8 · Fix All Items in 31 Oct Site Report · Branch g/e8-fix-all
