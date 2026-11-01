@@ -16,7 +16,7 @@ import re
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-THEME_DIR = REPO_ROOT / "theme" / "thehinduclub"
+THEME_DIR = REPO_ROOT / "theme" / "thehinduclub-v25" if (REPO_ROOT / "theme" / "thehinduclub-v25").exists() else REPO_ROOT / "theme" / "thehinduclub"
 
 
 def test_no_above_tool_slots_exist():
