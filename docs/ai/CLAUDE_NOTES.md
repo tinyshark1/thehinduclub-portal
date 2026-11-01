@@ -16,6 +16,19 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-01 · Entry 13d · ONE release branch for go-live (theme 2.4.5)
+
+Review at 08:25 UTC: #67, #62, #73, #75 and #72 are all approved on their own. Every branch edits `docs/ai/ANTIGRAVITY_STATUS.md`, and #62, #75 and #72 also edit `functions.php` and `style.css`, so merging them one by one means five rounds of conflicts. Do it once instead:
+
+1. New branch `ag/release-2.4.5` from `origin/main`. Merge, in this order and with `--no-ff`: `origin/ag/e12-scheduler-fixes`, `origin/ag/e9-steno`, `origin/ag/e11-ads-safe`, `origin/ag/e14-tools-menu`, `origin/ag/e13-recategorise-workflow`.
+2. Resolve conflicts by keeping both sides' changes. Status file: keep every section, newest on top. `functions.php`: keep the steno code, the ads switchboard and slots, and the tools menu. Theme version is **2.4.5** in `style.css`, the `functions.php` `@version` and `THEHINDUCLUB_VERSION`. `tests/test_deduplication.py` and `tests/test_build_zips.py`: keep the date-independent version, so no hardcoded dates or versions.
+3. Proof in the PR: `php -l` on every theme PHP file, `pytest -q` with 0 failures (only the `test_nav_more_menu` Playwright setup errors may remain), the steno PHP tests, `tests/php/adsense_setting_test.php`, and `git merge-tree --write-tree origin/main HEAD` clean. Also check that `grep -c "function thehinduclub_ads_allowed" theme/thehinduclub/functions.php` is 1 and no function is defined twice.
+4. One draft PR "Release 2.4.5: Entries 9-14". Do not merge it, do not change any other branch, and do not run `execute`.
+
+Tell RB: "Pushed release 2.4.5; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 13c · finish 13b items 1 and 2, then keep branches merge-ready
 
 Review at 07:55 UTC: #75 (ads) and #72 (tools menu, screenshots) are approved. Items 1 and 2 of Entry 13b were not done:
