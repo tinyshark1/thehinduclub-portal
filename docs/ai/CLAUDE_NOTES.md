@@ -16,6 +16,33 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-01 · Entry 22 · CRITICAL: spacing and paragraph structure on editorial posts (do this first)
+
+**Read from `claude/project-thread-3rtvij`. Work on `ag/e22-spacing` from fresh `origin/main` (includes #83). One commit per step, message starts `E22-1` etc. One draft PR. Do not merge. Do not touch `AUTO_PUBLISH` or live posts.**
+
+**Why:** RB's screenshot of /editorial-analysis/ (1920 px) shows the live post as one dense block. Headings like "Context & Background Debate", "Timeline of the Debate", "Governance, Economic & Legal Dimensions" sit as plain lines with no space above or below. Paragraphs run into each other. The live page still has old content ("The Petition (Simulated Context for Nov 2026)"), because the new theme is not installed yet and old posts are stored as raw lines. CSS alone cannot fix that: the HTML itself must be repaired.
+
+- **E22-1 Theme spacing (CSS).** In `theme/thehinduclub-v25/` add to the editorial/post stylesheet:
+  - `.entry-content p` (and any `p` inside the post body): `margin: 0 0 1.4em; line-height: 1.75`.
+  - `.entry-content h2`: `margin: 2.4em 0 0.9em; padding-top: 0.9em; border-top: 1px solid rgba(255,255,255,.12)` (visible separator before each section), 28px.
+  - `.entry-content h3`: `margin: 1.8em 0 0.6em`, 22px. `h4`: `margin: 1.4em 0 0.4em`, 19px.
+  - `.entry-content ul, ol`: `margin: 0 0 1.4em 1.2em`; `li` spacing `0.5em`.
+  - Lines that are plain text with `<br>` only: style `.entry-content br + br` as a 1em gap. Do not rely on it; fix HTML in E22-2.
+  - Mobile (360 px): same gaps, body 17 px.
+  Proof: Playwright screenshots of one long editorial post at 1366 px and 360 px, before and after, saved under `docs/ai/screens/e22/` (each under 600 KB).
+
+- **E22-2 Repair existing post HTML.** Extend `scripts/repair_post_html.py` (from Entry 19 B6) with a rule: detect a plain-text line that matches a known section label (for example "Context & Background Debate", "The Core Conflict", "Timeline of the Debate", "Governance, Economic & Legal Dimensions", "General Studies Syllabus Linkage", "Hindi Summary", "Practice Questions") and wrap it in `<h2>`. Detect a `<p>` that contains a run-on of several sentences separated only by `<br>` and split it into one `<p>` per line. Strip any sentence containing "Simulated" or "Hypothetical" and report it. Default `--dry-run`. Output a diff per post. RB runs it after merge; do not run it yourself.
+
+- **E22-3 Generator writes real paragraphs.** In `scripts/schedule_day.py` and `scripts/wp_publisher.py`, every section output must be `<h2>` then `<p>` blocks (one idea per `<p>`, 2–4 sentences). Lists as `<ul><li>`. Add a check in publish: if a post body has more than 3 consecutive text lines with no closing `</p>`, `</li>` or heading tag, it is rejected and logged. Test with a bad sample (fails) and a good sample (passes).
+
+- **E22-4 Tests.** `pytest -q` full suite green. `php -l` on changed PHP files. `python -c "import ast"` on changed scripts. Paste output in the PR body.
+
+- **E22-5 Proof for RB to see.** In the PR body: the dry-run repair diff for the 20 Nov 1 editorial, and before/after screenshots (desktop + 360 px) linked from the PR.
+
+When done: push, open the draft PR, update `docs/ai/ANTIGRAVITY_STATUS.md`, and tell RB "Pushed; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 21 · Manual "Upload PYQ Papers to R2" workflow (one order, do all of it)
 
 **Read this from `claude/project-thread-3rtvij`. Work on a new branch `ag/e21-pyq-upload` from fresh `origin/main` (PR #83 is merged). One commit per step, message starts with `E21-1`, `E21-2`, etc. Open one draft PR at the end. Do not merge. Do not touch `AUTO_PUBLISH`, live posts, or theme files.**
