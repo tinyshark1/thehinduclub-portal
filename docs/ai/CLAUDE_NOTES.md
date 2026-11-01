@@ -16,6 +16,19 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-01 · Entry 23 · Small fix on ag/e21-pyq-upload (bucket guard missing)
+
+**Read from `claude/project-thread-3rtvij`. Work on the existing branch `ag/e21-pyq-upload`. One commit, message `E23-1: ...`. Do not merge.**
+
+Entry 21 required that the workflow refuses any bucket other than `thehinduclub-assets`. It is missing.
+
+- **E23-1** In `.github/workflows/upload_pyq_papers.yml`, add a first step, before any download or upload, that fails the job if `R2_BUCKET` is not exactly `thehinduclub-assets`. Also add the same check in `scripts/pyq_ingest.py` at startup (raise and exit non-zero). Test: wrong bucket fails, correct bucket passes.
+- Proof: `pytest -q` output and `php -l` on changed PHP, pasted in the PR body.
+
+When done: push and tell RB "Pushed; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 22 · CRITICAL: spacing and paragraph structure on editorial posts (do this first)
 
 **Read from `claude/project-thread-3rtvij`. Work on `ag/e22-spacing` from fresh `origin/main` (includes #83). One commit per step, message starts `E22-1` etc. One draft PR. Do not merge. Do not touch `AUTO_PUBLISH` or live posts.**
