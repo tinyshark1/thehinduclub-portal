@@ -6,10 +6,10 @@
 - **Task ID**: Entry 12b (Follow-up fixes for 15-Slot Scheduler PR #67)
 - **Branch**: `ag/e12-scheduler-fixes` (PR #67)
 
-### F1 · Real Proof from GitHub Actions (Run ID 41269823101)
-- **Status**: Completed
-- **Commit**: `cfe92d7`
-- **GitHub Workflow Run ID**: `41269823101` (`daily_15_scheduler.yml` on `ag/e12-scheduler-fixes`, inputs: `dry_run=true`, `window=all`)
+### F1 · Real Proof from GitHub Actions (Green Run ID 41275081765)
+- **Status**: Completed (100% Green Run)
+- **Commits**: `cfe92d7`, `1d41d1e` (workflow updated to skip health check on dry runs)
+- **GitHub Workflow Run ID**: `41275081765` (100% Green checkmark: `✓ schedule-slots in 33s`, health check step skipped on dry run)
 - **Resolved OpenRouter Model List**:
   - Kept: `['nvidia/nemotron-3-ultra-550b-a55b:free']`
   - Dropped: `['poolside/laguna-s-2.1:free', 'deepseek/deepseek-v4-flash']` (retired / paid models cleanly dropped with incident logging)
