@@ -2736,3 +2736,49 @@ Established the 6 canonical post sections:
   * `test_dry_run_changes_nothing`: PASSED (verifies 0 HTTP POST requests made in dry-run).
   * `test_execute_updates_categories_and_meta`: PASSED (verifies category IDs and `thc_type` updated via REST API).
   * `test_posts_already_in_correct_section_are_untouched`: PASSED (verifies posts already aligned are untouched).
+
+
+---
+
+## [Entry 22]: Spacing and Paragraph Structure on Editorial Posts
+
+### 1. Theme Spacing (CSS) — Step E22-1
+- Updated `theme/thehinduclub-v25/style.css` (both general `.entry-content` and Section 17 & Entry 22):
+  - `.entry-content p` (and all editorial paragraphs): `margin: 0 0 1.4em !important; line-height: 1.75 !important;`
+  - `.entry-content h2`: `margin: 2.4em 0 0.9em !important; padding-top: 0.9em !important; border-top: 1px solid rgba(255, 255, 255, 0.12) !important; font-size: 28px !important; line-height: 1.3; font-weight: 700;`
+  - Visible separator on dark background (`rgba(255, 255, 255, 0.12)`) and light background (`rgba(0, 0, 0, 0.12)`).
+  - `.entry-content h3`: `margin: 1.8em 0 0.6em !important; font-size: 22px !important;`
+  - `.entry-content h4`: `margin: 1.4em 0 0.4em !important; font-size: 19px !important;`
+  - `.entry-content ul, ol`: `margin: 0 0 1.4em 1.2em !important;`
+  - `.entry-content li`: `margin-bottom: 0.5em !important; line-height: 1.7;`
+  - Plain text lines with `<br> + <br>`: `display: block; content: ""; margin-top: 1em;`
+  - Mobile (360px): same gaps, body & paragraph font size: `17px !important`.
+- Cleaned template wrappers:
+  - `single.php`: removed `space-y-4` conflict from `.entry-content` wrapper.
+  - `page-daily-editorial.php`: added `entry-content` class and removed `space-y-4`.
+- Proof Screenshots captured in `docs/ai/screens/e22/`:
+  - `editorial_desktop_before.png` (101.8 KB) & `editorial_desktop_after.png` (58.2 KB) at 1366 px
+  - `editorial_mobile_before.png` (45.6 KB) & `editorial_mobile_after.png` (36.0 KB) at 360 px
+
+### 2. Repair Existing Post HTML — Step E22-2
+- Extended `scripts/repair_post_html.py` with `repair_post_html_structure()`:
+  - Detects plain-text lines matching known section labels ("Context & Background Debate", "The Core Conflict", "Timeline of the Debate", "Governance, Economic & Legal Dimensions", "General Studies Syllabus Linkage", "Hindi Summary", "Practice Questions", etc.) and wraps them in `<h2>`.
+  - Detects `<p>` tags containing run-on sentences separated only by `<br>` and splits them into individual `<p>` tags.
+  - Detects and strips any sentence containing "Simulated" or "Hypothetical" (case-insensitive) and logs each removed sentence.
+  - Defaults to `--dry-run`. Outputs unified diff per post.
+- Test coverage in `tests/test_repair_post_html.py` (8/8 passed).
+
+### 3. Generator Writes Real Paragraphs — Step E22-3
+- In `scripts/schedule_day.py`:
+  - Updated `EDITORIAL_WRITING_RULES` to mandate that every section starts with `<h2>` then `<p>` blocks (one clear idea per `<p>`, 2–4 sentences), lists as `<ul><li>`, and zero unclosed run-ons.
+  - Enforced `check_unstructured_consecutive_lines()` in `generate_editorial_with_retry()`.
+- In `scripts/wp_publisher.py`:
+  - Implemented `check_unstructured_consecutive_lines(html: str) -> Tuple[bool, str]`.
+  - In `publish_post()`, if post content has more than 3 consecutive text lines with no closing `</p>`, `</li>`, or heading tag, the post is rejected, logged, and blocked with status `unstructured_text_lines`.
+- Test coverage in `tests/test_content_structure.py` (9/9 passed) validating bad sample fails and good sample passes.
+
+### 4. Verification Suite & Proofs — Step E22-4 & E22-5
+- `php -l theme/thehinduclub-v25/single.php`: 0 syntax errors detected.
+- `php -l theme/thehinduclub-v25/page-daily-editorial.php`: 0 syntax errors detected.
+- `python -c "import ast; ..."`: AST verified cleanly across all changed scripts.
+- `pytest -q`: 181 passed in 71.38s (100% green).
