@@ -16,6 +16,27 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-01 · Entry 18 · One-off repair script: fix unclosed-tag sidebar bug in already-published posts
+
+Entry 16 (`sanitize_post_html()` in `scripts/wp_publisher.py`, merged) only cleans content for *new* posts going forward. It never touched posts already live before today, so any editorial published earlier with the same unclosed `<strong>` bug (see Entry 16's writeup) still shows the squeezed sidebar — cache purging will NOT fix those, only new/re-saved content will.
+
+**Branch `ag/e18-repair-old-posts`, one draft PR, from fresh `origin/main`.**
+
+1. New script `scripts/repair_post_html.py`:
+   - List target post types/statuses the same way `recategorise_posts.py` already paginates (`publish`, reuse its REST auth helpers from `wp_publisher.py` — `_get_auth_header()`, `_clean_base_url()`).
+   - For each post, `GET /wp-json/wp/v2/posts/<id>?context=edit` to read raw `content.raw`.
+   - Run it through the existing `sanitize_post_html()` (import from `wp_publisher`) — do not duplicate the logic.
+   - Compare sanitized output to the original. If identical, skip (no write). If different, that post had the bug.
+   - `--dry-run` (default): just print a report — post ID, title, link, "would change: yes/no". Count total posts scanned and total that would change.
+   - `--execute`: for posts that differ, `POST /wp-json/wp/v2/posts/<id>` with `{"content": <sanitized>}` to save the fix. Log each one updated.
+2. Add a `workflow_dispatch`-only GitHub Actions workflow `repair_post_html.yml` mirroring `recategorise_posts.yml`'s shape (same secrets, same `mode: dry-run|execute` input) so RB can run it from the Actions tab without a terminal.
+3. Test: add a unit test that feeds a known-bad HTML string (reuse the same repro as Entry 16's test) through the dry-run diff logic and asserts it's flagged as "would change".
+4. Proof: paste a real dry-run Actions run showing how many existing posts are affected. Do not run `--execute` yourself — RB runs it after seeing the dry-run count, same pattern as `recategorise_posts.py`.
+
+When done, update `docs/ai/ANTIGRAVITY_STATUS.md` and tell RB: "Pushed Entry 18; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 15 · ONE combined order: post-launch cleanup (PDFs, draft dupes, stale test)
 
 Site is live with AUTO_PUBLISH on. Do only this entry, one branch `ag/e15-postlaunch`, from fresh `origin/main`, one draft PR. Do not merge, do not push to `main`. Same standing rules as before: everything free, no payments, proof for every step (`php -l`, `pytest -q`, `git status` clean).
