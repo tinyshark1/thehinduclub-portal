@@ -564,6 +564,17 @@ def main():
 
     build_pyq_vault_pdf(out_path)
 
+    # Cloudflare R2 Uploader Integration (Standing Rule)
+    try:
+        from r2_uploader import upload_pdf_to_r2
+    except ImportError:
+        try:
+            from scripts.r2_uploader import upload_pdf_to_r2
+        except ImportError:
+            upload_pdf_to_r2 = None
+    if upload_pdf_to_r2:
+        upload_pdf_to_r2(out_path, destination_key=f"pdfs/{out_path.name}")
+
 
 if __name__ == "__main__":
     main()

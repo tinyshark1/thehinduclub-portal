@@ -71,11 +71,11 @@ if ($lead_query->have_posts()) {
 
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 no-print">
           <?php 
-          $sept_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf';
-          if (file_exists($sept_pdf)) : ?>
-            <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" class="inline-flex items-center justify-center gap-2 bg-kesar-500 hover:bg-kesar-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg transition transform hover:-translate-y-0.5">
+          $latest_digest = function_exists('thehinduclub_get_current_monthly_digest') ? thehinduclub_get_current_monthly_digest() : null;
+          if ($latest_digest) : ?>
+            <a href="<?php echo esc_url($latest_digest['url']); ?>" download="<?php echo esc_attr($latest_digest['download']); ?>" class="inline-flex items-center justify-center gap-2 bg-kesar-500 hover:bg-kesar-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg transition transform hover:-translate-y-0.5">
               <span>📥</span>
-              <span>Download September 2026 Digest PDF</span>
+              <span><?php echo esc_html($latest_digest['label']); ?></span>
             </a>
           <?php endif; ?>
           <button onclick="openSearchModal()" class="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-slate-200 px-4 py-2.5 rounded-xl font-semibold text-xs border border-white/20 transition">
@@ -524,16 +524,20 @@ if ($lead_query->have_posts()) {
       </div>
 
       <!-- Free PDF Digest Promotion Card -->
+      <?php 
+      $latest_digest = function_exists('thehinduclub_get_current_monthly_digest') ? thehinduclub_get_current_monthly_digest() : null;
+      if ($latest_digest) : ?>
       <div class="bg-gradient-to-br from-officer-green to-emerald-800 text-white p-6 rounded-2xl shadow-lg space-y-3">
         <span class="text-[10px] font-mono uppercase bg-white/20 px-2 py-0.5 rounded font-bold">100% FREE ASPIRANT STUDY AID</span>
         <h4 class="font-cinzel text-lg font-bold">Monthly Compendium PDF</h4>
         <p class="text-xs text-emerald-100 leading-relaxed">
           Get every single editorial synthesis, mains answer matrix, and Prelims MCQ compiled into a sovereign 50-page print-ready booklet carrying [thehindu.club].
         </p>
-        <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-white text-officer-green hover:bg-emerald-50 px-4 py-2 rounded-xl text-xs font-bold transition shadow">
-          <span>📄 Download September 2026 PDF</span>
+        <a href="<?php echo esc_url($latest_digest['url']); ?>" download="<?php echo esc_attr($latest_digest['download']); ?>" class="inline-flex items-center gap-2 bg-white text-officer-green hover:bg-emerald-50 px-4 py-2 rounded-xl text-xs font-bold transition shadow">
+          <span>📄 <?php echo esc_html($latest_digest['label']); ?></span>
         </a>
       </div>
+      <?php endif; ?>
 
       <!-- Publishing Cadence & AI Pipeline Transparency Card -->
       <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-6 shadow-sm space-y-3 text-xs">

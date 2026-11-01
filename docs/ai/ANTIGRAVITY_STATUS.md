@@ -1,5 +1,64 @@
 # Antigravity Status — Daily Operational Log
 
+## 2026-11-01 · Entry 15 · Post-Launch Cleanup (PDFs, Draft Dupes, Stale Test) · Branch ag/e15-postlaunch
+
+### Task ID & Branch
+- **Task ID**: Entry 15 (Post-launch cleanup: monthly digest resolver & R2 uploads, duplicate drafts scan & report, stale test fix)
+- **Branch**: `ag/e15-postlaunch` (created fresh from `origin/main` @ 4b6ebfe7)
+
+### What Was Done
+
+1. **Monthly Digest Dynamic Resolver & Cloudflare R2 Upload Engine (Item 1)**:
+   - Added `thehinduclub_get_current_monthly_digest()` in `theme/thehinduclub/inc/r2-uploader.php`:
+     - Checks WordPress option `thehinduclub_monthly_digest` for R2 CDN uploads matching the current calendar month (`date('F')`, `date('Y')`).
+     - Scans `assets/pdf/TheHinduClub_Monthly_Digest_*.pdf`, parsing month/year. If the latest found digest is from a prior month (e.g. September 2026 when current is November 2026), it returns `null` to prevent showing stale downloads.
+     - When matching current month, returns array `['url', 'download', 'label', 'month', 'year', 'is_r2']`.
+   - Updated `theme/thehinduclub/page-daily-editorial.php` (header ~line 72 and sidebar promo card ~line 526):
+     - Dynamically queries `thehinduclub_get_current_monthly_digest()`. If `null`, both the download button and the promo card are completely omitted. If present, both render dynamic labels and URLs.
+   - Built standalone Python R2 uploader `scripts/r2_uploader.py`:
+     - Implements AWS SigV4 server-side signing and S3 PUT requests with pure standard library (`hashlib`, `hmac`, `datetime`, `urllib.parse`) + `requests`.
+     - Zero-credential safe: gracefully logs informational notice and returns `None` without crashing when credentials are unset.
+     - Strict PDF validation: checks `%PDF-` signature and path traversal sanitization.
+   - Enforced standing rule across all 6 PDF generator scripts to upload to R2 (`https://cdn.thehindu.club/pdfs/...`):
+     - `scripts/monthly_pdf_compiler.py`
+     - `scripts/generate_official_exam_pdfs.py`
+     - `scripts/generate_plan_pdf.py` (also fixed syntax error)
+     - `scripts/generate_pyq_vault_pdf.py`
+     - `scripts/generate_sovereign_compendiums.py`
+     - `scripts/generate_more_compendiums.py`
+
+2. **Duplicate Drafts Scan, Priority & Dedicated Report (Item 2)**:
+   - Extended `scripts/recategorise_posts.py`:
+     - `fetch_all_posts()` now paginates across statuses `['publish', 'draft', 'future', 'pending']` sequentially, properly retrieving drafts from the WP REST API.
+     - Implemented `post_canonical_priority(p)` (`publish` > `future` > `pending` > `draft`), ensuring published posts ALWAYS retain canonical priority over drafts even if a draft has a lower ID.
+     - Added Pass 2A normalized title matching: matches drafts against published posts even when dates or slot tags vary.
+     - Added dedicated `--dry-run` report section: `DUPLICATE DRAFTS REPORT (RB TO TRASH)` listing every duplicate draft with its ID, title, status, and the canonical published post ID it duplicates.
+   - Extended `scripts/wp_publisher.py`:
+     - `find_existing_post()` now queries `['publish', 'draft', 'future', 'pending']` and performs normalized title matching to catch duplicate drafts at runtime.
+
+3. **Stale Test Fix (Item 3)**:
+   - Updated `tests/php/tools_hub_test.php`:
+     - Section 5 AdSense assertions updated: asserts absence of removed `.adsense-slot-above` (per Entry 11 A3) and verifies modern ad placement (`thehinduclub_ad_slot` / `.adsense-slot-after`).
+     - Legacy 301 redirect map assertions updated with regex to be whitespace-resilient.
+     - H1 test assertion updated to match `&amp;` in `Digital Tools &amp; Aspirant Utilities Hub`.
+     - Output: **148 Passed, 0 Failed** (up from 131/17 failed).
+
+### Verification & Proof
+- `php -l`: All 43 theme PHP files syntax verified (0 errors).
+- `php tests/php/tools_hub_test.php`: 148 passed, 0 failed.
+- `php tests/php/r2_digest_test.php`: 8 passed, 0 failed.
+- `php tests/php/r2_uploader_test.php`: 54 passed, 0 failed.
+- `php tests/php/steno_tool_test.php`: 106 passed, 0 failed.
+- `pytest -q`: 153 passed in 63.29s (0 failures).
+- `git status -uno`: Clean (only expected modifications and new tests/scripts).
+
+### Questions for Claude
+- None.
+
+### What's Next
+- Submit draft PR for Entry 15 review.
+
+---
 ## 2026-11-01 · Entry 13d · Consolidated Go-Live Release (Theme 2.4.5) · Branch ag/release-2.4.5
 
 ### Task ID & Branch
@@ -17,10 +76,6 @@
 
 ---
 
-```
-
-
-=======
 ## 2026-11-01 · Entry 13c (PR #62 Fixes) · Style.css Version Extraction & Clean Pytest · Branch ag/e9-steno
 
 ### What Was Done

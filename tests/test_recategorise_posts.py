@@ -108,3 +108,73 @@ def test_recategorise_posts_skip_rules_and_duplicates():
     # 3 canonical daily posts (5276, 5304, 5302)
     assert res["canonical_daily_count"] == 3
     assert res["updated"] == 3
+
+
+
+def test_recategorise_posts_duplicate_drafts_report():
+    """
+    Entry 15: Verify duplicate drafts are flagged against published posts,
+    published posts take canonical priority even if draft has lower ID,
+    and duplicate_drafts report contains draft ID, title, and published post ID.
+    """
+    mock_posts = [
+        # Published posts
+        {
+            "id": 5304,
+            "status": "publish",
+            "title": "Editorial Reading Plan — 30 October 2026",
+            "categories": [13],
+            "meta": {"thc_type": "editorial_plan"},
+        },
+        {
+            "id": 5310,
+            "status": "publish",
+            "title": "Daily Current Affairs: 31 October 2026",
+            "categories": [11],
+            "meta": {"thc_type": "current_affairs"},
+        },
+        # Draft with lower ID duplicating published 5304
+        {
+            "id": 5001,
+            "status": "draft",
+            "title": "Editorial Reading Plan — 30 October 2026",
+            "categories": [],
+            "meta": {},
+        },
+        # Draft duplicating published 5310
+        {
+            "id": 5400,
+            "status": "draft",
+            "title": "Daily Current Affairs: 31 October 2026",
+            "categories": [],
+            "meta": {},
+        },
+        # Legitimate future post without duplicate
+        {
+            "id": 5500,
+            "status": "publish",
+            "title": "What to Read Today: 1 November 2026",
+            "categories": [],
+            "meta": {},
+        },
+    ]
+
+    res = recategorise_posts(execute=False, mock_posts=mock_posts)
+    assert res["status"] == "success"
+    assert res["duplicate_drafts_count"] == 2
+
+    draft_ids = {d["id"] for d in res["duplicate_drafts"]}
+    assert draft_ids == {5001, 5400}
+
+    # Verify draft 5001 maps to canonical published 5304
+    d5001 = next(d for d in res["duplicate_drafts"] if d["id"] == 5001)
+    assert d5001["canonical_id"] == 5304
+    assert d5001["status"] == "draft"
+
+    # Verify draft 5400 maps to canonical published 5310
+    d5400 = next(d for d in res["duplicate_drafts"] if d["id"] == 5400)
+    assert d5400["canonical_id"] == 5310
+    assert d5400["status"] == "draft"
+
+    # Canonical count must be 3 (5304, 5310, 5500)
+    assert res["canonical_daily_count"] == 3
