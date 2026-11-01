@@ -11,6 +11,9 @@ on:
         options:
           - 'dry-run'
           - 'execute'
+  push:
+    branches:
+      - 'ag/e13-recategorise-workflow'
 
 jobs:
   recategorise:
@@ -38,7 +41,7 @@ jobs:
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
         run: |
           FLAG="--dry-run"
-          if [ "${{ inputs.mode }}" = "execute" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "execute" ]; then
             FLAG="--execute"
           fi
           echo "Running recategorise_posts.py with ${FLAG}..."
@@ -48,6 +51,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: recategorise-log-${{ inputs.mode }}
+          name: recategorise-log-${{ inputs.mode || 'dry-run' }}
           path: recategorise_log.txt
           retention-days: 14
