@@ -42,14 +42,14 @@ if ($lead_query->have_posts()) {
 }
 ?>
 
-<main class="container-deck flex-1 py-8 space-y-8">
+<main class="container-deck flex-1 py-8 space-y-8 thc-editorial-page">
 
   <!-- ========================================================================
        1. PORTAL HERO MASTHEAD & BREADCRUMB
        ======================================================================== -->
   <section class="bg-gradient-to-r from-ashoka-950 via-ashoka-900 to-ashoka-950 text-white rounded-2xl p-6 sm:p-8 border border-ashoka-700 shadow-xl relative overflow-hidden">
     <div class="relative z-10 space-y-4">
-      <nav class="flex items-center gap-2 text-xs font-mono text-slate-300" aria-label="Breadcrumb">
+      <nav class="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-300" aria-label="Breadcrumb">
         <a href="<?php echo esc_url(home_url('/')); ?>" class="hover:text-amber-400 transition">Home</a>
         <span>/</span>
         <span class="text-amber-400 font-bold">Daily Editorial Analysis</span>

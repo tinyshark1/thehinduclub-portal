@@ -1,0 +1,2 @@
+Text diff between main and ag/e21-stitch-editorial is EMPTY.
+Editorial body text is completely unchanged.
