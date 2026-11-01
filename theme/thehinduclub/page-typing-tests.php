@@ -32,12 +32,6 @@ get_header(); ?>
       </p>
     </div>
 
-    <!-- AdSense Ad Slot (Above Tool) -->
-    <div class="adsense-slot-above my-4 flex justify-center text-center">
-      <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
-      <?php thehinduclub_ad_slot(''); ?>
-    </div>
-
     <!-- MAIN UNIFIED SETUP PANE -->
     <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl shadow-sm overflow-hidden divide-y divide-slate-100 dark:divide-night-border">
       
@@ -245,7 +239,7 @@ get_header(); ?>
     <!-- AdSense Ad Slot (After Tool) -->
     <div class="adsense-slot-after my-6 flex justify-center text-center">
       <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
-      <?php thehinduclub_ad_slot(''); ?>
+      <?php thehinduclub_ad_slot('tool_below_result'); ?>
     </div>
 
     <!-- Editorial Cross-Link & Preparation Advisory -->

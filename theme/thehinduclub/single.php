@@ -421,6 +421,8 @@ get_header(); ?>
             </div>
           </section>
 
+          <?php thehinduclub_ad_slot('post_end'); ?>
+
           <!-- EDITORIAL ACTION STRIP (PRINT & TELEGRAM) -->
           <div class="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-night-border text-xs no-print">
             <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-officer-green hover:bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold font-mono transition shadow-sm">

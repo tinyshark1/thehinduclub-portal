@@ -1,10 +1,5 @@
 # Antigravity Status — Daily Operational Log
 
-The Hindu Club — 15-Slot Daily Autonomous Scheduler
-  Date (IST): 31 October 2026 | Time: 23:58:30
-  Mode: DRY RUN (Simulation)
-  Auto-Publish: False | Daily Budget Cap: $1.00 USD
-======================================================================
 [SCHEDULER] Selected 15 slots for evaluation.
 
 DAILY SCHEDULE REPORT SUMMARY
@@ -489,6 +484,157 @@ $ python -m pyflakes scripts/schedule_day.py scripts/ai_client.py
 
 #### 3. 15-Slot Autonomous Scheduler Simulation (`python scripts/schedule_day.py --dry-run`)
 ```
+===============================================================
+
+---
+
+=======
+## 2026-11-01 · Entry 11 · Safe Non-Intrusive Ads (A1–A6 Complete) · Branch ag/e11-ads-safe
+
+### Task ID & Branch
+- **Task ID**: Entry 11 (Non-Intrusive Google AdSense Integration)
+- **Branch**: `ag/e11-ads-safe` (created from `origin/main` @ 7bffea1)
+- **Theme Version Bump**: `2.4.4` (in `style.css` and `functions.php`)
+
+### What Was Done
+1. **A1 · One Switchboard (`thehinduclub_ads_allowed()`)**:
+   - Implemented centralized gate in `functions.php`.
+   - Returns `false` on `exam-shell.php` / any `/exam/` URL, steno/dictation pages, active typing test execution mode, quiz pages, profile/account/auth pages, 404 error pages, search pages, and WordPress admin.
+   - Updated `header.php` to conditionally load `adsbygoogle.js` only when `thehinduclub_ads_allowed()` returns true and client ID is non-empty. Zero AdSense scripts load on prohibited routes.
+2. **A2 · Manual Slots Only (`thehinduclub_ad_slot($position)`)**:
+   - Replaced auto-ads with strict manual ad unit helper.
+   - Reads slot IDs dynamically from WP options (`thehinduclub_ad_slots` array or `thehinduclub_ad_slot_{$position}`) or constants (`THC_AD_SLOT_{$POSITION}`).
+   - Empty slot IDs render absolutely nothing (zero blank boxes, zero layout shift).
+   - Wrapper provides fixed reserved dimensions (`min-height: 100px` mobile, `250px` desktop, `overflow: hidden`, `contain: layout`) with grey "Advertisement" label.
+   - Registered admin settings for manual slot mapping in `general` settings.
+3. **A3 · Placement Rules & Tool Slot Cleanup**:
+   - Strictly enforced max 3 ad slots per page via static counter.
+   - Removed all "above tool" ad slots (`adsense-slot-above`) from all 8 tool pages (`page-age-calculator.php`, `page-computer-proficiency.php`, `page-exam-pc-tester.php`, `page-mock-analyzer.php`, `page-photo-resizer.php`, `page-rank-calculator.php`, `page-tools.php`, `page-typing-tests.php`).
+   - Kept after-tool slots strictly below result cards (`tool_below_result`).
+   - Single post placements:
+     - `post_after_first_section`: filter on `the_content` inserting after first section boundary before next `<h2>` (never inside lists, tables, blockquotes, or between heading and text).
+     - `post_end`: before editorial action strip / comments in `single.php`.
+   - Prohibited exam/steno/quiz pages: 0 ads.
+4. **A4 · CSS Guard Against Annoyances & Auto-Ads**:
+   - Added robust CSS guard rules in `style.css` suppressing `.google-anno`, `.google-auto-placed`, anchor status bars, vignette overlays, and any `.adsbygoogle` outside `.thc-ad-slot`.
+   - Explicitly suppressed ads in `header`, `#mobileMenuDrawer`, `#authModal`, `footer`, `#examContainer`, `#typingWorkspace`, `#dictationConsole`, `#quizWorkspace`.
+5. **A5 · Automated Guard Tests**:
+   - Created `tests/test_ads.py` with 7 comprehensive pytest test cases.
+   - Confirmed 0 above-tool slots, 0 ad slots inside interactive workspaces, strict containment, and `exam-shell.php` completely clean.
+6. **A6 · Mobile Responsiveness, Zero Collision, and CLS Audit**:
+   - Ran Playwright audit across 9 pages at 360px and 412px viewports.
+   - Proved `scrollWidth <= innerWidth` across all 18 runs (no horizontal overflow).
+   - Proved 0 overlaps with interactive elements (buttons, inputs, menus).
+   - Proved 0px layout jump outside reserved boxes.
+
+### Verification Proofs
+
+#### 1. A1 Switchboard Unit Verification (`php scratch/verify_a1.php`)
+```
+======================================================================
+THE HINDU CLUB — AD SWITCHBOARD VERIFICATION (A1)
+======================================================================
+  [PASS]  | /exam/ssc-cgl-tier1/                          => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /exam/steno-dictation/                        => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /exam-shell.php                               => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /tools/dictation-practice/                    => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /steno-upload/                                => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /quiz/                                        => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /quiz/polity-drill/                           => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /profile/                                     => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /my-account/                                  => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /login/                                       => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /register/                                    => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /tools/typing-tests/?test_running=1           => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /non-existent-page/                           => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /?s=prelims                                   => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /wp-admin/edit.php                            => FALSE (Prohibited) (expected FALSE)
+  [PASS]  | /                                             => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /tools/                                       => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /tools/photo-resizer/                         => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /tools/age-calculator/                        => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /tools/rank-calculator/                       => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /tools/computer-proficiency/                  => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /tools/exam-pc-tester/                        => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /tools/mock-analyzer/                         => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /tools/typing-tests/                          => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /glossary/                                    => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /upsc-exams/                                  => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /ssc-exams/                                   => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /banking-exams/                               => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /current-affairs/                             => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /daily-editorial/                             => TRUE (Allowed) (expected TRUE)
+  [PASS]  | /what-to-read-in-the-hindu-today-25-october-2026/ => TRUE (Allowed) (expected TRUE)
+======================================================================
+SUCCESS: All 31 URL switchboard checks passed perfectly!
+```
+
+#### 2. AdSense Setting & Render Verification (`php tests/php/adsense_setting_test.php`)
+```
+==========================================
+SUMMARY: Passed: 31, Failed: 0
+==========================================
+```
+
+#### 3. Pytest Ad Safety Suite (`pytest -v tests/test_ads.py`)
+```
+tests/test_ads.py::test_no_above_tool_slots_exist PASSED                 [ 14%]
+tests/test_ads.py::test_ad_slots_outside_tool_containers PASSED          [ 28%]
+tests/test_ads.py::test_no_adsbygoogle_outside_header_and_helper PASSED  [ 42%]
+tests/test_ads.py::test_exam_shell_strictly_free_of_ads PASSED           [ 57%]
+tests/test_ads.py::test_switchboard_definition_and_rules PASSED          [ 71%]
+tests/test_ads.py::test_header_php_guards_adsense_script PASSED          [ 85%]
+tests/test_ads.py::test_max_3_slots_enforced_in_helper PASSED            [100%]
+7 passed in 0.43s
+```
+
+#### 4. Full Pytest Regression (`pytest -q`)
+```
+138 passed in 59.55s
+```
+
+#### 5. A6 Mobile Widths, Collision & Layout Shift Audit (`python scripts/check_mobile_widths.py`)
+```
+================================================================================
+ENTRY 11 A6 AUDIT SUMMARY TABLE:
+================================================================================
+Page             | Viewport | scrollWidth  | Overlaps   | Layout Jump        | Status
+--------------------------------------------------------------------------------
+Home             | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Single Post      | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Editorial        | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Glossary         | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Exam Hub         | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Typing Test      | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Steno            | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Quiz             | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Photo Resizer    | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Home             | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Single Post      | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Editorial        | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Glossary         | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Exam Hub         | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Typing Test      | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Steno            | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Quiz             | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Photo Resizer    | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+================================================================================
+```
+
+### Questions for Claude
+- None.
+
+### Next Steps
+- Open draft PR for Entry 11.
+
+---
+
+---
+
+The Hindu Club — 15-Slot Daily Autonomous Scheduler
+  Date (IST): 31 October 2026 | Time: 23:58:30
+  Mode: DRY RUN (Simulation)
+  Auto-Publish: False | Daily Budget Cap: $1.00 USD
 ===============================================================
 
 ---

@@ -190,12 +190,6 @@ $tool_count = count($tools);
     </p>
   </section>
 
-  <!-- TOP ADSENSE SLOT (ABOVE FOLD) -->
-  <div class="adsense-slot-above w-full text-center my-4 overflow-hidden rounded-xl border border-dashed border-slate-200 dark:border-night-border bg-slate-50/50 dark:bg-night-800/30 p-2">
-    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
-    <?php thehinduclub_ad_slot(''); ?>
-  </div>
-
   <!-- PRIMARY DIGITAL PLATFORMS GRID (Count matches heading exactly) -->
   <section class="space-y-4">
     <div class="flex items-center justify-between border-b border-slate-200 dark:border-night-border pb-2.5">
@@ -249,7 +243,7 @@ $tool_count = count($tools);
   <!-- POST-TOOL ADSENSE SLOT -->
   <div class="adsense-slot-after w-full text-center my-6 overflow-hidden rounded-xl border border-dashed border-slate-200 dark:border-night-border bg-slate-50/50 dark:bg-night-800/30 p-2">
     <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
-    <?php thehinduclub_ad_slot(''); ?>
+    <?php thehinduclub_ad_slot('tools_hub_after'); ?>
   </div>
 
   <!-- EDITORIAL CROSS-LINK BANNER -->

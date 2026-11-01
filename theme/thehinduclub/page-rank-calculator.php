@@ -29,12 +29,6 @@ get_header(); ?>
     </p>
   </section>
 
-  <!-- AdSense Ad Slot (Above Tool) -->
-  <div class="adsense-slot-above my-4 flex justify-center text-center">
-    <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
-    <?php thehinduclub_ad_slot(''); ?>
-  </div>
-
   <!-- 1. EXAM PRESET SELECTOR -->
   <div class="bg-white dark:bg-night-900 p-4 sm:p-6 rounded-2xl border border-slate-200 dark:border-night-border shadow-sm space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-night-border pb-3">
@@ -462,7 +456,7 @@ get_header(); ?>
   <!-- AdSense Ad Slot (After Tool) -->
   <div class="adsense-slot-after my-6 flex justify-center text-center">
     <!-- TODO: replace with real IDs — RB adds directly to wp-config.php -->
-    <?php thehinduclub_ad_slot(''); ?>
+    <?php thehinduclub_ad_slot('tool_below_result'); ?>
   </div>
 
   <!-- Editorial Cross-Link & Preparation Advisory -->
