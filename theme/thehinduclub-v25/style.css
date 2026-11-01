@@ -2224,3 +2224,45 @@ html:not(.dark) .thc-editorial-page {
   border-top: none !important;
   color: var(--text-primary) !important;
 }
+
+
+/* ==========================================================================
+   ENTRY 21: STITCH EDITORIAL SIDEBAR STICKY (Section 6)
+   ========================================================================== */
+:root {
+  --thc-header-height: 72px;
+}
+
+html, body {
+  overflow-x: clip;
+}
+
+.thc-editorial-page .thc-editorial-layout {
+  align-items: start !important;
+}
+
+.thc-editorial-page .thc-editorial-sidebar {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .thc-editorial-page .thc-editorial-sidebar {
+    position: sticky !important;
+    top: calc(var(--thc-header-height, 72px) + 16px) !important;
+    align-self: start !important;
+    width: 320px !important;
+    min-width: 320px !important;
+    max-width: 320px !important;
+    z-index: 10;
+  }
+}
+
+@media (max-width: 1023px) {
+  .thc-editorial-page .thc-editorial-sidebar {
+    position: static !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}

@@ -395,6 +395,26 @@
   </script>
 
   <?php wp_head(); ?>
+  <!-- Dynamic Header Height Measurement for Sticky Sidebar (Entry 21) -->
+  <script>
+    (function() {
+      function measureHeader() {
+        var header = document.querySelector('header');
+        if (header) {
+          var h = header.offsetHeight;
+          if (h > 0) {
+            document.documentElement.style.setProperty('--thc-header-height', h + 'px');
+          }
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', measureHeader);
+      } else {
+        measureHeader();
+      }
+      window.addEventListener('resize', measureHeader);
+    })();
+  </script>
 </head>
 <body <?php body_class('bg-parchment-50 dark:bg-night-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-kesar-light selection:text-kesar-600 dark:selection:bg-amber-900 dark:selection:text-amber-200'); ?>>
 <?php wp_body_open(); ?>
