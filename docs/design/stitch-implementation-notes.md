@@ -31,22 +31,35 @@ The editorial design employs an editorial serif heading system paired with an ul
 
 ## 2. Colour Palette & Design Tokens
 
-Scoped to `.thc-editorial-page` via CSS custom properties, integrating seamlessly with existing `html.dark` and `html.light` theme toggling.
+Scoped to `.thc-editorial-page` via CSS custom properties in `theme/thehinduclub-v25/style.css`, matching the theme's `html.dark` and `html.light` modes.
 
 | Token | Dark Mode (`html.dark`) | Light Mode (`html.light`) | Usage |
 |---|:---:|:---:|---|
-| `--bg-page` | `#0F172A` | `#F8FAFC` | Page canvas background (cooler tone per RB decision) |
-| `--bg-surface` | `#1E293B` | `#FFFFFF` | Article body, cards, panels |
+| `--bg-page` | `#070D18` | `#F8FAFC` | Page canvas background (cooler tone per RB decision) |
+| `--bg-surface` | `#0B1424` | `#FFFFFF` | Article body, cards, panels |
 | `--bg-surface-elevated` | `#111C33` | `#F1F5F9` | Elevated widgets, interactive hovers |
-| `--border-subtle` | `#334155` | `#E2E8F0` | Hairline dividers (1px) between modules |
-| `--border-strong` | `#475569` | `#CBD5E1` | Card outlines, input borders |
+| `--border-subtle` | `#1F3154` | `#E2E8F0` | Hairline dividers (1px) between modules |
 | `--text-primary` | `#F8FAFC` | `#0F172A` | Primary editorial headings and dark-mode text |
-| `--text-secondary` | `#CBD5E1` | `#475569` | Body reading copy (Stitch rendered value) |
-| `--text-muted` | `#94A3B8` | `#64748B` | Timestamps, metadata, footnotes |
-| `--accent-emerald` | `#10B981` | `#059669` | Executive takeaways, verified indicators, badges |
-| `--bg-emerald-soft` | `rgba(16, 185, 129, 0.12)` | `rgba(5, 150, 105, 0.08)` | Takeaway callout background |
-| `--accent-kesar` | `#F59E0B` | `#D97706` | GS syllabus badges, dates, live pulse tickers |
-| `--accent-crimson` | `#EF4444` | `#DC2626` | Error states, critical evaluation notices |
+| `--text-secondary` | `#94A3B8` | `#475569` | Body reading copy (Stitch rendered value) |
+| `--text-muted` | `#64748B` | `#64748B` | Timestamps, metadata, footnotes |
+| `--accent-emerald` | `#059669` | `#059669` | Executive takeaways, verified indicators, badges |
+| `--bg-emerald-soft` | `rgba(5, 150, 105, 0.12)` | `#ECFDF5` | Takeaway callout background |
+| `--border-emerald` | `rgba(5, 150, 105, 0.3)` | `#A7F3D0` | Takeaway callout border |
+| `--bg-amber-soft` | `rgba(217, 119, 6, 0.12)` | `#FFFBEB` | Question blueprint / callout background |
+| `--border-amber` | `rgba(217, 119, 6, 0.3)` | `#FDE68A` | Question blueprint border |
+| `--header-bg-top` | `#050b14` | `#F1F5F9` | Top telemetry ribbon background |
+| `--header-bg-main` | `#0a1120` | `#FFFFFF` | Header brand bar background |
+| `--header-bg-nav` | `#080e1a` | `#F8FAFC` | Desktop secondary navigation background |
+
+### WCAG Contrast Compliance (Body Text)
+- **Light Mode Body Text (`#475569`)**:
+  - On Canvas (`#F8FAFC`): **7.24:1** (WCAG AAA)
+  - On Card Surface (`#FFFFFF`): **7.58:1** (WCAG AAA)
+  - On Elevated Surface (`#F1F5F9`): **6.92:1** (WCAG AA)
+- **Dark Mode Body Text (`#94A3B8`)**:
+  - On Canvas (`#070D18`): **7.58:1** (WCAG AAA)
+  - On Card Surface (`#0B1424`): **7.19:1** (WCAG AAA)
+  - On Elevated Surface (`#111C33`): **6.62:1** (WCAG AA)
 
 ### Hero Masthead Contrast & Readability
 - **Masthead Background**: Deep Ashoka Navy gradient (`from-ashoka-950 via-ashoka-900 to-ashoka-950`).

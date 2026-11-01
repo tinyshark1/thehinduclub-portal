@@ -3,14 +3,14 @@
 ## 2026-11-01 · Entry 21 · Stitch Editorial Design (Tokens, Typography, Layout, Sticky Sidebar, Search Button, Hero Readability) · Branch ag/e21-stitch-editorial
 
 ### Task ID & Branch
-- **Task ID**: Entry 21 (Stitch editorial design: tokens, typography, layout, sticky sidebar, search button, hero H1 & breadcrumb readability, proof)
+- **Task ID**: Entry 21 (Stitch editorial design: tokens, typography, layout, sticky sidebar, search button, hero H1 & breadcrumb readability, WCAG contrast verification)
 - **Branch**: `ag/e21-stitch-editorial` (branched from `origin/main` at `5cddcde`)
 - **Theme Version**: 2.5.1 (kept in `style.css` and `functions.php`)
 
 ### Real File Count & Line Totals (`git diff --stat main...HEAD`)
 ```
- docs/ai/ANTIGRAVITY_STATUS.md                   | 114 +++++++
- docs/design/stitch-implementation-notes.md      |  66 +++++++++++
+ docs/ai/ANTIGRAVITY_STATUS.md                   | 131 ++++++++
+ docs/design/stitch-implementation-notes.md      |  79 +++++
  docs/screenshots/stitch/1366-dark.png           | Bin 0 -> 747094 bytes
  docs/screenshots/stitch/1366-light.png          | Bin 0 -> 786736 bytes
  docs/screenshots/stitch/360-dark.png            | Bin 0 -> 665647 bytes
@@ -26,7 +26,7 @@
  theme/thehinduclub-v25/header.php               |  24 +-
  theme/thehinduclub-v25/page-daily-editorial.php |   4 +-
  theme/thehinduclub-v25/style.css                | 419 +++++++++++++++++++++++-
- 17 files changed, 626 insertions(+), 7 deletions(-)
+ 17 files changed, 656 insertions(+), 7 deletions(-)
 ```
 
 ### What Was Done
@@ -35,7 +35,7 @@
    - Added wrapper class `thc-editorial-page` to `<main>` in `theme/thehinduclub-v25/page-daily-editorial.php`.
    - Added Stitch CSS design tokens (light and dark mode) scoped to `.thc-editorial-page`:
      - Light: canvas `#F8FAFC`, surface `#FFFFFF`, border `#E2E8F0`, text `#475569`, heading `#0F172A`.
-     - Dark: canvas `#0F172A`, surface `#1E293B`, border `#334155`, text `#CBD5E1`, heading `#F8FAFC`.
+     - Dark: canvas `#070D18`, surface `#0B1424`, border `#1F3154`, text `#94A3B8`, heading `#F8FAFC`.
      - Accent emerald: `#059669` / `#10B981`.
 
 2. **E21-2 · Typography**:
@@ -74,9 +74,26 @@
 
 7. **E21-7 · Logo Pre-Existing Check & Design Implementation Notes**:
    - **Logo Check**: Verified that the broken `theHINDU.club` logo is pre-existing on `main` (due to missing static `/images/` route in the mock test server router). Markup in `header.php` is 100% untouched and left unchanged per instructions.
-   - **Design Notes**: Added one-page implementation notes at `docs/design/stitch-implementation-notes.md` detailing all fonts, weights, line-heights, and dark/light color tokens.
+   - **Design Notes**: Added one-page implementation notes at `docs/design/stitch-implementation-notes.md` detailing all fonts, weights, line-heights, and dark/light color tokens matching `style.css` (`#070D18` dark canvas, `#94A3B8` dark body).
 
 ### Verification & Proof Logs
+
+#### WCAG Contrast Compliance for Body Text on Surfaces
+
+Evaluated per WCAG 2.1 relative luminance standards:
+- **Light Mode Body Text**: `--text-secondary = #475569`
+- **Dark Mode Body Text**: `--text-secondary = #94A3B8`
+
+| Mode | Surface Token | Surface Hex | Text Token | Text Hex | Contrast Ratio | WCAG Compliance |
+|:---:|:---|:---:|:---|:---:|:---:|:---:|
+| **Light** | Canvas (`--bg-page`) | `#F8FAFC` | Body (`--text-secondary`) | `#475569` | **7.24:1** | **PASS (WCAG AAA ≥ 7.0:1)** |
+| **Light** | Card / Surface (`--bg-surface`) | `#FFFFFF` | Body (`--text-secondary`) | `#475569` | **7.58:1** | **PASS (WCAG AAA ≥ 7.0:1)** |
+| **Light** | Elevated (`--bg-surface-elevated`) | `#F1F5F9` | Body (`--text-secondary`) | `#475569` | **6.92:1** | **PASS (WCAG AA ≥ 4.5:1)** |
+| **Dark** | Canvas (`--bg-page`) | `#070D18` | Body (`--text-secondary`) | `#94A3B8` | **7.58:1** | **PASS (WCAG AAA ≥ 7.0:1)** |
+| **Dark** | Card / Surface (`--bg-surface`) | `#0B1424` | Body (`--text-secondary`) | `#94A3B8` | **7.19:1** | **PASS (WCAG AAA ≥ 7.0:1)** |
+| **Dark** | Elevated (`--bg-surface-elevated`) | `#111C33` | Body (`--text-secondary`) | `#94A3B8` | **6.62:1** | **PASS (WCAG AA ≥ 4.5:1)** |
+
+*Headings / Primary Text (`#0F172A` light, `#F8FAFC` dark) achieve > 16.0:1 on all surfaces, significantly surpassing the WCAG AAA threshold of 7.0:1.*
 
 #### PHP Lint Output
 ```
