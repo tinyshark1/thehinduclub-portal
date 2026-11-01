@@ -42,7 +42,7 @@ import html
 import argparse
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any, Optional, Tuple, Set
 
 import requests
 try:
@@ -100,7 +100,18 @@ HEADERS = {
         "AppleWebKit/537.36 (KHTML, like Gecko) "
         "Chrome/124.0.0.0 Safari/537.36"
     ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+ALT_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+        "AppleWebKit/605.1.15 (KHTML, like Gecko) "
+        "Version/17.4 Safari/605.1.15"
+    ),
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
 }
 
 # ---------------------------------------------------------------------------
@@ -108,11 +119,15 @@ HEADERS = {
 # ---------------------------------------------------------------------------
 
 def fetch_feed_entries(url: str, timeout: int = 12) -> List[Dict[str, str]]:
-    """Fetch and parse RSS feed entries with robust fallback and timeout."""
+    """Fetch and parse RSS feed entries with robust fallback, Accept headers, and 403 retry."""
     if not feedparser:
         return []
     try:
         res = requests.get(url, headers=HEADERS, timeout=timeout)
+        if res.status_code == 403:
+            print(f"[FEED] ⚠️ HTTP 403 fetching {url}, retrying once with alternate User-Agent...")
+            res = requests.get(url, headers=ALT_HEADERS, timeout=timeout)
+
         if res.status_code != 200:
             print(f"[FEED] ⚠️ HTTP {res.status_code} fetching {url}")
             return []
@@ -181,10 +196,10 @@ def fetch_ie_explained() -> List[Dict[str, str]]:
 
 
 def fetch_pib_releases() -> List[Dict[str, str]]:
-    """Fetch genuine official releases from PIB Press Releases RSS."""
+    """Fetch genuine official releases from verified active PIB RSS URLs."""
     urls = [
         "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1",
-        "https://pib.gov.in/RssFeeds.aspx",
+        "https://pib.gov.in/RssMain.aspx",
     ]
     seen = set()
     releases = []
@@ -194,6 +209,73 @@ def fetch_pib_releases() -> List[Dict[str, str]]:
                 seen.add(it["link"])
                 releases.append(it)
     return releases
+
+
+def fetch_explained_articles() -> List[Dict[str, str]]:
+    """
+    Fetch genuine explainer articles with ordered fallback feeds:
+    1. Indian Express Explained RSS
+    2. The Hindu National RSS (labeled 'The Hindu', filtered strictly for explainer patterns: 'explained', 'explainer', 'what is', 'why', 'how')
+    3. The Hindu Opinion/Lead RSS (labeled 'The Hindu Lead', filtered for explainer patterns)
+    Returns entries from the first feed that succeeds and yields matching items.
+    """
+    explainer_pattern = re.compile(r'\b(explained|explainer|what\s+is|why|how)\b', re.IGNORECASE)
+    feed_candidates = [
+        ("https://indianexpress.com/section/explained/feed/", "The Indian Express Explained", False),
+        ("https://www.thehindu.com/news/national/feeder/default.rss", "The Hindu", True),
+        ("https://www.thehindu.com/opinion/lead/feeder/default.rss", "The Hindu Lead", True),
+    ]
+    for url, label, filter_explainers in feed_candidates:
+        entries = fetch_feed_entries(url)
+        if not entries:
+            continue
+        if filter_explainers:
+            matching = [
+                e for e in entries
+                if explainer_pattern.search(e.get("title", "")) or explainer_pattern.search(e.get("link", ""))
+            ]
+            if not matching:
+                print(f"[FEED] ⏭️ {label} ({url}) has {len(entries)} items but none match explainer patterns; falling through.")
+                continue
+            entries = matching
+
+        print(f"[FEED] ✅ Found {len(entries)} items for Explained from {label} ({url})")
+        for e in entries:
+            e["paper"] = label
+        return entries
+    return []
+
+
+def fetch_editorial_3_articles(used_links: Optional[Set[str]] = None) -> List[Dict[str, str]]:
+    """
+    Fetch genuine editorial articles for Editorial #3 with ordered fallback feeds:
+    1. Indian Express Editorials RSS
+    2. The Hindu Editorial RSS
+    3. The Hindu Opinion RSS
+    4. The Hindu Lead RSS
+    5. The Hindu Op-Ed RSS
+    Filters out any articles already claimed by Editorial 1 or Editorial 2.
+    Returns entries from the first feed that yields unused items.
+    """
+    used = used_links or set()
+    feed_candidates = [
+        ("https://indianexpress.com/section/opinion/editorials/feed/", "The Indian Express"),
+        ("https://www.thehindu.com/opinion/editorial/feeder/default.rss", "The Hindu"),
+        ("https://www.thehindu.com/opinion/feeder/default.rss", "The Hindu Opinion"),
+        ("https://www.thehindu.com/opinion/lead/feeder/default.rss", "The Hindu Lead"),
+        ("https://www.thehindu.com/opinion/op-ed/feeder/default.rss", "The Hindu Op-Ed"),
+    ]
+    for url, label in feed_candidates:
+        entries = fetch_feed_entries(url)
+        if not entries:
+            continue
+        filtered = [e for e in entries if e.get("link") not in used]
+        if filtered:
+            print(f"[FEED] ✅ Found {len(filtered)} available items for Editorial 3 from {label} ({url})")
+            for e in filtered:
+                e["paper"] = label
+            return filtered
+    return []
 
 
 # ---------------------------------------------------------------------------
@@ -279,6 +361,14 @@ def get_existing_slots(
                     except Exception:
                         pass
 
+                source_urls = []
+                raw_srcs = meta.get("thc_source_urls")
+                if raw_srcs:
+                    try:
+                        source_urls = json.loads(raw_srcs) if isinstance(raw_srcs, str) else list(raw_srcs)
+                    except Exception:
+                        pass
+
                 if is_today:
                     today_posts.append({
                         "id": p.get("id"),
@@ -287,6 +377,7 @@ def get_existing_slots(
                         "status": p.get("status", ""),
                         "slot": slot_id,
                         "type": slot_type,
+                        "source_urls": source_urls,
                     })
 
             if len(posts) < 100:
@@ -607,10 +698,12 @@ def generate_slot_0930_hindi_editorial(today_dt: datetime, dry_run: bool = False
 
 def generate_slot_1030_pib_factsheet_1(today_dt: datetime, dry_run: bool = False) -> Optional[Dict[str, Any]]:
     """10:30 | PIB Fact Sheet 1 | pib.gov.in official RSS"""
+    date_str = today_dt.strftime("%d %B %Y")
+    title = f"PIB 5-Minute Prelims Fact Sheet (Morning Edition): {date_str}"
     pib_items = fetch_pib_releases()
     if not pib_items:
-        print("[10:30] ⚠️ No PIB press releases fetched. Skipping slot.")
-        return None
+        print("[10:30] ⚠️ No PIB press releases fetched. Marking slot 'no source yet'.")
+        return {"title": title, "status": "skip", "reason": "no source yet", "cost": 0.0}
 
     batch = pib_items[:4]
     date_str = today_dt.strftime("%d %B %Y")
@@ -646,17 +739,19 @@ Return semantic HTML only."""
 
 
 def generate_slot_1200_explained(today_dt: datetime, dry_run: bool = False) -> Optional[Dict[str, Any]]:
-    """12:00 | Explained Decoded | Indian Express Explained"""
-    ie_exp = fetch_ie_explained()
-    if not ie_exp:
-        print("[12:00] ⚠️ No Indian Express Explained items available. Skipping slot.")
-        return None
-
-    item = ie_exp[0]
+    """12:00 | Explained Decoded | Indian Express Explained with The Hindu fallback feeds"""
+    items = fetch_explained_articles()
     date_str = today_dt.strftime("%d %B %Y")
+    title_placeholder = f"Explained Decoded: Daily Synthesis ({date_str})"
+    if not items:
+        print("[12:00] ⚠️ No real sources found across Explained fallback feeds. Marking slot 'no source yet'.")
+        return {"title": title_placeholder, "status": "skip", "reason": "no source yet", "cost": 0.0}
+
+    item = items[0]
+    source_paper = item.get("paper", "The Indian Express Explained")
     safe_title = html.escape(item["title"])
-    title = f"Explained Decoded: {safe_title} | The Indian Express ({date_str})"
-    sources = [{"title": item["title"], "link": item["link"], "paper": "The Indian Express Explained"}]
+    title = f"Explained Decoded: {safe_title} | {source_paper} ({date_str})"
+    sources = [{"title": item["title"], "link": item["link"], "paper": source_paper}]
 
     if dry_run:
         return {"title": title, "sources": sources, "cost": 0.0, "status": "would_create"}
@@ -777,10 +872,12 @@ Return clean semantic HTML with <h3> for questions, <ol>, <li>, <strong> tags.""
 
 def generate_slot_1430_pib_factsheet_2(today_dt: datetime, dry_run: bool = False) -> Optional[Dict[str, Any]]:
     """14:30 | PIB Fact Sheet 2 | pib.gov.in"""
+    date_str = today_dt.strftime("%d %B %Y")
+    title = f"PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): {date_str}"
     pib_items = fetch_pib_releases()
     if len(pib_items) < 3:
-        print("[14:30] ⚠️ Insufficient PIB releases for afternoon edition. Skipping slot.")
-        return None
+        print("[14:30] ⚠️ Insufficient PIB releases for afternoon edition. Marking slot 'no source yet'.")
+        return {"title": title, "status": "skip", "reason": "no source yet", "cost": 0.0}
 
     batch = pib_items[3:7] if len(pib_items) >= 7 else pib_items[2:]
     date_str = today_dt.strftime("%d %B %Y")
@@ -811,18 +908,63 @@ Return semantic HTML only."""
     }
 
 
-def generate_slot_1600_editorial_3(today_dt: datetime, dry_run: bool = False) -> Optional[Dict[str, Any]]:
-    """16:00 | Editorial Analysis 3 | Indian Express editorial"""
-    ie_edits = fetch_ie_editorials()
-    if not ie_edits:
-        print("[16:00] ⚠️ No Indian Express editorials fetched. Skipping slot.")
-        return None
+def generate_slot_1600_editorial_3(
+    today_dt: datetime,
+    today_posts: Optional[List[Dict[str, Any]]] = None,
+    dry_run: bool = False,
+) -> Optional[Dict[str, Any]]:
+    """16:00 | Editorial Analysis 3 | Indian Express editorial with The Hindu fallback feeds"""
+    used_links: Set[str] = set()
+    today_str = today_dt.strftime("%Y-%m-%d")
 
-    item = ie_edits[0]
+    # 1. Read today's editorial_1 and editorial_2 posts from today_posts or WordPress dedupe lookup
+    candidate_posts = today_posts
+    if candidate_posts is None:
+        try:
+            audit_res = get_existing_slots(today_str)
+            if isinstance(audit_res, dict):
+                candidate_posts = audit_res.get("posts", [])
+        except Exception:
+            candidate_posts = None
+
+    if candidate_posts:
+        for p in candidate_posts:
+            p_type = p.get("type")
+            p_slot = p.get("slot", "")
+            if p_type in ("editorial_1", "editorial_2") or any(s in p_slot for s in ("_0730", "_0830")):
+                for u in p.get("source_urls", []):
+                    if u:
+                        used_links.add(u)
+                for s in p.get("sources", []):
+                    if isinstance(s, dict) and s.get("link"):
+                        used_links.add(s["link"])
+                for s in p.get("external_sources", []):
+                    if isinstance(s, dict) and s.get("link"):
+                        used_links.add(s["link"])
+
+    # 2. Refetch fallback only if WP / today_posts yielded no used editorial links
+    if not used_links:
+        try:
+            th_edits = fetch_the_hindu_editorials()
+            if len(th_edits) >= 1 and th_edits[0].get("link"):
+                used_links.add(th_edits[0]["link"])
+            if len(th_edits) >= 2 and th_edits[1].get("link"):
+                used_links.add(th_edits[1]["link"])
+        except Exception:
+            pass
+
+    items = fetch_editorial_3_articles(used_links=used_links)
     date_str = today_dt.strftime("%d %B %Y")
+    title_placeholder = f"Editorial Analysis 3: Daily Broadsheet Analysis ({date_str})"
+    if not items:
+        print("[16:00] ⚠️ No real editorial sources found across Editorial 3 fallback feeds. Marking slot 'no source yet'.")
+        return {"title": title_placeholder, "status": "skip", "reason": "no source yet", "cost": 0.0}
+
+    item = items[0]
+    source_paper = item.get("paper", "The Indian Express")
     safe_title = html.escape(item["title"])
-    title = f"The Indian Express Editorial Analysis: {safe_title} ({date_str})"
-    sources = [{"title": item["title"], "link": item["link"], "paper": "The Indian Express"}]
+    title = f"{source_paper} Editorial Analysis: {safe_title} ({date_str})"
+    sources = [{"title": item["title"], "link": item["link"], "paper": source_paper}]
 
     if dry_run:
         return {"title": title, "sources": sources, "cost": 0.0, "status": "would_create"}
@@ -990,7 +1132,7 @@ def generate_slot_2030_mains_q(
         return {"title": title, "sources": sources, "cost": 0.0, "status": "would_create"}
 
     prompt = f"""Formulate 1 rigorous UPSC Mains Examination Question based on today's lead editorial:
-Editorial Title: {lead_post['title']}
+Editorial Title: {lead_title}
 
 Provide a complete model answer blueprint:
 1. <h2>Mains Practice Question (15 Marks / 250 Words)</h2>
@@ -1239,6 +1381,16 @@ def run_scheduler(
     print(f"  Auto-Publish: {AUTO_PUBLISH} | Daily Budget Cap: ${DAILY_AI_BUDGET_USD:.2f} USD")
     print("=" * 70)
 
+    # Pre-flight OpenRouter model registry resolution & logging (shows kept, dropped, auto-added in dry run)
+    try:
+        try:
+            from ai_client import MultiProviderAIClient
+        except ImportError:
+            from scripts.ai_client import MultiProviderAIClient
+        MultiProviderAIClient(skip_startup_model_check=False)
+    except Exception as e:
+        print(f"[STARTUP] ⚠️ Pre-flight AI models check: {e}")
+
     # 0. Start-of-run sweeper: immediately publish any past "future" posts
     swept = sweep_and_publish_missed_schedule(now_ist=now_ist, dry_run=dry_run)
     if swept > 0:
@@ -1341,8 +1493,8 @@ def run_scheduler(
 
         # 4. Invoke Generator
         try:
-            # Functions for quiz, concept, mains_q, recap require today's posts
-            if gen_fn in (generate_slot_1300_daily_quiz, generate_slot_1900_concept, generate_slot_2030_mains_q, generate_slot_2200_recap):
+            # Functions for quiz, editorial_3, concept, mains_q, recap require today's posts
+            if gen_fn in (generate_slot_1300_daily_quiz, generate_slot_1600_editorial_3, generate_slot_1900_concept, generate_slot_2030_mains_q, generate_slot_2200_recap):
                 slot_data = gen_fn(now_ist, today_posts=today_posts, dry_run=dry_run)
             else:
                 slot_data = gen_fn(now_ist, dry_run=dry_run)

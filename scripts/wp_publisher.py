@@ -31,6 +31,11 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 
+def get_now_ist() -> datetime:
+    """Return current timestamp in IST (UTC+05:30). Date-patchable for deterministic tests."""
+    return datetime.now(timezone(timedelta(hours=5, minutes=30)))
+
+
 def _get_auth_header() -> Dict[str, str]:
     """Generate Basic Auth header using WordPress Application Password."""
     if not WP_USERNAME or not WP_APP_PASSWORD:
@@ -335,7 +340,7 @@ def publish_post(
     post_status = status if status else ("draft" if is_draft else "publish")
 
     # A4 Guard: If date is older than today, block status=publish (only drafts allowed for backfills)
-    now_ist = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+    now_ist = get_now_ist()
     today_ist_str = now_ist.strftime("%Y-%m-%d")
     target_date_check = date or extract_edition_date_from_title(title)
     if target_date_check and target_date_check[:10] < today_ist_str and post_status == "publish":
