@@ -409,9 +409,7 @@ def create_masterplan_pdf(output_path: Path):
         ],
         [
             Paragraph("• <b>7:00 AM IST:</b> Daily Current Affairs Digest (scripts/daily_poster.py)<br/>"
-                      "• <b>8:00 AM IST:</b> The Hindu Editorial Analysis (scripts/editorial_analyzer.py)<br/>"
-                      # Retired per T5
-
+                      "• <b>8:00 AM IST:</b> The Hindu Editorial Analysis (scripts/editorial_analyzer.py)", body_style),
             Paragraph("• UPSC CSE & SSC CGL students (Amazon books + AdSense)<br/>"
                       "• Civil Services Mains candidates (Testbook + Telegram CTAs)<br/>"
                       "• All job seekers (Testbook Mocks + Free Application Tools)", body_style),
@@ -564,6 +562,17 @@ def create_masterplan_pdf(output_path: Path):
     # Build document
     doc.build(story, canvasmaker=NumberedCanvas)
     print(f"✅ Comprehensive Masterplan PDF created at: {output_path}")
+
+    # Cloudflare R2 Uploader Integration (Standing Rule)
+    try:
+        from r2_uploader import upload_pdf_to_r2
+    except ImportError:
+        try:
+            from scripts.r2_uploader import upload_pdf_to_r2
+        except ImportError:
+            upload_pdf_to_r2 = None
+    if upload_pdf_to_r2:
+        upload_pdf_to_r2(output_path, destination_key=f"pdfs/{Path(output_path).name}")
 
 
 if __name__ == "__main__":

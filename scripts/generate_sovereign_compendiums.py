@@ -922,9 +922,19 @@ def main():
         ("TheHinduClub_Banking_Financial_Awareness_Mains_Descriptive_Dossier_2026.pdf", build_banking_financial_dossier)
     ]
 
+    try:
+        from r2_uploader import upload_pdf_to_r2
+    except ImportError:
+        try:
+            from scripts.r2_uploader import upload_pdf_to_r2
+        except ImportError:
+            upload_pdf_to_r2 = None
+
     for filename, build_fn in files:
         theme_path = os.path.join(target_dir, filename)
         build_fn(theme_path)
+        if upload_pdf_to_r2:
+            upload_pdf_to_r2(theme_path, destination_key=f"pdfs/{filename}")
 
         # Also copy to Downloads folder for the user
         dl_path = os.path.join(downloads_dir, filename)

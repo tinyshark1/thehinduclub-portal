@@ -319,3 +319,38 @@ def test_a2_proof_d_query_with_120_posts_that_day_still_finds_match():
                 assert match["id"] == 9115
                 assert match["action"] == "skipped_duplicate"
                 assert match["skipped_duplicate"] is True
+
+
+
+def test_find_existing_post_catches_duplicate_draft_by_title():
+    """
+    Entry 15: find_existing_post must search across publish, draft, future, pending
+    and flag duplicates by normalized title.
+    """
+    mock_draft = {
+        "id": 9991,
+        "link": "https://thehindu.club/?p=9991",
+        "status": "draft",
+        "title": {"rendered": "Editorial Reading Plan — 30 October 2026"},
+        "date": "2026-10-30T06:00:00",
+        "meta": {},
+    }
+
+    def mock_get(url, headers=None, params=None, timeout=None):
+        resp = MagicMock()
+        resp.status_code = 200
+        # If status matches draft, return the mock draft
+        if params and params.get("status") == "draft":
+            resp.json.return_value = [mock_draft]
+        else:
+            resp.json.return_value = []
+        return resp
+
+    with patch("scripts.wp_publisher._clean_base_url", return_value="https://thehindu.club"):
+        with patch("scripts.wp_publisher._get_auth_header", return_value={"Authorization": "Basic test"}):
+            with patch("scripts.wp_publisher.requests.get", side_effect=mock_get):
+                existing = find_existing_post("Editorial Reading Plan — 30 October 2026")
+                assert existing is not None
+                assert existing["id"] == 9991
+                assert existing["status"] == "draft"
+                assert existing["action"] == "skipped_duplicate"

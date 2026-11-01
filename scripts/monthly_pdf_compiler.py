@@ -520,6 +520,18 @@ def build_monthly_pdf(output_path: Path, month_name: str = "September 2026"):
     doc.build(story, canvasmaker=NumberedCanvas)
     print(f"✅ Generated Monthly Digest PDF: {output_path}")
 
+    # Cloudflare R2 Uploader Integration (Standing Rule)
+    try:
+        from r2_uploader import upload_pdf_to_r2
+    except ImportError:
+        try:
+            from scripts.r2_uploader import upload_pdf_to_r2
+        except ImportError:
+            upload_pdf_to_r2 = None
+    if upload_pdf_to_r2:
+        clean_name = month_name.replace(" ", "_")
+        upload_pdf_to_r2(output_path, destination_key=f"pdfs/TheHinduClub_Monthly_Digest_{clean_name}.pdf")
+
 
 def main():
     parser = argparse.ArgumentParser(description="Generate Monthly Current Affairs PDF for TheHindu.Club")
