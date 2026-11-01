@@ -246,3 +246,80 @@ def test_ingest_paper_dry_run():
         assert record["result"] == "SKIPPED: dry-run"
         assert record["r2_url"] is None
         assert record["file_size_bytes"] == len(dummy_pdf)
+
+
+def test_format_summary_markdown_columns():
+    """E21-3: Verify all 10 required columns exist in summary table."""
+    from scripts.pyq_ingest import format_summary_markdown
+
+    results = [{
+        "id": "sample-id",
+        "exam_name": "SSC CGL",
+        "year": 2024,
+        "source_url": "https://ssc.gov.in/sample.pdf",
+        "r2_key": "pyq/ssc-cgl/2024/sample.pdf",
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "file_size_bytes": 123456,
+        "page_count": 12,
+        "result": "UPLOADED",
+    }]
+    md = format_summary_markdown(results)
+    assert "| Paper ID | Exam | Year | Source URL | R2 Key | HTTP Status | Content-Type | Bytes | Page Count | Result |" in md
+    assert "`sample-id`" in md
+    assert "SSC CGL" in md
+    assert "2024" in md
+    assert "[Source](https://ssc.gov.in/sample.pdf)" in md
+    assert "`pyq/ssc-cgl/2024/sample.pdf`" in md
+    assert "200" in md
+    assert "`application/pdf`" in md
+    assert "123456" in md
+    assert "12" in md
+    assert "**UPLOADED**" in md
+
+
+def test_write_step_summary(tmp_path, monkeypatch):
+    """E21-3: Verify write_step_summary appends to GITHUB_STEP_SUMMARY."""
+    from scripts.pyq_ingest import write_step_summary
+
+    summary_file = tmp_path / "step_summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary_file))
+
+    results = [{
+        "id": "upsc-sample",
+        "exam_name": "UPSC CSE",
+        "year": 2024,
+        "source_url": "https://upsc.gov.in/sample.pdf",
+        "r2_key": "pyq/upsc-cse/2024/sample.pdf",
+        "http_status": 200,
+        "content_type": "application/pdf",
+        "file_size_bytes": 85000,
+        "page_count": 8,
+        "result": "UPLOADED",
+    }]
+    write_step_summary(results)
+
+    content = summary_file.read_text(encoding="utf-8")
+    assert "PYQ Papers Ingestion & Upload Summary (Entry 21)" in content
+    assert "`upsc-sample`" in content
+
+
+def test_process_pyq_papers_failure_exits_nonzero(tmp_path):
+    """E21-3: Any FAILED row makes process_pyq_papers fail the run (sys.exit(1))."""
+    import json
+    from scripts.pyq_ingest import process_pyq_papers
+
+    catalog = tmp_path / "pyq_papers.json"
+    catalog.write_text(json.dumps([{
+        "id": "bad-paper",
+        "exam_family": "UPSC",
+        "exam_name": "Civil Services",
+        "exam_slug": "upsc-cse",
+        "year": 2024,
+        "title": "Bad Paper",
+        "source_url": "https://invalid-non-official.com/paper.pdf",
+    }]), encoding="utf-8")
+
+    with pytest.raises(SystemExit) as excinfo:
+        process_pyq_papers(catalog_path=catalog)
+    assert excinfo.value.code == 1
