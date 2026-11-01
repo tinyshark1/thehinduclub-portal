@@ -2126,3 +2126,101 @@ html:not(.dark) .thc-editorial-page {
     line-height: 29.75px !important;
   }
 }
+
+
+/* ==========================================================================
+   ENTRY 21: STITCH EDITORIAL LAYOUT (Section 5)
+   ========================================================================== */
+.thc-editorial-page .thc-editorial-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .thc-editorial-page .thc-editorial-layout {
+    grid-template-columns: minmax(0, 720px) 320px !important;
+    gap: 48px !important;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+    align-items: start !important;
+  }
+}
+
+.thc-editorial-page .thc-editorial-main {
+  min-width: 0;
+  width: 100%;
+  max-width: 68ch;
+}
+
+.thc-editorial-page article#main-lead-editorial {
+  border-radius: 8px !important;
+  border: 1px solid var(--border-subtle) !important;
+  background-color: var(--bg-surface) !important;
+  box-shadow: none !important;
+}
+
+/* Major gaps: 3.5rem (56px) between modules */
+.thc-editorial-page .space-y-8 > :not([hidden]) ~ :not([hidden]),
+.thc-editorial-page .thc-editorial-main > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 3.5rem !important;
+}
+
+/* Hairline rules between modules */
+.thc-editorial-page .thc-sec {
+  border-top: 1px solid var(--border-subtle) !important;
+  padding-top: 2rem !important;
+  margin-top: 3.5rem !important;
+}
+
+/* Cards radius 8px, Badges & Tags radius 4px (no pills in body) */
+.thc-editorial-page .card,
+.thc-editorial-page .thc-card,
+.thc-editorial-page .rounded-xl,
+.thc-editorial-page .rounded-2xl {
+  border-radius: 8px !important;
+}
+
+.thc-editorial-page .badge,
+.thc-editorial-page .tag,
+.thc-editorial-page .pill-syllabus,
+.thc-editorial-page .rounded-full:not(#headerSearchForm *):not(#headerSearchInput) {
+  border-radius: 4px !important;
+}
+
+.thc-editorial-page #main-lead-editorial .rounded-full {
+  border-radius: 4px !important;
+}
+
+.thc-editorial-page .entry-content .rounded-full {
+  border-radius: 4px !important;
+}
+
+/* In Short TLDR Callout Box Stitch Styling (green left border, 8px radius) */
+.thc-editorial-page .thc-tldr {
+  background: var(--bg-emerald-soft) !important;
+  border: 1px solid var(--border-emerald) !important;
+  border-left: 4px solid var(--accent-emerald) !important;
+  border-radius: 8px !important;
+  padding: 1.25rem 1.5rem !important;
+  margin: 2.5rem 0 !important;
+  color: var(--text-primary) !important;
+}
+
+.thc-editorial-page .thc-tldr h2 {
+  font-family: 'Newsreader', serif !important;
+  font-size: 24px !important;
+  line-height: 32px !important;
+  font-weight: 600 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0.75rem !important;
+  padding-top: 0 !important;
+  border-top: none !important;
+  color: var(--text-primary) !important;
+}
