@@ -16,6 +16,75 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-01 · Entry 19 · ONE combined order: new theme slug v2.5.0, readable posts, better content, PYQ papers hub
+
+**This entry replaces every earlier entry, including Entries 17 and 18 on other branches. Do only this entry, all of it, in order A → D.**
+
+**How to work**
+- One branch `ag/e19-theme-v25`, from fresh `origin/main` (has Entry 16 #80 and Entry 17 #81). One commit per step, message starts with the step ID (`A1: ...`). One draft PR at the end. Do not merge, do not push to `main`.
+- Standing rules: everything free, no login wall, no ₹ prices, payments stay off. No paid API or library. Do not change `AUTO_PUBLISH`. Do not edit, publish or trash live posts yourself, except the Entry 18 repair in B6 which runs **dry-run only** unless RB runs it.
+- **All PDFs go to Cloudflare R2** via `inc/r2-uploader.php` / `cdn.thehindu.club`. Never WP media, never `assets/pdf/` in the theme, never third-party hosts.
+- **No fake data anywhere.** No placeholder papers, no looped text, no "Simulated Context" lines, no empty files. If a real source is not available, the item is left out and listed in the PR.
+- Proof for every step goes in the PR and `docs/ai/ANTIGRAVITY_STATUS.md` under its ID: `php -l` on every changed PHP file, `pytest -q` green, `git status` clean, and for any page change `python scripts/check_mobile_widths.py` at 360 and 412 px. A step without proof is not done.
+
+---
+
+### A · Install as a NEW theme (not a replacement)
+
+RB wants WordPress to show this as a separate theme next to the current one, so he can preview and roll back. WordPress decides "replace vs new" by the zip's top folder name, so that must change.
+
+- **A1** Rename the theme folder `theme/thehinduclub/` → `theme/thehinduclub-v25/` (use `git mv`, keep history).
+- **A2** `style.css` header: `Theme Name: The Hindu Club v2.5`, `Version: 2.5.0`, `Text Domain: thehinduclub-v25`. Update every `__()/_e()/esc_html__()` text domain and `load_theme_textdomain` to match.
+- **A3** `scripts/build_release_zips.py` and `.github/workflows/build_theme_zip.yml`: theme dir and `archive_prefix` become `thehinduclub-v25`; zip names `thehinduclub-v25.zip` and `TheHinduClub_V-2.5.0.zip`. Plugin zips unchanged.
+- **A4** Replace every hardcoded `/wp-content/themes/thehinduclub` URL and theme-slug string (`scripts/config.py:160`, `inc/steno-result.php:30`, the tests in `tests/php/`, anything `grep -rn "themes/thehinduclub\b"` finds). Prefer `get_template_directory_uri()` / `get_stylesheet()` over hardcoding. Theme mods and options keyed by the old slug: add a one-time copy on `after_switch_theme` from `theme_mods_thehinduclub` to the new slug so menus, logo and customizer settings carry over.
+- **A5** Write `docs/RELEASE_v2.5.0.md` for RB: Appearance → Themes → Add New → Upload `TheHinduClub_V-2.5.0.zip` → **Install** (it must NOT say "replace") → Live Preview → Activate → Settings → Permalinks → Save → Purge LiteSpeed Cache → Cloudflare "Purge Everything". Rollback = activate the old "The Hindu Club Portal V-2.4.5" theme.
+- Proof: `unzip -l dist/TheHinduClub_V-2.5.0.zip | head` shows top folder `thehinduclub-v25/`; `grep -rn "themes/thehinduclub[^-]" theme scripts tests` returns nothing; zip size stays in the 1–1.5 MB range.
+
+### B · Readability (from RB's screenshots of /editorial-analysis/ at 1920 px)
+
+What is wrong today: the right sidebar is squeezed to a ~60 px column so headings break one word per line ("GS / Papers / Syllabus / Matrix", "GS / I: / Heritage, ..."); the post body is one solid wall of small serif text with every section heading as a plain line; the GS syllabus table has no borders; the Hindi section runs straight on with no break. Entry 17's hotfix (`377d5bb`) did not fix the live page, so find the real cause on the rendered HTML, not just the CSS.
+
+- **B1 Layout.** Single post and editorial pages use one CSS grid: `grid-template-columns: minmax(0, 720px) minmax(300px, 340px)`, gap 40 px, centred. Sidebar never below 300 px. Under 1024 px the sidebar drops below the content, full width. Any `.col-span-*`, inline width, or unclosed tag that pushes the sidebar must be removed. Sidebar widget headings `white-space: normal; word-break: normal`.
+- **B2 Type.** Body text 18 px desktop / 17 px mobile, `line-height: 1.75`, max ~70 characters per line, colour with WCAG AA contrast on the dark background. Paragraph margin `0 0 1.2em`. One readable font pair (keep the serif for headings, use a clean sans or the existing serif at proper size for body; Devanagari falls back to `Noto Sans Devanagari` with the same size and line-height).
+- **B3 Hierarchy.** `h2` 28 px with top margin 2.2em and a thin rule, `h3` 22 px, `h4` 19 px. Lists with proper indent and 0.5em item spacing. Blockquote with left border and padding. Tables: full borders, header row shaded, cell padding 10–12 px, zebra rows, wrapped in a horizontal scroll container on mobile so the page itself never scrolls sideways. Executive takeaway box with padding 20 px and normal letter spacing (not squeezed).
+- **B4 Mobile.** At 360 px: no horizontal scroll, text 17 px, tables scroll inside their box, sidebar below content.
+- **B5 Screenshots.** Playwright screenshots of today's live editorial post and `/editorial-analysis/` at **360 and 1366 px**, before and after, saved to `docs/ai/screens/e19/` (PNG, each under 600 KB) and linked in the PR.
+- **B6 Old posts (Entry 18).** If not already done: a script `scripts/repair_post_html.py` that fetches published posts via REST, runs the Entry 16 sanitizer (balance/close tags, strip stray wrappers), and prints a diff per post. Default `--dry-run`; `--execute` only updates posts whose HTML actually changes. Add a `workflow_dispatch` workflow for it (dry-run default) so RB runs it from GitHub. Paste the dry-run summary (post IDs + what changes) in the PR.
+
+### C · Better content structure (generator side)
+
+- **C1 Executive takeaway** must be a real 3–4 sentence summary written by the model (what happened, why it matters, exam angle). It must never repeat the post's first paragraph or the "Source / Date / Theme" line. Add a check in the publish path: if the takeaway shares more than 60% of its words with the first paragraph, regenerate once, else drop the box and log it.
+- **C2 Sections as real HTML.** The generator must output `<h2>` for each section (Context & Background, The Core Conflict, Timeline, Key Dimensions, Way Forward, GS Syllabus Linkage, Hindi Summary, Practice Questions), `<ul><li>` for point lists, `<table>` only for the syllabus linkage, and `<strong>` only for the lead term of a bullet. No plain-text heading lines. Update the templates/prompts from Entry 17 (`thc-*` skeleton) and add a test that fails if a section heading appears as a bare `<p>` or text line.
+- **C3 Remove fake framing.** Lines like "The Petition (Simulated Context for Nov 2026)" must never be published. Add a banned-phrases check (`simulated`, `hypothetical scenario`, `lorem`, `placeholder`, `as an AI`) that blocks publish and logs the reason.
+- **C4 Hindi summary** in its own `<section lang="hi">` with an `<h2>`, same body styles.
+- Proof: run the generator in dry-run for one editorial and paste the HTML outline (headings + first line of each section) into the PR.
+
+### D · Previous Year Question Papers hub (new)
+
+Reference for **structure only**: https://www.ixambee.com/previous-year-question-paper. Do not copy their text, images, layout code or PDFs.
+
+- **D1 Data model.** A custom post type `pyq_paper` (or one JSON file `data/pyq_papers.json` if lighter) with: exam family (SSC, Banking, UPSC, Railways, State PSC, Defence, Teaching), exam name (e.g. SSC CGL Tier 1), year, shift/date, language, paper type (Prelims/Mains/Tier), official source URL, R2 PDF URL, file size, page count, added date.
+- **D2 Pages.** `/previous-year-question-papers/` hub (cards per exam family with count), `/previous-year-question-papers/<exam>/` (e.g. `ssc-cgl`) listing years newest first, and each paper row with a Download PDF button and a "Source" link. Filters on the hub: exam family, exam, year, language (client-side, no reload). Breadcrumbs. Cards match the theme's dark style and are readable at 360 px.
+- **D3 PDFs on R2 only.** A script `scripts/pyq_ingest.py` that downloads a paper **only from an official source** (commission/board websites such as ssc.gov.in, upsc.gov.in, ibps.in, rrb sites, state PSC sites), checks it is a real PDF (`%PDF` header, more than 50 KB, at least 2 pages), uploads it to R2 under `pyq/<exam>/<year>/<file>.pdf`, and records the entry. No PDF from unofficial sites. No PDF committed to git.
+- **D4 Seed.** Seed at least 20 real papers across at least 4 exam families where an official PDF exists (UPSC prelims GS papers are on upsc.gov.in; use those first). List every paper with its official source URL in the PR. If fewer than 20 official PDFs are reachable, ship what is real and say how many.
+- **D5 SEO.** Titles like "SSC CGL Previous Year Question Papers (2019–2025) PDF Download | The Hindu Club", unique meta descriptions, canonical URLs, `BreadcrumbList` and `ItemList` JSON-LD on the hub and exam pages, add the pages to the sitemap. Internal links: from each exam's job alert / mock test page to its PYQ page, and a "Previous Year Papers" item in the main menu and footer.
+- **D6 Ads.** No ads inside the paper list rows or next to Download buttons (keep with the manual-slot rules).
+- Proof: screenshots of hub and one exam page at 360 and 1366 px; table of seeded papers (exam, year, source URL, R2 URL, size); `curl -I` on 3 R2 URLs showing `200` and `application/pdf`; JSON-LD passes `python -c "import json"` parse on the rendered page.
+
+---
+
+### Acceptance (Claude will check all of these)
+1. Zip top folder is `thehinduclub-v25/`, version 2.5.0, WordPress installs it as a new theme.
+2. Sidebar is 300 px or wider at 1366 px; no word-per-line headings; body 18 px / 1.75.
+3. 360 px: no sideways scroll on posts, editorial page, PYQ pages.
+4. Takeaway is not a copy of the first paragraph; sections are real `<h2>`/`<ul>`; no "simulated" text.
+5. Every PYQ PDF is a real official paper on `cdn.thehindu.club`, opens, more than 50 KB; no placeholder rows.
+6. `pytest -q` green, `php -l` clean, screenshots under 600 KB each, `git status` clean.
+
+When done: push, open the draft PR, update `ANTIGRAVITY_STATUS.md`, tell RB "Pushed; ready for Claude."
+
+---
+
 ## 2026-10-31 · Entry 8 · ONE combined order: fix everything in the 31 Oct site report
 
 **This entry replaces Entry 7 and every earlier entry. Do only this entry.** Everything Entry 7 asked is included below. Source: Claude's live-site report `reviews/site-report-2026-10-31.md` (RB has it). Work top to bottom: Top priority first, then Medium, then Low. Do not skip ahead.
