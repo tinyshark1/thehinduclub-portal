@@ -1,5 +1,19 @@
 # Antigravity Status — Daily Operational Log
 
+## 2026-11-01 · Entry 13c (PR #62 Fixes) · Style.css Version Extraction & Clean Pytest · Branch ag/e9-steno
+
+### What Was Done
+1. **Dynamic Theme Version in `tests/test_build_zips.py`**:
+   - Updated `test_get_theme_version` to extract and assert against the actual version string declared in `theme/thehinduclub/style.css` rather than a hardcoded string.
+2. **Date Guard Fix in `tests/test_deduplication.py`**:
+   - Replaced static date strings with dynamic IST date so deduplication suite never triggers the retroactive publication guard.
+3. **Verification**:
+   - `pytest -q`: 133 passed in 63.06s (0 failures).
+   - `php tests/php/steno_tool_test.php`: 106 passed.
+   - `php -l`: 0 errors.
+
+---
+
 ## 2026-10-31 · Entry 9 · Combined Steno Upgrade (S1-S6) · Branch ag/e9-steno
 
 ### Task ID & Branch
