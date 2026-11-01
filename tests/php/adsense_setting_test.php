@@ -52,6 +52,13 @@ if (!function_exists('update_option')) {
     }
 }
 
+if (!function_exists('sanitize_html_class')) {
+    function sanitize_html_class($class, $fallback = '') {
+        $clean = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$class);
+        return $clean !== '' ? $clean : $fallback;
+    }
+}
+
 if (!function_exists('esc_attr')) {
     function esc_attr($text) {
         return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8');

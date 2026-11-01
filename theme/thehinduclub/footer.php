@@ -1660,25 +1660,40 @@
   <div class="h-16 md:hidden pointer-events-none" aria-hidden="true"></div>
 
   <!-- MOBILE BOTTOM TAB BAR (4 ITEMS: TODAY, EDITORIALS, PRACTICE, MORE) (UX-1a) -->
+  <?php
+  $m_uri_path = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
+  $m_site_path = trim(parse_url(home_url(), PHP_URL_PATH) ?? '', '/');
+  if ($m_site_path && strpos($m_uri_path, $m_site_path) === 0) {
+      $m_uri_path = trim(substr($m_uri_path, strlen($m_site_path)), '/');
+  }
+  $m_active_tool = function_exists('thehinduclub_get_current_tool_slug') ? thehinduclub_get_current_tool_slug() : false;
+
+  $m_is_typing = ($m_uri_path === 'tools/typing-test' || $m_uri_path === 'typing-test' || is_page('typing-test') || in_array($m_active_tool, array('tools/typing-test', 'typing-test')));
+  $m_is_steno  = ($m_uri_path === 'tools/dictation-practice' || $m_uri_path === 'dictation-practice' || is_page('dictation-practice') || in_array($m_active_tool, array('tools/dictation-practice', 'dictation-practice')));
+  $m_is_photo  = ($m_uri_path === 'tools/photo-resizer' || $m_uri_path === 'photo-resizer' || is_page('photo-resizer') || in_array($m_active_tool, array('tools/photo-resizer', 'photo-resizer')));
+  $m_is_tools  = ($m_uri_path === 'tools' || is_page('tools') || $m_active_tool === 'tools') && !$m_is_typing && !$m_is_steno && !$m_is_photo;
+
+  $m_is_today = is_front_page() || is_home() || $m_uri_path === '';
+  $m_is_ed = is_page(array('editorial-analysis', 'daily-editorial')) || in_array($m_uri_path, array('editorial-analysis', 'daily-editorial')) || (is_single() && (has_category('daily-editorial') || has_category('editorial-analysis') || has_category('what-to-read')));
+  $m_is_practice = is_page(array('test-series', 'quiz', 'descriptive-typing', 'computer-proficiency')) || in_array($m_uri_path, array('test-series', 'quiz', 'descriptive-typing', 'computer-proficiency', 'tools/computer-proficiency'));
+  $m_is_more = is_page(array('community', 'current-affairs', 'about')) || in_array($m_uri_path, array('community', 'current-affairs', 'about'));
+  ?>
   <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-night-900/95 backdrop-blur-md border-t border-slate-200 dark:border-night-border md:hidden transition-colors" id="mobileBottomNav" aria-label="<?php esc_attr_e('Mobile Bottom Navigation', 'thehinduclub'); ?>">
     <div class="grid grid-cols-4 h-14 max-w-md mx-auto items-stretch">
       <!-- 1. Today -->
-      <?php $m_is_today = is_front_page() || is_home(); ?>
-      <a href="<?php echo esc_url(home_url('/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_today ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
+      <a href="<?php echo esc_url(home_url('/')); ?>" <?php echo $m_is_today ? 'aria-current="page"' : ''; ?> class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_today ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         <span class="text-[10px] leading-none">Today</span>
       </a>
 
       <!-- 2. Editorials -->
-      <?php $m_is_ed = is_page('editorial-analysis') || is_page('daily-editorial') || (is_single() && (has_category('daily-editorial') || has_category('editorial-analysis') || has_category('what-to-read'))); ?>
-      <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_ed ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
+      <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" <?php echo $m_is_ed ? 'aria-current="page"' : ''; ?> class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_ed ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
         <span class="text-[10px] leading-none">Editorials</span>
       </a>
 
       <!-- 3. Practice -->
-      <?php $m_is_practice = is_page(array('test-series', 'quiz', 'descriptive-typing', 'typing-test', 'computer-proficiency')); ?>
-      <a href="<?php echo esc_url(home_url('/test-series/')); ?>" class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_practice ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
+      <a href="<?php echo esc_url(home_url('/test-series/')); ?>" <?php echo $m_is_practice ? 'aria-current="page"' : ''; ?> class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_practice ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <span class="text-[10px] leading-none">Practice</span>
       </a>
@@ -1693,7 +1708,7 @@
 
   <!-- MOBILE "MORE" SLIDE-UP DRAWER -->
   <div id="mobileMoreDrawer" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm transition-opacity md:hidden" onclick="if(event.target===this) toggleMobileMoreMenu()">
-    <div class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white dark:bg-night-900 border-t border-slate-200 dark:border-night-border rounded-t-2xl p-5 pb-8 shadow-2xl space-y-4 animate-in slide-in-from-bottom duration-200">
+    <div class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white dark:bg-night-900 border-t border-slate-200 dark:border-night-border rounded-t-2xl p-5 pb-8 shadow-2xl space-y-4 animate-in slide-in-from-bottom duration-200 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-night-border pb-3">
         <div class="flex items-center gap-2">
           <span class="text-base">📂</span>
@@ -1702,11 +1717,35 @@
         <button type="button" onclick="toggleMobileMoreMenu()" class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs font-mono">✕ Close</button>
       </div>
 
+      <!-- Quick Tools at Top of More Drawer (Entry 14) -->
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider font-mono">Top Tools</div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <!-- 1. Typing -->
+          <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" <?php echo $m_is_typing ? 'aria-current="page"' : ''; ?> class="flex flex-col items-center text-center p-2.5 rounded-xl border transition <?php echo $m_is_typing ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm border-slate-300 dark:border-night-border' : 'bg-slate-50 dark:bg-night-800/80 border-slate-200 dark:border-night-border text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-night-700'; ?>">
+            <span class="text-xl mb-1">⌨️</span>
+            <span class="font-bold text-[11px] text-slate-900 dark:text-white">Typing</span>
+          </a>
+
+          <!-- 2. Steno -->
+          <a href="<?php echo esc_url(home_url('/tools/dictation-practice/')); ?>" <?php echo $m_is_steno ? 'aria-current="page"' : ''; ?> class="flex flex-col items-center text-center p-2.5 rounded-xl border transition <?php echo $m_is_steno ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm border-slate-300 dark:border-night-border' : 'bg-slate-50 dark:bg-night-800/80 border-slate-200 dark:border-night-border text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-night-700'; ?>">
+            <span class="text-xl mb-1">🎧</span>
+            <span class="font-bold text-[11px] text-slate-900 dark:text-white">Steno</span>
+          </a>
+
+          <!-- 3. Photo -->
+          <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" <?php echo $m_is_photo ? 'aria-current="page"' : ''; ?> class="flex flex-col items-center text-center p-2.5 rounded-xl border transition <?php echo $m_is_photo ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm border-slate-300 dark:border-night-border' : 'bg-slate-50 dark:bg-night-800/80 border-slate-200 dark:border-night-border text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-night-700'; ?>">
+            <span class="text-xl mb-1">🖼️</span>
+            <span class="font-bold text-[11px] text-slate-900 dark:text-white">Photo</span>
+          </a>
+        </div>
+      </div>
+
       <div class="grid grid-cols-2 gap-2 text-xs">
         <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 transition">
           <span class="text-xl">🛠️</span>
           <div>
-            <div class="font-bold text-slate-900 dark:text-white">Digital Tools</div>
+            <div class="font-bold text-slate-900 dark:text-white">Digital Tools Hub</div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400">8 Offline engines</div>
           </div>
         </a>

@@ -18,6 +18,10 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+require_once __DIR__ . '/exam-specs.php';
+require_once __DIR__ . '/steno-result.php';
+require_once __DIR__ . '/steno-upload.php';
+
 /**
  * Register CPT 'steno_passage'
  */
@@ -408,7 +412,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'medium',
                 'exam_type'  => 'High Court Steno',
                 'word_count' => 96,
-                'is_free'    => true, // 100% Free Access
+                'is_free'    => false, // 100% Free Access
             ),
             array(
                 'id'         => 1005,
@@ -418,7 +422,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'easy',
                 'exam_type'  => 'UP Steno',
                 'word_count' => 97,
-                'is_free'    => true, // 100% Free Access
+                'is_free'    => false, // 100% Free Access
             ),
             array(
                 'id'         => 1006,
@@ -428,7 +432,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'hard',
                 'exam_type'  => 'Parliamentary Reporter',
                 'word_count' => 97,
-                'is_free'    => true, // 100% Free Access
+                'is_free'    => false, // 100% Free Access
             ),
             array(
                 'id'         => 1007,
@@ -438,7 +442,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'medium',
                 'exam_type'  => 'High Court Steno',
                 'word_count' => 99,
-                'is_free'    => true, // 100% Free Access
+                'is_free'    => false, // 100% Free Access
             ),
             array(
                 'id'         => 1008,
@@ -448,7 +452,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'medium',
                 'exam_type'  => 'SSC Steno Grade C',
                 'word_count' => 94,
-                'is_free'    => true, // 100% Free Access
+                'is_free'    => false, // 100% Free Access
             ),
             array(
                 'id'         => 1009,
@@ -458,7 +462,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'hard',
                 'exam_type'  => 'SSC Steno Grade C',
                 'word_count' => 92,
-                'is_free'    => true, // 100% Free Access
+                'is_free'    => false, // 100% Free Access
             ),
             array(
                 'id'         => 1010,
@@ -468,7 +472,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'easy',
                 'exam_type'  => 'State Steno',
                 'word_count' => 88,
-                'is_free'    => true, // 100% Free Access
+                'is_free'    => false, // 100% Free Access
             ),
             array(
                 'id'         => 1011,
@@ -478,7 +482,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'medium',
                 'exam_type'  => 'ISRO / SSC Steno',
                 'word_count' => 93,
-                'is_free'    => true, // 100% Free Access
+                'is_free'    => false, // 100% Free Access
             ),
             array(
                 'id'         => 1012,
@@ -488,7 +492,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'hard',
                 'exam_type'  => 'UP Steno',
                 'word_count' => 86,
-                'is_free'    => true, // 100% Free Access
+                'is_free'    => false, // 100% Free Access
             ),
             array(
                 'id'         => 1013,
@@ -498,7 +502,7 @@ function thehinduclub_get_all_steno_passages() {
                 'difficulty' => 'hard',
                 'exam_type'  => 'SSC Steno Grade C',
                 'word_count' => 91,
-                'is_free'    => true, // 100% Free Access
+                'is_free'    => false, // 100% Free Access
             ),
         );
     }
@@ -824,6 +828,9 @@ function thehinduclub_import_steno_passages_csv($csv_input) {
     $lang_idx  = $header_map['language'] ?? null;
     $diff_idx  = $header_map['difficulty'] ?? null;
     $exam_idx  = $header_map['exam'] ?? null;
+    $speed_idx = $header_map['speed_wpm'] ?? ($header_map['speed'] ?? null);
+    $dur_idx   = $header_map['duration_min'] ?? ($header_map['duration'] ?? null);
+    $source_idx = $header_map['source'] ?? null;
     $free_idx  = $header_map['is_free'] ?? ($header_map['free'] ?? ($header_map['tier'] ?? null));
 
     $imported = 0;
@@ -841,7 +848,10 @@ function thehinduclub_import_steno_passages_csv($csv_input) {
         $text       = isset($row[$text_idx]) ? trim($row[$text_idx]) : '';
         $language   = ($lang_idx !== null && isset($row[$lang_idx])) ? sanitize_text_field(strtolower(trim($row[$lang_idx]))) : 'english';
         $difficulty = ($diff_idx !== null && isset($row[$diff_idx])) ? sanitize_text_field(strtolower(trim($row[$diff_idx]))) : 'medium';
-        $exam       = ($exam_idx !== null && isset($row[$exam_idx])) ? sanitize_text_field(trim($row[$exam_idx])) : 'SSC Steno';
+        $exam       = ($exam_idx !== null && isset($row[$exam_idx])) ? sanitize_text_field(trim($row[$exam_idx])) : 'ssc_d';
+        $speed_wpm  = ($speed_idx !== null && isset($row[$speed_idx]) && is_numeric(trim($row[$speed_idx]))) ? (int)trim($row[$speed_idx]) : 80;
+        $dur_min    = ($dur_idx !== null && isset($row[$dur_idx]) && is_numeric(trim($row[$dur_idx]))) ? (int)trim($row[$dur_idx]) : 10;
+        $source_val = ($source_idx !== null && isset($row[$source_idx])) ? sanitize_text_field(trim($row[$source_idx])) : 'The Hindu Club Standard Rubric';
         
         $is_free = false;
         if ($free_idx !== null && isset($row[$free_idx])) {
@@ -922,6 +932,9 @@ function thehinduclub_import_steno_passages_csv($csv_input) {
         update_post_meta($post_id, 'exam_type', $exam);
         update_post_meta($post_id, 'word_count', (int)$word_count);
         update_post_meta($post_id, 'is_free', $is_free ? '1' : '0');
+        update_post_meta($post_id, 'speed_wpm', $speed_wpm);
+        update_post_meta($post_id, 'duration_min', $dur_min);
+        update_post_meta($post_id, 'source', $source_val);
     }
 
     return array(

@@ -1,3 +1,4 @@
+import re
 import tempfile
 import zipfile
 from pathlib import Path
@@ -17,7 +18,11 @@ class TestBuildReleaseZips:
     def test_get_theme_version(self):
         theme_dir = REPO_ROOT / "theme" / "thehinduclub"
         version = get_theme_version(theme_dir)
-        assert version == "2.4.2"
+        style_css = (theme_dir / "style.css").read_text(encoding="utf-8")
+        match = re.search(r"^Version:\s*([0-9a-zA-Z.-]+)", style_css, re.MULTILINE)
+        expected_version = match.group(1).strip() if match else ""
+        assert version == expected_version
+        assert len(version.split(".")) >= 3
 
     def test_get_plugin_version(self):
         promoter_file = (

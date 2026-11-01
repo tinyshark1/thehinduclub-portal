@@ -1,10 +1,10 @@
 /*
-Theme Name: The Hindu Club Portal V-2.4.2
+Theme Name: The Hindu Club Portal V-2.4.5
 Theme URI: https://thehindu.club
 Author: The Hindu Club Engineering Team
 Author URI: https://thehindu.club
 Description: High-authority, zero-confusion educational and civil services study deck theme. Engineered for Indian competitive exam aspirants (UPSC CSE, SSC CGL, Banking, State PSC). Features Sticky Glassmorphic Multi-Stream Study Desk Switcher with immediate hash-state persistence, All India Test Series Portal (88 authentic TCS iON CBT mocks across SSC, Banking, Railways & UPSC), Sovereign Resource Centre (Prelims, Mains, Descriptive), Executive PDF Compendiums, and automated daily editorial dispatches.
-Version: 2.4.2
+Version: 2.4.5
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: thehinduclub
@@ -1110,3 +1110,85 @@ html.dark .entry-content div[style*="#e8f5e9"] b,
   pointer-events: auto;
 }
 
+
+
+/* ==========================================================================
+   ADSENSE NON-INTRUSIVE SAFEGUARD & AUTO-ADS SUPPRESSION (Entry 11 A4)
+   Strictly prevents unapproved, anchor, vignette, and auto-injected Google ads
+   ========================================================================== */
+
+/* 1. Hide auto-injected ads, annotations, anchor bars, and overlays outside manual slots */
+.google-anno,
+.google-auto-placed,
+ins.adsbygoogle[data-anchor-status],
+ins.adsbygoogle[data-ad-status="unfilled"],
+ins.adsbygoogle:not(.thc-ad-slot ins),
+div:not(.thc-ad-slot) > ins.adsbygoogle,
+#aswift_0_anchor__container,
+#aswift_1_anchor__container,
+.ad-placement-container:not(.thc-ad-slot),
+div[id^="google_ads_iframe"]:not(.thc-ad-slot *) {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  max-height: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 2. Strictly prohibit ads in navigation, modals, headers, footers, tool workspaces */
+header .adsbygoogle,
+header ins,
+#mobileMenuDrawer .adsbygoogle,
+#mobileMenuDrawer ins,
+#authModal .adsbygoogle,
+#authModal ins,
+footer .adsbygoogle,
+footer ins,
+#examContainer .adsbygoogle,
+#typingWorkspace .adsbygoogle,
+#dictationConsole .adsbygoogle,
+#quizWorkspace .adsbygoogle {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 3. Safe manual ad slot specification (Reserved layout box to prevent CLS) */
+.thc-ad-slot {
+  display: block;
+  margin: 24px auto;
+  overflow: hidden;
+  contain: layout;
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 100%;
+  text-align: center;
+}
+
+.thc-ad-slot .thc-ad-label {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 10px;
+  line-height: 14px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+  user-select: none;
+}
+
+.thc-ad-slot .thc-ad-wrapper {
+  min-height: 100px;
+  max-height: 280px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .thc-ad-slot .thc-ad-wrapper {
+    min-height: 250px;
+  }
+}

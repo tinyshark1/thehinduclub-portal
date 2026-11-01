@@ -217,3 +217,115 @@ function thehinduclub_render_photo_specs_table() {
     <?php
 }
 
+/**
+ * Single source of truth for Stenography Examination Skill Test Cutoff Limits
+ *
+ * Official Staff Selection Commission (SSC), High Court, and State Commission
+ * statutory error percentage limits for stenography transcription tests.
+ *
+ * @return array
+ */
+function thehinduclub_get_steno_error_limits() {
+    return array(
+        'ssc_c' => array(
+            'label'                      => 'SSC Stenographer Grade C',
+            'speed_wpm'                  => 100,
+            'max_error_percent'          => 5.0, // UR limit: 5%
+            'ur_max_error_percent'       => 5.0,
+            'reserved_max_error_percent' => 7.0,
+            'duration_min'               => 10,
+            'transcription_time_en'      => 40,
+            'transcription_time_hi'      => 55,
+            'notice'                     => 'SSC Stenographer Grade C & D Examination Scheme',
+        ),
+        'ssc_d' => array(
+            'label'                      => 'SSC Stenographer Grade D',
+            'speed_wpm'                  => 80,
+            'max_error_percent'          => 7.0, // UR limit: 7%
+            'ur_max_error_percent'       => 7.0,
+            'reserved_max_error_percent' => 10.0,
+            'duration_min'               => 10,
+            'transcription_time_en'      => 50,
+            'transcription_time_hi'      => 65,
+            'notice'                     => 'SSC Stenographer Grade C & D Examination Scheme',
+        ),
+        'high_court' => array(
+            'label'                      => 'High Court / District Court Steno',
+            'speed_wpm'                  => 100,
+            'max_error_percent'          => 5.0,
+            'ur_max_error_percent'       => 5.0,
+            'reserved_max_error_percent' => 5.0,
+            'duration_min'               => 5,
+            'transcription_time_en'      => 30,
+            'transcription_time_hi'      => 45,
+            'notice'                     => 'High Court Judicial Service Rules',
+        ),
+        'police' => array(
+            'label'                      => 'Police ASI / Head Constable Ministerial',
+            'speed_wpm'                  => 80,
+            'max_error_percent'          => 10.0,
+            'ur_max_error_percent'       => 10.0,
+            'reserved_max_error_percent' => 10.0,
+            'duration_min'               => 10,
+            'transcription_time_en'      => 50,
+            'transcription_time_hi'      => 65,
+            'notice'                     => 'Central Armed Police Forces (CAPF) Recruitment Manual',
+        ),
+        'state' => array(
+            'label'                      => 'State Commission (UPSSSC / BSSC / RSMSSB)',
+            'speed_wpm'                  => 80,
+            'max_error_percent'          => 8.0,
+            'ur_max_error_percent'       => 8.0,
+            'reserved_max_error_percent' => 10.0,
+            'duration_min'               => 5,
+            'transcription_time_en'      => 30,
+            'transcription_time_hi'      => 45,
+            'notice'                     => 'State Subordinate Services Selection Board Standards',
+        ),
+        'practice' => array(
+            'label'                      => 'Standard Practice Drill',
+            'speed_wpm'                  => 80,
+            'max_error_percent'          => 7.0,
+            'ur_max_error_percent'       => 7.0,
+            'reserved_max_error_percent' => 7.0,
+            'duration_min'               => 10,
+            'transcription_time_en'      => 50,
+            'transcription_time_hi'      => 65,
+            'notice'                     => 'The Hindu Club Standard Practice Rubric',
+        ),
+    );
+}
+
+/**
+ * Retrieve maximum permissible error percentage for an exam and candidate category.
+ *
+ * @param string $exam_key Key or label of the exam
+ * @param string $category 'ur' (Unreserved / General) or 'reserved' (SC/ST/OBC/EWS/PwD)
+ * @return float Max allowed error percent (e.g. 5.0, 7.0)
+ */
+function thehinduclub_get_steno_error_limit($exam_key = 'ssc_d', $category = 'ur') {
+    $specs = thehinduclub_get_steno_error_limits();
+    $raw = strtolower(trim((string) $exam_key));
+    
+    // Normalise exam key
+    if (isset($specs[$raw])) {
+        $matched = $specs[$raw];
+    } elseif (strpos($raw, 'grade c') !== false || strpos($raw, 'ssc_c') !== false || strpos($raw, '100 wpm') !== false) {
+        $matched = $specs['ssc_c'];
+    } elseif (strpos($raw, 'court') !== false || strpos($raw, 'legal') !== false || strpos($raw, 'judgement') !== false) {
+        $matched = $specs['high_court'];
+    } elseif (strpos($raw, 'police') !== false || strpos($raw, 'crpf') !== false || strpos($raw, 'bsf') !== false || strpos($raw, 'itbp') !== false || strpos($raw, 'asi') !== false) {
+        $matched = $specs['police'];
+    } elseif (strpos($raw, 'upsssc') !== false || strpos($raw, 'state') !== false || strpos($raw, 'bihar') !== false || strpos($raw, 'bssc') !== false || strpos($raw, 'rsmssb') !== false) {
+        $matched = $specs['state'];
+    } else {
+        $matched = $specs['ssc_d'];
+    }
+
+    if (strtolower($category) === 'reserved' && isset($matched['reserved_max_error_percent'])) {
+        return (float) $matched['reserved_max_error_percent'];
+    }
+    return (float) $matched['ur_max_error_percent'];
+}
+
+

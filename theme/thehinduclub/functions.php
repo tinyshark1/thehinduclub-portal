@@ -3,7 +3,7 @@
  * The Hindu Club Theme Functions
  *
  * @package TheHinduClub
- * @version 2.4.2
+ * @version 2.4.5
  */
 
 if (!defined('ABSPATH')) {
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('THEHINDUCLUB_VERSION')) {
-    define('THEHINDUCLUB_VERSION', '2.4.2');
+    define('THEHINDUCLUB_VERSION', '2.4.5');
 }
 
 // SEC-1: Security hardening (user enumeration, XML-RPC, security headers, version leaks, login hygiene)
@@ -1170,23 +1170,161 @@ function thehinduclub_get_adsense_client() {
  * Renders an accessible responsive AdSense ad unit.
  * Renders nothing if $slot_id is empty or if AdSense client ID is not configured (empty default).
  */
-function thehinduclub_ad_slot($slot_id = '') {
-    $slot_id = trim((string)$slot_id);
-    if (empty($slot_id)) {
+/**
+ * AdSense Switchboard (Entry 11 A1)
+ * Evaluates whether advertisements are strictly permitted on the current route.
+ * Returns false on:
+ *   - Any /exam/ URL or exam-shell.php
+ *   - Steno / dictation practice pages
+ *   - Typing tests while a test is actively running
+ *   - Quiz pages
+ *   - Profile, user account, login, or registration pages
+ *   - 404 error pages
+ *   - Search result pages
+ *   - WordPress Admin dashboard
+ *
+ * @return bool True if manual non-intrusive ads are permitted, false otherwise.
+ */
+function thehinduclub_ads_allowed() {
+    if (function_exists('is_admin') && is_admin()) {
+        return false;
+    }
+    if (function_exists('is_404') && is_404()) {
+        return false;
+    }
+    if (function_exists('is_search') && is_search()) {
+        return false;
+    }
+
+    $uri = $_SERVER['REQUEST_URI'] ?? '';
+    $path = trim((string)parse_url($uri, PHP_URL_PATH), '/');
+
+    // 1. Exam shell / any /exam/ URL
+    if (strpos($path, 'exam') === 0 || strpos($uri, '/exam/') !== false || basename($path) === 'exam-shell.php') {
+        return false;
+    }
+
+    // 2. Steno / dictation pages
+    if (
+        strpos($path, 'dictation') !== false ||
+        strpos($path, 'steno') !== false ||
+        (function_exists('is_page') && (is_page('dictation') || is_page('dictation-practice') || is_page('steno-upload')))
+    ) {
+        return false;
+    }
+
+    // 3. Quiz pages
+    if (
+        strpos($path, 'quiz') !== false ||
+        (function_exists('is_page') && is_page('quiz'))
+    ) {
+        return false;
+    }
+
+    // 4. Sign-in, register, account, profile pages
+    if (
+        strpos($path, 'profile') !== false ||
+        strpos($path, 'my-account') !== false ||
+        strpos($path, 'login') !== false ||
+        strpos($path, 'register') !== false ||
+        (function_exists('is_page') && (is_page('profile') || is_page('my-account')))
+    ) {
+        return false;
+    }
+
+    // 5. Typing test while running (query param or mode)
+    if (isset($_GET['test_running']) || isset($_GET['running']) || (isset($_GET['mode']) && $_GET['mode'] === 'test')) {
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * Renders an accessible, non-intrusive manual AdSense ad unit (Entry 11 A2 & A3).
+ *
+ * Strict Rules:
+ *   - Never renders if thehinduclub_ads_allowed() is false.
+ *   - Reads slot ID from WP options (option 'thehinduclub_ad_slots' array or 'thehinduclub_ad_slot_' . $position)
+ *     or constant THC_AD_SLOT_<POSITION>.
+ *   - Empty slot ID renders NOTHING (zero empty blank boxes / zero layout shift).
+ *   - Maximum 3 slots rendered per page.
+ *   - Wrapper has fixed reserved height (min-height 100px mobile / 250px desktop) to eliminate CLS.
+ *   - Non-intrusive: static relative flow, z-index 10 (well below menus and modals).
+ *
+ * @param string $position Slot identifier or explicit slot ID.
+ */
+function thehinduclub_ad_slot($position = '') {
+    static $slots_rendered = 0;
+
+    // A3: Enforce max 3 ad slots per page
+    if ($slots_rendered >= 3) {
         return;
     }
-    $client = thehinduclub_get_adsense_client();
-    if (empty($client)) {
+
+    // A1: Check switchboard
+    if (function_exists('thehinduclub_ads_allowed') && !thehinduclub_ads_allowed()) {
         return;
     }
+
+    $client = function_exists('thehinduclub_get_adsense_client') ? thehinduclub_get_adsense_client() : '';
+    $position = trim((string)$position);
+
+    // Support force test mode (for check_mobile_widths / CLS bounding-box verification)
+    $force_test = (defined('THC_FORCE_ADS') && THC_FORCE_ADS) || isset($_GET['force_ad_slots']);
+
+    if (empty($client) && !$force_test) {
+        return;
+    }
+
+    // Resolve slot ID from option or constant
+    $slot_id = '';
+    if (function_exists('get_option')) {
+        $slots_map = get_option('thehinduclub_ad_slots', array());
+        if (is_array($slots_map) && !empty($slots_map[$position])) {
+            $slot_id = trim((string)$slots_map[$position]);
+        }
+        if (empty($slot_id)) {
+            $slot_id = trim((string)get_option('thehinduclub_ad_slot_' . $position, ''));
+        }
+    }
+    if (empty($slot_id) && !empty($position)) {
+        $const_name = 'THC_AD_SLOT_' . strtoupper(str_replace(array('-', ' '), '_', $position));
+        if (defined($const_name)) {
+            $slot_id = constant($const_name);
+        }
+    }
+    // Direct slot ID fallback if purely numeric
+    if (empty($slot_id) && ctype_digit($position)) {
+        $slot_id = $position;
+    }
+
+    // Empty slot ID renders absolutely nothing (no blank box)
+    if (empty($slot_id) && !$force_test) {
+        return;
+    }
+
+    $slots_rendered++;
+    $pos_class = !empty($position) ? ' thc-ad-pos-' . (function_exists('sanitize_html_class') ? sanitize_html_class($position) : preg_replace('/[^a-zA-Z0-9_-]/', '', $position)) : '';
     ?>
-    <ins class="adsbygoogle"
-         style="display:block; min-height:90px;"
-         data-ad-client="<?php echo esc_attr($client); ?>"
-         data-ad-slot="<?php echo esc_attr($slot_id); ?>"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    <div class="thc-ad-slot<?php echo esc_attr($pos_class); ?>" data-ad-position="<?php echo esc_attr($position); ?>">
+      <div class="thc-ad-label">Advertisement</div>
+      <div class="thc-ad-wrapper">
+        <?php if ($force_test && empty($slot_id)) : ?>
+          <div class="thc-ad-dummy" style="width:100%; height:100%; min-height:100px; background:#f1f5f9; border:1px dashed #cbd5e1; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#64748b; font-size:12px; font-family:monospace;">
+            Dummy Ad Unit (<?php echo esc_html($position ?: 'slot'); ?>)
+          </div>
+        <?php else : ?>
+          <ins class="adsbygoogle"
+               style="display:block; min-height:100px; width:100%;"
+               data-ad-client="<?php echo esc_attr($client); ?>"
+               data-ad-slot="<?php echo esc_attr($slot_id); ?>"
+               data-ad-format="auto"
+               data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        <?php endif; ?>
+      </div>
+    </div>
     <?php
 }
 
@@ -1199,6 +1337,14 @@ function thehinduclub_register_adsense_settings() {
         'description'       => 'Google AdSense Publisher Client ID (e.g., ca-pub-9196669065377363)',
         'sanitize_callback' => 'sanitize_text_field',
         'default'           => '',
+        'show_in_rest'      => false,
+    ));
+
+    register_setting('general', 'thehinduclub_ad_slots', array(
+        'type'              => 'array',
+        'description'       => 'Manual AdSense Slot IDs by position',
+        'sanitize_callback' => null,
+        'default'           => array(),
         'show_in_rest'      => false,
     ));
 
@@ -1219,6 +1365,46 @@ add_action('admin_init', 'thehinduclub_register_adsense_settings');
  * Automatic Content Sanitizer for Legacy Blogger Posts
  * Strips keyword spam blocks, raw legacy ads, and repairs broken Blogger download shortcodes.
  */
+/**
+ * Injects a non-intrusive manual AdSense slot at the first section boundary of a single post (Entry 11 A3).
+ * Strictly complies with placement rules:
+ *   - Never between a heading and its text.
+ *   - Never inside lists, tables, or blockquotes.
+ *   - Placed after the first full section boundary before the next <h2>.
+ */
+function thehinduclub_inject_post_ad_slot($content) {
+    if (!function_exists('is_singular') || !is_singular('post')) {
+        return $content;
+    }
+    if (!function_exists('thehinduclub_ads_allowed') || !thehinduclub_ads_allowed()) {
+        return $content;
+    }
+    if (function_exists('is_admin') && is_admin()) {
+        return $content;
+    }
+
+    // Look for </p> followed by an <h2 (first full section boundary)
+    $pos = false;
+    if (preg_match('/<\/p>\s*(?=<h2\b)/i', $content, $match, PREG_OFFSET_CAPTURE)) {
+        $pos = $match[0][1] + strlen('</p>');
+    } elseif (preg_match('/(<\/p>.*?<\/p>)/is', $content, $match, PREG_OFFSET_CAPTURE)) {
+        // Fallback: after 2nd paragraph if no h2 headings
+        $pos = $match[1][1] + strlen($match[1][0]);
+    }
+
+    if ($pos !== false) {
+        ob_start();
+        thehinduclub_ad_slot('post_after_first_section');
+        $slot_html = ob_get_clean();
+        if (!empty($slot_html)) {
+            $content = substr_replace($content, "\n" . $slot_html . "\n", $pos, 0);
+        }
+    }
+
+    return $content;
+}
+add_filter('the_content', 'thehinduclub_inject_post_ad_slot', 12);
+
 function thehinduclub_clean_legacy_post_content($content) {
     if (!is_singular('post')) {
         return $content;

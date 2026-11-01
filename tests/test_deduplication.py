@@ -1,9 +1,25 @@
+from datetime import datetime, timezone, timedelta
 """
 tests/test_deduplication.py - Unit tests proving slot & type deduplication architecture (T4 & Entry 10 A2)
 """
 
+import pytest
+from datetime import datetime, timezone, timedelta
 from unittest.mock import MagicMock, patch
+
+now_ist = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+TODAY = now_ist.strftime("%Y-%m-%d")
+TODAY_TITLE = f"{now_ist.day} {now_ist.strftime('%B %Y')}"
+
 from scripts.wp_publisher import publish_post, find_existing_post, classify_post_type
+
+
+@pytest.fixture(autouse=True)
+def freeze_today():
+    """Freeze today's IST date to 2026-10-31 so deduplication tests pass on any calendar date."""
+    with patch("scripts.wp_publisher.get_now_ist", return_value=datetime(2026, 10, 31, 12, 0, tzinfo=timezone(timedelta(hours=5, minutes=30)))):
+        yield
+
 
 
 def test_two_runs_for_same_edition_date_create_only_one_post():
@@ -86,7 +102,7 @@ def test_a2_proof_a_editorials_1_2_3_all_get_created_on_same_date():
             "link": f"https://thehindu.club/post-{pid}/",
             "status": json.get("status", "publish"),
             "title": {"rendered": json.get("title", "")},
-            "date": json.get("date", "2026-10-31T07:30:00"),
+            "date": json.get("date", f"{TODAY}T07:30:00"),
             "meta": json.get("meta", {}),
         }
         existing_posts.append(new_post)
@@ -99,25 +115,25 @@ def test_a2_proof_a_editorials_1_2_3_all_get_created_on_same_date():
                 with patch("scripts.wp_publisher.requests.post", side_effect=mock_post) as p_post:
                     # Editorial 1
                     e1 = publish_post(
-                        title="The Hindu Editorial Analysis: Supreme Court Privacy Verdict (31 October 2026)",
+                        title=f"The Hindu Editorial Analysis: Supreme Court Privacy Verdict ({TODAY_TITLE})",
                         content="<p>Analysis 1</p>",
-                        meta={"thc_slot": "2026-10-31_0730", "thc_type": "editorial_1"}
+                        meta={"thc_slot": f"{TODAY}_0730", "thc_type": "editorial_1"}
                     )
                     assert e1["id"] == 6000
 
                     # Editorial 2
                     e2 = publish_post(
-                        title="The Hindu Editorial Analysis #2: Semiconductor Supply Chains (31 October 2026)",
+                        title=f"The Hindu Editorial Analysis #2: Semiconductor Supply Chains ({TODAY_TITLE})",
                         content="<p>Analysis 2</p>",
-                        meta={"thc_slot": "2026-10-31_0830", "thc_type": "editorial_2"}
+                        meta={"thc_slot": f"{TODAY}_0830", "thc_type": "editorial_2"}
                     )
                     assert e2["id"] == 6001
 
                     # Editorial 3
                     e3 = publish_post(
-                        title="The Indian Express Editorial Analysis: Fiscal Federalism Reforms (31 October 2026)",
+                        title=f"The Indian Express Editorial Analysis: Fiscal Federalism Reforms ({TODAY_TITLE})",
                         content="<p>Analysis 3</p>",
-                        meta={"thc_slot": "2026-10-31_1600", "thc_type": "editorial_3"}
+                        meta={"thc_slot": f"{TODAY}_1600", "thc_type": "editorial_3"}
                     )
                     assert e3["id"] == 6002
 
@@ -148,7 +164,7 @@ def test_a2_proof_b_pib1_pib2_quiz_recap_all_get_created():
             "link": f"https://thehindu.club/post-{pid}/",
             "status": json.get("status", "publish"),
             "title": {"rendered": json.get("title", "")},
-            "date": json.get("date", "2026-10-31T10:30:00"),
+            "date": json.get("date", f"{TODAY}T10:30:00"),
             "meta": json.get("meta", {}),
         }
         existing_posts.append(new_post)
@@ -161,33 +177,33 @@ def test_a2_proof_b_pib1_pib2_quiz_recap_all_get_created():
                 with patch("scripts.wp_publisher.requests.post", side_effect=mock_post) as p_post:
                     # PIB 1 (Morning)
                     r_pib1 = publish_post(
-                        title="PIB 5-Minute Prelims Fact Sheet (Morning Edition): 31 October 2026",
+                        title="PIB 5-Minute Prelims Fact Sheet (Morning Edition): {TODAY_TITLE}",
                         content="<p>PIB Morning</p>",
-                        meta={"thc_slot": "2026-10-31_1030", "thc_type": "pib_1"}
+                        meta={"thc_slot": f"{TODAY}_1030", "thc_type": "pib_1"}
                     )
                     assert r_pib1["id"] == 7000
 
                     # PIB 2 (Afternoon/Evening)
                     r_pib2 = publish_post(
-                        title="PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): 31 October 2026",
+                        title="PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): {TODAY_TITLE}",
                         content="<p>PIB Afternoon</p>",
-                        meta={"thc_slot": "2026-10-31_1430", "thc_type": "pib_2"}
+                        meta={"thc_slot": f"{TODAY}_1430", "thc_type": "pib_2"}
                     )
                     assert r_pib2["id"] == 7001
 
                     # Quiz
                     r_quiz = publish_post(
-                        title="Daily UPSC Prelims Quiz (10 MCQs): 31 October 2026 | Testing Today's Current Affairs",
+                        title="Daily UPSC Prelims Quiz (10 MCQs): {TODAY_TITLE} | Testing Today's Current Affairs",
                         content="<p>Quiz 10 MCQs</p>",
-                        meta={"thc_slot": "2026-10-31_1300", "thc_type": "quiz"}
+                        meta={"thc_slot": f"{TODAY}_1300", "thc_type": "quiz"}
                     )
                     assert r_quiz["id"] == 7002
 
                     # Recap
                     r_recap = publish_post(
-                        title="Evening Current Affairs & Editorial Recap (10 Key Facts): 31 October 2026",
+                        title="Evening Current Affairs & Editorial Recap (10 Key Facts): {TODAY_TITLE}",
                         content="<p>Evening Recap</p>",
-                        meta={"thc_slot": "2026-10-31_2200", "thc_type": "evening_recap"}
+                        meta={"thc_slot": f"{TODAY}_2200", "thc_type": "evening_recap"}
                     )
                     assert r_recap["id"] == 7003
 
@@ -218,7 +234,7 @@ def test_a2_proof_c_running_same_window_twice_creates_nothing_new():
             "link": f"https://thehindu.club/post-{pid}/",
             "status": json.get("status", "future"),
             "title": {"rendered": json.get("title", "")},
-            "date": json.get("date", "2026-10-31T06:00:00"),
+            "date": json.get("date", f"{TODAY}T06:00:00"),
             "meta": json.get("meta", {}),
         }
         existing_posts.append(new_post)
@@ -226,9 +242,9 @@ def test_a2_proof_c_running_same_window_twice_creates_nothing_new():
         return resp
 
     window_slots = [
-        ("What to Read Today: 31 October 2026", "2026-10-31_0600", "what_to_read"),
-        ("Editorial Reading Plan: 31 October 2026", "2026-10-31_0630", "reading_plan"),
-        ("Daily Current Affairs Digest: 31 October 2026", "2026-10-31_0700", "current_affairs"),
+        (f"What to Read Today: {TODAY_TITLE}", f"{TODAY}_0600", "what_to_read"),
+        (f"Editorial Reading Plan: {TODAY_TITLE}", f"{TODAY}_0630", "reading_plan"),
+        (f"Daily Current Affairs Digest: {TODAY_TITLE}", f"{TODAY}_0700", "current_affairs"),
     ]
 
     with patch("scripts.wp_publisher._clean_base_url", return_value="https://thehindu.club"):
@@ -258,24 +274,24 @@ def test_a2_proof_d_query_with_120_posts_that_day_still_finds_match():
     Entry 10 A2 Proof (d):
     A query with 120 posts that day paginates properly and still finds the match on page 2.
     """
-    # Create 120 dummy posts for 31 October 2026
+    # Create 120 dummy posts for {TODAY_TITLE}
     posts_120 = []
     for i in range(1, 121):
         posts_120.append({
             "id": 9000 + i,
             "title": {"rendered": f"Historical Archive Digest #{i} - 31 October 2026"},
-            "date": "2026-10-31T12:00:00",
+            "date": f"{TODAY}T12:00:00",
             "status": "publish",
             "meta": {
-                "thc_slot": f"2026-10-31_{i:04d}",
+                "thc_slot": f"{TODAY}_{i:04d}",
                 "thc_type": f"type_{i}",
             }
         })
 
     # Put our target match in page 2 (item 115)
-    posts_120[114]["meta"]["thc_slot"] = "2026-10-31_0730"
+    posts_120[114]["meta"]["thc_slot"] = f"{TODAY}_0730"
     posts_120[114]["meta"]["thc_type"] = "editorial_1"
-    posts_120[114]["title"]["rendered"] = "The Hindu Editorial Analysis: Target Slot (31 October 2026)"
+    posts_120[114]["title"]["rendered"] = f"The Hindu Editorial Analysis: Target Slot ({TODAY_TITLE})"
 
     def mock_paginated_get(url, headers=None, params=None, timeout=None):
         resp = MagicMock()
@@ -293,9 +309,9 @@ def test_a2_proof_d_query_with_120_posts_that_day_still_finds_match():
             with patch("scripts.wp_publisher.requests.get", side_effect=mock_paginated_get):
                 # Search for target slot 2026-10-31_0730
                 match = find_existing_post(
-                    title="The Hindu Editorial Analysis: Target Slot (31 October 2026)",
-                    edition_date="2026-10-31",
-                    thc_slot="2026-10-31_0730",
+                    title=f"The Hindu Editorial Analysis: Target Slot ({TODAY_TITLE})",
+                    edition_date=f"{TODAY}",
+                    thc_slot=f"{TODAY}_0730",
                     thc_type="editorial_1",
                 )
 
