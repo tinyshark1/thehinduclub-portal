@@ -42,7 +42,7 @@ if ($lead_query->have_posts()) {
 }
 ?>
 
-<main class="container-deck flex-1 py-8 space-y-8">
+<main class="container-deck flex-1 py-8 space-y-8 thc-editorial-page">
 
   <!-- ========================================================================
        1. PORTAL HERO MASTHEAD & BREADCRUMB

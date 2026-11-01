@@ -4,7 +4,7 @@ Theme URI: https://thehindu.club
 Author: The Hindu Club Engineering Team
 Author URI: https://thehindu.club
 Description: High-authority, zero-confusion educational and civil services study deck theme. Engineered for Indian competitive exam aspirants (UPSC CSE, SSC CGL, Banking, State PSC). Features Sticky Glassmorphic Multi-Stream Study Desk Switcher with immediate hash-state persistence, All India Test Series Portal (88 authentic TCS iON CBT mocks across SSC, Banking, Railways & UPSC), Sovereign Resource Centre (Prelims, Mains, Descriptive), Executive PDF Compendiums, and automated daily editorial dispatches.
-Version: 2.5.0
+Version: 2.5.1
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: thehinduclub-v25
@@ -1908,4 +1908,56 @@ html.dark #main-lead-editorial .entry-content tbody tr:nth-child(even),
 .thc-tldr p,
 .thc-tldr li {
   letter-spacing: normal !important;
+}
+
+
+/* ==========================================================================
+   ENTRY 21: STITCH EDITORIAL TOKENS (Scoped to .thc-editorial-page)
+   ========================================================================== */
+.thc-editorial-page,
+html.dark .thc-editorial-page,
+.dark .thc-editorial-page {
+  --bg-page: #070D18;
+  --bg-surface: #0B1424;
+  --bg-surface-elevated: #111C33;
+  --border-subtle: #1F3154;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --accent-emerald: #059669;
+  --bg-emerald-soft: rgba(5, 150, 105, 0.12);
+  --border-emerald: rgba(5, 150, 105, 0.3);
+  --bg-amber-soft: rgba(217, 119, 6, 0.12);
+  --border-amber: rgba(217, 119, 6, 0.3);
+  --header-bg-top: #050b14;
+  --header-bg-main: #0a1120;
+  --header-bg-nav: #0a1120;
+  --search-bg: #121b2d;
+  --button-sec-bg: #121b2d;
+  --card-sub-bg: rgba(18, 27, 45, 0.7);
+  --table-hover-bg: #162338;
+}
+
+html.light .thc-editorial-page,
+.light .thc-editorial-page,
+html:not(.dark) .thc-editorial-page {
+  --bg-page: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #F1F5F9;
+  --border-subtle: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent-emerald: #059669;
+  --bg-emerald-soft: #ECFDF5;
+  --border-emerald: #A7F3D0;
+  --bg-amber-soft: #FFFBEB;
+  --border-amber: #FDE68A;
+  --header-bg-top: #F1F5F9;
+  --header-bg-main: #FFFFFF;
+  --header-bg-nav: #F8FAFC;
+  --search-bg: #F1F5F9;
+  --button-sec-bg: #F1F5F9;
+  --card-sub-bg: #F8FAFC;
+  --table-hover-bg: #F8FAFC;
 }
