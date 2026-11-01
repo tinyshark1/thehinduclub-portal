@@ -323,3 +323,30 @@ def test_process_pyq_papers_failure_exits_nonzero(tmp_path):
     with pytest.raises(SystemExit) as excinfo:
         process_pyq_papers(catalog_path=catalog)
     assert excinfo.value.code == 1
+def test_pyq_ingest_bucket_guard_valid(monkeypatch):
+    """Bucket guard passes when bucket is exactly thehinduclub-assets."""
+    monkeypatch.setenv("R2_BUCKET", "thehinduclub-assets")
+    from scripts.pyq_ingest import check_bucket_guard
+    assert check_bucket_guard() == "thehinduclub-assets"
+
+
+def test_pyq_ingest_bucket_guard_refuses_wrong_bucket(monkeypatch):
+    """Bucket guard in pyq_ingest raises ValueError if bucket is not thehinduclub-assets."""
+    monkeypatch.setenv("R2_BUCKET", "wrong-bucket-123")
+    from scripts.pyq_ingest import check_bucket_guard, ingest_paper, process_pyq_papers
+    with pytest.raises(ValueError, match="bucket must be exactly 'thehinduclub-assets'"):
+        check_bucket_guard()
+
+    with pytest.raises(ValueError, match="bucket must be exactly 'thehinduclub-assets'"):
+        ingest_paper(
+            official_source_url="https://upsc.gov.in/paper.pdf",
+            exam_family="UPSC",
+            exam_name="CSE",
+            exam_slug="upsc-cse",
+            year=2024,
+            paper_type="Prelims",
+            title="Paper",
+        )
+
+    with pytest.raises(ValueError, match="bucket must be exactly 'thehinduclub-assets'"):
+        process_pyq_papers()

@@ -48,6 +48,13 @@
    - Pytest Suite: `pytest -q` passed 187/187 tests in 72.28s.
    - Dry-Run Execution: `python scripts/pyq_ingest.py --dry-run` successfully verified all 20 papers with HTTP 200 and application/pdf (table below).
 
+7. **E23-1 · Bucket Guard for `thehinduclub-assets` (`scripts/pyq_ingest.py`, `scripts/r2_uploader.py`, `upload_pyq_papers.yml`)**:
+   - Merged `main` (`01a651c`, including PR #88 Stitch Editorial Design) into `ag/e21-pyq-upload`.
+   - In `scripts/r2_uploader.py`: Added constant `REQUIRED_R2_BUCKET = "thehinduclub-assets"` and function `check_bucket_guard()`. If `R2_BUCKET` is anything else, `check_bucket_guard()` raises `ValueError` and `is_r2_configured()` returns `False`.
+   - In `scripts/pyq_ingest.py`: Added startup bucket guard check in `main()`, `process_pyq_papers()`, and `ingest_paper()`. Refuses to run and exits non-zero (`sys.exit(1)`) if `R2_BUCKET` is anything other than `thehinduclub-assets`.
+   - In `.github/workflows/upload_pyq_papers.yml`: Added pre-flight step `Verify R2 Bucket Guard` before Python setup and validation in `Execute PYQ Ingest & R2 Pipeline`. Fails the job if `R2_BUCKET` is anything other than `thehinduclub-assets`. Kept `dry_run` defaulting to `true`.
+   - Added unit tests in `tests/test_r2_uploader.py` and `tests/test_pyq_ingest.py` validating that unauthorized buckets fail and `thehinduclub-assets` passes.
+
 ### Verification & Proof Tables
 
 #### E21-4 · 20 Verified Authentic Official Commission Papers
@@ -98,12 +105,29 @@
 | `defence-nda-2024-math-1` | National Defence Academy (NDA) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-NDA-NA-I-26-MATHEMATICS-130426.pdf) | `pyq/defence-nda/2024/UPSC_NDA_I_2024_Mathematics_Question_Paper.pdf` | 200 | `application/pdf` | 31905422 | 48 | **SKIPPED: dry-run** |
 | `teaching-ctet-2024-paper-1` | Central Teacher Eligibility Test (CTET) | 2024 | [Source](https://cdnbbsr.s3waas.gov.in/s3443dec3062d0286986e21dc0631734c9/uploads/2026/05/202605111250310617.pdf) | `pyq/teaching-ctet/2024/CBSE_CTET_January_2024_Paper_1__Primary_Stage_.pdf` | 200 | `application/pdf` | 1020580 | 34 | **SKIPPED: dry-run** |
 
-#### E21-6 · Pytest Suite Output
+#### E21-6 & E23-1 · PHP Lint Output
 ```
-........................................................................ [ 38%]
-........................................................................ [ 77%]
-...........................................                              [100%]
-187 passed in 72.28s (0:01:12)
+php -l theme/thehinduclub-v25/inc/pyq-papers.php
+No syntax errors detected in theme/thehinduclub-v25/inc/pyq-papers.php
+
+php -l theme/thehinduclub-v25/page-previous-year-papers.php
+No syntax errors detected in theme/thehinduclub-v25/page-previous-year-papers.php
+```
+
+#### E21-6 & E23-1 · Pytest Suite Output
+```
+pytest tests/ -q
+........................................................................ [ 37%]
+........................................................................ [ 75%]
+...............................................                          [100%]
+191 passed in 64.48s (0:01:04)
+```
+
+#### E23-1 · CLI Bucket Guard Proof
+```
+$env:R2_BUCKET="unauthorized_bucket"; python scripts/pyq_ingest.py --dry-run
+[PYQ Ingest] FATAL: Invalid R2 bucket 'unauthorized_bucket'. Refusing to run: bucket must be exactly 'thehinduclub-assets'.
+Exit code: 1
 ```
 
 ### Questions for Claude

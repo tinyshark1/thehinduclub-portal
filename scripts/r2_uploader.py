@@ -24,11 +24,29 @@ from urllib.parse import quote, urlparse
 import requests
 
 
+REQUIRED_R2_BUCKET = "thehinduclub-assets"
+
+
+def check_bucket_guard(bucket: Optional[str] = None) -> str:
+    """
+    Bucket guard: refuses to run unless the bucket is exactly 'thehinduclub-assets'.
+    Raises ValueError if bucket is anything else.
+    """
+    if bucket is None:
+        cfg = get_r2_config()
+        bucket = cfg.get("bucket", "")
+    if bucket != REQUIRED_R2_BUCKET:
+        raise ValueError(
+            f"Invalid R2 bucket '{bucket}'. Refusing to run: bucket must be exactly '{REQUIRED_R2_BUCKET}'."
+        )
+    return bucket
+
+
 def get_r2_config() -> dict:
     """Retrieve R2 configuration from environment variables."""
     access_key = os.environ.get("R2_ACCESS_KEY_ID", "").strip()
     secret_key = os.environ.get("R2_SECRET_ACCESS_KEY", "").strip()
-    bucket = os.environ.get("R2_BUCKET", "thehinduclub-assets").strip()
+    bucket = os.environ.get("R2_BUCKET", REQUIRED_R2_BUCKET).strip()
     public_url = os.environ.get("R2_PUBLIC_URL", "https://cdn.thehindu.club").strip().rstrip("/")
 
     endpoint = os.environ.get("R2_ENDPOINT", "").strip().rstrip("/")
@@ -49,6 +67,8 @@ def get_r2_config() -> dict:
 def is_r2_configured() -> bool:
     """Check whether Cloudflare R2 credentials are fully configured."""
     cfg = get_r2_config()
+    if cfg["bucket"] != REQUIRED_R2_BUCKET:
+        return False
     return bool(cfg["access_key"] and cfg["secret_key"] and cfg["bucket"] and cfg["endpoint"])
 
 
@@ -146,6 +166,10 @@ def upload_pdf_to_r2(
         Public CDN URL (e.g. 'https://cdn.thehindu.club/pdfs/...') on success,
         or None if R2 is unconfigured or upload fails.
     """
+    # Bucket guard: strictly refuse to run unless bucket is exactly thehinduclub-assets
+    cfg = get_r2_config()
+    check_bucket_guard(cfg["bucket"])
+
     if not is_r2_configured():
         print("[R2 Uploader] Cloudflare R2 credentials not configured in environment. Skipping R2 upload.")
         return None

@@ -80,3 +80,22 @@ def test_upload_pdf_to_r2_sigv4_success(monkeypatch, tmp_path):
         assert "AWS4-HMAC-SHA256" in headers["Authorization"]
         assert "x-amz-date" in headers
         assert "x-amz-content-sha256" in headers
+def test_r2_uploader_bucket_guard_valid(monkeypatch):
+    """Bucket guard passes when bucket is exactly thehinduclub-assets."""
+    monkeypatch.setenv("R2_BUCKET", "thehinduclub-assets")
+    from scripts.r2_uploader import check_bucket_guard
+    assert check_bucket_guard() == "thehinduclub-assets"
+
+
+def test_r2_uploader_bucket_guard_refuses_wrong_bucket(monkeypatch, tmp_path):
+    """Bucket guard refuses to run and raises ValueError if bucket is not thehinduclub-assets."""
+    monkeypatch.setenv("R2_BUCKET", "unauthorized-bucket")
+    from scripts.r2_uploader import check_bucket_guard, upload_pdf_to_r2, is_r2_configured
+    assert not is_r2_configured()
+    with pytest.raises(ValueError, match="bucket must be exactly 'thehinduclub-assets'"):
+        check_bucket_guard()
+
+    dummy_pdf = tmp_path / "test.pdf"
+    dummy_pdf.write_bytes(b"%PDF-1.4 dummy")
+    with pytest.raises(ValueError, match="bucket must be exactly 'thehinduclub-assets'"):
+        upload_pdf_to_r2(dummy_pdf)

@@ -25,6 +25,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify R2 Bucket Guard
+        env:
+          R2_BUCKET: ${{ secrets.R2_BUCKET || 'thehinduclub-assets' }}
+        run: |
+          if [ "$R2_BUCKET" != "thehinduclub-assets" ]; then
+            echo "::error::R2_BUCKET must be exactly 'thehinduclub-assets', got '$R2_BUCKET'"
+            exit 1
+          fi
+          echo "Verified R2_BUCKET: $R2_BUCKET"
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -41,9 +51,13 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET || 'thehinduclub-assets' }}
           R2_PUBLIC_URL: ${{ secrets.R2_PUBLIC_URL || 'https://cdn.thehindu.club' }}
         run: |
+          if [ "$R2_BUCKET" != "thehinduclub-assets" ]; then
+            echo "::error::R2_BUCKET must be exactly 'thehinduclub-assets', got '$R2_BUCKET'"
+            exit 1
+          fi
           CMD="python scripts/pyq_ingest.py"
           if [ -n "${{ inputs.paper_ids }}" ]; then
             CMD="$CMD --paper-ids '${{ inputs.paper_ids }}'"

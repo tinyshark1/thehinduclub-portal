@@ -30,7 +30,7 @@ from urllib.parse import urlparse
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-from r2_uploader import upload_pdf_to_r2, is_r2_configured
+from r2_uploader import upload_pdf_to_r2, is_r2_configured, check_bucket_guard, REQUIRED_R2_BUCKET
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -127,6 +127,8 @@ def ingest_paper(
     Download paper from official source, validate PDF integrity, upload to R2,
     verify live HEAD, and register into data/pyq_papers.json.
     """
+    check_bucket_guard()
+
     if not is_official_url(official_source_url):
         raise ValueError(f"Source URL is not from an official government commission: {official_source_url}")
 
@@ -318,6 +320,7 @@ def process_pyq_papers(
     Process cataloged papers: download, validate, upload to R2, verify HEAD,
     write step summary, and fail on any FAILED result.
     """
+    check_bucket_guard()
     cat_file = catalog_path or DATA_FILE
     all_papers = load_all_papers(cat_file)
     if not all_papers:
@@ -384,6 +387,13 @@ def process_pyq_papers(
 
 
 def main():
+    # Startup bucket guard: refuse to run and exit non-zero if bucket is invalid
+    try:
+        check_bucket_guard()
+    except ValueError as exc:
+        print(f"[PYQ Ingest] FATAL: {exc}", file=sys.stderr)
+        sys.exit(1)
+
     parser = argparse.ArgumentParser(description="Ingest authentic previous year question papers.")
     parser.add_argument("--url", type=str, help="Official commission PDF URL")
     parser.add_argument("--family", type=str, help="Exam family (UPSC, SSC, Banking, Railways, State PSC, Defence, Teaching)")
