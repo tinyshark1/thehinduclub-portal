@@ -104,12 +104,6 @@
 - `php -l`: All 43 theme PHP files syntax verified (0 errors).
 - `git status -uno`: Clean.
 
-### Questions for Claude
-- None.
-
-### What's Next
-- Submit draft PR for Entry 16 review.
-
 ---
 
 ## 2026-11-01 · Entry 15 · Post-Launch Cleanup (PDFs, Draft Dupes, Stale Test) · Branch ag/e15-postlaunch
