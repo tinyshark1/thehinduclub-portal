@@ -1678,7 +1678,7 @@
   $m_is_practice = is_page(array('test-series', 'quiz', 'descriptive-typing', 'computer-proficiency')) || in_array($m_uri_path, array('test-series', 'quiz', 'descriptive-typing', 'computer-proficiency', 'tools/computer-proficiency'));
   $m_is_more = is_page(array('community', 'current-affairs', 'about')) || in_array($m_uri_path, array('community', 'current-affairs', 'about'));
   ?>
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-night-900/95 backdrop-blur-md border-t border-slate-200 dark:border-night-border md:hidden transition-colors" id="mobileBottomNav" aria-label="<?php esc_attr_e('Mobile Bottom Navigation', 'thehinduclub'); ?>">
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-night-900/95 backdrop-blur-md border-t border-slate-200 dark:border-night-border md:hidden transition-colors" id="mobileBottomNav" aria-label="<?php esc_attr_e('Mobile Bottom Navigation', 'thehinduclub-v25'); ?>">
     <div class="grid grid-cols-4 h-14 max-w-md mx-auto items-stretch">
       <!-- 1. Today -->
       <a href="<?php echo esc_url(home_url('/')); ?>" <?php echo $m_is_today ? 'aria-current="page"' : ''; ?> class="flex flex-col items-center justify-center text-center py-1 transition <?php echo $m_is_today ? 'text-ashoka-800 dark:text-amber-400 font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'; ?>">

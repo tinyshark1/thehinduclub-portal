@@ -572,7 +572,7 @@
     $is_practice_active = is_page(array('test-series', 'quiz', 'descriptive-typing', 'computer-proficiency')) || in_array($nav_uri_path, array('test-series', 'quiz', 'descriptive-typing', 'computer-proficiency', 'tools/computer-proficiency'));
     $is_more_active   = is_page(array('community', 'current-affairs', 'about')) || in_array($nav_uri_path, array('community', 'current-affairs', 'about'));
     ?>
-    <nav class="hidden md:block bg-slate-50/95 dark:bg-night-950/95 border-t border-slate-200/80 dark:border-night-border px-4 py-1.5 transition-colors" id="desktopPrimaryNav" aria-label="<?php esc_attr_e('Main Navigation', 'thehinduclub'); ?>">
+    <nav class="hidden md:block bg-slate-50/95 dark:bg-night-950/95 border-t border-slate-200/80 dark:border-night-border px-4 py-1.5 transition-colors" id="desktopPrimaryNav" aria-label="<?php esc_attr_e('Main Navigation', 'thehinduclub-v25'); ?>">
       <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
         <div class="flex items-center gap-1 xl:gap-2 flex-nowrap whitespace-nowrap">
           
@@ -667,7 +667,7 @@
             </button>
             <div id="desktopMoreMenuPanel" 
                  role="menu" 
-                 aria-label="<?php esc_attr_e('More navigation links', 'thehinduclub'); ?>"
+                 aria-label="<?php esc_attr_e('More navigation links', 'thehinduclub-v25'); ?>"
                  class="absolute left-0 top-full pt-1.5 w-56 hidden group-hover:block focus-within:block z-50 animate-in fade-in zoom-in-95 duration-100 before:content-[''] before:absolute before:top-0 before:left-0 before:right-0 before:h-2 before:block">
               <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl shadow-xl p-2 space-y-0.5">
                 <a role="menuitem" href="<?php echo esc_url(home_url('/current-affairs/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 focus:bg-slate-50 dark:focus:bg-night-800 focus:outline-none transition">
@@ -830,7 +830,7 @@
   </header>
 
   <!-- MOBILE QUICK-TOOLS CHIP ROW (Entry 14) - Non-sticky directly under header bar -->
-  <nav class="md:hidden bg-slate-50/95 dark:bg-night-950/95 border-b border-slate-200/80 dark:border-night-border px-3 py-1.5 transition-colors" id="mobileQuickToolsNav" aria-label="<?php esc_attr_e('Quick Tools Navigation', 'thehinduclub'); ?>">
+  <nav class="md:hidden bg-slate-50/95 dark:bg-night-950/95 border-b border-slate-200/80 dark:border-night-border px-3 py-1.5 transition-colors" id="mobileQuickToolsNav" aria-label="<?php esc_attr_e('Quick Tools Navigation', 'thehinduclub-v25'); ?>">
     <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap scrollbar-none py-0.5">
       
       <!-- 1. Typing -->

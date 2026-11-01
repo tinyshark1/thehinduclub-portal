@@ -25,14 +25,14 @@ if (!defined('ABSPATH')) {
  */
 function thehinduclub_register_steno_submission_cpt() {
     $labels = array(
-        'name'               => _x('Shorthand Submissions', 'post type general name', 'thehinduclub'),
-        'singular_name'      => _x('Shorthand Submission', 'post type singular name', 'thehinduclub'),
-        'menu_name'          => _x('Uploads Review', 'admin menu', 'thehinduclub'),
-        'all_items'          => __('All Submissions', 'thehinduclub'),
-        'edit_item'          => __('Review Submission', 'thehinduclub'),
-        'view_item'          => __('View Submission', 'thehinduclub'),
-        'search_items'       => __('Search Submissions', 'thehinduclub'),
-        'not_found'          => __('No submissions found.', 'thehinduclub'),
+        'name'               => _x('Shorthand Submissions', 'post type general name', 'thehinduclub-v25'),
+        'singular_name'      => _x('Shorthand Submission', 'post type singular name', 'thehinduclub-v25'),
+        'menu_name'          => _x('Uploads Review', 'admin menu', 'thehinduclub-v25'),
+        'all_items'          => __('All Submissions', 'thehinduclub-v25'),
+        'edit_item'          => __('Review Submission', 'thehinduclub-v25'),
+        'view_item'          => __('View Submission', 'thehinduclub-v25'),
+        'search_items'       => __('Search Submissions', 'thehinduclub-v25'),
+        'not_found'          => __('No submissions found.', 'thehinduclub-v25'),
     );
 
     $args = array(

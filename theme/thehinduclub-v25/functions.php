@@ -40,10 +40,11 @@ function thehinduclub_theme_setup() {
     add_theme_support('html5', array('search-form', 'comment-form', 'comment-list', 'gallery', 'caption'));
     add_theme_support('align-wide');
     add_theme_support('responsive-embeds');
+    load_theme_textdomain('thehinduclub-v25', get_template_directory() . '/languages');
 
     register_nav_menus(array(
-        'primary' => __('Primary Navigation Bar', 'thehinduclub'),
-        'tools'   => __('Tools Quick Strip', 'thehinduclub'),
+        'primary' => __('Primary Navigation Bar', 'thehinduclub-v25'),
+        'tools'   => __('Tools Quick Strip', 'thehinduclub-v25'),
     ));
 }
 add_action('after_setup_theme', 'thehinduclub_theme_setup');
@@ -170,17 +171,17 @@ add_action('save_post', 'thehinduclub_save_state_psc_meta_box');
  */
 function thehinduclub_register_gs_taxonomy() {
     $labels = array(
-        'name'              => _x('GS Tags', 'taxonomy general name', 'thehinduclub'),
-        'singular_name'     => _x('GS Tag', 'taxonomy singular name', 'thehinduclub'),
-        'search_items'      => __('Search GS Tags', 'thehinduclub'),
-        'all_items'         => __('All GS Tags', 'thehinduclub'),
-        'parent_item'       => __('Parent GS Tag', 'thehinduclub'),
-        'parent_item_colon' => __('Parent GS Tag:', 'thehinduclub'),
-        'edit_item'         => __('Edit GS Tag', 'thehinduclub'),
-        'update_item'       => __('Update GS Tag', 'thehinduclub'),
-        'add_new_item'      => __('Add New GS Tag', 'thehinduclub'),
-        'new_item_name'     => __('New GS Tag Name', 'thehinduclub'),
-        'menu_name'         => __('GS Papers', 'thehinduclub'),
+        'name'              => _x('GS Tags', 'taxonomy general name', 'thehinduclub-v25'),
+        'singular_name'     => _x('GS Tag', 'taxonomy singular name', 'thehinduclub-v25'),
+        'search_items'      => __('Search GS Tags', 'thehinduclub-v25'),
+        'all_items'         => __('All GS Tags', 'thehinduclub-v25'),
+        'parent_item'       => __('Parent GS Tag', 'thehinduclub-v25'),
+        'parent_item_colon' => __('Parent GS Tag:', 'thehinduclub-v25'),
+        'edit_item'         => __('Edit GS Tag', 'thehinduclub-v25'),
+        'update_item'       => __('Update GS Tag', 'thehinduclub-v25'),
+        'add_new_item'      => __('Add New GS Tag', 'thehinduclub-v25'),
+        'new_item_name'     => __('New GS Tag Name', 'thehinduclub-v25'),
+        'menu_name'         => __('GS Papers', 'thehinduclub-v25'),
     );
 
     $args = array(

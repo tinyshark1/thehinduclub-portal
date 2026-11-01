@@ -27,17 +27,17 @@ require_once __DIR__ . '/steno-upload.php';
  */
 function thehinduclub_register_steno_cpt() {
     $labels = array(
-        'name'               => _x('Steno Passages', 'post type general name', 'thehinduclub'),
-        'singular_name'      => _x('Steno Passage', 'post type singular name', 'thehinduclub'),
-        'menu_name'          => _x('Steno Passages', 'admin menu', 'thehinduclub'),
-        'add_new'            => _x('Add New Passage', 'steno passage', 'thehinduclub'),
-        'add_new_item'       => __('Add New Steno Passage', 'thehinduclub'),
-        'edit_item'          => __('Edit Passage', 'thehinduclub'),
-        'new_item'           => __('New Passage', 'thehinduclub'),
-        'view_item'          => __('View Passage', 'thehinduclub'),
-        'search_items'       => __('Search Passages', 'thehinduclub'),
-        'not_found'          => __('No passages found', 'thehinduclub'),
-        'not_found_in_trash' => __('No passages found in Trash', 'thehinduclub'),
+        'name'               => _x('Steno Passages', 'post type general name', 'thehinduclub-v25'),
+        'singular_name'      => _x('Steno Passage', 'post type singular name', 'thehinduclub-v25'),
+        'menu_name'          => _x('Steno Passages', 'admin menu', 'thehinduclub-v25'),
+        'add_new'            => _x('Add New Passage', 'steno passage', 'thehinduclub-v25'),
+        'add_new_item'       => __('Add New Steno Passage', 'thehinduclub-v25'),
+        'edit_item'          => __('Edit Passage', 'thehinduclub-v25'),
+        'new_item'           => __('New Passage', 'thehinduclub-v25'),
+        'view_item'          => __('View Passage', 'thehinduclub-v25'),
+        'search_items'       => __('Search Passages', 'thehinduclub-v25'),
+        'not_found'          => __('No passages found', 'thehinduclub-v25'),
+        'not_found_in_trash' => __('No passages found in Trash', 'thehinduclub-v25'),
     );
 
     $args = array(
@@ -952,8 +952,8 @@ function thehinduclub_import_steno_passages_csv($csv_input) {
 function thehinduclub_register_steno_admin_menu() {
     add_submenu_page(
         'edit.php?post_type=steno_passage',
-        __('Import Steno CSV', 'thehinduclub'),
-        __('Import CSV / Seed', 'thehinduclub'),
+        __('Import Steno CSV', 'thehinduclub-v25'),
+        __('Import CSV / Seed', 'thehinduclub-v25'),
         'manage_options',
         'steno-csv-import',
         'thehinduclub_render_steno_csv_import_page'
@@ -966,7 +966,7 @@ add_action('admin_menu', 'thehinduclub_register_steno_admin_menu');
  */
 function thehinduclub_render_steno_csv_import_page() {
     if (!current_user_can('manage_options')) {
-        wp_die(__('Unauthorized access.', 'thehinduclub'));
+        wp_die(__('Unauthorized access.', 'thehinduclub-v25'));
     }
 
     $message = '';

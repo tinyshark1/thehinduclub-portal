@@ -402,8 +402,8 @@ function thehinduclub_r2_run_diagnostic_test() {
  */
 function thehinduclub_r2_register_admin_page() {
     add_management_page(
-        __('Cloudflare R2 Storage', 'thehinduclub'),
-        __('THC R2 Storage', 'thehinduclub'),
+        __('Cloudflare R2 Storage', 'thehinduclub-v25'),
+        __('THC R2 Storage', 'thehinduclub-v25'),
         'manage_options',
         'thc-r2-storage',
         'thehinduclub_r2_render_admin_page'
@@ -436,8 +436,8 @@ add_action('wp_ajax_thehinduclub_r2_test_connection', 'thehinduclub_r2_ajax_test
 function thehinduclub_r2_render_admin_page() {
     if (!current_user_can('manage_options')) {
         wp_die(
-            __('You do not have sufficient permissions to access this page.', 'thehinduclub'),
-            __('Unauthorized', 'thehinduclub'),
+            __('You do not have sufficient permissions to access this page.', 'thehinduclub-v25'),
+            __('Unauthorized', 'thehinduclub-v25'),
             array('response' => 403)
         );
     }
@@ -658,7 +658,7 @@ function thehinduclub_get_current_monthly_digest() {
                             'download' => "TheHinduClub_Monthly_Digest_{$current_month}_{$current_year}-[thehindu.club].pdf",
                             'label'    => sprintf(
                                 /* translators: 1: Month name, 2: Year */
-                                __('Download %1$s %2$s Digest PDF', 'thehinduclub'),
+                                __('Download %1$s %2$s Digest PDF', 'thehinduclub-v25'),
                                 $current_month,
                                 $current_year
                             ),
@@ -707,7 +707,7 @@ function thehinduclub_get_current_monthly_digest() {
                         'download' => "TheHinduClub_Monthly_Digest_{$latest_info['month']}_{$latest_info['year']}-[thehindu.club].pdf",
                         'label'    => sprintf(
                             /* translators: 1: Month name, 2: Year */
-                            __('Download %1$s %2$s Digest PDF', 'thehinduclub'),
+                            __('Download %1$s %2$s Digest PDF', 'thehinduclub-v25'),
                             $latest_info['month'],
                             $latest_info['year']
                         ),

@@ -156,5 +156,5 @@ add_filter('googlesitekit_generator', '__return_empty_string');
  */
 add_filter('login_errors', 'thehinduclub_security_generic_login_errors');
 function thehinduclub_security_generic_login_errors($error) {
-    return __('Invalid login credentials.', 'thehinduclub');
+    return __('Invalid login credentials.', 'thehinduclub-v25');
 }

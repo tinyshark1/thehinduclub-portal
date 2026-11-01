@@ -107,8 +107,8 @@ function thehinduclub_is_kill_switch_active() {
 function thehinduclub_register_health_admin_page() {
     add_submenu_page(
         'tools.php',
-        __('THC Autonomous Engine Health', 'thehinduclub'),
-        __('THC Health', 'thehinduclub'),
+        __('THC Autonomous Engine Health', 'thehinduclub-v25'),
+        __('THC Health', 'thehinduclub-v25'),
         'manage_options',
         'thc-health',
         'thehinduclub_render_health_admin_page'
@@ -122,8 +122,8 @@ add_action('admin_menu', 'thehinduclub_register_health_admin_page');
 function thehinduclub_render_health_admin_page() {
     if (!current_user_can('manage_options')) {
         wp_die(
-            esc_html__('Access Denied: You do not have sufficient permissions to access the Autonomous Engine Health Dashboard.', 'thehinduclub'),
-            esc_html__('Unauthorized', 'thehinduclub'),
+            esc_html__('Access Denied: You do not have sufficient permissions to access the Autonomous Engine Health Dashboard.', 'thehinduclub-v25'),
+            esc_html__('Unauthorized', 'thehinduclub-v25'),
             array('response' => 403)
         );
     }
