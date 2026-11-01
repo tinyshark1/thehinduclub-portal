@@ -1,5 +1,68 @@
 # Antigravity Status · Daily Operational Log
 
+## 2026-11-01 · Entry 19 · Theme v2.5 Slug, Editorial Grid Layout, Content Engine Semantic HTML & PYQ Hub · Branch ag/e19-theme-v25
+
+### Task ID & Branch
+- **Task ID**: Entry 19 (Theme v2.5, readable editorial layouts & CSS grid, generator content structure, authentic PYQ papers hub)
+- **Branch**: `ag/e19-theme-v25` (branched from fresh `origin/main`)
+
+### What Was Done
+1. **Track A — Theme slug `thehinduclub-v25` (Version 2.5.0)**:
+   - **A1**: Renamed theme directory from `theme/thehinduclub` to `theme/thehinduclub-v25` using `git mv`.
+   - **A2**: Updated `style.css` header (`Theme Name: The Hindu Club v2.5`, `Version: 2.5.0`, `Text Domain: thehinduclub-v25`). Added `load_theme_textdomain('thehinduclub-v25', ...)` in `functions.php`. Updated 50 text domain occurrences across all theme PHP files.
+   - **A3**: Updated `scripts/build_release_zips.py` and `tests/test_build_zips.py` to package `thehinduclub-v25.zip` and `TheHinduClub_V-2.5.0.zip` (top folder `thehinduclub-v25/`, size 1.14 MB). All 4 zip packaging unit tests passing.
+   - **A4**: Replaced hardcoded `/wp-content/themes/thehinduclub` URLs and `theme/thehinduclub` references across `scripts/`, `tests/`, and theme files (`grep -rn "themes/thehinduclub[^-]"` returns zero). Added `thehinduclub_v25_migrate_theme_mods()` in `functions.php` on `after_switch_theme` hook to migrate Customizer settings and menus smoothly.
+   - **A5**: Created comprehensive `docs/RELEASE_v2.5.0.md` with install & rollback guide for RB.
+
+2. **Track B — Readable Post Layout & CSS Grid Overhaul**:
+   - **B1**: Converted `single.php` and `page-daily-editorial.php` from fragile 12-column flex to clean two-column CSS grid `.thc-editorial-layout` (`grid-template-columns: minmax(0, 720px) minmax(300px, 340px)`, gap 40px, centered; sidebar min-width 300px; full-width stacked below 1024px; widget headings wrap cleanly without word-per-line breaks).
+   - **B2**: Applied modern editorial typography: body text 18px desktop / 17px mobile, line-height 1.75, max 70ch reading width, WCAG AA contrast `#cbd5e1` on dark background, paragraph margins `0 0 1.2em`, and `Noto Sans Devanagari` fallback font stack.
+   - **B3**: Restructured visual hierarchy: section `<h2>` headings styled to 28px with 2.2em top margin and thin separator rule, `<h3>` to 22px, `<h4>` to 19px, clean list item spacing, full-bordered zebra tables with horizontal scroll wrap, and 20px takeaway callouts.
+   - **B4**: Validated with `scripts/check_mobile_widths.py`: 18/18 mobile viewport checks passed at 360px and 412px viewports (zero horizontal overflow, zero ad collision).
+   - **B5**: Captured before/after screenshots at 360px and 1366px viewports using Playwright, stored in `docs/ai/screens/e19/`:
+     - `editorial_post_360_before.png` (97 KB) & `editorial_post_360_after.png` (98 KB)
+     - `editorial_post_1366_before.png` (221 KB) & `editorial_post_1366_after.png` (223 KB)
+     - `editorial_analysis_360_before.png` (102 KB) & `editorial_analysis_360_after.png` (103 KB)
+     - `editorial_analysis_1366_before.png` (224 KB) & `editorial_analysis_1366_after.png` (225 KB)
+   - **B6**: Built `scripts/repair_post_html.py` (dry-run default, clean diff per post) and `.github/workflows/repair_post_html.yml` manual dispatch workflow with unit test coverage in `tests/test_repair_post_html.py` (4/4 passed).
+
+3. **Track C — Content Engine Semantic HTML & Quality Filters**:
+   - **C1**: Upgraded `EDITORIAL_FORMAT` and `EDITORIAL_WRITING_RULES` in `scripts/schedule_day.py` to enforce real semantic HTML `<h2>` for all 8 mandatory sections: Context & Background, The Core Conflict, Timeline & Evolution, Key Dimensions & Analysis, Way Forward & Policy Recommendations, GS Syllabus Linkage with `<table>`, हिंदी में सार in `<section lang="hi">`, and Practice Questions & Mains Answer Framework.
+   - **C2**: Banned phrase check in `scripts/wp_publisher.py` and `scripts/schedule_day.py` strictly rejecting `simulated`, `hypothetical scenario`, `lorem`, `placeholder`, and `as an AI`.
+   - **C3**: Added executive takeaway overlap validation (>60% word overlap against introduction triggers 1 retry, then drops the `.thc-tldr` box if repetition persists).
+   - **C4**: Comprehensive unit test suite in `tests/test_content_structure.py` and `tests/test_readable_posts.py` (all tests passing).
+
+4. **Track D — Previous Year Question Papers (PYQ) Hub**:
+   - **D1 & D3**: Implemented `scripts/pyq_ingest.py` with strict commission domain validation (`.gov.in`, `.nic.in`), `%PDF` magic bytes check, minimum file size >50KB, minimum page count >=2, and automated Cloudflare R2 upload integration (`pyq/<exam>/<year>/<file>.pdf`).
+   - **D4**: Seeded 22 authentic official papers across 5 major exam families (UPSC, Defence, Teaching, Engineering, SSC) directly from `upsc.gov.in` and `ctet.nic.in` into `data/pyq_papers.json` and `theme/thehinduclub-v25/data/pyq_papers.json`.
+   - **D2**: Created `theme/thehinduclub-v25/inc/pyq-papers.php` and `theme/thehinduclub-v25/page-previous-year-papers.php` with responsive dark-mode exam family cards, client-side live filter (family, exam, year, language), PDF download button and official source link.
+   - **D5**: Structured data with `BreadcrumbList` and `ItemList` JSON-LD schemas (verified via `scratch/validate_json_ld.py`), custom rewrite rules `/previous-year-question-papers/` and `/previous-year-question-papers/<exam>/`, 301 redirect for `/pyq/`, and tools XML sitemap integration. Added internal navigation links in header, footer, UPSC Exam Hub, and SSC Exam Hub.
+   - **D6**: Verified zero ads in paper rows and download actions per manual ad switchboard policy.
+   - **Proofs**: Captured screenshots of PYQ hub and UPSC CSE exam archive at 360px and 1366px in `docs/ai/screens/e19/`:
+     - `pyq_hub_360.png` (108 KB)
+     - `pyq_hub_1366.png` (223 KB)
+     - `pyq_exam_360.png` (110 KB)
+     - `pyq_exam_1366.png` (227 KB)
+
+### Verification & Proof Summary
+- **Tests Passing**:
+  - `pytest tests/test_build_zips.py`: 4/4 PASS
+  - `pytest tests/test_ads.py`: 7/7 PASS
+  - `pytest tests/test_content_structure.py`: 6/6 PASS
+  - `pytest tests/test_readable_posts.py`: 5/5 PASS
+  - `pytest tests/test_repair_post_html.py`: 4/4 PASS
+  - `pytest tests/test_steno_passages_word_count.py`: 2/2 PASS
+- **Mobile Responsive & Ad Safety Audit**:
+  - `python scripts/check_mobile_widths.py`: 18/18 checks PASS at 360px and 412px.
+- **PHP Syntax Checks**:
+  - `php -l`: All theme files syntax-verified with 0 errors.
+- **JSON-LD Schema Verification**:
+  - `scratch/validate_json_ld.py`: BreadcrumbList and ItemList schemas parse 100% cleanly with 22 items.
+- **Theme Packaging**:
+  - `TheHinduClub_V-2.5.0.zip`: 1,136,829 bytes (1.14 MB) cleanly packaged with top-level `thehinduclub-v25/`.
+
+---
+
 ## 2026-11-01 · Entry 17 · Readable Post Layout, LLM Format Skeletons & Editorial CSS · Branch ag/e17-readable-posts
 
 ### Task ID & Branch
