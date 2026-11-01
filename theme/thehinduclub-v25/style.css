@@ -4,7 +4,7 @@ Theme URI: https://thehindu.club
 Author: The Hindu Club Engineering Team
 Author URI: https://thehindu.club
 Description: High-authority, zero-confusion educational and civil services study deck theme. Engineered for Indian competitive exam aspirants (UPSC CSE, SSC CGL, Banking, State PSC). Features Sticky Glassmorphic Multi-Stream Study Desk Switcher with immediate hash-state persistence, All India Test Series Portal (88 authentic TCS iON CBT mocks across SSC, Banking, Railways & UPSC), Sovereign Resource Centre (Prelims, Mains, Descriptive), Executive PDF Compendiums, and automated daily editorial dispatches.
-Version: 2.5.0
+Version: 2.5.1
 License: GNU General Public License v2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: thehinduclub-v25
@@ -1908,4 +1908,421 @@ html.dark #main-lead-editorial .entry-content tbody tr:nth-child(even),
 .thc-tldr p,
 .thc-tldr li {
   letter-spacing: normal !important;
+}
+
+
+/* ==========================================================================
+   ENTRY 21: STITCH EDITORIAL TOKENS (Scoped to .thc-editorial-page)
+   ========================================================================== */
+.thc-editorial-page,
+html.dark .thc-editorial-page,
+.dark .thc-editorial-page {
+  --bg-page: #070D18;
+  --bg-surface: #0B1424;
+  --bg-surface-elevated: #111C33;
+  --border-subtle: #1F3154;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --accent-emerald: #059669;
+  --bg-emerald-soft: rgba(5, 150, 105, 0.12);
+  --border-emerald: rgba(5, 150, 105, 0.3);
+  --bg-amber-soft: rgba(217, 119, 6, 0.12);
+  --border-amber: rgba(217, 119, 6, 0.3);
+  --header-bg-top: #050b14;
+  --header-bg-main: #0a1120;
+  --header-bg-nav: #0a1120;
+  --search-bg: #121b2d;
+  --button-sec-bg: #121b2d;
+  --card-sub-bg: rgba(18, 27, 45, 0.7);
+  --table-hover-bg: #162338;
+}
+
+html.light .thc-editorial-page,
+.light .thc-editorial-page,
+html:not(.dark) .thc-editorial-page {
+  --bg-page: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #F1F5F9;
+  --border-subtle: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent-emerald: #059669;
+  --bg-emerald-soft: #ECFDF5;
+  --border-emerald: #A7F3D0;
+  --bg-amber-soft: #FFFBEB;
+  --border-amber: #FDE68A;
+  --header-bg-top: #F1F5F9;
+  --header-bg-main: #FFFFFF;
+  --header-bg-nav: #F8FAFC;
+  --search-bg: #F1F5F9;
+  --button-sec-bg: #F1F5F9;
+  --card-sub-bg: #F8FAFC;
+  --table-hover-bg: #F8FAFC;
+}
+
+
+/* ==========================================================================
+   ENTRY 21: STITCH EDITORIAL TYPOGRAPHY (Scoped to .thc-editorial-page)
+   ========================================================================== */
+.thc-editorial-page {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color: var(--text-primary);
+}
+
+/* Headings: Newsreader */
+.thc-editorial-page h1,
+.thc-editorial-page .thc-h1 {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 600 !important;
+  font-size: 44px !important;
+  line-height: 52px !important;
+  letter-spacing: -0.02em;
+  color: var(--text-primary) !important;
+}
+
+/* Hero Masthead Readability: H1 & Breadcrumb in light & dark mode */
+.thc-editorial-page section h1,
+.thc-editorial-page section[class*="ashoka"] h1,
+.thc-editorial-page h1.text-white {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 600 !important;
+  color: #FFFFFF !important;
+}
+
+.thc-editorial-page section nav[aria-label="Breadcrumb"],
+.thc-editorial-page section[class*="ashoka"] nav[aria-label="Breadcrumb"] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  color: #E2E8F0 !important;
+}
+
+.thc-editorial-page section nav[aria-label="Breadcrumb"] a,
+.thc-editorial-page section[class*="ashoka"] nav[aria-label="Breadcrumb"] a {
+  color: #F1F5F9 !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  transition: color 0.15s ease !important;
+}
+
+.thc-editorial-page section nav[aria-label="Breadcrumb"] a:hover,
+.thc-editorial-page section[class*="ashoka"] nav[aria-label="Breadcrumb"] a:hover {
+  color: #FCD34D !important;
+}
+
+.thc-editorial-page section nav[aria-label="Breadcrumb"] span,
+.thc-editorial-page section[class*="ashoka"] nav[aria-label="Breadcrumb"] span {
+  color: #94A3B8 !important;
+}
+
+.thc-editorial-page section nav[aria-label="Breadcrumb"] span.text-amber-400,
+.thc-editorial-page section[class*="ashoka"] nav[aria-label="Breadcrumb"] span.text-amber-400 {
+  color: #FCD34D !important;
+  font-weight: 700 !important;
+}
+
+.thc-editorial-page h2,
+.thc-editorial-page .thc-h2,
+.thc-editorial-page #main-lead-editorial .entry-content h2 {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 600 !important;
+  font-size: 34px !important;
+  line-height: 42px !important;
+  letter-spacing: -0.015em;
+  color: var(--text-primary) !important;
+}
+
+.thc-editorial-page h3,
+.thc-editorial-page .thc-h3,
+.thc-editorial-page #main-lead-editorial .entry-content h3 {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 500 !important;
+  font-size: 24px !important;
+  line-height: 32px !important;
+  color: var(--text-primary) !important;
+}
+
+.thc-editorial-page h4,
+.thc-editorial-page .thc-h4,
+.thc-editorial-page #main-lead-editorial .entry-content h4 {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 500 !important;
+  font-size: 20px !important;
+  line-height: 28px !important;
+  color: var(--text-primary) !important;
+}
+
+/* Replace Cinzel in the editorial sidebar headings with Newsreader */
+.thc-editorial-page .thc-editorial-sidebar h2,
+.thc-editorial-page .thc-editorial-sidebar h3,
+.thc-editorial-page .thc-editorial-sidebar h4,
+.thc-editorial-page .thc-editorial-sidebar [class*="font-cinzel"] {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--text-primary) !important;
+}
+
+/* Kicker / Overline: Plus Jakarta Sans 700, uppercase, letter-spacing 0.08em, 12/16 */
+.thc-editorial-page .thc-kicker,
+.thc-editorial-page .pill-syllabus,
+.thc-editorial-page .editorial-kicker {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+}
+
+/* Body reading: Plus Jakarta Sans 400, 18/31.5 (mobile 17/29.75) */
+.thc-editorial-page .entry-content,
+.thc-editorial-page .entry-content p,
+.thc-editorial-page .thc-editorial-body p,
+.thc-editorial-page #main-lead-editorial .entry-content p {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: 18px !important;
+  line-height: 31.5px !important;
+  color: var(--text-secondary) !important;
+}
+
+/* Sidebar / compact body: Plus Jakarta Sans 400, 15/24 (compact 13/20) */
+.thc-editorial-page .thc-editorial-sidebar,
+.thc-editorial-page .thc-editorial-sidebar p,
+.thc-editorial-page .thc-editorial-sidebar li {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: 15px !important;
+  line-height: 24px !important;
+  color: var(--text-secondary);
+}
+
+.thc-editorial-page .thc-editorial-sidebar .compact,
+.thc-editorial-page .thc-editorial-sidebar small,
+.thc-editorial-page .thc-editorial-sidebar .text-xs {
+  font-size: 13px !important;
+  line-height: 20px !important;
+}
+
+/* UI labels: Plus Jakarta Sans 600, 14/20 */
+.thc-editorial-page button,
+.thc-editorial-page .ui-label,
+.thc-editorial-page nav a,
+.thc-editorial-page label {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Data / dates / MCQ letters: JetBrains Mono 500, 13/18 */
+.thc-editorial-page .font-mono,
+.thc-editorial-page [class*="font-mono"],
+.thc-editorial-page .thc-data,
+.thc-editorial-page time,
+.thc-editorial-page .edition-date {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+}
+
+/* Hindi body: Noto Sans Devanagari 400, 19/36, paragraph gap 1.5rem */
+.thc-editorial-page :lang(hi),
+.thc-editorial-page [lang="hi"],
+.thc-editorial-page .thc-hindi,
+.thc-editorial-page .entry-content [lang="hi"] {
+  font-family: 'Noto Sans Devanagari', 'Mangal', system-ui, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: 19px !important;
+  line-height: 36px !important;
+}
+
+.thc-editorial-page .thc-hindi p,
+.thc-editorial-page [lang="hi"] p {
+  margin-bottom: 1.5rem !important;
+}
+
+/* Mobile Typography (<768px): H1 32/40, H2 26/34, body 17/29.75 */
+@media (max-width: 767px) {
+  .thc-editorial-page h1,
+  .thc-editorial-page .thc-h1 {
+    font-size: 32px !important;
+    line-height: 40px !important;
+  }
+  .thc-editorial-page section h1,
+  .thc-editorial-page section[class*="ashoka"] h1,
+  .thc-editorial-page h1.text-white {
+    font-size: 32px !important;
+    line-height: 40px !important;
+    color: #FFFFFF !important;
+  }
+  .thc-editorial-page h2,
+  .thc-editorial-page .thc-h2,
+  .thc-editorial-page #main-lead-editorial .entry-content h2 {
+    font-size: 26px !important;
+    line-height: 34px !important;
+  }
+  .thc-editorial-page .entry-content,
+  .thc-editorial-page .entry-content p,
+  .thc-editorial-page .thc-editorial-body p,
+  .thc-editorial-page #main-lead-editorial .entry-content p {
+    font-size: 17px !important;
+    line-height: 29.75px !important;
+  }
+}
+
+
+/* ==========================================================================
+   ENTRY 21: STITCH EDITORIAL LAYOUT (Section 5)
+   ========================================================================== */
+.thc-editorial-page .thc-editorial-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .thc-editorial-page .thc-editorial-layout {
+    grid-template-columns: minmax(0, 720px) 320px !important;
+    gap: 48px !important;
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+    align-items: start !important;
+  }
+}
+
+.thc-editorial-page .thc-editorial-main {
+  min-width: 0;
+  width: 100%;
+  max-width: 68ch;
+}
+
+.thc-editorial-page article#main-lead-editorial {
+  border-radius: 8px !important;
+  border: 1px solid var(--border-subtle) !important;
+  background-color: var(--bg-surface) !important;
+  box-shadow: none !important;
+}
+
+/* Major gaps: 3.5rem (56px) between modules */
+.thc-editorial-page .space-y-8 > :not([hidden]) ~ :not([hidden]),
+.thc-editorial-page .thc-editorial-main > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 3.5rem !important;
+}
+
+/* Hairline rules between modules */
+.thc-editorial-page .thc-sec {
+  border-top: 1px solid var(--border-subtle) !important;
+  padding-top: 2rem !important;
+  margin-top: 3.5rem !important;
+}
+
+/* Cards radius 8px, Badges & Tags radius 4px (no pills in body) */
+.thc-editorial-page .card,
+.thc-editorial-page .thc-card,
+.thc-editorial-page .rounded-xl,
+.thc-editorial-page .rounded-2xl {
+  border-radius: 8px !important;
+}
+
+.thc-editorial-page .badge,
+.thc-editorial-page .tag,
+.thc-editorial-page .pill-syllabus,
+.thc-editorial-page .rounded-full:not(#headerSearchForm *):not(#headerSearchInput) {
+  border-radius: 4px !important;
+}
+
+.thc-editorial-page #main-lead-editorial .rounded-full {
+  border-radius: 4px !important;
+}
+
+.thc-editorial-page .entry-content .rounded-full {
+  border-radius: 4px !important;
+}
+
+/* In Short TLDR Callout Box Stitch Styling (green left border, 8px radius) */
+.thc-editorial-page .thc-tldr {
+  background: var(--bg-emerald-soft) !important;
+  border: 1px solid var(--border-emerald) !important;
+  border-left: 4px solid var(--accent-emerald) !important;
+  border-radius: 8px !important;
+  padding: 1.25rem 1.5rem !important;
+  margin: 2.5rem 0 !important;
+  color: var(--text-primary) !important;
+}
+
+.thc-editorial-page .thc-tldr h2 {
+  font-family: 'Newsreader', serif !important;
+  font-size: 24px !important;
+  line-height: 32px !important;
+  font-weight: 600 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0.75rem !important;
+  padding-top: 0 !important;
+  border-top: none !important;
+  color: var(--text-primary) !important;
+}
+
+
+/* ==========================================================================
+   ENTRY 21: STITCH EDITORIAL SIDEBAR STICKY (Section 6)
+   ========================================================================== */
+:root {
+  --thc-header-height: 72px;
+}
+
+html, body {
+  overflow-x: clip;
+}
+
+.thc-editorial-page .thc-editorial-layout {
+  align-items: start !important;
+}
+
+.thc-editorial-page .thc-editorial-sidebar {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .thc-editorial-page .thc-editorial-sidebar {
+    position: sticky !important;
+    top: calc(var(--thc-header-height, 72px) + 16px) !important;
+    align-self: start !important;
+    width: 320px !important;
+    min-width: 320px !important;
+    max-width: 320px !important;
+    z-index: 10;
+  }
+}
+
+@media (max-width: 1023px) {
+  .thc-editorial-page .thc-editorial-sidebar {
+    position: static !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+
+/* ==========================================================================
+   ENTRY 21: STITCH SEARCH BUTTON PILL (Section 2)
+   ========================================================================== */
+#headerSearchForm input#headerSearchInput {
+  border-radius: 9999px !important;
 }

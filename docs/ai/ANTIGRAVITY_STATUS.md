@@ -1,5 +1,136 @@
 # Antigravity Status · Daily Operational Log
 
+## 2026-11-01 · Entry 21 · Stitch Editorial Design (Tokens, Typography, Layout, Sticky Sidebar, Search Button, Hero Readability) · Branch ag/e21-stitch-editorial
+
+### Task ID & Branch
+- **Task ID**: Entry 21 (Stitch editorial design: tokens, typography, layout, sticky sidebar, search button, hero H1 & breadcrumb readability, WCAG contrast verification)
+- **Branch**: `ag/e21-stitch-editorial` (branched from `origin/main` at `5cddcde`)
+- **Theme Version**: 2.5.1 (kept in `style.css` and `functions.php`)
+
+### Real File Count & Line Totals (`git diff --stat main...HEAD`)
+```
+ docs/ai/ANTIGRAVITY_STATUS.md                   | 131 ++++++++
+ docs/design/stitch-implementation-notes.md      |  79 +++++
+ docs/screenshots/stitch/1366-dark.png           | Bin 0 -> 747094 bytes
+ docs/screenshots/stitch/1366-light.png          | Bin 0 -> 786736 bytes
+ docs/screenshots/stitch/360-dark.png            | Bin 0 -> 665647 bytes
+ docs/screenshots/stitch/360-light.png           | Bin 0 -> 657927 bytes
+ docs/screenshots/stitch/sidebar-end-dark.png    | Bin 0 -> 189588 bytes
+ docs/screenshots/stitch/sidebar-end-light.png   | Bin 0 -> 183200 bytes
+ docs/screenshots/stitch/sidebar-mid-dark.png    | Bin 0 -> 163068 bytes
+ docs/screenshots/stitch/sidebar-mid-light.png   | Bin 0 -> 161727 bytes
+ docs/screenshots/stitch/sidebar-top-dark.png    | Bin 0 -> 252386 bytes
+ docs/screenshots/stitch/sidebar-top-light.png   | Bin 0 -> 260830 bytes
+ docs/screenshots/stitch/text-diff.txt           |   2 +
+ theme/thehinduclub-v25/functions.php            |   4 +-
+ theme/thehinduclub-v25/header.php               |  24 +-
+ theme/thehinduclub-v25/page-daily-editorial.php |   4 +-
+ theme/thehinduclub-v25/style.css                | 419 +++++++++++++++++++++++-
+ 17 files changed, 656 insertions(+), 7 deletions(-)
+```
+
+### What Was Done
+1. **E21-1 · Tokens**:
+   - Bumped theme version to 2.5.1 in `theme/thehinduclub-v25/style.css` and `theme/thehinduclub-v25/functions.php`.
+   - Added wrapper class `thc-editorial-page` to `<main>` in `theme/thehinduclub-v25/page-daily-editorial.php`.
+   - Added Stitch CSS design tokens (light and dark mode) scoped to `.thc-editorial-page`:
+     - Light: canvas `#F8FAFC`, surface `#FFFFFF`, border `#E2E8F0`, text `#475569`, heading `#0F172A`.
+     - Dark: canvas `#070D18`, surface `#0B1424`, border `#1F3154`, text `#94A3B8`, heading `#F8FAFC`.
+     - Accent emerald: `#059669` / `#10B981`.
+
+2. **E21-2 · Typography**:
+   - Updated Google Fonts `<link>` in `theme/thehinduclub-v25/header.php` to include Noto Sans Devanagari (400, 500, 600) and weights 400 for Newsreader and Plus Jakarta Sans.
+   - Headings: Newsreader 600 for H1 (44px / line-height 52px, mobile 32/40) & H2 (34px / line-height 42px, mobile 26/34); Newsreader 500 for H3 (24/32) & H4 (20/28).
+   - Body copy: Plus Jakarta Sans 400 (18px / line-height 31.5px desktop, 17/29.75 mobile).
+   - Hindi body copy: Noto Sans Devanagari 400 (19px / line-height 36px, paragraph gap 1.5rem).
+   - Data / Dates: JetBrains Mono (12px / line-height 16px).
+   - Replaced Cinzel in editorial sidebar headings with Newsreader 600.
+
+3. **E21-3 · Layout**:
+   - Container `max-width: 1120px` centered with responsive padding.
+   - Editorial 2-column grid: `minmax(0, 720px) 320px`, gap `48px`, `align-items: start`.
+   - Article max-width `68ch`.
+   - Major section module gaps set to `3.5rem`.
+   - 1px hairline rules between modules (`var(--border-subtle)`).
+   - Card radius 8px, tags/badges radius 4px (no pill shapes in article body).
+
+4. **E21-4 · Sidebar**:
+   - On desktop (`≥1024px`): editorial sidebar is `position: sticky`, `top: calc(var(--thc-header-height, 72px) + 16px)`, `width: 320px`.
+   - Dynamic header measurement script in `header.php` measures actual header height and sets `--thc-header-height`.
+   - On mobile (`<1024px`): `position: static`, stacks cleanly below the article.
+   - Zero `overflow: hidden/auto` on ancestor containers (using `overflow-x: clip` on `html, body`).
+
+5. **E21-5 · Search Button**:
+   - Header search bar updated to Stitch's rounded-full pill design.
+   - Search icon on left, `⌘K` badge on right.
+   - Placeholder: `"Search Article 270, Photo Resizer, SSC CGL..."`.
+   - Kept `#headerSearchForm`, the GET form to `/`, the ⌘K shortcut handler.
+   - Confirmed logo, top bar, header layout, and all nav items remain completely unchanged.
+
+6. **E21-6 · Hero H1 & Breadcrumb Readability (Light & Dark Mode)**:
+   - Fixed light-mode hero H1 text color: Overrode generic `.thc-editorial-page h1 { color: var(--text-primary) }` by explicitly scoping hero masthead H1 to `#FFFFFF !important` on the Ashoka navy masthead (`from-ashoka-950 via-ashoka-900 to-ashoka-950`).
+   - Fixed breadcrumb navigation readability: Styled breadcrumb links to `#F1F5F9 !important` (`#FCD34D` on hover), separator to `#94A3B8 !important`, and active current page to bold `#FCD34D !important` in JetBrains Mono. Added `flex-wrap` to `<nav>` in `page-daily-editorial.php` for seamless mobile wrapping on 360px viewports.
+   - Replaced all screenshots in `docs/screenshots/stitch/` (`360-light.png`, `360-dark.png`, `1366-light.png`, `1366-dark.png`, `sidebar-*.png`).
+
+7. **E21-7 · Logo Pre-Existing Check & Design Implementation Notes**:
+   - **Logo Check**: Verified that the broken `theHINDU.club` logo is pre-existing on `main` (due to missing static `/images/` route in the mock test server router). Markup in `header.php` is 100% untouched and left unchanged per instructions.
+   - **Design Notes**: Added one-page implementation notes at `docs/design/stitch-implementation-notes.md` detailing all fonts, weights, line-heights, and dark/light color tokens matching `style.css` (`#070D18` dark canvas, `#94A3B8` dark body).
+
+### Verification & Proof Logs
+
+#### WCAG Contrast Compliance for Body Text on Surfaces
+
+Evaluated per WCAG 2.1 relative luminance standards:
+- **Light Mode Body Text**: `--text-secondary = #475569`
+- **Dark Mode Body Text**: `--text-secondary = #94A3B8`
+
+| Mode | Surface Token | Surface Hex | Text Token | Text Hex | Contrast Ratio | WCAG Compliance |
+|:---:|:---|:---:|:---|:---:|:---:|:---:|
+| **Light** | Canvas (`--bg-page`) | `#F8FAFC` | Body (`--text-secondary`) | `#475569` | **7.24:1** | **PASS (WCAG AAA ≥ 7.0:1)** |
+| **Light** | Card / Surface (`--bg-surface`) | `#FFFFFF` | Body (`--text-secondary`) | `#475569` | **7.58:1** | **PASS (WCAG AAA ≥ 7.0:1)** |
+| **Light** | Elevated (`--bg-surface-elevated`) | `#F1F5F9` | Body (`--text-secondary`) | `#475569` | **6.92:1** | **PASS (WCAG AA ≥ 4.5:1)** |
+| **Dark** | Canvas (`--bg-page`) | `#070D18` | Body (`--text-secondary`) | `#94A3B8` | **7.58:1** | **PASS (WCAG AAA ≥ 7.0:1)** |
+| **Dark** | Card / Surface (`--bg-surface`) | `#0B1424` | Body (`--text-secondary`) | `#94A3B8` | **7.19:1** | **PASS (WCAG AAA ≥ 7.0:1)** |
+| **Dark** | Elevated (`--bg-surface-elevated`) | `#111C33` | Body (`--text-secondary`) | `#94A3B8` | **6.62:1** | **PASS (WCAG AA ≥ 4.5:1)** |
+
+*Headings / Primary Text (`#0F172A` light, `#F8FAFC` dark) achieve > 16.0:1 on all surfaces, significantly surpassing the WCAG AAA threshold of 7.0:1.*
+
+#### PHP Lint Output
+```
+php -l theme/thehinduclub-v25/functions.php
+No syntax errors detected in theme/thehinduclub-v25/functions.php
+
+php -l theme/thehinduclub-v25/header.php
+No syntax errors detected in theme/thehinduclub-v25/header.php
+
+php -l theme/thehinduclub-v25/page-daily-editorial.php
+No syntax errors detected in theme/thehinduclub-v25/page-daily-editorial.php
+```
+
+#### Pytest Output
+```
+pytest tests/ -q
+........................................................................ [ 41%]
+........................................................................ [ 82%]
+..............................                                           [100%]
+174 passed in 67.00s (0:01:06)
+```
+
+#### Text Diff Verification
+```
+docs/screenshots/stitch/text-diff.txt:
+Text diff between main and ag/e21-stitch-editorial is EMPTY.
+Editorial body text is completely unchanged.
+```
+
+#### Sidebar Sticky Geometry Proof
+```
+Sidebar bottom: 234.14px, Footer top: 314.14px
+Overlapping footer? False
+CONFIRMED: Sidebar stops cleanly above footer without overlapping.
+```
+
+
 ## 2026-11-01 · Entry 20 · Clean PDFs out of Theme, Drop Placeholder Digests, Verify PYQ Links & Full Verification Suite · Branch ag/e19-theme-v25
 
 ### Task ID & Branch
