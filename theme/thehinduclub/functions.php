@@ -3,7 +3,7 @@
  * The Hindu Club Theme Functions
  *
  * @package TheHinduClub
- * @version 2.4.2
+ * @version 2.4.5
  */
 
 if (!defined('ABSPATH')) {
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('THEHINDUCLUB_VERSION')) {
-    define('THEHINDUCLUB_VERSION', '2.4.2');
+    define('THEHINDUCLUB_VERSION', '2.4.5');
 }
 
 // SEC-1: Security hardening (user enumeration, XML-RPC, security headers, version leaks, login hygiene)

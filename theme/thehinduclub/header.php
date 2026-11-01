@@ -3,7 +3,7 @@
  * The Hindu Club Header Template
  *
  * @package TheHinduClub
- * @version 2.4.2
+ * @version 2.4.5
  */
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?> class="light">
@@ -556,29 +556,58 @@
       </div>
     </div>
 
-    <!-- 5-Item Responsive Primary Navigation Bar (UX-1a) -->
+    <!-- Primary Navigation Bar (Entry 14) -->
+    <?php
+    $nav_uri_path = $current_uri_path ?? trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '', '/');
+    $nav_active_tool = $active_tool_slug ?? (function_exists('thehinduclub_get_current_tool_slug') ? thehinduclub_get_current_tool_slug() : false);
+
+    $is_typing_active = ($nav_uri_path === 'tools/typing-test' || $nav_uri_path === 'typing-test' || is_page('typing-test') || in_array($nav_active_tool, array('tools/typing-test', 'typing-test')));
+    $is_steno_active  = ($nav_uri_path === 'tools/dictation-practice' || $nav_uri_path === 'dictation-practice' || is_page('dictation-practice') || in_array($nav_active_tool, array('tools/dictation-practice', 'dictation-practice')));
+    $is_photo_active  = ($nav_uri_path === 'tools/photo-resizer' || $nav_uri_path === 'photo-resizer' || is_page('photo-resizer') || in_array($nav_active_tool, array('tools/photo-resizer', 'photo-resizer')));
+    $is_tools_active  = ($nav_uri_path === 'tools' || is_page('tools') || $nav_active_tool === 'tools') && !$is_typing_active && !$is_steno_active && !$is_photo_active;
+
+    $is_today_active  = is_front_page() || is_home() || $nav_uri_path === '';
+    $is_ed_active     = is_page(array('editorial-analysis', 'daily-editorial')) || in_array($nav_uri_path, array('editorial-analysis', 'daily-editorial')) || (is_single() && (has_category('daily-editorial') || has_category('editorial-analysis') || has_category('what-to-read')));
+    $is_practice_active = is_page(array('test-series', 'quiz', 'descriptive-typing', 'computer-proficiency')) || in_array($nav_uri_path, array('test-series', 'quiz', 'descriptive-typing', 'computer-proficiency', 'tools/computer-proficiency'));
+    $is_more_active   = is_page(array('community', 'current-affairs', 'about')) || in_array($nav_uri_path, array('community', 'current-affairs', 'about'));
+    ?>
     <nav class="hidden md:block bg-slate-50/95 dark:bg-night-950/95 border-t border-slate-200/80 dark:border-night-border px-4 py-1.5 transition-colors" id="desktopPrimaryNav" aria-label="<?php esc_attr_e('Main Navigation', 'thehinduclub'); ?>">
-      <div class="max-w-7xl mx-auto flex items-center justify-between gap-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
-        <div class="flex items-center gap-1 lg:gap-2">
+      <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+        <div class="flex items-center gap-1 xl:gap-2 flex-nowrap whitespace-nowrap">
           
           <!-- 1. Today (Home) -->
-          <?php $is_today_active = is_front_page() || is_home(); ?>
-          <a href="<?php echo esc_url(home_url('/')); ?>" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_today_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+          <a href="<?php echo esc_url(home_url('/')); ?>" <?php echo $is_today_active ? 'aria-current="page"' : ''; ?> class="px-2.5 lg:px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shrink-0 <?php echo $is_today_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
             <span>🏠</span>
             <span>Today</span>
           </a>
 
           <!-- 2. Editorials -->
-          <?php $is_ed_active = is_page('editorial-analysis') || is_page('daily-editorial') || (is_single() && (has_category('daily-editorial') || has_category('editorial-analysis') || has_category('what-to-read'))); ?>
-          <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_ed_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+          <a href="<?php echo esc_url(home_url('/editorial-analysis/')); ?>" <?php echo $is_ed_active ? 'aria-current="page"' : ''; ?> class="px-2.5 lg:px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shrink-0 <?php echo $is_ed_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
             <span>📰</span>
             <span>Editorials</span>
           </a>
 
-          <!-- 3. Practice (Dropdown) -->
-          <?php $is_practice_active = is_page(array('test-series', 'quiz', 'descriptive-typing', 'typing-test', 'computer-proficiency')); ?>
-          <div class="relative group">
-            <a href="<?php echo esc_url(home_url('/test-series/')); ?>" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_practice_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+          <!-- 3. Typing Test -->
+          <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" <?php echo $is_typing_active ? 'aria-current="page"' : ''; ?> class="px-2.5 lg:px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shrink-0 <?php echo $is_typing_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+            <span>⌨️</span>
+            <span>Typing<span class="hidden lg:inline"> Test</span></span>
+          </a>
+
+          <!-- 4. Steno -->
+          <a href="<?php echo esc_url(home_url('/tools/dictation-practice/')); ?>" <?php echo $is_steno_active ? 'aria-current="page"' : ''; ?> class="px-2.5 lg:px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shrink-0 <?php echo $is_steno_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+            <span>🎧</span>
+            <span>Steno</span>
+          </a>
+
+          <!-- 5. Photo Resizer -->
+          <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" <?php echo $is_photo_active ? 'aria-current="page"' : ''; ?> class="px-2.5 lg:px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shrink-0 <?php echo $is_photo_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+            <span>🖼️</span>
+            <span>Photo<span class="hidden lg:inline"> Resizer</span></span>
+          </a>
+
+          <!-- 6. Practice (Dropdown) -->
+          <div class="relative group shrink-0">
+            <a href="<?php echo esc_url(home_url('/test-series/')); ?>" <?php echo $is_practice_active ? 'aria-current="page"' : ''; ?> class="px-2.5 lg:px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_practice_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
               <span>🎯</span>
               <span>Practice</span>
               <svg class="w-3 h-3 text-slate-400 group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
@@ -610,26 +639,24 @@
                   <span class="text-sm">💻</span>
                   <div>
                     <div class="font-bold text-slate-900 dark:text-white">Computer Proficiency CPT</div>
-                    <div class="text-[10px] text-slate-500 dark:text-slate-400">Excel, Word & PPT Drills</div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400">Excel, Word & PowerPoint</div>
                   </div>
                 </a>
               </div>
             </div>
           </div>
 
-          <!-- 4. Tools -->
-          <?php $is_tools_active = is_page('tools') || strpos($_SERVER['REQUEST_URI'] ?? '', '/tools/') !== false; ?>
-          <a href="<?php echo esc_url(home_url('/tools/')); ?>" class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_tools_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+          <!-- 7. Tools (All Tools) -->
+          <a href="<?php echo esc_url(home_url('/tools/')); ?>" <?php echo $is_tools_active ? 'aria-current="page"' : ''; ?> class="px-2.5 lg:px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shrink-0 <?php echo $is_tools_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
             <span>🛠️</span>
-            <span>Tools</span>
+            <span>All Tools</span>
           </a>
 
-          <!-- 5. More (Dropdown) - UX-1a Fix #47 -->
-          <?php $is_more_active = is_page(array('tools', 'community', 'current-affairs', 'about')); ?>
-          <div class="relative group" id="desktopMoreMenuContainer">
+          <!-- 8. More (Dropdown) -->
+          <div class="relative group shrink-0" id="desktopMoreMenuContainer">
             <button type="button" 
                     id="desktopMoreMenuBtn" 
-                    class="px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_more_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>" 
+                    class="px-2.5 lg:px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 <?php echo $is_more_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>" 
                     aria-haspopup="true" 
                     aria-expanded="false" 
                     aria-controls="desktopMoreMenuPanel">
@@ -642,13 +669,6 @@
                  aria-label="<?php esc_attr_e('More navigation links', 'thehinduclub'); ?>"
                  class="absolute left-0 top-full pt-1.5 w-56 hidden group-hover:block focus-within:block z-50 animate-in fade-in zoom-in-95 duration-100 before:content-[''] before:absolute before:top-0 before:left-0 before:right-0 before:h-2 before:block">
               <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl shadow-xl p-2 space-y-0.5">
-                <a role="menuitem" href="<?php echo esc_url(home_url('/tools/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 focus:bg-slate-50 dark:focus:bg-night-800 focus:outline-none transition">
-                  <span class="text-sm">🛠️</span>
-                  <div>
-                    <div class="font-bold text-slate-900 dark:text-white">Digital Tools Hub</div>
-                    <div class="text-[10px] text-slate-500 dark:text-slate-400">Photo Resizer, Age Reckoner...</div>
-                  </div>
-                </a>
                 <a role="menuitem" href="<?php echo esc_url(home_url('/current-affairs/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 focus:bg-slate-50 dark:focus:bg-night-800 focus:outline-none transition">
                   <span class="text-sm">⚡</span>
                   <div>
@@ -807,3 +827,34 @@
       })();
     </script>
   </header>
+
+  <!-- MOBILE QUICK-TOOLS CHIP ROW (Entry 14) - Non-sticky directly under header bar -->
+  <nav class="md:hidden bg-slate-50/95 dark:bg-night-950/95 border-b border-slate-200/80 dark:border-night-border px-3 py-1.5 transition-colors" id="mobileQuickToolsNav" aria-label="<?php esc_attr_e('Quick Tools Navigation', 'thehinduclub'); ?>">
+    <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap scrollbar-none py-0.5">
+      
+      <!-- 1. Typing -->
+      <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" <?php echo $is_typing_active ? 'aria-current="page"' : ''; ?> class="min-h-[40px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0 <?php echo $is_typing_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm border border-slate-300 dark:border-night-border' : 'bg-slate-100/80 dark:bg-night-900/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-night-border hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+        <span>⌨️</span>
+        <span>Typing</span>
+      </a>
+
+      <!-- 2. Steno -->
+      <a href="<?php echo esc_url(home_url('/tools/dictation-practice/')); ?>" <?php echo $is_steno_active ? 'aria-current="page"' : ''; ?> class="min-h-[40px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0 <?php echo $is_steno_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm border border-slate-300 dark:border-night-border' : 'bg-slate-100/80 dark:bg-night-900/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-night-border hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+        <span>🎧</span>
+        <span>Steno</span>
+      </a>
+
+      <!-- 3. Photo -->
+      <a href="<?php echo esc_url(home_url('/tools/photo-resizer/')); ?>" <?php echo $is_photo_active ? 'aria-current="page"' : ''; ?> class="min-h-[40px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0 <?php echo $is_photo_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm border border-slate-300 dark:border-night-border' : 'bg-slate-100/80 dark:bg-night-900/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-night-border hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+        <span>🖼️</span>
+        <span>Photo</span>
+      </a>
+
+      <!-- 4. All tools → -->
+      <a href="<?php echo esc_url(home_url('/tools/')); ?>" <?php echo $is_tools_active ? 'aria-current="page"' : ''; ?> class="min-h-[40px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition shrink-0 <?php echo $is_tools_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm border border-slate-300 dark:border-night-border' : 'bg-slate-100/80 dark:bg-night-900/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-night-border hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
+        <span>All tools</span>
+        <span class="text-xs">&rarr;</span>
+      </a>
+
+    </div>
+  </nav>

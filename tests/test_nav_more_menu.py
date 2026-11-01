@@ -114,10 +114,10 @@ def test_nav_more_hover_move_and_click(php_server, playwright_instance, width, h
         # Verify panel never closed during the transition
         assert more_panel.is_visible(), f"Panel closed unexpectedly at y={y} during mouse movement"
 
-    # Now hover specifically on Digital Tools Hub item inside the panel
-    tools_item = more_panel.locator('a[href*="/tools/"]').first
-    assert tools_item.is_visible()
-    tools_item.hover()
+    # Now hover specifically on first item (Current Affairs) inside the panel
+    first_item = more_panel.locator('a').first
+    assert first_item.is_visible()
+    first_item.hover()
     assert more_panel.is_visible()
 
     # Capture screenshot at this viewport
@@ -125,11 +125,11 @@ def test_nav_more_hover_move_and_click(php_server, playwright_instance, width, h
     page.screenshot(path=screenshot_path)
 
     # Click the item
-    tools_item.click()
+    first_item.click()
     page.wait_for_timeout(200)
 
     # Verify navigation / target page
-    assert "/tools/" in page.url or page.url.endswith("/tools/"), f"Unexpected url after click: {page.url}"
+    assert "/current-affairs/" in page.url or page.url.endswith("/current-affairs/"), f"Unexpected url after click: {page.url}"
 
     context.close()
 
