@@ -2,8 +2,18 @@
 tests/test_deduplication.py - Unit tests proving slot & type deduplication architecture (T4 & Entry 10 A2)
 """
 
+import pytest
+from datetime import datetime, timezone, timedelta
 from unittest.mock import MagicMock, patch
 from scripts.wp_publisher import publish_post, find_existing_post, classify_post_type
+
+
+@pytest.fixture(autouse=True)
+def freeze_today():
+    """Freeze today's IST date to 2026-10-31 so deduplication tests pass on any calendar date."""
+    with patch("scripts.wp_publisher.get_now_ist", return_value=datetime(2026, 10, 31, 12, 0, tzinfo=timezone(timedelta(hours=5, minutes=30)))):
+        yield
+
 
 
 def test_two_runs_for_same_edition_date_create_only_one_post():
