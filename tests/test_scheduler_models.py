@@ -190,6 +190,68 @@ class TestSchedulerModelsAndFeeds(unittest.TestCase):
         self.assertGreaterEqual(len(editorial_3_result["sources"]), 1)
         self.assertIn("The Hindu", editorial_3_result["sources"][0]["paper"])
 
+    @patch("scripts.schedule_day.requests.get")
+    def test_editorial_3_skips_used_links_even_if_feed_order_changed(self, mock_get):
+        """
+        F3: Feed order changed since morning (item order inverted/shifted),
+        Editorial 3 still skips the two used links from morning's editorial_1 and editorial_2.
+        """
+        reordered_rss = """<?xml version="1.0" encoding="UTF-8"?>
+        <rss version="2.0">
+          <channel>
+            <title>The Hindu Editorial</title>
+            <item>
+              <title>Morning Editorial 2 Topic</title>
+              <link>https://www.thehindu.com/opinion/editorial/topic-two-morning</link>
+            </item>
+            <item>
+              <title>Fresh Afternoon Editorial 3 Topic</title>
+              <link>https://www.thehindu.com/opinion/editorial/topic-three-fresh</link>
+            </item>
+            <item>
+              <title>Morning Editorial 1 Topic</title>
+              <link>https://www.thehindu.com/opinion/editorial/topic-one-morning</link>
+            </item>
+          </channel>
+        </rss>"""
+
+        def mock_feed(url, *args, **kwargs):
+            resp = MagicMock()
+            if "indianexpress.com" in url:
+                resp.status_code = 403
+                resp.content = b"403 Forbidden"
+            else:
+                resp.status_code = 200
+                resp.content = reordered_rss.encode("utf-8")
+            return resp
+
+        mock_get.side_effect = mock_feed
+
+        today_posts = [
+            {
+                "id": 101,
+                "type": "editorial_1",
+                "slot": "2026-10-31_0730",
+                "source_urls": ["https://www.thehindu.com/opinion/editorial/topic-one-morning"],
+                "sources": [{"link": "https://www.thehindu.com/opinion/editorial/topic-one-morning"}],
+            },
+            {
+                "id": 102,
+                "type": "editorial_2",
+                "slot": "2026-10-31_0830",
+                "source_urls": ["https://www.thehindu.com/opinion/editorial/topic-two-morning"],
+                "sources": [{"link": "https://www.thehindu.com/opinion/editorial/topic-two-morning"}],
+            },
+        ]
+
+        today_dt = datetime(2026, 10, 31, 16, 0, tzinfo=IST)
+        result = generate_slot_1600_editorial_3(today_dt, today_posts=today_posts, dry_run=True)
+
+        self.assertIsNotNone(result)
+        self.assertEqual(result["status"], "would_create")
+        self.assertEqual(result["sources"][0]["link"], "https://www.thehindu.com/opinion/editorial/topic-three-fresh")
+        self.assertEqual(result["sources"][0]["title"], "Fresh Afternoon Editorial 3 Topic")
+
 
 if __name__ == "__main__":
     unittest.main()

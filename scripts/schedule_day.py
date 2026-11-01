@@ -361,6 +361,14 @@ def get_existing_slots(
                     except Exception:
                         pass
 
+                source_urls = []
+                raw_srcs = meta.get("thc_source_urls")
+                if raw_srcs:
+                    try:
+                        source_urls = json.loads(raw_srcs) if isinstance(raw_srcs, str) else list(raw_srcs)
+                    except Exception:
+                        pass
+
                 if is_today:
                     today_posts.append({
                         "id": p.get("id"),
@@ -369,6 +377,7 @@ def get_existing_slots(
                         "status": p.get("status", ""),
                         "slot": slot_id,
                         "type": slot_type,
+                        "source_urls": source_urls,
                     })
 
             if len(posts) < 100:
@@ -899,17 +908,50 @@ Return semantic HTML only."""
     }
 
 
-def generate_slot_1600_editorial_3(today_dt: datetime, dry_run: bool = False) -> Optional[Dict[str, Any]]:
+def generate_slot_1600_editorial_3(
+    today_dt: datetime,
+    today_posts: Optional[List[Dict[str, Any]]] = None,
+    dry_run: bool = False,
+) -> Optional[Dict[str, Any]]:
     """16:00 | Editorial Analysis 3 | Indian Express editorial with The Hindu fallback feeds"""
     used_links: Set[str] = set()
-    try:
-        th_edits = fetch_the_hindu_editorials()
-        if len(th_edits) >= 1 and th_edits[0].get("link"):
-            used_links.add(th_edits[0]["link"])
-        if len(th_edits) >= 2 and th_edits[1].get("link"):
-            used_links.add(th_edits[1]["link"])
-    except Exception:
-        pass
+    today_str = today_dt.strftime("%Y-%m-%d")
+
+    # 1. Read today's editorial_1 and editorial_2 posts from today_posts or WordPress dedupe lookup
+    candidate_posts = today_posts
+    if candidate_posts is None:
+        try:
+            audit_res = get_existing_slots(today_str)
+            if isinstance(audit_res, dict):
+                candidate_posts = audit_res.get("posts", [])
+        except Exception:
+            candidate_posts = None
+
+    if candidate_posts:
+        for p in candidate_posts:
+            p_type = p.get("type")
+            p_slot = p.get("slot", "")
+            if p_type in ("editorial_1", "editorial_2") or any(s in p_slot for s in ("_0730", "_0830")):
+                for u in p.get("source_urls", []):
+                    if u:
+                        used_links.add(u)
+                for s in p.get("sources", []):
+                    if isinstance(s, dict) and s.get("link"):
+                        used_links.add(s["link"])
+                for s in p.get("external_sources", []):
+                    if isinstance(s, dict) and s.get("link"):
+                        used_links.add(s["link"])
+
+    # 2. Refetch fallback only if WP / today_posts yielded no used editorial links
+    if not used_links:
+        try:
+            th_edits = fetch_the_hindu_editorials()
+            if len(th_edits) >= 1 and th_edits[0].get("link"):
+                used_links.add(th_edits[0]["link"])
+            if len(th_edits) >= 2 and th_edits[1].get("link"):
+                used_links.add(th_edits[1]["link"])
+        except Exception:
+            pass
 
     items = fetch_editorial_3_articles(used_links=used_links)
     date_str = today_dt.strftime("%d %B %Y")
@@ -1451,8 +1493,8 @@ def run_scheduler(
 
         # 4. Invoke Generator
         try:
-            # Functions for quiz, concept, mains_q, recap require today's posts
-            if gen_fn in (generate_slot_1300_daily_quiz, generate_slot_1900_concept, generate_slot_2030_mains_q, generate_slot_2200_recap):
+            # Functions for quiz, editorial_3, concept, mains_q, recap require today's posts
+            if gen_fn in (generate_slot_1300_daily_quiz, generate_slot_1600_editorial_3, generate_slot_1900_concept, generate_slot_2030_mains_q, generate_slot_2200_recap):
                 slot_data = gen_fn(now_ist, today_posts=today_posts, dry_run=dry_run)
             else:
                 slot_data = gen_fn(now_ist, dry_run=dry_run)
