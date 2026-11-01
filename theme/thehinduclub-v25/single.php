@@ -236,7 +236,7 @@ get_header(); ?>
             </details>
           <?php endif; ?>
 
-          <div class="space-y-4 text-base text-slate-800 dark:text-slate-200 leading-relaxed font-sans entry-content">
+          <div class="text-base text-slate-800 dark:text-slate-200 leading-relaxed font-sans entry-content">
             <?php the_content(); ?>
           </div>
 

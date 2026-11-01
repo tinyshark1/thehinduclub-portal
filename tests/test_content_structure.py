@@ -1,6 +1,7 @@
 import pytest
 from bs4 import BeautifulSoup
 from scripts.wp_publisher import (
+    check_unstructured_consecutive_lines,
     check_banned_phrases,
     calculate_takeaway_overlap,
     drop_takeaway_box,
@@ -110,3 +111,48 @@ def test_hindi_summary_in_lang_hi_section():
     assert 'lang="hi"' in EDITORIAL_FORMAT
     assert 'thc-hindi' in EDITORIAL_FORMAT
     assert 'हिंदी में सार' in EDITORIAL_FORMAT
+
+
+def test_unstructured_consecutive_lines_bad_sample_fails():
+    bad_html = """
+    <h2>Context & Background Debate</h2>
+    The Supreme Court collegium deliberations on judicial appointments.
+    Several State Governments have petitioned the Union.
+    This prolonged standoff has impaired High Courts.
+    Access to justice is compromised.
+    """
+    valid, msg = check_unstructured_consecutive_lines(bad_html)
+    assert not valid
+    assert "consecutive text lines" in msg
+
+
+def test_unstructured_consecutive_lines_good_sample_passes():
+    good_html = """
+    <h2>Context & Background Debate</h2>
+    <p>The Supreme Court collegium deliberations on appointments have reignited structural debates on federalism. Several State Governments have formally petitioned the Union.</p>
+    <p>This prolonged standoff has impaired High Courts from functioning at peak efficiency.</p>
+    <ul>
+      <li>Point one explaining the situation.</li>
+      <li>Point two detailing the constitutional remedy.</li>
+    </ul>
+    """
+    valid, msg = check_unstructured_consecutive_lines(good_html)
+    assert valid
+    assert msg == "ok"
+
+
+def test_publish_post_blocks_unstructured_lines():
+    bad_content = """
+    <h2>Context & Background Debate</h2>
+    First dense line without closing tags.
+    Second dense line running on.
+    Third dense line with no tags.
+    Fourth dense line causing rejection.
+    """
+    result = publish_post(
+        title="Unstructured Editorial Test",
+        content=bad_content,
+        categories=["Editorial"],
+    )
+    assert result.get("status") == "blocked"
+    assert result.get("reason") == "unstructured_text_lines"

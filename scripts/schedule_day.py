@@ -491,6 +491,9 @@ EDITORIAL_WRITING_RULES = f"""Strict Writing & Layout Rules (Entry 19):
 - Plain English, reader-friendly, high-authority tone.
 - Sentences must be under 25 words.
 - Paragraphs must be at most 4 sentences.
+- Every section output must start with <h2> then <p> blocks (one clear idea per <p>, 2–4 sentences each). Never output bare text lines or unclosed blocks.
+- Lists must strictly be <ul><li>. Never use <br> to separate list points.
+- If a post body has more than 3 consecutive text lines with no closing </p>, </li> or heading tag, it will be automatically rejected.
 - Executive Takeaway (<div class="thc-tldr">) must be a real 3-4 sentence summary (what happened, why it matters, exam angle). Never repeat the post's first paragraph or metadata.
 - Output real <h2> for each section (Context & Background, The Core Conflict, Timeline & Evolution, Key Dimensions & Analysis, Way Forward & Policy Recommendations, GS Syllabus Linkage, हिंदी में सार (Hindi Summary), Practice Questions & Mains Answer Framework). NEVER output section headings as bare <p> tags or plain text lines.
 - Use <ul><li> for point lists.
@@ -533,7 +536,7 @@ def generate_editorial_with_retry(
     Generate editorial content with Entry 19 format validation, banned phrases check,
     and 1-retry fallback.
     """
-    from wp_publisher import check_banned_phrases, calculate_takeaway_overlap, drop_takeaway_box
+    from wp_publisher import check_banned_phrases, calculate_takeaway_overlap, drop_takeaway_box, check_unstructured_consecutive_lines
 
     gen = generator_fn if generator_fn is not None else (lambda p: generate_text(p, bot_name=bot_name))
 
@@ -542,11 +545,12 @@ def generate_editorial_with_retry(
         return None
 
     format_ok = validate_editorial_format(html_content)
+    lines_ok, lines_msg = check_unstructured_consecutive_lines(html_content)
     banned = check_banned_phrases(html_content)
     overlap = calculate_takeaway_overlap(html_content)
     takeaway_ok = (overlap <= 0.60)
 
-    if format_ok and not banned and takeaway_ok:
+    if format_ok and not banned and takeaway_ok and lines_ok:
         return html_content
 
     print(f"[{slot_id}] ⚠️ Editorial checks failed (format_ok={format_ok}, banned={banned}, overlap={overlap:.1%}). Retrying once...")

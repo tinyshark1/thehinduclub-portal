@@ -161,7 +161,7 @@ if ($lead_query->have_posts()) {
           </div>
 
           <!-- Structured Content Body -->
-          <div class="prose dark:prose-invert max-w-none text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-serif space-y-4">
+          <div class="prose dark:prose-invert max-w-none text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-serif entry-content">
             <?php the_content(); ?>
           </div>
 
