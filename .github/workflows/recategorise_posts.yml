@@ -11,9 +11,6 @@ on:
         options:
           - 'dry-run'
           - 'execute'
-  push:
-    branches:
-      - 'ag/e13-recategorise-workflow'
 
 jobs:
   recategorise:

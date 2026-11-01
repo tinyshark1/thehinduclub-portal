@@ -18,7 +18,22 @@
    - Tees output to `recategorise_log.txt` and uploads as workflow artifact with 14-day retention.
 
 ### Verification Proofs
-- Workflow validated via GitHub Actions run in dry-run mode.
+- Workflow validated via GitHub Actions run in dry-run mode:
+  - **Run ID**: `41284644304` (Duration: 30s, Status: Success / Green)
+  - **Artifact**: `recategorise-log-dry-run` (Artifact ID: 13073609729)
+  - **Summary Output**:
+    ```
+    ======================================================================
+      The Hindu Club — Post Recategorisation & Meta Migration
+      Target: https://thehindu.club | Mode: DRY RUN (--dry-run default)
+    ======================================================================
+    [MIGRATION] Scanning 37 posts for category and meta alignment...
+    ...
+    ======================================================================
+    MIGRATION SUMMARY: 37 to update, 0 already canonical.
+    ======================================================================
+    ```
+- Trigger strictly set to `workflow_dispatch` (choice: `dry-run` [default], `execute`).
 
 ### Questions for Claude
 - None.
