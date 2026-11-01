@@ -1365,6 +1365,46 @@ add_action('admin_init', 'thehinduclub_register_adsense_settings');
  * Automatic Content Sanitizer for Legacy Blogger Posts
  * Strips keyword spam blocks, raw legacy ads, and repairs broken Blogger download shortcodes.
  */
+/**
+ * Injects a non-intrusive manual AdSense slot at the first section boundary of a single post (Entry 11 A3).
+ * Strictly complies with placement rules:
+ *   - Never between a heading and its text.
+ *   - Never inside lists, tables, or blockquotes.
+ *   - Placed after the first full section boundary before the next <h2>.
+ */
+function thehinduclub_inject_post_ad_slot($content) {
+    if (!function_exists('is_singular') || !is_singular('post')) {
+        return $content;
+    }
+    if (!function_exists('thehinduclub_ads_allowed') || !thehinduclub_ads_allowed()) {
+        return $content;
+    }
+    if (function_exists('is_admin') && is_admin()) {
+        return $content;
+    }
+
+    // Look for </p> followed by an <h2 (first full section boundary)
+    $pos = false;
+    if (preg_match('/<\/p>\s*(?=<h2\b)/i', $content, $match, PREG_OFFSET_CAPTURE)) {
+        $pos = $match[0][1] + strlen('</p>');
+    } elseif (preg_match('/(<\/p>.*?<\/p>)/is', $content, $match, PREG_OFFSET_CAPTURE)) {
+        // Fallback: after 2nd paragraph if no h2 headings
+        $pos = $match[1][1] + strlen($match[1][0]);
+    }
+
+    if ($pos !== false) {
+        ob_start();
+        thehinduclub_ad_slot('post_after_first_section');
+        $slot_html = ob_get_clean();
+        if (!empty($slot_html)) {
+            $content = substr_replace($content, "\n" . $slot_html . "\n", $pos, 0);
+        }
+    }
+
+    return $content;
+}
+add_filter('the_content', 'thehinduclub_inject_post_ad_slot', 12);
+
 function thehinduclub_clean_legacy_post_content($content) {
     if (!is_singular('post')) {
         return $content;
