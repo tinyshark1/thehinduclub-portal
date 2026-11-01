@@ -16,6 +16,32 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-01 · Entry 13b · ONE combined fix list after review of #62, Part B and #72
+
+Do all of this in one go, top to bottom. Same rules as Entry 13: do not merge, do not push to `main`, never run `execute`, do not touch live posts.
+
+**1. PR #62 (`ag/e9-steno`)**
+- `tests/test_build_zips.py::test_get_theme_version` fails (`'2.4.3' == '2.4.2'`). Make the test read the version from `style.css` instead of a hardcoded string.
+- After RB merges #67, `git merge origin/main` again. Then `pytest -q` must have zero failures (only the `test_nav_more_menu` Playwright setup errors may remain). Paste the output in the PR.
+
+**2. Part B (`ag/e13-recategorise-workflow`)**
+- Remove the `push:` trigger. The order said `workflow_dispatch` only, and your status file says "no push triggers" while the file has one. Fix both.
+- Add `set -o pipefail` before the `python ... | tee` line, so a crash in the script fails the run (right now `tee` hides it).
+- Fix `scripts/recategorise_posts.py`. Your dry-run (run 41284644304) would put dead job posts and junk into live sections:
+  - The job-notification posts #104, #94, #89, #60, #48, #45, #44, #41, #37, #25, #17 would go to Current Affairs or Editorial Analysis. They must be skipped (job slugs and categories, same list as Entry 8 T5).
+  - #21 About, #20 Age Calculator and #19 Typing Test would become `editorial_1` in Editorial Analysis. Skip every post that is not a daily article (no edition date in the title, or it matches a page or tool slug).
+  - Print skipped posts in a separate "RB to trash" list at the end, together with the duplicates (#5276, #5278 and #5279 are all "25 October" What to Read: keep the oldest).
+- Add a test for both skip rules. Re-run the dry-run with `workflow_dispatch`, and paste the new run ID and summary in the PR.
+- Open the draft PR for this branch (there is none yet).
+
+**3. Part C (ads, `ag/e11-ads-safe`, theme 2.4.4)**: start after 1 and 2 are pushed, as written in Entry 13.
+
+**4. PR #72 (`ag/e14-tools-menu`)**: unchanged since the last review. After #62 and the ads PR are merged, merge `origin/main`, keep the theme at 2.4.5, and commit the 360/412/768/1280 screenshots to `docs/screenshots/entry14/`.
+
+When done, update `docs/ai/ANTIGRAVITY_STATUS.md` on each branch and tell RB: "Pushed 13b; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 13 · ONE combined go-live order (finish #62, recategorise workflow, then ads)
 
 **Do only this entry, top to bottom.** PR #67 (Entry 12) is approved; RB merges it, not you. Do not merge anything, do not push to `main`, do not change `AUTO_PUBLISH`, do not edit live posts. Standing rules from Entry 8 apply (all free, no payments, proof for every step).
