@@ -339,12 +339,13 @@ INLINE_TAGS = {"strong", "b", "em", "i", "u", "s", "span", "small", "a", "sub", 
 
 def sanitize_post_html(html: str) -> str:
     """
-    Sanitize and balance HTML content for WordPress posts (Entry 16).
+    Sanitize, balance, and clean HTML content for WordPress posts (Entries 16 & 17).
     
-    Parses and balances unclosed formatting and block tags using a real HTML parser.
-    Ensures inline formatting tags (strong, b, em, i, etc.) never nest block elements
-    (p, div, section, etc.), closing inline tags before block siblings so subsequent
-    blocks or layout sidebars are never trapped inside unclosed inline elements.
+    1. Strips markdown fences (```html, ```).
+    2. Strips any style= attributes from tags.
+    3. Decomposes <script> and <style> tags; unwraps <font> tags.
+    4. Balances unclosed inline tags (strong, b, em, etc.) so they never wrap block elements.
+    5. Preserves clean semantic markup and THC classes (thc-tldr, thc-sec, etc.).
     """
     if html is None:
         return None
@@ -352,9 +353,28 @@ def sanitize_post_html(html: str) -> str:
         return ""
 
     try:
+        import re
         from bs4 import BeautifulSoup, Tag, NavigableString
-        soup = BeautifulSoup(html, "html.parser")
 
+        # 1. Strip markdown fences
+        clean_str = re.sub(r'```(?:html)?', '', html)
+
+        soup = BeautifulSoup(clean_str, "html.parser")
+
+        # 2. Decompose script and style tags
+        for bad in soup.find_all(["script", "style"]):
+            bad.decompose()
+
+        # 3. Unwrap font tags
+        for font in soup.find_all("font"):
+            font.unwrap()
+
+        # 4. Strip style= attributes
+        for elem in soup.find_all(True):
+            if "style" in elem.attrs:
+                del elem.attrs["style"]
+
+        # 5. Balance unclosed inline formatting tags
         changed = True
         iterations = 0
         while changed and iterations < 50:
@@ -400,6 +420,28 @@ def sanitize_post_html(html: str) -> str:
     except Exception as e:
         print(f"[WP] Warning in sanitize_post_html: {e}")
         return html
+
+
+def validate_editorial_format(html: str) -> bool:
+    """
+    Validate that post HTML meets Entry 17 editorial standards:
+    1. Contains an element with class 'thc-tldr'
+    2. Contains at least 5 elements with class 'thc-sec'
+    """
+    if not html or not isinstance(html, str):
+        return False
+    try:
+        import re
+        from bs4 import BeautifulSoup
+        soup = BeautifulSoup(html, "html.parser")
+        has_tldr = bool(soup.find(class_=lambda c: c and "thc-tldr" in c.split()))
+        sec_count = len(soup.find_all(class_=lambda c: c and "thc-sec" in c.split()))
+        return has_tldr and sec_count >= 5
+    except Exception:
+        import re
+        has_tldr = 'thc-tldr' in html
+        sec_count = html.count('thc-sec')
+        return has_tldr and sec_count >= 5
 
 
 def publish_post(
@@ -463,6 +505,15 @@ def publish_post(
 
     # Entry 16: Sanitize and balance HTML content before WordPress dispatch
     clean_content = sanitize_post_html(content)
+
+    # Entry 17: Format validation check for editorial slots
+    editorial_types = ("editorial_1", "editorial_2", "editorial_3", "explained", "hindi_editorial")
+    is_editorial = (
+        (thc_type and str(thc_type).lower() in editorial_types) or
+        (thc_slot and any(s in str(thc_slot) for s in ("0730", "0830", "0930", "1200", "1600")))
+    )
+    if is_editorial and not validate_editorial_format(clean_content):
+        print(f"[WP] ⚠️ format_fallback: Editorial post missing required format (thc-tldr or < 5 thc-sec). Publishing anyway.")
 
     payload: Dict[str, Any] = {
         "title": title,

@@ -1,3 +1,79 @@
+# Antigravity Status · Daily Operational Log
+
+## 2026-11-01 · Entry 17 · Readable Post Layout, LLM Format Skeletons & Editorial CSS · Branch ag/e17-readable-posts
+
+### Task ID & Branch
+- **Task ID**: Entry 17 (Make every post easy to read: editorial layout, LLM format, CSS)
+- **Branch**: `ag/e17-readable-posts` (stacked from `origin/main` + `origin/ag/e16-html-sanitize`)
+
+### What Was Done
+1. **One Fixed Post Skeleton for Editorial Slots**:
+   - Defined `EDITORIAL_FORMAT` and `EDITORIAL_WRITING_RULES` in `scripts/schedule_day.py` for slots 07:30 (Editorial 1), 08:30 (Editorial 2), 16:00 (Editorial 3), and 12:00 (Explained Decoded).
+   - Standardized layout: `<div class="thc-tldr"><h2>In short</h2><ul><li>...</li></ul></div>` followed by `<section class="thc-sec">` blocks (Why it matters, Key points with bold terms, Background, Analysis with arguments/concerns/way forward, Exam angle with GS paper/prelims facts/mains question and answer outline, Hindi summary, and Glossary definition list).
+   - Strict writing rules enforced in prompt: plain English, sentences under 25 words, paragraphs max 4 sentences, no intro before "In short", `<strong>` only at start of bullets, no inline `style=`, no `<div>` other than `thc-tldr`, 700–1100 words.
+2. **Hindi Editorial Skeleton (09:30)**:
+   - Defined `HINDI_EDITORIAL_FORMAT` in `scripts/schedule_day.py` with authentic Hindi section headings (`संक्षेप में`, `क्यों महत्वपूर्ण`, `मुख्य बिंदु`, `पृष्ठभूमि`, `विश्लेषण`, `परीक्षा दृष्टि`, `शब्दावली`) and `lang="hi"`.
+3. **Lighter Skeletons for Other Post Slots**:
+   - **Daily Current Affairs (07:00) & Recap (22:00)**: `thc-tldr` with 3 top stories, then `<section class="thc-sec thc-ca">` with `<p class="thc-tag">` pills, 3 concise bullets ("What happened / Why it matters / Key fact"), and final "Quick revision" section. Dropped wide table.
+   - **Concept of the Day (19:00)**: `thc-tldr`, Meaning, Example from today's news, Prelims traps, Related terms `<dl>`. Fixed regex at ~line 1091 so it extracts `<dt>` or non-"In short" `<h2>` (preventing "Concept of the Day: In short").
+   - **Slots 06:00, 06:30, 10:30, 14:30, 17:30, 20:30**: Updated prompts to start with `thc-tldr`, wrap sections in `thc-sec`, and apply writing constraints.
+4. **Validation Choke Point & Retry Fallback**:
+   - Extended `sanitize_post_html()` in `scripts/wp_publisher.py` to strip markdown fences (```` ```html ````), strip `<script>`, `<style>`, unwraps `<font>`, and strip all `style=` attributes while preserving all semantic `thc-*` classes.
+   - Added `validate_editorial_format(html: str) -> bool` checking presence of `thc-tldr` and at least 5 `thc-sec` sections.
+   - Added `generate_editorial_with_retry()` in `scripts/schedule_day.py`: if LLM output fails format validation, retries generation once; if it fails again, logs `format_fallback` and publishes fallback content anyway (never fails slot for format alone).
+5. **CSS Overhaul (Section 9 "ENTRY CONTENT & EDITORIAL STYLES") in `style.css`**:
+   - `.entry-content`: typography updated to 1.0625rem (mobile) / 1.125rem (>= 768px), line-height 1.75, max-width 70ch, overflow-wrap anywhere. `p` margin 0 0 1rem. `h2` 1.375rem with 2.25rem top margin and thin top border on `.thc-sec + .thc-sec`.
+   - `.thc-tldr`: soft emerald-tinted callout with 4px brand green border-left, rounded, larger bullets.
+   - `.thc-exam`: amber-tinted box with min-44px tap-friendly `<details><summary>` button.
+   - `.thc-hindi`: Noto Sans Devanagari typography with 1.9 line-height.
+   - `.thc-glossary dl`: bold `<dt>`, clean `<dd>`, 2-column grid only on desktop (>= 768px).
+   - `.thc-tag`: small pill badge. `.thc-table`: overflow-x auto. Media constrained to 100% max-width.
+   - `.thc-sources`: 0.9375rem typography replacing inline styles.
+   - Backward-compatibility preserved for older callouts. Grid and `col-span-*` rules left untouched.
+6. **Single Post Dynamic Reading Time & Collapsible TOC**:
+   - In `theme/thehinduclub/single.php`: replaced hardcoded "⏱️ 5 Min Read" with dynamic `max(1, ceil(str_word_count(strip_tags(content)) / 200))`.
+   - In `theme/thehinduclub/functions.php`: added `the_content` filter `thehinduclub_add_thc_sec_heading_ids` injecting anchor IDs into section `<h2>` headings.
+   - In `single.php`: added collapsible `<details class="thc-toc">` "On this page" TOC when content contains `thc-sec` headings.
+7. **Primary Sources Block**:
+   - Converted `render_source_references_html()` to output `<div class="thc-sources source-references">` with zero inline styles, styled via Section 9 CSS.
+
+### Verification & Proof
+- **Automated Tests**:
+  - `pytest -q tests/test_readable_posts.py`: 5 passed in 0.54s
+    - (a) `test_editorial_prompt_contains_skeleton_and_rules`: skeleton & constraints verified.
+    - (b) `test_sanitizer_strips_style_fences_and_scripts`: strips `style=`, fences, scripts, keeps `thc-*`.
+    - (b) `test_validate_editorial_format`: valid/invalid structures verified.
+    - (c) `test_missing_format_triggers_one_retry_then_fallback`: verified 1 retry triggered, `format_fallback` logged, content published.
+    - (c) `test_format_retry_succeeds_on_second_attempt`: verified retry recovery.
+  - `pytest -q tests/test_html_sanitize.py`: 6 passed in 0.39s.
+  - `pytest -q -m "not slow"`: 164 passed in 74.96s (0 failures).
+- **PHP Linting**:
+  - `php -l`: All 33 theme PHP files syntax verified (0 errors).
+- **Mobile Responsive & Ad Safety Audit**:
+  - `python scripts/check_mobile_widths.py`: 18/18 tests passed across 360px and 412px viewports (no horizontal scroll, zero ad collisions).
+- **HTML Previews & Visual Evidence**:
+  - Standalone HTML files saved in `docs/screenshots/entry17/`:
+    - `editorial.html` (214 KB)
+    - `hindi_editorial.html` (216 KB)
+    - `current_affairs.html` (211 KB)
+    - `concept.html` (210 KB)
+  - Responsive screenshots captured at 360px, 412px, 1280px (light and dark mode) in `docs/screenshots/entry17/`:
+    - `editorial_{360px,412px,1280px}_{light,dark}.png`
+    - `hindi_editorial_{360px,412px,1280px}_{light,dark}.png`
+    - `current_affairs_{360px,412px,1280px}_{light,dark}.png`
+    - `concept_{360px,412px,1280px}_{light,dark}.png`
+  - Before/after live post comparison:
+    - `docs/screenshots/entry17/live_editorial_before.png`
+    - `docs/screenshots/entry17/live_editorial_after.png` (demonstrating older posts render cleanly without regressions)
+
+### Questions for Claude
+- None.
+
+### What's Next
+- Submit draft PR for Entry 17 review.
+
+---
+
 # Antigravity Status — Daily Operational Log
 
 ## 2026-11-01 · Entry 16 · Balance Unclosed HTML Tags in Bot Content (Root Cause of Sidebar Bug) · Branch ag/e16-html-sanitize

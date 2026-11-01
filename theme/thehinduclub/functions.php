@@ -2735,3 +2735,34 @@ function thehinduclub_sitemaps_exclude_legacy_tool_pages($args, $post_type) {
 }
 add_filter('wp_sitemaps_pages_query_args', 'thehinduclub_sitemaps_exclude_legacy_tool_pages', 10, 2);
 
+/**
+ * Entry 17: Add anchor IDs to THC post section headings for TOC jump-links.
+ */
+function thehinduclub_add_thc_sec_heading_ids($content) {
+    if (strpos($content, 'thc-sec') === false && strpos($content, 'thc-tldr') === false) {
+        return $content;
+    }
+
+    return preg_replace_callback(
+        '#(<(?:section|div)[^>]*class="[^"]*(?:thc-sec|thc-tldr)[^"]*"[^>]*>[\s\S]*?<h2)([^>]*>)(.*?)(</h2>)#i',
+        function ($matches) {
+            $prefix = $matches[1];
+            $attrs = $matches[2];
+            $title = $matches[3];
+            $suffix = $matches[4];
+
+            if (stripos($attrs, 'id=') !== false || stripos($prefix, 'id=') !== false) {
+                return $matches[0];
+            }
+
+            $clean_title = trim(strip_tags($title));
+            $clean_id = sanitize_title($clean_title);
+            if (empty($clean_id)) {
+                $clean_id = 'section-' . substr(md5($clean_title), 0, 6);
+            }
+            return $prefix . ' id="' . esc_attr($clean_id) . '"' . $attrs . $title . $suffix;
+        },
+        $content
+    );
+}
+add_filter('the_content', 'thehinduclub_add_thc_sec_heading_ids');
