@@ -32,6 +32,20 @@ Proof per step as usual, pasted into the PR. When done, update `docs/ai/ANTIGRAV
 
 ---
 
+## 2026-11-01 · Entry 16 · Fix unclosed HTML tags in bot-generated post content (root cause of sidebar bug)
+
+RB sent a DevTools screenshot of the squeezed sidebar on a live post. Real root cause (not CSS — a template-safe CSS hotfix already shipped separately, leave that alone): the lead post's AI-generated "Executive Takeaway" callout has an **unclosed `<strong>` tag**. Per the HTML5 parsing spec, an unclosed inline formatting tag gets reconstructed across the next sibling block too — so the browser's parser literally re-opens that `<strong>` around the whole sidebar `<div class="lg:col-span-4">`, which isn't a grid item anymore (its parent, the `<strong>`, is), so its `col-span-4` is ignored and it collapses to almost nothing. Confirmed via the DOM tree in RB's screenshot: `<strong><!--SIDEBAR...--><div class="lg:col-span-4 space-y-6">...</div></strong>`.
+
+**Branch `ag/e16-html-sanitize`, one draft PR, from fresh `origin/main`.**
+
+1. Add one shared helper, e.g. `sanitize_post_html(html: str) -> str` in `scripts/wp_publisher.py`, that balances/closes any unclosed `<strong>/<b>/<em>/<i>/<a>` (or any tag) before the content is sent to WordPress. Use a real HTML parser round-trip (e.g. `lxml.html.fromstring(html)` then re-serialize, or `html5lib`) rather than a regex — regex tag-balancing is unreliable. Call it from `publish_post()` so every bot's content passes through it, one choke point.
+2. Test: feed it content with a deliberately unclosed `<strong>` followed by other block content, assert the output has the tag properly closed and no other content gets nested inside it.
+3. This only fixes *future* posts. Don't try to patch every already-published post's content — the CSS hotfix already shipped is enough of a safety net for old ones.
+
+Proof: the new test, `pytest -q`, `php -l` (none touched, python-only change). When done, update `docs/ai/ANTIGRAVITY_STATUS.md`, tell RB: "Pushed Entry 16; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 13d · ONE release branch for go-live (theme 2.4.5)
 
 Review at 08:25 UTC: #67, #62, #73, #75 and #72 are all approved on their own. Every branch edits `docs/ai/ANTIGRAVITY_STATUS.md`, and #62, #75 and #72 also edit `functions.php` and `style.css`, so merging them one by one means five rounds of conflicts. Do it once instead:
