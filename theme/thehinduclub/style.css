@@ -12,6 +12,27 @@ Tags: education, blog, broadsheet, dark-mode, responsive-layout, grid-layout
 */
 
 /* ==========================================================================
+   HOTFIX: 12-col grid sidebar squeeze (2026-11-01)
+   A wide table/long unwrapped string in the 8-col main column (e.g. bot-
+   generated "Parameter | Details" fact-sheet tables) forces that grid
+   track to its min-content width, starving the 4-col sidebar down to a
+   sliver and wrapping its text one word per line. Tailwind grid items
+   default to min-width:auto, so they refuse to shrink below their
+   content's intrinsic width. This resets that default on every column
+   of our 12-col layout grids (page-daily-editorial.php, single.php,
+   page-quiz.php, page-dictation.php, index.php) so columns respect the
+   fr-track width instead of their content's natural width.
+   ========================================================================== */
+.lg\:grid-cols-12 > [class*="col-span-"] {
+  min-width: 0;
+}
+.lg\:grid-cols-12 table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* ==========================================================================
    0. UNIVERSAL BRAND IDENTITY: LOGO & CENTERED SLOGAN
    ========================================================================== */
 #headerBrandBlock, .header-brand-block {

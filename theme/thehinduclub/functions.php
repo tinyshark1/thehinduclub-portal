@@ -291,7 +291,7 @@ function thehinduclub_enqueue_assets() {
         'thehinduclub-style',
         get_stylesheet_uri(),
         array(),
-        '2.3.0'
+        wp_get_theme()->get('Version')
     );
 }
 add_action('wp_enqueue_scripts', 'thehinduclub_enqueue_assets');
