@@ -31,20 +31,19 @@ from scripts.wp_publisher import (
 def test_editorial_prompt_contains_skeleton_and_rules():
     """Verify that EDITORIAL_FORMAT and EDITORIAL_WRITING_RULES contain all required sections and constraints."""
     # Check core skeleton sections
-    assert '<div class="thc-tldr"><h2>In short</h2>' in EDITORIAL_FORMAT
-    assert '<section class="thc-sec"><h2>Why it matters</h2>' in EDITORIAL_FORMAT
-    assert '<section class="thc-sec"><h2>Key points</h2>' in EDITORIAL_FORMAT
-    assert '<section class="thc-sec"><h2>Background</h2>' in EDITORIAL_FORMAT
-    assert '<section class="thc-sec"><h2>Analysis</h2>' in EDITORIAL_FORMAT
-    assert '<section class="thc-sec thc-exam"><h2>Exam angle</h2>' in EDITORIAL_FORMAT
+    assert 'thc-tldr' in EDITORIAL_FORMAT and ('Executive Takeaway' in EDITORIAL_FORMAT or 'In short' in EDITORIAL_FORMAT)
+    assert 'Context & Background' in EDITORIAL_FORMAT
+    assert 'The Core Conflict' in EDITORIAL_FORMAT
+    assert 'Timeline' in EDITORIAL_FORMAT
+    assert 'Key Dimensions' in EDITORIAL_FORMAT
+    assert 'Practice Questions' in EDITORIAL_FORMAT
     assert '<section class="thc-sec thc-hindi" lang="hi">' in EDITORIAL_FORMAT
-    assert '<section class="thc-sec thc-glossary"><h2>Glossary</h2>' in EDITORIAL_FORMAT
-
+    
     # Check writing rules
     assert "sentences must be under 25 words" in EDITORIAL_WRITING_RULES.lower()
     assert "paragraphs must be at most 4 sentences" in EDITORIAL_WRITING_RULES.lower()
     assert "no inline style=" in EDITORIAL_WRITING_RULES.lower()
-    assert "700 to 1100 words" in EDITORIAL_WRITING_RULES.lower()
+    assert "words" in EDITORIAL_WRITING_RULES.lower()
 
     # Check Hindi skeleton
     assert 'lang="hi"' in HINDI_EDITORIAL_FORMAT

@@ -405,29 +405,101 @@ def get_existing_slots(
 # Entry 17: Standard Post Skeletons, Writing Rules & Validation Retry Helper
 # ---------------------------------------------------------------------------
 
-EDITORIAL_FORMAT = """<div class="thc-tldr"><h2>In short</h2><ul><li>…</li><li>…</li><li>…</li></ul></div>
-<section class="thc-sec"><h2>Why it matters</h2><p>…</p></section>
-<section class="thc-sec"><h2>Key points</h2><ul><li><strong>Term:</strong> one sentence.</li>…</ul></section>
-<section class="thc-sec"><h2>Background</h2><p>…</p></section>
-<section class="thc-sec"><h2>Analysis</h2><h3>Arguments for</h3><ul>…</ul><h3>Concerns</h3><ul>…</ul><h3>Way forward</h3><p>…</p></section>
-<section class="thc-sec thc-exam"><h2>Exam angle</h2><p><strong>GS Paper:</strong> …</p><p><strong>Prelims facts:</strong></p><ul>…</ul><p><strong>Mains question (15 marks):</strong> …</p><details><summary>Answer outline</summary><ul>…</ul></details></section>
-<section class="thc-sec thc-hindi" lang="hi"><h2>हिंदी में सार</h2><ul>…</ul></section>
-<section class="thc-sec thc-glossary"><h2>Glossary</h2><dl><dt>Term</dt><dd>Plain meaning in one line.</dd>…</dl></section>"""
+EDITORIAL_FORMAT = """<div class="thc-tldr">
+  <h2>Executive Takeaway</h2>
+  <p>A concise 3-4 sentence summary: what happened, why it matters, and the critical examination angle.</p>
+</div>
+<section class="thc-sec">
+  <h2>Context & Background</h2>
+  <p>…</p>
+</section>
+<section class="thc-sec">
+  <h2>The Core Conflict</h2>
+  <p>…</p>
+</section>
+<section class="thc-sec">
+  <h2>Timeline & Evolution</h2>
+  <ul>
+    <li><strong>[Date / Phase]:</strong> Brief explanation.</li>
+  </ul>
+</section>
+<section class="thc-sec">
+  <h2>Key Dimensions & Analysis</h2>
+  <h3>Arguments in Favor</h3>
+  <ul>
+    <li><strong>[Dimension]:</strong> Explanation.</li>
+  </ul>
+  <h3>Concerns & Challenges</h3>
+  <ul>
+    <li><strong>[Concern]:</strong> Explanation.</li>
+  </ul>
+</section>
+<section class="thc-sec">
+  <h2>Way Forward & Policy Recommendations</h2>
+  <ul>
+    <li><strong>[Recommendation]:</strong> Practical, constitutional solution.</li>
+  </ul>
+</section>
+<section class="thc-sec">
+  <h2>GS Syllabus Linkage</h2>
+  <table class="thc-table">
+    <thead>
+      <tr>
+        <th>GS Paper</th>
+        <th>Syllabus Topic</th>
+        <th>Application / Relevance</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>GS Paper II</td>
+        <td>Structure & Functioning of the Judiciary / Executive</td>
+        <td>Constitutional balance and separation of powers</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+<section class="thc-sec thc-hindi" lang="hi">
+  <h2>हिंदी में सार (Hindi Summary)</h2>
+  <p>…</p>
+  <ul>
+    <li><strong>मुख्य बिंदु:</strong> संक्षेप में व्याख्या।</li>
+  </ul>
+</section>
+<section class="thc-sec thc-exam">
+  <h2>Practice Questions & Mains Answer Framework</h2>
+  <p><strong>Prelims Factoids:</strong></p>
+  <ul>
+    <li><strong>Fact:</strong> Key statutory or constitutional fact.</li>
+  </ul>
+  <p><strong>Mains Question (15 Marks / 250 Words):</strong> Evaluate the constitutional implications...</p>
+  <details>
+    <summary>Model Answer Framework</summary>
+    <ul>
+      <li><strong>Introduction:</strong> Define context and constitutional provisions.</li>
+      <li><strong>Body:</strong> Core arguments, dimensions, and court precedents.</li>
+      <li><strong>Conclusion:</strong> Forward-looking administrative synthesis.</li>
+    </ul>
+  </details>
+</section>"""
 
-EDITORIAL_WRITING_RULES = f"""Strict Writing & Layout Rules (Entry 17):
+EDITORIAL_WRITING_RULES = f"""Strict Writing & Layout Rules (Entry 19):
 1. Return clean semantic HTML only. Do NOT use markdown code fences (```html) or backticks.
 2. Follow this exact skeleton and order of sections, nothing else:
 {EDITORIAL_FORMAT}
-3. Writing Rules:
-- Plain English, reader-friendly, no dense jargon.
+3. Writing & Formatting Rules:
+- Plain English, reader-friendly, high-authority tone.
 - Sentences must be under 25 words.
 - Paragraphs must be at most 4 sentences.
-- Never write any introductory text or paragraph before the <div class="thc-tldr"> box.
-- Use <strong> only for the term at the start of a bullet (e.g. <li><strong>Term:</strong> explanation.</li>).
+- Executive Takeaway (<div class="thc-tldr">) must be a real 3-4 sentence summary (what happened, why it matters, exam angle). Never repeat the post's first paragraph or metadata.
+- Output real <h2> for each section (Context & Background, The Core Conflict, Timeline & Evolution, Key Dimensions & Analysis, Way Forward & Policy Recommendations, GS Syllabus Linkage, हिंदी में सार (Hindi Summary), Practice Questions & Mains Answer Framework). NEVER output section headings as bare <p> tags or plain text lines.
+- Use <ul><li> for point lists.
+- Use <table> ONLY for the GS Syllabus Linkage matrix.
+- Use <strong> ONLY for the lead term of a bullet (e.g. <li><strong>Term:</strong> explanation.</li>).
+- Hindi summary MUST be wrapped in its own <section class="thc-sec thc-hindi" lang="hi"> with an <h2>.
+- ZERO fake framing: NEVER use 'simulated', 'hypothetical scenario', 'lorem', or 'placeholder'.
 - No inline style= attributes anywhere.
-- No <div> other than thc-tldr.
-- Every opened HTML tag must be properly closed.
-- Total length: 700 to 1100 words."""
+- Total length: 800 to 1200 words."""
 
 HINDI_EDITORIAL_FORMAT = """सख्त लेखन एवं प्रारूप नियम (Entry 17 Hindi Editorial Rules):
 1. केवल स्वच्छ सिमेंटिक HTML कोड दें। कोई मार्कडाउन या ```html कोड फेंस न लगाएं।
@@ -458,18 +530,55 @@ def generate_editorial_with_retry(
     generator_fn=None
 ) -> Optional[str]:
     """
-    Generate editorial content with Entry 17 format validation and 1-retry fallback.
-    If LLM output lacks thc-tldr or < 5 thc-sec, retries once with format reminder.
-    If still failing, logs 'format_fallback' and returns output anyway.
+    Generate editorial content with Entry 19 format validation, banned phrases check,
+    and 1-retry fallback.
     """
+    from wp_publisher import check_banned_phrases, calculate_takeaway_overlap, drop_takeaway_box
+
     gen = generator_fn if generator_fn is not None else (lambda p: generate_text(p, bot_name=bot_name))
 
     html_content = gen(prompt)
     if not html_content:
         return None
 
-    if validate_editorial_format(html_content):
+    format_ok = validate_editorial_format(html_content)
+    banned = check_banned_phrases(html_content)
+    overlap = calculate_takeaway_overlap(html_content)
+    takeaway_ok = (overlap <= 0.60)
+
+    if format_ok and not banned and takeaway_ok:
         return html_content
+
+    print(f"[{slot_id}] ⚠️ Editorial checks failed (format_ok={format_ok}, banned={banned}, overlap={overlap:.1%}). Retrying once...")
+    reminders = []
+    if not format_ok:
+        reminders.append("Strictly follow the required HTML skeleton with <div class='thc-tldr'> and at least 5 <section class='thc-sec'> sections.")
+    if banned:
+        reminders.append(f"Remove banned fake framing phrases: {banned}. Do not invent simulated scenarios.")
+    if not takeaway_ok:
+        reminders.append("The Executive Takeaway repeated words from the first paragraph. Rewrite it as a distinct 3-4 sentence summary of what happened, why it matters, and the exam angle.")
+
+    reminder_str = "\n- ".join(reminders)
+    retry_prompt = f"{prompt}\n\nCRITICAL REMINDERS:\n- {reminder_str}"
+    retry_content = gen(retry_prompt)
+
+    if retry_content:
+        r_format = validate_editorial_format(retry_content)
+        r_banned = check_banned_phrases(retry_content)
+        r_overlap = calculate_takeaway_overlap(retry_content)
+        if r_format and not r_banned and r_overlap <= 0.60:
+            print(f"[{slot_id}] ✅ Retry produced valid editorial format with clean takeaway.")
+            return retry_content
+
+        # If retry still has high overlap, drop the box per C1
+        if r_overlap > 0.60:
+            print(f"[{slot_id}] ⚠️ Retry takeaway still overlaps {r_overlap:.1%}. Dropping thc-tldr box.")
+            retry_content = drop_takeaway_box(retry_content)
+
+        print(f"[{slot_id}] ⚠️ format_fallback: logging format fallback.")
+        return retry_content
+
+    return html_content
 
     print(f"[{slot_id}] ⚠️ Editorial format validation failed (missing thc-tldr or < 5 thc-sec). Retrying once...")
     retry_prompt = prompt + "\n\nCRITICAL REMINDER: You must strictly follow the required HTML skeleton with <div class=\"thc-tldr\"> and at least 5 <section class=\"thc-sec\"> sections."
