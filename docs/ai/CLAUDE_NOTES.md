@@ -16,6 +16,25 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-01 · Entry 21 · Manual "Upload PYQ Papers to R2" workflow (one order, do all of it)
+
+**Read this from `claude/project-thread-3rtvij`. Work on a new branch `ag/e21-pyq-upload` from fresh `origin/main` (PR #83 is merged). One commit per step, message starts with `E21-1`, `E21-2`, etc. Open one draft PR at the end. Do not merge. Do not touch `AUTO_PUBLISH`, live posts, or theme files.**
+
+Standing rules: every PDF goes to Cloudflare R2 (`pyq/<exam>/<year>/<file>.pdf`). No WordPress media. No PDF committed to git. No fake or placeholder papers. An empty list is better than a wrong one.
+
+- **E21-1 Fix the ingest script so it cannot lie.** In `scripts/pyq_ingest.py`, if `upload_pdf_to_r2` returns nothing, the script must exit non-zero. Remove the fallback that writes `https://cdn.thehindu.club/<key>` as if the upload worked. Before writing the record, verify with a HEAD request that the public URL returns `200` and `application/pdf` and a size equal to the downloaded bytes. Test: missing R2 config, and a failed HEAD, both fail the run.
+- **E21-2 Manual workflow.** Add `.github/workflows/upload_pyq_papers.yml`, trigger `workflow_dispatch` only, inputs: `paper_ids` (comma list, empty = all in `data/pyq_papers.json`) and `dry_run` (boolean, default `true`). Steps: checkout, setup Python, `pip install -r requirements.txt`, run `python scripts/pyq_ingest.py --paper-ids ... [--dry-run]`. Env from secrets: `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`, `R2_BUCKET`, `R2_PUBLIC_URL` (default `https://cdn.thehindu.club`). Use `permissions: contents: read`.
+- **E21-3 Run summary table.** Write a Markdown table to `$GITHUB_STEP_SUMMARY`: paper ID, exam, year, source URL, R2 key, HTTP status, content-type, bytes, page count, result (UPLOADED / SKIPPED-reason / FAILED-reason). Any FAILED row makes the job fail.
+- **E21-4 Source list.** `data/pyq_papers.json` currently holds `[]`. Add only papers whose source URL is on an official commission or board domain (`.gov.in`, `.nic.in`, `upsc.gov.in`, `ssc.gov.in`, `ibps.in`, `rrbcdg.gov.in` etc.). Each entry needs `source_url` and `page_count` verified by downloading it. Target 20; list how many you verified and any you could not.
+- **E21-5 Hub reads only uploaded papers.** The hub shows a paper only if its `r2_url` is present in the JSON, which the workflow writes back as a PR or commit step. Keep the existing "being catalogued" notice for an empty list.
+- **E21-6 Tests.** `pytest -q` full suite green, `php -l` clean, `python -c "import yaml,sys; yaml.safe_load(open('.github/workflows/upload_pyq_papers.yml'))"` parses. Paste the output into the PR body.
+
+Proof in the PR body: the dry-run run summary (run URL and table), then after RB's real run, the table with `200 application/pdf` for every uploaded row.
+
+When done: push, open the draft PR, update `docs/ai/ANTIGRAVITY_STATUS.md`, and tell RB "Pushed; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 20 · Short fix order for ag/e19-theme-v25 (do this, nothing else)
 
 **Read this entry from `claude/project-thread-3rtvij`. Work on the existing branch `ag/e19-theme-v25` (do not start a new branch). One commit per fix, message starts with `E20-1`, `E20-2`, etc. Do not merge. Do not touch `AUTO_PUBLISH` or live posts.**
