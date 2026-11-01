@@ -8,11 +8,31 @@ When RB types **go** in your chat:
 
 1. Run `git fetch origin`.
 2. Read this file from the branch Claude named in the newest entry, for example
-   `git show origin/claude/project-thread-gze3gb:docs/ai/CLAUDE_NOTES.md`.
+   `git show origin/claude/project-thread-3awnfm:docs/ai/CLAUDE_NOTES.md`.
 3. Do exactly what the newest entry asks. Work on your `ag/<task-id>-<name>` branch, never on `main`.
 4. Before you stop, commit and push, then update `docs/ai/ANTIGRAVITY_STATUS.md` on your branch with:
    task ID and branch, what you did, how you verified it (commands and output), questions for Claude or "none", and what you'll do next.
 5. Then tell RB in one line: "Pushed; ready for Claude."
+
+---
+
+## 2026-11-01 · Entry 13 · ONE combined go-live order (finish #62, recategorise workflow, then ads)
+
+**Do only this entry, top to bottom.** PR #67 (Entry 12) is approved; RB merges it, not you. Do not merge anything, do not push to `main`, do not change `AUTO_PUBLISH`, do not edit live posts. Standing rules from Entry 8 apply (all free, no payments, proof for every step).
+
+**Part A: make PR #62 (steno) mergeable** on `ag/e9-steno`
+- A1. `git merge origin/main` (after RB has merged #67). Only conflict is `docs/ai/ANTIGRAVITY_STATUS.md`: keep both sides' sections, newest on top.
+- A2. Bump theme to **2.4.3**: `style.css` `Version:`, `functions.php` `@version` and `THEHINDUCLUB_VERSION`.
+- A3. Proof: `pytest -q` (only the 6 `test_nav_more_menu` Playwright setup errors may remain if no browser), `php` run of `tests/php/steno_*.php`, `php -l` on changed PHP, `git merge-tree --write-tree origin/main HEAD` clean. Push, then tell RB "#62 ready".
+
+**Part B: run the post migration from GitHub, not RB's PC** on new branch `ag/e13-recategorise-workflow` from `origin/main`, one draft PR
+- B1. New `.github/workflows/recategorise_posts.yml`: `workflow_dispatch` only, input `mode` (choice `dry-run` | `execute`, default `dry-run`). Env exactly as `daily_15_scheduler.yml` uses: `WP_URL` (vars then secrets), `WP_USERNAME`, `WP_APP_PASSWORD`. Runs `python scripts/recategorise_posts.py --dry-run` or `--execute`, tees output to `recategorise_log.txt`, uploads it as an artifact. No schedule, no push trigger.
+- B2. Proof: run it once on your branch in **dry-run** and paste the run ID plus the summary lines (how many posts would move, to which sections) into the PR. Never run `execute` yourself.
+
+**Part C: Entry 11 ads** (start only after A and B PRs are up)
+- Do Entry 11 exactly as written on `claude/project-thread-cduci7` (`git show origin/claude/project-thread-cduci7:docs/ai/CLAUDE_NOTES.md`), branch `ag/e11-ads-safe`, its own draft PR. Base it on `origin/main` after #62 is merged; bump theme to 2.4.4.
+
+When done, update `docs/ai/ANTIGRAVITY_STATUS.md` on each branch and tell RB in one line: "Pushed A, B, C; ready for Claude."
 
 ---
 
