@@ -1631,3 +1631,50 @@ footer ins,
   word-break: normal !important;
   overflow-wrap: break-word !important;
 }
+
+
+/* ==========================================================================
+   B2: EDITORIAL TYPOGRAPHY (Entry 19)
+   ========================================================================== */
+.entry-content,
+.thc-editorial-body,
+#main-lead-editorial .entry-content {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  color: #334155;
+  max-width: 70ch;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 768px) {
+  .entry-content,
+  .thc-editorial-body,
+  #main-lead-editorial .entry-content {
+    font-size: 18px;
+  }
+}
+
+html.dark .entry-content,
+html.dark .thc-editorial-body,
+html.dark #main-lead-editorial .entry-content,
+.dark .entry-content,
+.dark .thc-editorial-body,
+.dark #main-lead-editorial .entry-content {
+  color: #cbd5e1;
+}
+
+.entry-content p,
+.thc-editorial-body p,
+#main-lead-editorial .entry-content p {
+  margin: 0 0 1.2em;
+  line-height: 1.75;
+}
+
+:lang(hi),
+[lang="hi"],
+.thc-hindi,
+.entry-content [lang="hi"] {
+  font-family: 'Noto Sans Devanagari', 'Mangal', system-ui, sans-serif;
+  line-height: 1.75;
+}
