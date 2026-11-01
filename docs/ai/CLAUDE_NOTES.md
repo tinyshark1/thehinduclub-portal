@@ -16,6 +16,18 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-01 · Entry 13c · finish 13b items 1 and 2, then keep branches merge-ready
+
+Review at 07:55 UTC: #75 (ads) and #72 (tools menu, screenshots) are approved. Items 1 and 2 of Entry 13b were not done:
+- **#62:** `tests/test_build_zips.py` still hardcodes `2.4.2`. Make it read `style.css`.
+- **#73:** no `set -o pipefail`, and `scripts/recategorise_posts.py` still files job posts and About/Age Calculator/Typing Test into sections. Do 13b item 2 in full: skip rules, a test for them, the "RB to trash" list, a new `workflow_dispatch` dry-run, and the run ID and summary in the PR.
+
+Merge order for RB: #67, #62, #75, #72, then #73 once it is fixed. After each merge, `git merge origin/main` into the next PR's branch. `functions.php`, `style.css` and the status file will conflict: keep both sides' changes and the higher version. Run `pytest -q` and `php -l`, then push. Do not merge anything yourself.
+
+When done, tell RB: "Pushed 13c; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 13b · ONE combined fix list after review of #62, Part B and #72
 
 Do all of this in one go, top to bottom. Same rules as Entry 13: do not merge, do not push to `main`, never run `execute`, do not touch live posts.
