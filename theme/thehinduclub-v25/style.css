@@ -1678,3 +1678,234 @@ html.dark #main-lead-editorial .entry-content,
   font-family: 'Noto Sans Devanagari', 'Mangal', system-ui, sans-serif;
   line-height: 1.75;
 }
+
+
+/* ==========================================================================
+   B3: EDITORIAL HIERARCHY & ELEMENTS (Entry 19)
+   ========================================================================== */
+.entry-content h2,
+.thc-editorial-body h2,
+#main-lead-editorial .entry-content h2 {
+  font-family: var(--font-serif, 'Cinzel', Georgia, serif);
+  font-size: 28px !important;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 2.2em !important;
+  margin-bottom: 0.8em;
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  color: var(--text-primary, #0f172a);
+}
+
+html.dark .entry-content h2,
+html.dark .thc-editorial-body h2,
+html.dark #main-lead-editorial .entry-content h2,
+.dark .entry-content h2,
+.dark .thc-editorial-body h2,
+.dark #main-lead-editorial .entry-content h2 {
+  border-bottom-color: var(--night-border, #1e293b);
+  color: #f8fafc;
+}
+
+.entry-content h3,
+.thc-editorial-body h3,
+#main-lead-editorial .entry-content h3 {
+  font-family: var(--font-serif, 'Cinzel', Georgia, serif);
+  font-size: 22px !important;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 1.6em;
+  margin-bottom: 0.6em;
+  color: var(--text-primary, #0f172a);
+}
+
+html.dark .entry-content h3,
+html.dark .thc-editorial-body h3,
+html.dark #main-lead-editorial .entry-content h3,
+.dark .entry-content h3,
+.dark .thc-editorial-body h3,
+.dark #main-lead-editorial .entry-content h3 {
+  color: #f1f5f9;
+}
+
+.entry-content h4,
+.thc-editorial-body h4,
+#main-lead-editorial .entry-content h4 {
+  font-family: var(--font-serif, 'Cinzel', Georgia, serif);
+  font-size: 19px !important;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 1.3em;
+  margin-bottom: 0.5em;
+  color: var(--text-primary, #0f172a);
+}
+
+html.dark .entry-content h4,
+html.dark .thc-editorial-body h4,
+html.dark #main-lead-editorial .entry-content h4,
+.dark .entry-content h4,
+.dark .thc-editorial-body h4,
+.dark #main-lead-editorial .entry-content h4 {
+  color: #e2e8f0;
+}
+
+/* Lists */
+.entry-content ul,
+.entry-content ol,
+.thc-editorial-body ul,
+.thc-editorial-body ol,
+#main-lead-editorial .entry-content ul,
+#main-lead-editorial .entry-content ol {
+  margin-left: 1.5em;
+  padding-left: 0.5em;
+  margin-bottom: 1.25em;
+}
+
+.entry-content li,
+.thc-editorial-body li,
+#main-lead-editorial .entry-content li {
+  margin-bottom: 0.5em !important;
+  line-height: 1.7;
+}
+
+/* Blockquote */
+.entry-content blockquote,
+.thc-editorial-body blockquote,
+#main-lead-editorial .entry-content blockquote {
+  border-left: 4px solid var(--officer-green, #046A38);
+  padding: 0.8em 1.2em;
+  margin: 1.5em 0;
+  background: #f8fafc;
+  border-radius: 0 0.5rem 0.5rem 0;
+  font-style: italic;
+  color: #475569;
+}
+
+html.dark .entry-content blockquote,
+html.dark .thc-editorial-body blockquote,
+html.dark #main-lead-editorial .entry-content blockquote,
+.dark .entry-content blockquote,
+.dark .thc-editorial-body blockquote,
+.dark #main-lead-editorial .entry-content blockquote {
+  border-left-color: #10b981;
+  background: rgba(15, 23, 42, 0.6);
+  color: #94a3b8;
+}
+
+/* Tables: full borders, shaded header, 10-12px padding, zebra rows, mobile scroll */
+.entry-content table,
+.thc-editorial-body table,
+.thc-table,
+#main-lead-editorial .entry-content table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  margin: 1.5em 0;
+  font-size: 0.9375rem;
+  border: 1px solid #cbd5e1 !important;
+  display: table;
+}
+
+.entry-content th,
+.entry-content td,
+.thc-editorial-body th,
+.thc-editorial-body td,
+.thc-table th,
+.thc-table td,
+#main-lead-editorial .entry-content th,
+#main-lead-editorial .entry-content td {
+  border: 1px solid #cbd5e1 !important;
+  padding: 10px 12px !important;
+  text-align: left;
+  vertical-align: top;
+}
+
+.entry-content th,
+.thc-editorial-body th,
+.thc-table th,
+#main-lead-editorial .entry-content th {
+  background-color: #f1f5f9 !important;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.entry-content tbody tr:nth-child(even),
+.thc-editorial-body tbody tr:nth-child(even),
+.thc-table tbody tr:nth-child(even),
+#main-lead-editorial .entry-content tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+html.dark .entry-content table,
+html.dark .entry-content th,
+html.dark .entry-content td,
+html.dark .thc-editorial-body table,
+html.dark .thc-editorial-body th,
+html.dark .thc-editorial-body td,
+html.dark .thc-table,
+html.dark .thc-table th,
+html.dark .thc-table td,
+html.dark #main-lead-editorial .entry-content table,
+html.dark #main-lead-editorial .entry-content th,
+html.dark #main-lead-editorial .entry-content td,
+.dark .entry-content table,
+.dark .entry-content th,
+.dark .entry-content td,
+.dark .thc-editorial-body table,
+.dark .thc-editorial-body th,
+.dark .thc-editorial-body td,
+.dark .thc-table,
+.dark .thc-table th,
+.dark .thc-table td,
+.dark #main-lead-editorial .entry-content table,
+.dark #main-lead-editorial .entry-content th,
+.dark #main-lead-editorial .entry-content td {
+  border-color: #334155 !important;
+}
+
+html.dark .entry-content th,
+html.dark .thc-editorial-body th,
+html.dark .thc-table th,
+html.dark #main-lead-editorial .entry-content th,
+.dark .entry-content th,
+.dark .thc-editorial-body th,
+.dark .thc-table th,
+.dark #main-lead-editorial .entry-content th {
+  background-color: #1e293b !important;
+  color: #f8fafc;
+}
+
+html.dark .entry-content tbody tr:nth-child(even),
+html.dark .thc-editorial-body tbody tr:nth-child(even),
+html.dark .thc-table tbody tr:nth-child(even),
+html.dark #main-lead-editorial .entry-content tbody tr:nth-child(even),
+.dark .entry-content tbody tr:nth-child(even),
+.dark .thc-editorial-body tbody tr:nth-child(even),
+.dark .thc-table tbody tr:nth-child(even),
+.dark #main-lead-editorial .entry-content tbody tr:nth-child(even) {
+  background-color: rgba(30, 41, 59, 0.4);
+}
+
+/* Mobile table horizontal scroll wrapper */
+@media (max-width: 767px) {
+  .entry-content table,
+  .thc-editorial-body table,
+  #main-lead-editorial .entry-content table {
+    display: block !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    width: 100% !important;
+  }
+}
+
+/* Executive Takeaway Box (thc-tldr) */
+.thc-tldr {
+  padding: 20px !important;
+  letter-spacing: normal !important;
+  border-radius: 0.75rem;
+  margin: 1.5rem 0;
+}
+
+.thc-tldr p,
+.thc-tldr li {
+  letter-spacing: normal !important;
+}
