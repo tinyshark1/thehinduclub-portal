@@ -16,6 +16,22 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-01 · Entry 15 · ONE combined order: post-launch cleanup (PDFs, draft dupes, stale test)
+
+Site is live with AUTO_PUBLISH on. Do only this entry, one branch `ag/e15-postlaunch`, from fresh `origin/main`, one draft PR. Do not merge, do not push to `main`. Same standing rules as before: everything free, no payments, proof for every step (`php -l`, `pytest -q`, `git status` clean).
+
+**Do NOT touch `theme/thehinduclub/style.css`'s grid rules or `[class*="col-span-"]`/`.lg\:grid-cols-12` selectors** — that sidebar-squeeze bug is already fixed in a separate hotfix PR. Merge `origin/main` into your branch after it lands and keep that CSS as-is.
+
+**1. Current month's Digest PDF is stale.** `page-daily-editorial.php` (two places, ~line 72 and ~line 531) hard-codes "September 2026" and links a file that was never updated for Oct/Nov. Make it pick the latest `TheHinduClub_Monthly_Digest_<Month>_<Year>.pdf` that actually exists (don't hardcode a month), and if none exists for the current month, hide the button rather than show a stale one. New monthly PDFs must upload via the existing Cloudflare R2 uploader (`inc/r2-uploader.php`, serves from `cdn.thehindu.club`) — never into `wp-content/uploads`. This is now a standing rule for every PDF the site produces (current affairs, exam notices, study plans): check `monthly_pdf_compiler.py`, `generate_official_exam_pdfs.py`, `generate_plan_pdf.py`, `generate_pyq_vault_pdf.py`, `generate_sovereign_compendiums.py`, `generate_more_compendiums.py` — none of them currently call R2; wire whichever ones are actually used to upload there.
+
+**2. Duplicate drafts.** WP Admin → Posts → Drafts shows ~16 drafts with titles identical to already-published posts ("Editorial Reading Plan — 30/31 October 2026", "Daily Current Affairs: 30/31 October 2026", "What to Read Today: 30/31 October 2026", etc). `scripts/recategorise_posts.py` and the live dedupe in `wp_publisher.py` only checked `status=publish` posts — extend both to also scan `status=draft,future,pending` so these show up as duplicates. List every draft ID found with its title and the published post it duplicates, as a new `--dry-run` report; do not delete anything yourself, RB trashes them by hand same as before.
+
+**3. Stale test.** `tests/php/tools_hub_test.php` still asserts the 8 tool pages contain `.adsense-slot-above`, which Entry 11 (A3) deliberately removed. It's been failing since the ads PR (131 passed / 17 failed vs 139/9 on `main` before). Update the assertions to match the new ad placement (post_after_first_section / post_end) instead of the removed above-tool slot.
+
+Proof per step as usual, pasted into the PR. When done, update `docs/ai/ANTIGRAVITY_STATUS.md` and tell RB: "Pushed Entry 15; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 13d · ONE release branch for go-live (theme 2.4.5)
 
 Review at 08:25 UTC: #67, #62, #73, #75 and #72 are all approved on their own. Every branch edits `docs/ai/ANTIGRAVITY_STATUS.md`, and #62, #75 and #72 also edit `functions.php` and `style.css`, so merging them one by one means five rounds of conflicts. Do it once instead:
