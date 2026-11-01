@@ -308,6 +308,81 @@ def find_existing_post(
     return None
 
 
+
+BLOCK_TAGS = {
+    "p", "div", "section", "article", "aside", "header", "footer", "nav",
+    "blockquote", "table", "thead", "tbody", "tr", "td", "th", "ul", "ol", "li",
+    "h1", "h2", "h3", "h4", "h5", "h6", "hr", "pre", "figure", "figcaption"
+}
+
+INLINE_TAGS = {"strong", "b", "em", "i", "u", "s", "span", "small", "a", "sub", "sup"}
+
+
+def sanitize_post_html(html: str) -> str:
+    """
+    Sanitize and balance HTML content for WordPress posts (Entry 16).
+    
+    Parses and balances unclosed formatting and block tags using a real HTML parser.
+    Ensures inline formatting tags (strong, b, em, i, etc.) never nest block elements
+    (p, div, section, etc.), closing inline tags before block siblings so subsequent
+    blocks or layout sidebars are never trapped inside unclosed inline elements.
+    """
+    if html is None:
+        return None
+    if not isinstance(html, str) or not html.strip():
+        return ""
+
+    try:
+        from bs4 import BeautifulSoup, Tag, NavigableString
+        soup = BeautifulSoup(html, "html.parser")
+
+        changed = True
+        iterations = 0
+        while changed and iterations < 50:
+            changed = False
+            iterations += 1
+            for inline_elem in list(soup.find_all(INLINE_TAGS)):
+                block_children = inline_elem.find_all(BLOCK_TAGS, recursive=False)
+                if not block_children:
+                    continue
+
+                changed = True
+                first_block = block_children[0]
+
+                contents = list(inline_elem.contents)
+                idx = contents.index(first_block)
+
+                before_contents = contents[:idx]
+                after_contents = contents[idx + 1:]
+
+                inline_elem.clear()
+                for c in before_contents:
+                    inline_elem.append(c)
+
+                inline_elem.insert_after(first_block)
+
+                if after_contents:
+                    has_meaningful_content = any(
+                        (isinstance(c, Tag) or (isinstance(c, NavigableString) and c.strip()))
+                        for c in after_contents
+                    )
+                    if has_meaningful_content:
+                        new_inline = soup.new_tag(inline_elem.name, **inline_elem.attrs)
+                        for c in after_contents:
+                            new_inline.append(c)
+                        first_block.insert_after(new_inline)
+
+                if not inline_elem.text.strip() and not list(inline_elem.children):
+                    inline_elem.decompose()
+
+                break
+
+        return str(soup)
+    except Exception as e:
+        print(f"[WP] Warning in sanitize_post_html: {e}")
+        return html
+
+
 def publish_post(
     title: str,
     content: str,
@@ -367,9 +442,12 @@ def publish_post(
             if tid:
                 tag_ids.append(tid)
 
+    # Entry 16: Sanitize and balance HTML content before WordPress dispatch
+    clean_content = sanitize_post_html(content)
+
     payload: Dict[str, Any] = {
         "title": title,
-        "content": content,
+        "content": clean_content,
         "status": post_status,
     }
     if excerpt:

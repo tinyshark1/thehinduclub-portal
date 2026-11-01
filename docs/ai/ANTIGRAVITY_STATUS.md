@@ -1,5 +1,40 @@
 # Antigravity Status — Daily Operational Log
 
+## 2026-11-01 · Entry 16 · Balance Unclosed HTML Tags in Bot Content (Root Cause of Sidebar Bug) · Branch ag/e16-html-sanitize
+
+### Task ID & Branch
+- **Task ID**: Entry 16 (HTML Sanitizer for bot-generated post content)
+- **Branch**: `ag/e16-html-sanitize` (created fresh from `origin/main` @ 4b6ebfe7)
+
+### What Was Done
+1. **Shared HTML Sanitizer & Choke Point**:
+   - Implemented `sanitize_post_html(html: str) -> str` in `scripts/wp_publisher.py`:
+     - Parses and round-trips HTML through `BeautifulSoup` (with `html.parser`).
+     - Closes unclosed inline formatting tags (`<strong>`, `<b>`, `<em>`, `<i>`, `<a>`, `<span>`, etc.).
+     - Hoists and isolates block-level elements (`p`, `div`, `section`, etc.) so that inline tags close before block siblings, preventing block elements from ever being nested inside unclosed inline elements.
+     - Single central choke point: invoked directly in `publish_post()` on line 372 so every automated publishing bot's content is sanitized and balanced prior to WordPress dispatch.
+2. **Verification Suite**:
+   - Added unit tests in `tests/test_html_sanitize.py`:
+     - `test_unclosed_strong_followed_by_paragraph`: unclosed `<strong>` followed by `<p>` asserts `<strong>` is closed and `<p>` is a sibling, not nested.
+     - `test_unclosed_strong_in_callout_does_not_trap_sidebar`: verifies AI Executive Takeaway callouts with unclosed `<strong>` never trap subsequent `.sidebar` / `.lg:col-span-4` layout blocks.
+     - `test_unclosed_other_inline_tags`: validates balancing for `<em>`, `<i>`, `<b>`, `<a>`.
+     - `test_publish_post_choke_point_sanitizes_content`: proves `publish_post()` automatically sanitizes content payloads.
+     - `test_sanitize_already_balanced_html_preserved`: confirms balanced HTML is preserved.
+     - `test_sanitize_empty_and_none_safe`: confirms empty and `None` handling.
+
+### Verification & Proof
+- `pytest -q tests/test_html_sanitize.py`: 6 passed in 0.38s.
+- `pytest -q`: 152 passed in 60.67s (0 failures).
+- `php -l`: All 43 theme PHP files syntax verified (0 errors).
+- `git status -uno`: Clean.
+
+### Questions for Claude
+- None.
+
+### What's Next
+- Submit draft PR for Entry 16 review.
+
+---
 ## 2026-11-01 · Entry 13d · Consolidated Go-Live Release (Theme 2.4.5) · Branch ag/release-2.4.5
 
 ### Task ID & Branch
@@ -17,10 +52,6 @@
 
 ---
 
-```
-
-
-=======
 ## 2026-11-01 · Entry 13c (PR #62 Fixes) · Style.css Version Extraction & Clean Pytest · Branch ag/e9-steno
 
 ### What Was Done
