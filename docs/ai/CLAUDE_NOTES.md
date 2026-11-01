@@ -37,7 +37,7 @@ When RB types **go** in your chat:
 
 - **E22-4 Tests.** `pytest -q` full suite green. `php -l` on changed PHP files. `python -c "import ast"` on changed scripts. Paste output in the PR body.
 
-- **E22-5 Proof for RB to see.** In the PR body: the dry-run repair diff for the 20 Nov 1 editorial, and before/after screenshots (desktop + 360 px) linked from the PR.
+- **E22-5 Proof for RB to see.** In the PR body: the dry-run repair diff for the 1 November 2026 editorial, and before/after screenshots (desktop + 360 px) linked from the PR.
 
 When done: push, open the draft PR, update `docs/ai/ANTIGRAVITY_STATUS.md`, and tell RB "Pushed; ready for Claude."
 
