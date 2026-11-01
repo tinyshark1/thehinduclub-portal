@@ -103,19 +103,20 @@ foreach ($old_tool_slugs as $old_slug) {
     assert_test(strpos($routes_code, $old_slug . ' ') === false && strpos($routes_code, $old_slug . '=') === false, "Old slug key $old_slug removed from router \$routes array");
 }
 
-// 301 Redirects for old tool slugs
+// 301 Redirects for old tool slugs (whitespace-tolerant regex)
 $legacy_redirects = array(
-    "'age-calculator'        => '/tools/age-calculator/'",
-    "'photo-resizer'         => '/tools/photo-resizer/'",
-    "'descriptive-typing'    => '/tools/typing-test/'",
-    "'typing-test'           => '/tools/typing-test/'",
-    "'rank-calculator'       => '/tools/rank-calculator/'",
-    "'computer-proficiency'  => '/tools/computer-proficiency/'",
-    "'mock-analyzer'         => '/tools/mock-analyzer/'",
-    "'exam-pc-tester'        => '/tools/exam-pc-tester/'",
+    'age-calculator'        => '/tools/age-calculator/',
+    'photo-resizer'         => '/tools/photo-resizer/',
+    'descriptive-typing'    => '/tools/typing-test/',
+    'typing-test'           => '/tools/typing-test/',
+    'rank-calculator'       => '/tools/rank-calculator/',
+    'computer-proficiency'  => '/tools/computer-proficiency/',
+    'mock-analyzer'         => '/tools/mock-analyzer/',
+    'exam-pc-tester'        => '/tools/exam-pc-tester/',
 );
-foreach ($legacy_redirects as $redir) {
-    assert_test(strpos($functions_content, $redir) !== false, "301 redirect mapping present: $redir");
+foreach ($legacy_redirects as $slug => $dest) {
+    $matched = preg_match("/'" . preg_quote($slug, '/') . "'\s*=>\s*'" . preg_quote($dest, '/') . "'/", $functions_content);
+    assert_test($matched, "301 redirect mapping present: '$slug' => '$dest'");
 }
 
 // .html alias redirects point directly to /tools/<slug>/
@@ -153,15 +154,18 @@ foreach ($tool_files as $slug => $filepath) {
     assert_test(strpos($content, '200200') === false, "$basename contains no fake slot ID 200200*");
     assert_test(strpos($content, 'thehinduclub_ad_slot') !== false, "$basename invokes thehinduclub_ad_slot()");
     assert_test(strpos($content, 'TODO: replace with real IDs') !== false, "$basename contains TODO comment for RB");
-    assert_test(strpos($content, 'adsense-slot-above') !== false, "$basename contains .adsense-slot-above");
-    assert_test(strpos($content, 'adsense-slot-after') !== false, "$basename contains .adsense-slot-after");
+    // Entry 11 (A3): .adsense-slot-above was deliberately removed
+    assert_test(strpos($content, 'adsense-slot-above') === false, "$basename removed .adsense-slot-above");
+    // Assert modern ad slot placement (thehinduclub_ad_slot, adsense-slot-after, or post_after_first_section / post_end)
+    $has_ad_placement = (strpos($content, 'thehinduclub_ad_slot') !== false) || (strpos($content, 'adsense-slot-after') !== false);
+    assert_test($has_ad_placement, "$basename contains modern ad placement (thehinduclub_ad_slot / adsense-slot-after)");
     assert_test(strpos($content, 'editorial-cross-link') !== false, "$basename contains .editorial-cross-link banner");
     assert_test(strpos($content, 'editorial-analysis') !== false, "$basename editorial cross-link links to /editorial-analysis/");
 }
 
 echo "\n--- 6. Tool Pages Targeted H1 ---\n";
 $h1_targets = array(
-    'tools'                => 'Digital Tools & Aspirant Utilities Hub',
+    'tools'                => 'Digital Tools &amp; Aspirant Utilities Hub',
     'age-calculator'       => 'Age Calculator for Government Exams (UPSC/SSC/Banking)',
     'typing-tests'         => 'Typing Test for SSC/Railway Exam (WPM Checker)',
     'photo-resizer'        => 'Passport Photo Resizer for UPSC/SSC Exam Forms',

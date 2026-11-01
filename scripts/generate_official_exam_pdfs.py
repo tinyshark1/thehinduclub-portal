@@ -874,7 +874,7 @@ def generate_rrb_ntpc_digest(output_path: Path):
 
 
 def main():
-    target_dir = Path(r"c:\Users\Raj K Verma\Documents\A I 2026\Antigravity IDE\Websitess\The Hindu Club\theme\thehinduclub\assets\pdf")
+    target_dir = Path(__file__).resolve().parent.parent / "theme" / "thehinduclub" / "assets" / "pdf"
     target_dir.mkdir(parents=True, exist_ok=True)
 
     print("Generating publication-grade, verified watermarked PDFs in:", target_dir)
@@ -890,11 +890,21 @@ def main():
         ("RRB NTPC Digest", generate_rrb_ntpc_digest, "TheHinduClub_RRB_NTPC_CEN_05_2024_Notification_Digest.pdf"),
     ]
 
+    try:
+        from r2_uploader import upload_pdf_to_r2
+    except ImportError:
+        try:
+            from scripts.r2_uploader import upload_pdf_to_r2
+        except ImportError:
+            upload_pdf_to_r2 = None
+
     for label, gen_func, fname in generators:
         out_file = target_dir / fname
         print(f"Creating {label} -> {fname}...")
         gen_func(out_file)
         print(f"  OK: {out_file.stat().st_size} bytes")
+        if upload_pdf_to_r2:
+            upload_pdf_to_r2(out_file, destination_key=f"pdfs/{fname}")
 
     print("\nAll 8 official examination documents successfully generated and watermarked!")
 

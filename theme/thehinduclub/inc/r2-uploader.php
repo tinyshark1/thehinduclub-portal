@@ -630,3 +630,96 @@ function thehinduclub_r2_render_admin_page() {
     </script>
     <?php
 }
+
+
+/**
+ * Retrieve the current month's Digest PDF if one exists.
+ * Never returns a stale digest from a prior month.
+ *
+ * Scans options (for Cloudflare R2 URLs) and local theme assets/pdf directory.
+ * If no digest matches the current calendar month, returns null so buttons and cards are hidden.
+ *
+ * @return array|null Array with 'url', 'download', 'label', 'month', 'year', 'is_r2', or null if none exists.
+ */
+function thehinduclub_get_current_monthly_digest() {
+    $current_month = function_exists('current_time') ? current_time('F') : date('F');
+    $current_year  = function_exists('current_time') ? current_time('Y') : date('Y');
+    $expected_slug = "TheHinduClub_Monthly_Digest_{$current_month}_{$current_year}.pdf";
+
+    // 1. Check if option stores an R2 URL for current month
+    if (function_exists('get_option')) {
+        $r2_digest = get_option('thehinduclub_monthly_digest');
+        if (!empty($r2_digest) && is_array($r2_digest)) {
+            if (!empty($r2_digest['month']) && !empty($r2_digest['year'])) {
+                if (strcasecmp($r2_digest['month'], $current_month) === 0 && (string)$r2_digest['year'] === (string)$current_year) {
+                    if (!empty($r2_digest['url'])) {
+                        return array(
+                            'url'      => esc_url($r2_digest['url']),
+                            'download' => "TheHinduClub_Monthly_Digest_{$current_month}_{$current_year}-[thehindu.club].pdf",
+                            'label'    => sprintf(
+                                /* translators: 1: Month name, 2: Year */
+                                __('Download %1$s %2$s Digest PDF', 'thehinduclub'),
+                                $current_month,
+                                $current_year
+                            ),
+                            'month'    => $current_month,
+                            'year'     => $current_year,
+                            'is_r2'    => true,
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    // 2. Scan assets/pdf for any TheHinduClub_Monthly_Digest_*.pdf
+    $pdf_dir = function_exists('get_template_directory') ? get_template_directory() . '/assets/pdf' : dirname(__DIR__) . '/assets/pdf';
+    if (is_dir($pdf_dir)) {
+        $files = glob($pdf_dir . '/TheHinduClub_Monthly_Digest_*.pdf');
+        if (!empty($files)) {
+            $latest_ts   = 0;
+            $latest_info = null;
+
+            foreach ($files as $file) {
+                $base = basename($file);
+                if (preg_match('/TheHinduClub_Monthly_Digest_([A-Za-z]+)_([0-9]{4})\.pdf$/i', $base, $matches)) {
+                    $m_str = $matches[1];
+                    $y_str = $matches[2];
+                    $ts = strtotime("1 {$m_str} {$y_str}");
+                    if ($ts && $ts > $latest_ts) {
+                        $latest_ts   = $ts;
+                        $latest_info = array(
+                            'month'    => $m_str,
+                            'year'     => $y_str,
+                            'filename' => $base,
+                            'filepath' => $file,
+                            'url'      => function_exists('get_template_directory_uri') ? get_template_directory_uri() . '/assets/pdf/' . $base : '/assets/pdf/' . $base,
+                        );
+                    }
+                }
+            }
+
+            // If the latest found digest is for the current month, return it
+            if ($latest_info) {
+                if (strcasecmp($latest_info['month'], $current_month) === 0 && (string)$latest_info['year'] === (string)$current_year) {
+                    return array(
+                        'url'      => $latest_info['url'],
+                        'download' => "TheHinduClub_Monthly_Digest_{$latest_info['month']}_{$latest_info['year']}-[thehindu.club].pdf",
+                        'label'    => sprintf(
+                            /* translators: 1: Month name, 2: Year */
+                            __('Download %1$s %2$s Digest PDF', 'thehinduclub'),
+                            $latest_info['month'],
+                            $latest_info['year']
+                        ),
+                        'month'    => $latest_info['month'],
+                        'year'     => $latest_info['year'],
+                        'is_r2'    => false,
+                    );
+                }
+            }
+        }
+    }
+
+    // If none exists for the current month, return null (prevents showing stale digest)
+    return null;
+}

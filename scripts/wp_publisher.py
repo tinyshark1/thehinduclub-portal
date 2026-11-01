@@ -225,12 +225,10 @@ def find_existing_post(
     thc_slot: Optional[str] = None,
     thc_type: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Query WordPress for existing posts in publish,draft,future,pending matching slot, type, or title."""
+    """Query WordPress for existing posts in publish, draft, future, pending matching slot, type, or title."""
     target_date = edition_date or extract_edition_date_from_title(title)
-    if not target_date:
-        return None
-
     target_type = thc_type or classify_post_type(title)
+    norm_target_title = re.sub(r"\s+", " ", re.sub(r"[\u2010-\u2015]", "-", title.strip().lower()))
 
     base_url = _clean_base_url()
     endpoint = f"{base_url}/wp-json/wp/v2/posts"
@@ -239,71 +237,92 @@ def find_existing_post(
     except Exception:
         return None
 
-    try:
-        target_dt = datetime.strptime(target_date, "%Y-%m-%d")
-        prev_day = (target_dt - timedelta(days=1)).strftime("%Y-%m-%d")
-        next_day = (target_dt + timedelta(days=1)).strftime("%Y-%m-%d")
-    except Exception:
-        prev_day = target_date
-        next_day = target_date
-
-    page = 1
-    max_pages = 10
-
-    while page <= max_pages:
-        params = {
-            "status": "publish,draft,future,pending",
-            "after": f"{prev_day}T18:00:00",
-            "before": f"{next_day}T06:00:00",
-            "per_page": 100,
-            "page": page,
-        }
-
+    if target_date:
         try:
-            res = requests.get(endpoint, headers=headers, params=params, timeout=15)
-            if res.status_code != 200:
+            target_dt = datetime.strptime(target_date, "%Y-%m-%d")
+            prev_day = (target_dt - timedelta(days=1)).strftime("%Y-%m-%d")
+            next_day = (target_dt + timedelta(days=1)).strftime("%Y-%m-%d")
+        except Exception:
+            prev_day = target_date
+            next_day = target_date
+    else:
+        prev_day = None
+        next_day = None
+
+    statuses = ["publish", "draft", "future", "pending"]
+    for status in statuses:
+        page = 1
+        max_pages = 5
+        while page <= max_pages:
+            params: Dict[str, Any] = {
+                "status": status,
+                "per_page": 100,
+                "page": page,
+            }
+            if prev_day and next_day:
+                params["after"] = f"{prev_day}T18:00:00"
+                params["before"] = f"{next_day}T06:00:00"
+            else:
+                params["search"] = title[:35]
+
+            try:
+                res = requests.get(endpoint, headers=headers, params=params, timeout=15)
+                if res.status_code != 200:
+                    break
+
+                posts = res.json()
+                if not posts or not isinstance(posts, list):
+                    break
+
+                for p in posts:
+                    p_title = p.get("title", {}).get("rendered", "") if isinstance(p.get("title"), dict) else str(p.get("title") or "")
+                    p_meta = p.get("meta") or {}
+                    p_slot = p_meta.get("thc_slot")
+                    p_type = p_meta.get("thc_type") or classify_post_type(p_title)
+                    p_date = extract_edition_date_from_title(p_title) or p.get("date", "")[:10]
+
+                    norm_p_title = re.sub(r"\s+", " ", re.sub(r"[\u2010-\u2015]", "-", p_title.strip().lower()))
+
+                    # 1. Exact thc_slot match
+                    if thc_slot and p_slot and p_slot == thc_slot:
+                        return {
+                            "id": p.get("id"),
+                            "url": p.get("link", ""),
+                            "status": p.get("status", ""),
+                            "title": p_title,
+                            "action": "skipped_duplicate",
+                            "skipped_duplicate": True,
+                        }
+
+                    # 2. Normalized Title match (catches draft duplicates even if date/slot differs)
+                    if norm_target_title and norm_target_title == norm_p_title:
+                        return {
+                            "id": p.get("id"),
+                            "url": p.get("link", ""),
+                            "status": p.get("status", ""),
+                            "title": p_title,
+                            "action": "skipped_duplicate",
+                            "skipped_duplicate": True,
+                        }
+
+                    # 3. Exact thc_type + edition date match
+                    if target_type and p_type and target_type != "other" and p_type == target_type and target_date and p_date == target_date:
+                        return {
+                            "id": p.get("id"),
+                            "url": p.get("link", ""),
+                            "status": p.get("status", ""),
+                            "title": p_title,
+                            "action": "skipped_duplicate",
+                            "skipped_duplicate": True,
+                        }
+
+                if len(posts) < 100:
+                    break
+                page += 1
+
+            except Exception as e:
+                print(f"[WP] Deduplication pre-flight check exception (status={status}, page {page}): {e}")
                 break
-
-            posts = res.json()
-            if not posts or not isinstance(posts, list):
-                break
-
-            for p in posts:
-                p_title = p.get("title", {}).get("rendered", "")
-                p_meta = p.get("meta") or {}
-                p_slot = p_meta.get("thc_slot")
-                p_type = p_meta.get("thc_type") or classify_post_type(p_title)
-                p_date = extract_edition_date_from_title(p_title) or p.get("date", "")[:10]
-
-                # 1. Exact thc_slot match
-                if thc_slot and p_slot and p_slot == thc_slot:
-                    return {
-                        "id": p.get("id"),
-                        "url": p.get("link", ""),
-                        "status": p.get("status", ""),
-                        "title": p_title,
-                        "action": "skipped_duplicate",
-                        "skipped_duplicate": True,
-                    }
-
-                # 2. Exact thc_type + edition date match
-                if target_type and p_type and target_type != "other" and p_type == target_type and p_date == target_date:
-                    return {
-                        "id": p.get("id"),
-                        "url": p.get("link", ""),
-                        "status": p.get("status", ""),
-                        "title": p_title,
-                        "action": "skipped_duplicate",
-                        "skipped_duplicate": True,
-                    }
-
-            if len(posts) < 100:
-                break
-            page += 1
-
-        except Exception as e:
-            print(f"[WP] Deduplication pre-flight check exception (page {page}): {e}")
-            break
 
     return None
 

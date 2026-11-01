@@ -170,32 +170,67 @@ def fetch_all_categories(base_url: str, auth: tuple, headers: dict) -> Tuple[Dic
     return name_to_id, id_to_name
 
 
+
+def _normalize_title_for_dedupe(title: str) -> str:
+    """Normalize title for fuzzy/exact duplicate matching."""
+    t = (title or "").strip().lower()
+    t = re.sub(r"[\u2010\u2011\u2012\u2013\u2014\u2015]", "-", t)
+    t = re.sub(r"[\u2018\u2019]", "'", t)
+    t = re.sub(r"[\u201c\u201d]", '"', t)
+    t = re.sub(r"\s+", " ", t)
+    return t
+
+
+def post_canonical_priority(p: Dict[str, Any]) -> Tuple[int, int]:
+    """Sort key for canonical post priority:
+    1. Status: publish (0) > future (1) > pending (2) > draft (3) > other (4)
+    2. ID: lower (older) ID first.
+    """
+    status_order = {
+        "publish": 0,
+        "future": 1,
+        "pending": 2,
+        "draft": 3,
+    }
+    st = p.get("status", "publish")
+    priority = status_order.get(st, 4)
+    pid = p.get("id", 0)
+    return (priority, pid)
+
+
 def fetch_all_posts(base_url: str, auth: tuple, headers: dict) -> List[Dict[str, Any]]:
     """Paginate and retrieve all posts across publish, draft, future, pending."""
     endpoint = f"{base_url}/wp-json/wp/v2/posts"
     all_posts = []
-    page = 1
-    max_pages = 20
-    while page <= max_pages:
-        params = {
-            "status": "publish,draft,future,pending",
-            "per_page": 100,
-            "page": page,
-        }
-        try:
-            r = requests.get(endpoint, params=params, auth=auth, headers=headers, timeout=20)
-            if r.status_code != 200:
+    seen_ids = set()
+    statuses = ["publish", "draft", "future", "pending"]
+    for status in statuses:
+        page = 1
+        max_pages = 20
+        while page <= max_pages:
+            params = {
+                "status": status,
+                "per_page": 100,
+                "page": page,
+            }
+            try:
+                r = requests.get(endpoint, params=params, auth=auth, headers=headers, timeout=20)
+                if r.status_code != 200:
+                    break
+                posts = r.json()
+                if not posts or not isinstance(posts, list):
+                    break
+                for post in posts:
+                    pid = post.get("id")
+                    if pid and pid not in seen_ids:
+                        seen_ids.add(pid)
+                        all_posts.append(post)
+                if len(posts) < 100:
+                    break
+                page += 1
+            except Exception as e:
+                print(f"[MIGRATION] Warning fetching posts status={status} (page {page}): {e}")
                 break
-            posts = r.json()
-            if not posts or not isinstance(posts, list):
-                break
-            all_posts.extend(posts)
-            if len(posts) < 100:
-                break
-            page += 1
-        except Exception as e:
-            print(f"[MIGRATION] Warning fetching posts (page {page}): {e}")
-            break
     return all_posts
 
 
@@ -281,12 +316,45 @@ def recategorise_posts(
 
         daily_candidates.append(p)
 
+    duplicate_drafts: List[Dict[str, Any]] = []
+
     # -------------------------------------------------------------
-    # Pass 2: Deduplicate daily posts by (edition_date, slot_type)
-    # Keep oldest post ID; mark subsequent duplicates for trash
+    # Pass 2A: Exact/Normalized Title Matching against Published Posts
+    # Catch any draft/pending/future post duplicating a published post
+    # -------------------------------------------------------------
+    published_by_title: Dict[str, Dict[str, Any]] = {}
+    for p in daily_candidates:
+        if p.get("status") == "publish":
+            norm_t = _normalize_title_for_dedupe(_get_title(p))
+            if norm_t and norm_t not in published_by_title:
+                published_by_title[norm_t] = p
+
+    filtered_daily_candidates: List[Dict[str, Any]] = []
+    for p in daily_candidates:
+        st = p.get("status", "publish")
+        norm_t = _normalize_title_for_dedupe(_get_title(p))
+        if st != "publish" and norm_t in published_by_title:
+            canonical = published_by_title[norm_t]
+            dup_item = {
+                "id": p.get("id"),
+                "title": _get_title(p),
+                "status": st,
+                "canonical_id": canonical.get("id"),
+                "canonical_title": _get_title(canonical),
+                "reason": f"Draft Duplicate of Published Post #{canonical.get('id')} ('{_get_title(canonical)[:45]}')",
+                "category": "duplicate_draft",
+            }
+            duplicate_drafts.append(dup_item)
+            trash_list.append(dup_item)
+        else:
+            filtered_daily_candidates.append(p)
+
+    # -------------------------------------------------------------
+    # Pass 2B: Deduplicate daily posts by (edition_date, slot_type)
+    # Published posts take canonical priority over drafts; lowest ID wins
     # -------------------------------------------------------------
     slot_groups: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
-    for p in daily_candidates:
+    for p in filtered_daily_candidates:
         title = _get_title(p)
         ed_date = extract_edition_date_from_title(title) or ""
         meta = p.get("meta") or {}
@@ -300,19 +368,33 @@ def recategorise_posts(
 
     valid_daily_posts: List[Tuple[Dict[str, Any], str]] = []
     for key, group in slot_groups.items():
-        # Sort by post ID ascending (lowest ID = oldest post)
-        group.sort(key=lambda x: x.get("id", 0))
+        # Sort by canonical priority: published first, then lowest ID
+        group.sort(key=post_canonical_priority)
         canonical_post = group[0]
         valid_daily_posts.append((canonical_post, key[1]))
 
         # Subsequent posts in the same slot are duplicates
         for dup in group[1:]:
-            trash_list.append({
-                "id": dup.get("id"),
-                "title": _get_title(dup),
-                "reason": f"Duplicate of Post #{canonical_post.get('id')} ({key[0]} {key[1]})",
-                "category": "duplicate",
-            })
+            dup_st = dup.get("status", "publish")
+            if dup_st in ("draft", "pending", "future"):
+                dup_item = {
+                    "id": dup.get("id"),
+                    "title": _get_title(dup),
+                    "status": dup_st,
+                    "canonical_id": canonical_post.get("id"),
+                    "canonical_title": _get_title(canonical_post),
+                    "reason": f"Draft Duplicate of Post #{canonical_post.get('id')} ({key[0]} {key[1]})",
+                    "category": "duplicate_draft",
+                }
+                duplicate_drafts.append(dup_item)
+                trash_list.append(dup_item)
+            else:
+                trash_list.append({
+                    "id": dup.get("id"),
+                    "title": _get_title(dup),
+                    "reason": f"Duplicate of Post #{canonical_post.get('id')} ({key[0]} {key[1]})",
+                    "category": "duplicate",
+                })
 
     # -------------------------------------------------------------
     # Pass 3: Align categories and thc_type on canonical daily posts
@@ -372,6 +454,19 @@ def recategorise_posts(
                 print(f"  ❌ [EXCEPTION] Updating Post #{pid}: {e}")
 
     # -------------------------------------------------------------
+    # Report Section: Dedicated Duplicate Drafts Report (RB to trash)
+    # -------------------------------------------------------------
+    print("\n" + "=" * 70)
+    print("  DUPLICATE DRAFTS REPORT (RB TO TRASH)")
+    print("=" * 70)
+    if not duplicate_drafts:
+        print("  None. No duplicate drafts found duplicating published posts.")
+    else:
+        print(f"Found {len(duplicate_drafts)} duplicate drafts in WordPress:")
+        for d in sorted(duplicate_drafts, key=lambda x: x.get("id") or 0):
+            print(f"  • Draft Post #{d['id']}: '{d['title'][:50]}' [{d.get('status')}] -> Duplicates Post #{d.get('canonical_id')} ('{d.get('canonical_title', '')[:40]}')")
+
+    # -------------------------------------------------------------
     # Report Section: RB to trash
     # -------------------------------------------------------------
     print("\n" + "=" * 70)
@@ -397,6 +492,8 @@ def recategorise_posts(
         "skipped_to_trash": len(trash_list),
         "trash_list": trash_list,
         "canonical_daily_count": len(valid_daily_posts),
+        "duplicate_drafts": duplicate_drafts,
+        "duplicate_drafts_count": len(duplicate_drafts),
         "mode": "execute" if execute else "dry_run",
     }
 
