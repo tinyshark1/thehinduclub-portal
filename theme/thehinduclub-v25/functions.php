@@ -680,11 +680,16 @@ function thehinduclub_seo_redirects() {
         exit;
     }
     if ($clean_path === 'pyq' || $clean_path === 'pyq-vault') {
-        wp_redirect(get_template_directory_uri() . '/assets/pdf/TheHinduClub_UPSC_SSC_PYQ_Vault_2026.pdf', 302);
+        wp_redirect(home_url('/previous-year-question-papers/'), 301);
         exit;
     }
     if ($clean_path === 'digest' || $clean_path === 'monthly-digest') {
-        wp_redirect(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf', 302);
+        $digest = function_exists('thehinduclub_get_current_monthly_digest') ? thehinduclub_get_current_monthly_digest() : null;
+        if ($digest && !empty($digest['url'])) {
+            wp_redirect($digest['url'], 302);
+            exit;
+        }
+        wp_redirect(home_url('/current-affairs/'), 302);
         exit;
     }
     if ($clean_path === 'dictation' || $clean_path === 'tools/dictation') {
@@ -1435,21 +1440,14 @@ function thehinduclub_handle_branded_pdf_downloads() {
     $uri = $_SERVER['REQUEST_URI'] ?? '';
     $path = parse_url($uri, PHP_URL_PATH) ?? '';
 
-    // Direct bundled theme PDFs interception
+    // Direct theme PDFs interception -> Redirect to Cloudflare R2 CDN or Exam Hub
     if (preg_match('#/(TheHinduClub_[a-zA-Z0-9_\-]+)\.pdf$#i', $path, $matches)) {
         $pdf_name = $matches[1] . '.pdf';
-        $pdf_file = get_template_directory() . '/assets/pdf/' . $pdf_name;
-        if (file_exists($pdf_file)) {
-            header('Content-Type: application/pdf');
-            header('Content-Disposition: inline; filename="' . esc_attr($matches[1]) . '-[thehindu.club].pdf"');
-            header('Content-Length: ' . filesize($pdf_file));
-            header('Pragma: public');
-            header('Cache-Control: public, max-age=86400');
-            readfile($pdf_file);
+        if (function_exists('thehinduclub_r2_is_configured') && thehinduclub_r2_is_configured()) {
+            wp_redirect(thehinduclub_r2_get_public_url('pdfs/' . $pdf_name), 301);
             exit;
-        } else {
-            // STRICT MANDATE: Never land on 404! Redirect gracefully to relevant exam hub or home
-            if (stripos($pdf_name, 'ssc') !== false) {
+        }
+        if (stripos($pdf_name, 'ssc') !== false) {
                 wp_redirect(home_url('/ssc-exams/'), 302);
                 exit;
             } elseif (stripos($pdf_name, 'upsc') !== false) {
@@ -1467,7 +1465,6 @@ function thehinduclub_handle_branded_pdf_downloads() {
             }
         }
     }
-}
 add_action('template_redirect', 'thehinduclub_handle_branded_pdf_downloads');
 
 /**
@@ -1475,7 +1472,7 @@ add_action('template_redirect', 'thehinduclub_handle_branded_pdf_downloads');
  * Checks whether the verified watermarked PDF exists locally in the theme repository.
  * If the PDF is NOT ready in the repo, returns empty string so the button is NOT VISIBLE to the viewer.
  *
- * @param string $pdf_filename File name within theme/assets/pdf/
+ * @param string $pdf_filename PDF file name (served via Cloudflare R2 CDN)
  * @param string $download_label Button text label
  * @param string $css_classes Tailwind CSS styling classes
  * @return string HTML button or empty string if not ready
@@ -1484,21 +1481,20 @@ function thehinduclub_render_verified_pdf_button($pdf_filename, $download_label 
     if (empty($pdf_filename)) {
         return '';
     }
-    $file_path = get_template_directory() . '/assets/pdf/' . $pdf_filename;
-    if (!file_exists($file_path)) {
-        // STRICT MANDATE: If not ready/saved in repo, download/view button must NOT be visible!
-        return '';
+    // E20-1: PDFs out of the theme. Theme contains zero local PDFs.
+    // If Cloudflare R2 is configured and file exists on R2, serve via CDN; otherwise do not render.
+    if (function_exists('thehinduclub_r2_is_configured') && thehinduclub_r2_is_configured()) {
+        $file_url = thehinduclub_r2_get_public_url('pdfs/' . $pdf_filename);
+        $branded_name = pathinfo($pdf_filename, PATHINFO_FILENAME) . '-[thehindu.club].pdf';
+        return sprintf(
+            '<a href="%s" download="%s" class="%s" title="Official PDF Digest [thehindu.club]"><span>%s</span></a>',
+            esc_url($file_url),
+            esc_attr($branded_name),
+            esc_attr($css_classes),
+            esc_html($download_label)
+        );
     }
-    $file_url = get_template_directory_uri() . '/assets/pdf/' . $pdf_filename;
-    $branded_name = pathinfo($pdf_filename, PATHINFO_FILENAME) . '-[thehindu.club].pdf';
-
-    return sprintf(
-        '<a href="%s" download="%s" class="%s" title="Official PDF Digest [thehindu.club]"><span>%s</span></a>',
-        esc_url($file_url),
-        esc_attr($branded_name),
-        esc_attr($css_classes),
-        esc_html($download_label)
-    );
+    return '';
 }
 
 /**

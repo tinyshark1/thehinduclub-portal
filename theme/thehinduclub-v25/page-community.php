@@ -41,11 +41,10 @@ get_header(); ?>
         <span>⌨️ 22 Typing Simulator</span>
       </a>
       <a 
-        href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" 
-        download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf"
+        href="<?php echo esc_url(home_url('/previous-year-question-papers/')); ?>" 
         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-night-border font-bold text-xs transition"
       >
-        <span>📥 Monthly Digest PDF</span>
+        <span>📚 PYQ Question Papers</span>
       </a>
     </div>
   </section>

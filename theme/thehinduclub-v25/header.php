@@ -530,13 +530,9 @@
               <button onclick="openProfileModal(true)" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center gap-2 transition">
                 <span>✏️</span> <span>Edit Profile Modal</span>
               </button>
-              <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" target="_blank" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center justify-between transition">
-                <span class="flex items-center gap-2"><span>📄</span> September 2026 Digest</span>
-                <span class="text-[13px] text-officer-green font-sans font-bold">PDF ↓</span>
-              </a>
-              <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_UPSC_SSC_PYQ_Vault_2026.pdf'); ?>" download="TheHinduClub_UPSC_SSC_PYQ_Vault_2026-[thehindu.club].pdf" target="_blank" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center justify-between transition">
-                <span class="flex items-center gap-2"><span>📚</span> Solved PYQ Vault</span>
-                <span class="text-[13px] text-officer-green font-sans font-bold">PDF ↓</span>
+              <a href="<?php echo esc_url(home_url('/previous-year-question-papers/')); ?>" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center justify-between transition">
+                <span class="flex items-center gap-2"><span>📚</span> Previous Year Question Papers</span>
+                <span class="text-xs text-amber-500 font-sans font-bold">&rarr;</span>
               </a>
               <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-night-800 text-slate-700 dark:text-slate-300 flex items-center gap-2 transition">
                 <span>⌨️</span> <span>22 Exam Typing Tests</span>
@@ -690,11 +686,11 @@
                     <div class="text-[10px] text-slate-500 dark:text-slate-400">Debates, Queries & Peer Review</div>
                   </div>
                 </a>
-                <a role="menuitem" href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download target="_blank" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 focus:bg-slate-50 dark:focus:bg-night-800 focus:outline-none transition">
-                  <span class="text-sm">📄</span>
+                <a role="menuitem" href="<?php echo esc_url(home_url('/previous-year-question-papers/')); ?>" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-night-800 focus:bg-slate-50 dark:focus:bg-night-800 focus:outline-none transition">
+                  <span class="text-sm">📚</span>
                   <div>
-                    <div class="font-bold text-slate-900 dark:text-white">Study PDFs & Dossiers</div>
-                    <div class="text-[10px] text-slate-500 dark:text-slate-400">Monthly Compendiums & PYQs</div>
+                    <div class="font-bold text-slate-900 dark:text-white">PYQ Question Papers</div>
+                    <div class="text-[10px] text-slate-500 dark:text-slate-400">Official Commission Gazettes</div>
                   </div>
                 </a>
               </div>

@@ -428,20 +428,12 @@
         <div class="space-y-2">
           <span class="block font-bold text-slate-700 dark:text-slate-300 font-mono uppercase text-[11px]">Direct Vault Downloads (Theme Bundled):</span>
           
-          <!-- Bundled Theme Monthly Digest PDF with zero 404 guarantee -->
-          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" target="_blank" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
+          <!-- Previous Year Question Papers Repository Link -->
+          <a href="<?php echo esc_url(home_url('/previous-year-question-papers/')); ?>" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
             <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span>📄</span> September 2026 Monthly Current Affairs Digest
+              <span>📚</span> Previous Year Question Papers (PYQs)
             </span>
-            <span class="text-[11px] text-officer-green dark:text-emerald-400 font-mono font-bold">PDF ↓</span>
-          </a>
-
-          <!-- Bundled Theme Solved PYQ Vault PDF -->
-          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_UPSC_SSC_PYQ_Vault_2026.pdf'); ?>" download="TheHinduClub_UPSC_SSC_PYQ_Vault_2026-[thehindu.club].pdf" target="_blank" class="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border rounded-xl hover:bg-slate-100 dark:hover:bg-night-750 transition">
-            <span class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <span>📚</span> UPSC & SSC Solved PYQ Vault (10-Year Papers)
-            </span>
-            <span class="text-[11px] text-officer-green dark:text-emerald-400 font-mono font-bold">PDF ↓</span>
+            <span class="text-[11px] text-amber-500 font-mono font-bold">Open Hub &rarr;</span>
           </a>
 
           <!-- 22 Real Exam Typing Simulator (Virtual Page Router Active) -->
@@ -860,10 +852,7 @@
       { title: 'Mock Test Score & Accuracy Analyzer', desc: 'Subject-wise negative marking audit & speed analytics', url: '<?php echo esc_url(home_url('/tools/mock-analyzer/')); ?>', category: 'Analytics', icon: '📈' },
       { title: 'UPSC Civil Services Central Hub', desc: 'GS Paper I-IV syllabus matrix & Mains model blueprints', url: '<?php echo esc_url(home_url('/upsc-exams/')); ?>', category: 'Exam Hub', icon: '🏛️' },
       { title: 'SSC & Railways Sovereign Resource Desk', desc: 'CGL Tier-2 architecture, GS Master Vault & PYQs', url: '<?php echo esc_url(home_url('/ssc-exams/')); ?>', category: 'Exam Hub', icon: '⚡' },
-      { title: '100 Golden Rules of English Grammar Compendium', desc: 'Universal PDF for SSC CGL, CHSL, CDS & Banking PO', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_100_Golden_Rules_English_Grammar_Mastery_2026.pdf'); ?>', category: 'PDF Vault', icon: '📘' },
-      { title: 'Banking Financial Awareness & Descriptive Dossier', desc: 'RBI monetary policy, PSL targets & 20 Model Essays', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Banking_Financial_Awareness_Mains_Descriptive_Dossier_2026.pdf'); ?>', category: 'PDF Vault', icon: '🏦' },
-      { title: 'SSC General Studies Master Vault (2026)', desc: '1,200 high-yield verified questions with analytical notes', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_SSC_General_Studies_Master_Vault_2026.pdf'); ?>', category: 'PDF Vault', icon: '📑' },
-      { title: 'Solved PYQ Master Vault (10 Years)', desc: 'Official UPSC CSE & SSC solved question compendium', url: '<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_UPSC_SSC_PYQ_Vault_2026.pdf'); ?>', category: 'PDF Vault', icon: '📚' },
+      { title: 'Previous Year Question Papers (PYQs)', desc: 'Official commission question papers across UPSC, SSC & State PSCs', url: '<?php echo esc_url(home_url('/previous-year-question-papers/')); ?>', category: 'PYQ Archive', icon: '📚' },
       { title: '16th Finance Commission & Article 270 Analysis', desc: 'GS Paper II Centre-State fiscal devolution breakdown', url: '<?php echo esc_url(home_url('/editorial-analysis/')); ?>', category: 'Editorial', icon: '📰' },
       { title: 'Daily Current Affairs & Prelims Radar', desc: 'High-yield 5-minute factual summaries for all exams', url: '<?php echo esc_url(home_url('/current-affairs/')); ?>', category: 'Current Affairs', icon: '⚡' }
     ];
@@ -1767,11 +1756,11 @@
           </div>
         </a>
 
-        <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download target="_blank" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 transition">
-          <span class="text-xl">📄</span>
+        <a href="<?php echo esc_url(home_url('/previous-year-question-papers/')); ?>" class="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border hover:bg-slate-100 dark:hover:bg-night-700 transition">
+          <span class="text-xl">📚</span>
           <div>
-            <div class="font-bold text-slate-900 dark:text-white">Study PDFs</div>
-            <div class="text-[10px] text-slate-500 dark:text-slate-400">Compendiums & PYQs</div>
+            <div class="font-bold text-slate-900 dark:text-white">PYQ Papers</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400">Official Question Papers</div>
           </div>
         </a>
       </div>

@@ -36,14 +36,10 @@ get_header(); ?>
         </div>
 
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 no-print">
-          <?php 
-          $sept_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf';
-          if (file_exists($sept_pdf)) : ?>
-            <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" class="inline-flex items-center justify-center gap-2 bg-officer-green hover:bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg transition transform hover:-translate-y-0.5">
-              <span>📄</span>
-              <span>Monthly PDF (Sep 2026)</span>
-            </a>
-          <?php endif; ?>
+          <a href="<?php echo esc_url(home_url('/previous-year-question-papers/')); ?>" class="inline-flex items-center justify-center gap-2 bg-officer-green hover:bg-emerald-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow-lg transition transform hover:-translate-y-0.5">
+            <span>📚</span>
+            <span>Previous Year Question Papers</span>
+          </a>
           <a href="<?php echo esc_url(home_url('/quiz/')); ?>" class="inline-flex items-center justify-center gap-2 bg-kesar-500 hover:bg-kesar-600 text-white px-5 py-2.5 rounded-xl font-bold text-xs shadow transition">
             <span>🎯</span>
             <span>Daily Current Affairs Quiz</span>
@@ -246,15 +242,7 @@ get_header(); ?>
           In-depth synthesis of the week's top policy, legislative, and international bilateral summits. Features 25 practice MCQs and 2 Mains answer blueprints.
         </p>
         <div class="pt-2">
-          <?php 
-          $w3_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Weekly_Oct_Week3_2026.pdf';
-          if (file_exists($w3_pdf)) : ?>
-            <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Weekly_Oct_Week3_2026.pdf'); ?>" download="TheHinduClub_Weekly_Oct_Week3_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-officer-green hover:bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow">
-              <span>📥 Download Week 3 PDF</span>
-            </a>
-          <?php else : ?>
-            <span class="text-[11px] font-mono text-slate-400 italic">Weekly dossier compiled in monthly digest</span>
-          <?php endif; ?>
+          <span class="text-[11px] font-mono text-slate-400 italic">Weekly dossier archived</span>
         </div>
       </div>
 
@@ -267,15 +255,7 @@ get_header(); ?>
           Comprehensive review of the RBI Monetary Policy, Great Nicobar Island clearances, and Bilateral Diplomatic Engagements.
         </p>
         <div class="pt-2">
-          <?php 
-          $w2_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Weekly_Oct_Week2_2026.pdf';
-          if (file_exists($w2_pdf)) : ?>
-            <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Weekly_Oct_Week2_2026.pdf'); ?>" download="TheHinduClub_Weekly_Oct_Week2_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-ashoka-800 hover:bg-ashoka-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow">
-              <span>📥 Download Week 2 PDF</span>
-            </a>
-          <?php else : ?>
-            <span class="text-[11px] font-mono text-slate-400 italic">Weekly dossier compiled in monthly digest</span>
-          <?php endif; ?>
+          <span class="text-[11px] font-mono text-slate-400 italic">Weekly dossier archived</span>
         </div>
       </div>
 
@@ -288,15 +268,7 @@ get_header(); ?>
           GST Revenue collections, Swachh Bharat Mission 10-year anniversary milestone evaluations, and Clean Energy infrastructure project launches.
         </p>
         <div class="pt-2">
-          <?php 
-          $w1_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Weekly_Oct_Week1_2026.pdf';
-          if (file_exists($w1_pdf)) : ?>
-            <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Weekly_Oct_Week1_2026.pdf'); ?>" download="TheHinduClub_Weekly_Oct_Week1_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-ashoka-800 hover:bg-ashoka-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow">
-              <span>📥 Download Week 1 PDF</span>
-            </a>
-          <?php else : ?>
-            <span class="text-[11px] font-mono text-slate-400 italic">Weekly dossier compiled in monthly digest</span>
-          <?php endif; ?>
+          <span class="text-[11px] font-mono text-slate-400 italic">Weekly dossier archived</span>
         </div>
       </div>
 
@@ -315,9 +287,7 @@ get_header(); ?>
         <p class="text-xs text-slate-600 dark:text-slate-400">
           Complete 30-day archive of every editorial, GS syllabus mapping, and 50 solved Prelims mock questions.
         </p>
-        <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_September_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_September_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-ashoka-800 hover:bg-ashoka-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
-          <span>📥 Download PDF (Free) &rarr;</span>
-        </a>
+        <span class="text-[11px] font-mono text-slate-400 italic">Monthly compendium archived</span>
       </div>
 
       <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-6 shadow-sm space-y-3">
@@ -326,15 +296,7 @@ get_header(); ?>
         <p class="text-xs text-slate-600 dark:text-slate-400">
           Independence Day national policy reviews, Union Budget impact assessments, and monsoon session legislative tracker.
         </p>
-        <?php 
-        $aug_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Monthly_Digest_August_2026.pdf';
-        if (file_exists($aug_pdf)) : ?>
-          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_August_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_August_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-ashoka-800 hover:bg-ashoka-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
-            <span>📥 Download August 2026 PDF (Free) &rarr;</span>
-          </a>
-        <?php else : ?>
-          <span class="text-[11px] font-mono text-slate-400 italic">Monthly compendium archived</span>
-        <?php endif; ?>
+        <span class="text-[11px] font-mono text-slate-400 italic">Monthly compendium archived</span>
       </div>
 
       <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-6 shadow-sm space-y-3">
@@ -343,15 +305,7 @@ get_header(); ?>
         <p class="text-xs text-slate-600 dark:text-slate-400">
           Economic Survey 2026-27 detailed breakdown, SCO Summit multilateral analysis, and space policy breakthroughs.
         </p>
-        <?php 
-        $jul_pdf = get_template_directory() . '/assets/pdf/TheHinduClub_Monthly_Digest_July_2026.pdf';
-        if (file_exists($jul_pdf)) : ?>
-          <a href="<?php echo esc_url(get_template_directory_uri() . '/assets/pdf/TheHinduClub_Monthly_Digest_July_2026.pdf'); ?>" download="TheHinduClub_Monthly_Digest_July_2026-[thehindu.club].pdf" class="inline-flex items-center gap-2 bg-ashoka-800 hover:bg-ashoka-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
-            <span>📥 Download July 2026 PDF (Free) &rarr;</span>
-          </a>
-        <?php else : ?>
-          <span class="text-[11px] font-mono text-slate-400 italic">Monthly compendium archived</span>
-        <?php endif; ?>
+        <span class="text-[11px] font-mono text-slate-400 italic">Monthly compendium archived</span>
       </div>
 
     </div>

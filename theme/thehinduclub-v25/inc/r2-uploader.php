@@ -636,7 +636,7 @@ function thehinduclub_r2_render_admin_page() {
  * Retrieve the current month's Digest PDF if one exists.
  * Never returns a stale digest from a prior month.
  *
- * Scans options (for Cloudflare R2 URLs) and local theme assets/pdf directory.
+ * Scans options (for Cloudflare R2 URLs).
  * If no digest matches the current calendar month, returns null so buttons and cards are hidden.
  *
  * @return array|null Array with 'url', 'download', 'label', 'month', 'year', 'is_r2', or null if none exists.
@@ -672,54 +672,7 @@ function thehinduclub_get_current_monthly_digest() {
         }
     }
 
-    // 2. Scan assets/pdf for any TheHinduClub_Monthly_Digest_*.pdf
-    $pdf_dir = function_exists('get_template_directory') ? get_template_directory() . '/assets/pdf' : dirname(__DIR__) . '/assets/pdf';
-    if (is_dir($pdf_dir)) {
-        $files = glob($pdf_dir . '/TheHinduClub_Monthly_Digest_*.pdf');
-        if (!empty($files)) {
-            $latest_ts   = 0;
-            $latest_info = null;
-
-            foreach ($files as $file) {
-                $base = basename($file);
-                if (preg_match('/TheHinduClub_Monthly_Digest_([A-Za-z]+)_([0-9]{4})\.pdf$/i', $base, $matches)) {
-                    $m_str = $matches[1];
-                    $y_str = $matches[2];
-                    $ts = strtotime("1 {$m_str} {$y_str}");
-                    if ($ts && $ts > $latest_ts) {
-                        $latest_ts   = $ts;
-                        $latest_info = array(
-                            'month'    => $m_str,
-                            'year'     => $y_str,
-                            'filename' => $base,
-                            'filepath' => $file,
-                            'url'      => function_exists('get_template_directory_uri') ? get_template_directory_uri() . '/assets/pdf/' . $base : '/assets/pdf/' . $base,
-                        );
-                    }
-                }
-            }
-
-            // If the latest found digest is for the current month, return it
-            if ($latest_info) {
-                if (strcasecmp($latest_info['month'], $current_month) === 0 && (string)$latest_info['year'] === (string)$current_year) {
-                    return array(
-                        'url'      => $latest_info['url'],
-                        'download' => "TheHinduClub_Monthly_Digest_{$latest_info['month']}_{$latest_info['year']}-[thehindu.club].pdf",
-                        'label'    => sprintf(
-                            /* translators: 1: Month name, 2: Year */
-                            __('Download %1$s %2$s Digest PDF', 'thehinduclub-v25'),
-                            $latest_info['month'],
-                            $latest_info['year']
-                        ),
-                        'month'    => $latest_info['month'],
-                        'year'     => $latest_info['year'],
-                        'is_r2'    => false,
-                    );
-                }
-            }
-        }
-    }
-
-    // If none exists for the current month, return null (prevents showing stale digest)
+    // E20-1: PDFs out of the theme. Theme contains zero local PDFs.
+    // If none exists on Cloudflare R2 for the current month, return null (prevents showing stale or missing digest).
     return null;
 }
