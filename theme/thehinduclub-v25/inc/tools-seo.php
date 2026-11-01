@@ -390,6 +390,23 @@ if (class_exists('WP_Sitemaps_Provider')) {
                 'changefreq' => 'weekly',
                 'priority'   => 0.8,
             );
+            // D5: Include Previous Year Question Papers hub & exam archives in sitemap
+            $url_list[] = array(
+                'loc'        => home_url('/previous-year-question-papers/'),
+                'changefreq' => 'weekly',
+                'priority'   => 0.9,
+            );
+            if (function_exists('thehinduclub_get_pyq_families')) {
+                foreach (thehinduclub_get_pyq_families() as $fam) {
+                    foreach ($fam['exams'] as $e_slug => $e_name) {
+                        $url_list[] = array(
+                            'loc'        => home_url('/previous-year-question-papers/' . $e_slug . '/'),
+                            'changefreq' => 'weekly',
+                            'priority'   => 0.8,
+                        );
+                    }
+                }
+            }
             return $url_list;
         }
 
@@ -432,7 +449,25 @@ function thehinduclub_serve_tools_sitemap_xml() {
             echo "    <priority>{$priority}</priority>\n";
             echo "  </url>\n";
         }
-        $glossary_loc = esc_url(home_url('/glossary/'));
+        $pyq_hub_loc = esc_url(home_url('/previous-year-question-papers/'));
+        echo "  <url>\n";
+        echo "    <loc>{$pyq_hub_loc}</loc>\n";
+        echo "    <changefreq>weekly</changefreq>\n";
+        echo "    <priority>0.9</priority>\n";
+        echo "  </url>\n";
+        if (function_exists('thehinduclub_get_pyq_families')) {
+            foreach (thehinduclub_get_pyq_families() as $fam) {
+                foreach ($fam['exams'] as $e_slug => $e_name) {
+                    $e_loc = esc_url(home_url('/previous-year-question-papers/' . $e_slug . '/'));
+                    echo "  <url>\n";
+                    echo "    <loc>{$e_loc}</loc>\n";
+                    echo "    <changefreq>weekly</changefreq>\n";
+                    echo "    <priority>0.8</priority>\n";
+                    echo "  </url>\n";
+                }
+            }
+        }
+                $glossary_loc = esc_url(home_url('/glossary/'));
         echo "  <url>\n";
         echo "    <loc>{$glossary_loc}</loc>\n";
         echo "    <changefreq>weekly</changefreq>\n";

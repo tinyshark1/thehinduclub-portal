@@ -43,6 +43,7 @@
         <div>
           <h4 class="font-bold text-amber-400 uppercase font-mono mb-2">Exam Hubs & Calendars</h4>
           <ul class="space-y-1.5 text-slate-300">
+            <li><a href="<?php echo esc_url(home_url('/previous-year-question-papers/')); ?>" class="hover:text-white transition font-bold text-amber-400">📚 Previous Year Question Papers (PYQs)</a></li>
             <li><a href="<?php echo esc_url(home_url('/ssc-exams/')); ?>" class="hover:text-white transition">🏛️ SSC Exams Hub & Calendar</a></li>
             <li><a href="<?php echo esc_url(home_url('/banking-exams/')); ?>" class="hover:text-white transition">🏦 Banking & Insurance Hub</a></li>
             <li><a href="<?php echo esc_url(home_url('/upsc-exams/')); ?>" class="hover:text-white transition">⚖️ UPSC Civil Services Hub</a></li>

@@ -114,6 +114,7 @@ get_header(); ?>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://ssc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">Portal ↗</a>
               <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_CGL_2026_Notification_Digest.pdf'); ?>
+              <a href="<?php echo esc_url(home_url('/previous-year-question-papers/ssc-cgl/')); ?>" class="block bg-amber-600 hover:bg-amber-500 text-white px-2 py-1 rounded text-[10px] font-bold font-mono transition">SSC CGL PYQs 📥</a>
             </td>
           </tr>
 
@@ -186,6 +187,7 @@ get_header(); ?>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="<?php echo esc_url(home_url('/tools/typing-test/')); ?>" class="block bg-emerald-700 hover:bg-emerald-600 text-white px-2 py-1 rounded text-[10px] font-bold font-mono transition">Practice DEST →</a>
               <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_SSC_CHSL_2026_Notification_Digest.pdf'); ?>
+              <a href="<?php echo esc_url(home_url('/previous-year-question-papers/ssc-chsl/')); ?>" class="block bg-amber-600 hover:bg-amber-500 text-white px-2 py-1 rounded text-[10px] font-bold font-mono transition">SSC CHSL PYQs 📥</a>
             </td>
           </tr>
 

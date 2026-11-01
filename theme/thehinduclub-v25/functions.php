@@ -33,6 +33,7 @@ require_once __DIR__ . '/inc/r2-uploader.php';
 require_once __DIR__ . '/inc/tools-seo.php';
 require_once __DIR__ . '/inc/exam-specs.php';
 require_once __DIR__ . '/inc/sections.php';
+require_once __DIR__ . '/inc/pyq-papers.php';
 
 function thehinduclub_theme_setup() {
     add_theme_support('title-tag');

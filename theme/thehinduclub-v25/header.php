@@ -647,6 +647,12 @@
             </div>
           </div>
 
+          <!-- PYQ Papers (D5) -->
+          <a href="<?php echo esc_url(home_url('/previous-year-question-papers/')); ?>" class="px-2.5 lg:px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shrink-0 hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white">
+            <span>📚</span>
+            <span>PYQ Papers</span>
+          </a>
+
           <!-- 7. Tools (All Tools) -->
           <a href="<?php echo esc_url(home_url('/tools/')); ?>" <?php echo $is_tools_active ? 'aria-current="page"' : ''; ?> class="px-2.5 lg:px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 shrink-0 <?php echo $is_tools_active ? 'bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm' : 'hover:bg-white dark:hover:bg-night-800 hover:text-ashoka-800 dark:hover:text-white'; ?>">
             <span>🛠️</span>

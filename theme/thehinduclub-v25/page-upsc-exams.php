@@ -115,6 +115,7 @@ get_header(); ?>
             <td class="p-3.5 align-top text-center space-y-1">
               <a href="https://upsc.gov.in" target="_blank" rel="noopener" class="block bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-bold transition">UPSC Portal ↗</a>
               <?php echo thehinduclub_render_verified_pdf_button('TheHinduClub_UPSC_CSE_2026_Notification_Digest.pdf'); ?>
+              <a href="<?php echo esc_url(home_url('/previous-year-question-papers/upsc-cse/')); ?>" class="block bg-amber-600 hover:bg-amber-500 text-white px-2.5 py-1 rounded text-xs font-bold transition">UPSC PYQ Papers 📥</a>
             </td>
           </tr>
 
@@ -247,6 +248,17 @@ get_header(); ?>
         </tbody>
       </table>
     </div>
+    <!-- PYQ Banner (Entry 19 D5) -->
+    <div class="mt-6 bg-gradient-to-r from-ashoka-950 via-night-900 to-ashoka-950 border border-amber-500/30 rounded-xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <h3 class="font-cinzel text-lg font-bold text-white flex items-center gap-2">
+          <span>📚</span> Official UPSC Previous Year Question Papers (2024–2020)
+        </h3>
+        <p class="text-xs text-slate-300 mt-1">Download official CSE Prelims, Mains GS I–IV, CDS, NDA, and ESE question papers directly from official gazettes via Cloudflare R2 CDN.</p>
+      </div>
+      <a href="<?php echo esc_url(home_url('/previous-year-question-papers/upsc-cse/')); ?>" class="shrink-0 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-xs font-mono transition shadow">Browse UPSC PYQs →</a>
+    </div>
+  </div>
 
   </section>
 
