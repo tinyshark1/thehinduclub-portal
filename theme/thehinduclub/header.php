@@ -209,7 +209,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 
   <!-- Pre-Compiled Pure CSS Design System (Zero FOUC, 100/100 Speed) -->
-  <link rel="stylesheet" href="<?php echo esc_url(get_stylesheet_uri()); ?>?ver=2.4.0">
+  <link rel="stylesheet" href="<?php echo esc_url(get_stylesheet_uri()); ?>?ver=<?php echo esc_attr(wp_get_theme()->get('Version')); ?>">
 
   <!-- Direct Synchronous Tailwind CSS via CDN (Optional utility fallback) -->
   <script src="https://cdn.tailwindcss.com"></script>
