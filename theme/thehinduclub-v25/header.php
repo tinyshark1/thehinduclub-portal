@@ -481,7 +481,7 @@
             value="<?php echo esc_attr(get_search_query()); ?>"
             placeholder="Search Article 270, Photo Resizer, SSC CGL..." 
             autocomplete="off"
-            class="w-full pl-9 pr-14 py-2 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 rounded-lg text-xs sm:text-sm transition focus:outline-none focus:ring-2 focus:ring-ashoka-700 dark:focus:ring-sky-500 focus:bg-white dark:focus:bg-night-900"
+            class="w-full pl-9 pr-14 py-2 bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-night-border text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 rounded-full text-xs sm:text-sm transition focus:outline-none focus:ring-2 focus:ring-ashoka-700 dark:focus:ring-sky-500 focus:bg-white dark:focus:bg-night-900"
           >
           <button 
             type="button" 

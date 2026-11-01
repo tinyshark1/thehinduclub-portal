@@ -2266,3 +2266,11 @@ html, body {
     max-width: 100% !important;
   }
 }
+
+
+/* ==========================================================================
+   ENTRY 21: STITCH SEARCH BUTTON PILL (Section 2)
+   ========================================================================== */
+#headerSearchForm input#headerSearchInput {
+  border-radius: 9999px !important;
+}
