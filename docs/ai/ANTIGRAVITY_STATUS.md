@@ -1,9 +1,5 @@
 # Antigravity Status — Daily Operational Log
 
-[SCHEDULER] Selected 15 slots for evaluation.
-
-DAILY SCHEDULE REPORT SUMMARY
-======================================================================
 | Slot | Type | Action | Post ID | Status | Post Date | Reason / Error |
 | :--- | :--- | :---: | :---: | :---: | :--- | :--- |
 | **06:00** | `what_to_read` | `WOULD_CREATE` | [Simulated] | draft | 2026-10-31T06:00:00 | Real source verified (8 references) |
@@ -620,22 +616,142 @@ Quiz             | 412px    | 412 <= 412   | 0          | 0px outside reserved b
 Photo Resizer    | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
 ================================================================================
 ```
+=======
+## 2026-11-01 · Entry 14 · Top Tools in Desktop & Mobile Menu · Branch ag/e14-tools-menu
+
+### Task ID & Branch
+- **Task ID**: Entry 14 (Top tools in top menu - desktop + mobile)
+- **Branch**: `ag/e14-tools-menu` (from `origin/main` @ 7bffea1)
+- **Theme Version Bump**: 2.4.2 -> 2.4.5 (bumped in `style.css`, `functions.php`, and `header.php`)
+
+### What Was Done
+1. **Desktop Navigation Bar (`#desktopPrimaryNav`)**:
+   - Implemented final menu order:
+     1. Today (`/`)
+     2. Editorials (`/editorial-analysis/`)
+     3. ⌨️ Typing Test (`/tools/typing-test/`)
+     4. 🎧 Steno (`/tools/dictation-practice/`)
+     5. 🖼️ Photo Resizer (`/tools/photo-resizer/`)
+     6. Practice ▾ (All India Test Series, Daily Quiz, Typing Simulator, CPT)
+     7. All Tools (`/tools/`)
+     8. More ▾ (Current Affairs, Aspirant Community, Study PDFs)
+   - Shortened labels below 1024px (`Typing<span class="hidden lg:inline"> Test</span>`, `Photo<span class="hidden lg:inline"> Resizer</span>`) and applied `flex-nowrap whitespace-nowrap` to ensure the menu fits in a single row at 768px and 1024px with zero wrapping or overflow.
+   - Removed duplicate "Digital Tools Hub" link from `#desktopMoreMenuPanel` (Tools is now direct in top nav).
+2. **Mobile Quick-Tools Chip Row (`#mobileQuickToolsNav`)**:
+   - Added a non-sticky chip row directly beneath `<header>`:
+     `⌨️ Typing` · `🎧 Steno` · `🖼️ Photo` · `All tools →`.
+   - Single line at 360px (total width ~290px in 360px viewport), `overflow-x-auto whitespace-nowrap` for horizontal scroll resilience without wrapping.
+   - Guaranteed tap target height ≥ 40px (`min-h-[40px]`).
+   - Placed outside sticky `<header>` so it scrolls away naturally with page content and does not cause sticky header to grow taller on scroll.
+3. **Mobile More Drawer (`#mobileMoreDrawer`)**:
+   - Added the same 3 top tools (`⌨️ Typing`, `🎧 Steno`, `🖼️ Photo`) in a dedicated "Top Tools" grid at the very top of the More slide-up drawer.
+   - Kept the bottom 4-tab bar untouched (Today, Editorials, Practice, More).
+4. **Active State Indication**:
+   - Added active state detection for all tool and content pages across both desktop navigation and mobile chip bar.
+   - The active tool/item receives `aria-current="page"` and contrasting active pill styling (`bg-white dark:bg-night-800 text-ashoka-800 dark:text-white font-bold shadow-sm border border-slate-300 dark:border-night-border`).
+5. **Canonical URLs & Hygiene**:
+   - Strict canonical URLs only (`/tools/typing-test/`, `/tools/dictation-practice/`, `/tools/photo-resizer/`, `/tools/`).
+   - Zero ads in navigation. Zero changes to `scripts/` or `.github/`.
+6. **Test Suite Alignment**:
+   - Updated `tests/php/nav_test.php` to validate Entry 14 item set and order.
+   - Updated `tests/test_nav_more_menu.py` to interact with the new top item in the More dropdown.
+
+### Verification Proofs
+
+#### 1. PHP Lint (`php -l`)
+```
+No syntax errors detected in theme/thehinduclub/header.php
+No syntax errors detected in theme/thehinduclub/footer.php
+No syntax errors detected in theme/thehinduclub/functions.php
+```
+
+#### 2. PHP Navigation Test Suite (`tests/php/nav_test.php`)
+```
+PASS: Desktop primary navigation container exists
+PASS: Desktop nav contains Today item
+PASS: Desktop nav contains Editorials item
+PASS: Desktop nav contains Practice item
+PASS: Desktop nav contains Tools item
+PASS: Desktop nav contains More item
+PASS: Desktop nav contains all Entry 14 navigation items (Today, Editorials, Typing, Steno, Photo, Practice, All Tools, More)
+PASS: Mobile bottom tab bar exists
+PASS: Mobile bottom bar uses 4-column layout (Jobs removed)
+PASS: Mobile slide-up drawer exists for More menu
+PASS: Mobile More menu toggle handler is implemented
+PASS: Mobile spacer exists to prevent tab bar collision
+PASS: Audio dock elevated above mobile bottom bar
+PASS: App toast elevated above mobile bottom bar
+PASS: Desktop More menu container exists with ID
+PASS: Desktop More menu button exists with ID
+PASS: Desktop More button has aria-controls
+PASS: Desktop More button has default aria-expanded="false"
+PASS: Desktop More panel exists with ID
+PASS: Desktop More panel removes gap via top-full pt-1.5 bridge
+PASS: Desktop More panel maintains display on focus-within
+PASS: Desktop More menu controller script exists
+PASS: Desktop More menu implements ~150ms close delay
+PASS: Desktop More menu handles Esc key closure
+
+Total passed: 24, Total failed: 0
+All UX-1a navigation tests passed successfully!
+```
+
+#### 3. Playwright Desktop Navigation Suite (`tests/test_nav_more_menu.py`)
+```
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0
+rootdir: C:\Users\Raj K Verma\Documents\A I 2026\Antigravity IDE\Websitess\The Hindu Club
+configfile: pytest.ini
+collected 6 items
+
+tests\test_nav_more_menu.py ......                                       [100%]
+
+============================= 6 passed in 12.10s ==============================
+```
+
+#### 4. Mobile Responsiveness Width Audit (`scripts/check_mobile_widths.py`)
+```
+======================================================================
+THE HINDU CLUB - MOBILE RESPONSIVENESS AUDIT (360px & 412px)
+======================================================================
+--- Testing Viewport: 360px (Standard Mobile) (360x740) ---
+  [PASS] | Home         | scrollWidth=360px <= innerWidth=360px -> OK
+  [PASS] | Tools Hub    | scrollWidth=360px <= innerWidth=360px -> OK
+  [PASS] | Single Post  | scrollWidth=360px <= innerWidth=360px -> OK
+  [PASS] | Glossary     | scrollWidth=360px <= innerWidth=360px -> OK
+
+--- Testing Viewport: 412px (Pixel / Flagship Mobile) (412x915) ---
+  [PASS] | Home         | scrollWidth=412px <= innerWidth=412px -> OK
+  [PASS] | Tools Hub    | scrollWidth=412px <= innerWidth=412px -> OK
+  [PASS] | Single Post  | scrollWidth=412px <= innerWidth=412px -> OK
+  [PASS] | Glossary     | scrollWidth=412px <= innerWidth=412px -> OK
+======================================================================
+```
+
+#### 5. Generated Visual Artifacts (`scratch/screenshots/entry14/`)
+- `home_360px_light.png` & `home_360px_dark.png`: 360px mobile view with 4-chip row fitting in 1 line, tap target 40px, non-sticky.
+- `home_412px_light.png` & `home_412px_dark.png`: 412px mobile view with clean chip row spacing.
+- `home_768px_light.png` & `home_768px_dark.png`: 768px tablet view with full desktop nav in 1 row (no wrap, no overflow).
+- `home_1280px_light.png` & `home_1280px_dark.png`: 1280px desktop view with expanded labels.
+- `more_drawer_360px_light.png`, `more_drawer_360px_dark.png`, `more_drawer_412px_light.png`, `more_drawer_412px_dark.png`: Mobile More slide-up drawer showing 3 Top Tools at the top.
+- `active_desktop_*.png` & `active_mobile_*.png`: Active state proofs for `/tools/typing-test/`, `/tools/dictation-practice/`, `/tools/photo-resizer/`, and `/tools/`.
+
+---
+
+[SCHEDULER] Selected 15 slots for evaluation.
+
+DAILY SCHEDULE REPORT SUMMARY
+===============================================================
+
+---
 
 ### Questions for Claude
 - None.
 
 ### Next Steps
-- Open draft PR for Entry 11.
+- Branch ag/release-2.4.5 consolidated for final review.
 
 ---
-
----
-
-The Hindu Club — 15-Slot Daily Autonomous Scheduler
-  Date (IST): 31 October 2026 | Time: 23:58:30
-  Mode: DRY RUN (Simulation)
-  Auto-Publish: False | Daily Budget Cap: $1.00 USD
-===============================================================
 
 ---
 
