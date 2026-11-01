@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><title>The Hindu Club — Daily Editorial Broadsheet &amp; Aspirant Hub</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Noto+Sans+Devanagari:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>
+@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}
+
+/* Root CSS Theme Variables */
+:root {
+  --bg-page: #070D18;
+  --bg-surface: #0B1424;
+  --bg-surface-elevated: #111C33;
+  --border-subtle: #1F3154;
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --accent-emerald: #059669;
+  --bg-emerald-soft: rgba(5, 150, 105, 0.12);
+  --border-emerald: rgba(5, 150, 105, 0.3);
+  --bg-amber-soft: rgba(217, 119, 6, 0.12);
+  --border-amber: rgba(217, 119, 6, 0.3);
+  --header-bg-top: #050b14;
+  --header-bg-main: #0a1120;
+  --header-bg-nav: #0a1120;
+  --search-bg: #121b2d;
+  --button-sec-bg: #121b2d;
+  --card-sub-bg: rgba(18, 27, 45, 0.7);
+  --table-hover-bg: #162338;
+}
+
+html.light, [data-theme='light'] {
+  --bg-page: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #F1F5F9;
+  --border-subtle: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent-emerald: #059669;
+  --bg-emerald-soft: #ECFDF5;
+  --border-emerald: #A7F3D0;
+  --bg-amber-soft: #FFFBEB;
+  --border-amber: #FDE68A;
+  --header-bg-top: #F1F5F9;
+  --header-bg-main: #FFFFFF;
+  --header-bg-nav: #F8FAFC;
+  --search-bg: #F1F5F9;
+  --button-sec-bg: #F1F5F9;
+  --card-sub-bg: #F8FAFC;
+  --table-hover-bg: #F8FAFC;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+header, nav, article, section, aside, footer, div, blockquote {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.thc-hindi {
+  line-height: 1.9;
+}
+</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"outline-variant":"#3d4a42","on-background":"#dde2f3","on-tertiary-fixed-variant":"#35466b","surface-container":"#1a202b","secondary-fixed-dim":"#ffb77d","secondary":"#ffb77d","inverse-on-surface":"#2a303d","surface-container-low":"#161c27","on-tertiary-container":"#16294c","on-primary":"#003825","surface-container-high":"#242a36","on-secondary-container":"#432100","on-surface":"#dde2f3","surface-container-lowest":"#080e19","error-container":"#93000a","inverse-surface":"#dde2f3","inverse-primary":"#006c4a","on-surface-variant":"#bccac0","tertiary":"#b5c6f2","on-primary-container":"#00311f","tertiary-container":"#7f91b9","on-secondary-fixed-variant":"#6e3900","surface-tint":"#68dba9","on-secondary":"#4d2600","on-tertiary":"#1e3053","tertiary-fixed":"#d8e2ff","on-error":"#690005","background":"#0d131f","on-tertiary-fixed":"#051a3d","on-primary-fixed-variant":"#005137","primary-container":"#25a475","outline":"#87948b","error":"#ffb4ab","surface-container-highest":"#2f3541","surface-variant":"#2f3541","on-primary-fixed":"#002114","on-error-container":"#ffdad6","on-secondary-fixed":"#2f1500","secondary-container":"#d97707","secondary-fixed":"#ffdcc3","surface":"#0d131f","primary-fixed":"#85f8c4","primary-fixed-dim":"#68dba9","surface-dim":"#0d131f","tertiary-fixed-dim":"#b5c6f2","primary":"#68dba9","surface-bright":"#333946"},"borderRadius":{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},"spacing":{"gutter-mobile":"1rem","space-lg":"1.5rem","space-xl":"2rem","gutter":"1.5rem","margin":"2.5rem","space-section":"3.5rem","margin-mobile":"1rem","space-md":"1rem","space-sm":"0.5rem","space-xs":"0.25rem"},"fontFamily":{"headline-sm":["Newsreader"],"body-reading-desktop":["Plus Jakarta Sans"],"kicker-caps":["Plus Jakarta Sans"],"headline-lg-mobile":["Newsreader"],"display-hero":["Newsreader"],"data-mono":["JetBrains Mono"],"body-devanagari":["Noto Sans Devanagari"],"body-reading-mobile":["Plus Jakarta Sans"],"headline-md":["Newsreader"],"label-ui":["Plus Jakarta Sans"],"display-hero-mobile":["Newsreader"],"body-regular":["Plus Jakarta Sans"],"headline-lg":["Newsreader"],"body-compact":["Plus Jakarta Sans"]},"fontSize":{"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"500"}],"body-reading-desktop":["18px",{"lineHeight":"31.5px","fontWeight":"400"}],"kicker-caps":["12px",{"lineHeight":"16px","letterSpacing":"0.08em","fontWeight":"700"}],"headline-lg-mobile":["26px",{"lineHeight":"34px","fontWeight":"600"}],"display-hero":["44px",{"lineHeight":"52px","letterSpacing":"-0.02em","fontWeight":"600"}],"data-mono":["13px",{"lineHeight":"18px","fontWeight":"500"}],"body-devanagari":["19px",{"lineHeight":"36px","fontWeight":"400"}],"body-reading-mobile":["17px",{"lineHeight":"29.75px","fontWeight":"400"}],"headline-md":["24px",{"lineHeight":"32px","fontWeight":"500"}],"label-ui":["14px",{"lineHeight":"20px","letterSpacing":"0.01em","fontWeight":"600"}],"display-hero-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-regular":["15px",{"lineHeight":"24px","fontWeight":"400"}],"headline-lg":["34px",{"lineHeight":"42px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-compact":["13px",{"lineHeight":"20px","fontWeight":"400"}]}}}};</script></head><body class="font-body-regular antialiased bg-[var(--bg-page)] text-[var(--text-primary)]"><header class="fixed top-0 left-0 right-0 z-50 bg-[var(--header-bg-main)]/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.15)] border-b border-[var(--border-subtle)]"><div class="w-full bg-[var(--header-bg-top)] border-b border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] font-data-mono px-4"><div class="max-w-[1240px] mx-auto h-7 flex items-center justify-between"><div class="flex items-center gap-2"><span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-[var(--bg-emerald-soft)] border border-[var(--border-emerald)] text-emerald-600 dark:text-primary text-[11px] font-semibold font-data-mono"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-primary animate-pulse"></span>01 Nov 2026</span><span class="text-[var(--text-muted)] opacity-40">|</span><span class="flex items-center gap-1.5 text-[11px] text-[var(--text-primary)]"><span class="material-symbols-outlined text-[14px] text-[var(--text-muted)]">timer</span>UPSC CSE Prelims 2027: <strong class="text-amber-600 dark:text-secondary font-bold">203 Days</strong></span></div><div class="flex items-center gap-3 text-[11px]"><span class="hidden sm:inline-flex items-center gap-1 text-[var(--text-secondary)]"><span class="text-amber-500">⚡</span>100% Free &amp; Open Access</span><a class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#0088cc] hover:bg-[#0077b5] text-white font-label-ui text-[11px] font-semibold transition-colors shadow-sm" href="https://t.me/thehindubackups" rel="noopener noreferrer" target="_blank"><span class="material-symbols-outlined text-[13px] rotate-[-25deg]">send</span>Telegram Desk</a></div></div></div><div class="w-full bg-[var(--header-bg-main)] border-b border-[var(--border-subtle)] px-4"><div class="max-w-[1240px] mx-auto h-16 flex items-center justify-between gap-4"><a class="flex items-center gap-2.5 group select-none flex-shrink-0" href="#"><div class="w-8 h-8 rounded-md bg-[#dc2626]/10 border border-[#dc2626]/30 flex items-center justify-center text-[#ef4444] font-bold shadow-sm"><span class="material-symbols-outlined text-[20px] text-[#ef4444]">local_fire_department</span></div><div class="flex flex-col"><div class="flex items-baseline leading-none"><span class="font-bold text-[22px] tracking-tight text-[var(--text-primary)]">the</span><span class="font-black text-[22px] tracking-tight text-[var(--text-primary)] uppercase">HINDU</span><span class="text-[#ef4444] font-bold text-[18px]">.club</span></div><span class="font-label-ui text-[10px] text-[var(--text-muted)] tracking-wider pt-0.5">Read Smart. Rank Higher.</span></div></a><div class="flex-1 max-w-[540px] mx-2 hidden md:block"><div class="relative flex items-center w-full"><span class="material-symbols-outlined text-[18px] text-[var(--text-muted)] absolute left-3 pointer-events-none">search</span><input class="w-full bg-[var(--search-bg)] border border-[var(--border-subtle)] rounded-full pl-9 pr-12 py-1.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-emerald-500 dark:focus:border-primary transition-colors" placeholder="Search Article 270, Photo Resizer, SSC CGL..." type="text"/><kbd class="absolute right-3 font-data-mono text-[11px] text-[var(--text-muted)] bg-[var(--bg-surface-elevated)] px-1.5 py-0.5 rounded border border-[var(--border-subtle)] pointer-events-none">⌘K</kbd></div></div><div class="flex items-center gap-2 flex-shrink-0"><button aria-label="Toggle dark or light theme" class="w-8 h-8 flex items-center justify-center rounded-full bg-[var(--button-sec-bg)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer" id="theme-toggle" title="Toggle dark or light theme" type="button"><span class="material-symbols-outlined text-[17px]" id="theme-toggle-icon">light_mode</span></button><a class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--button-sec-bg)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-xs font-label-ui font-medium transition-colors" data-path="exam-tools" href="#"><span class="material-symbols-outlined text-[15px] text-amber-500 dark:text-secondary">handyman</span><span class="">Exam Tools</span></a><a class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#030712] hover:bg-[#111827] text-white border border-[#1f2937] text-xs font-label-ui font-semibold shadow-sm transition-all" data-path="sign-in" href="#"><span class="material-symbols-outlined text-[16px] text-white">account_circle</span><span class="">Sign In</span></a></div></div></div><div class="w-full bg-[var(--header-bg-nav)] border-b border-[var(--border-subtle)] px-4"><div class="max-w-[1240px] mx-auto flex items-center gap-1 overflow-x-auto py-1 font-label-ui text-xs"><a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors whitespace-nowrap" data-path="today" href="#"><span class="">🏠</span><span class="">Today</span></a><a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--bg-emerald-soft)] text-emerald-600 dark:text-primary font-semibold border border-[var(--border-emerald)] transition-colors whitespace-nowrap" data-path="editorials" href="#"><span class="">📰</span><span class="">Editorials</span></a><a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors whitespace-nowrap" data-path="typing-test" href="#"><span class="">⌨️</span><span class="">Typing Test</span></a><a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors whitespace-nowrap" data-path="steno" href="#"><span class="">🎧</span><span class="">Steno</span></a><a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors whitespace-nowrap" data-path="photo-resizer" href="#"><span class="">🖼️</span><span class="">Photo Resizer</span></a><div class="relative group inline-flex items-center"><button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors whitespace-nowrap" type="button"><span class="">🎯</span><span class="">Practice</span><span class="material-symbols-outlined text-[14px]">expand_more</span></button></div><a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors whitespace-nowrap" data-path="pyq-papers" href="#"><span class="">📚</span><span class="">PYQ Papers</span></a><a class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors whitespace-nowrap" data-path="all-tools" href="#"><span class="">🛠️</span><span class="">All Tools</span></a><div class="relative group inline-flex items-center"><button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] transition-colors whitespace-nowrap" type="button"><span class="">📂</span><span class="">More</span><span class="material-symbols-outlined text-[14px]">expand_more</span></button></div></div></div></header><main class="w-full pt-[148px] bg-[var(--bg-page)]"><div class="max-w-[1120px] mx-auto px-gutter py-space-xl"><div class="flex flex-col w-full thc-editorial-layout">
+<!-- Reading Progress Bar -->
+<div class="sticky top-20 z-40 w-full h-1 bg-[var(--border-subtle)]">
+<div class="h-full bg-emerald-500 dark:bg-primary transition-all duration-150" id="scroll-progress" style="width: 24%;"></div>
+</div>
+<div class="w-full max-w-[1120px] mx-auto py-space-md">
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-space-xs font-label-ui text-body-compact text-[var(--text-muted)] mb-space-md">
+<a class="hover:text-emerald-600 dark:hover:text-primary transition-colors" href="#">Home</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<a class="hover:text-emerald-600 dark:hover:text-primary transition-colors" href="#">Daily Editorial Analysis</a>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-[var(--text-primary)] truncate">Open to Investigation (01 Nov 2026)</span>
+</nav>
+<!-- Broadsheet 2-Column Grid (Main 720px / ~68ch, Sidebar 320px, Gap 48px) -->
+<div class="grid grid-cols-1 lg:grid-cols-[minmax(0,720px)_320px] gap-12 items-start">
+<!-- Primary Editorial Column -->
+<article class="thc-editorial-main entry-content flex flex-col min-w-0">
+<!-- Header -->
+<header class="space-y-space-sm mb-space-lg pb-space-md border-b border-[var(--border-subtle)]">
+<div class="flex items-center gap-space-xs font-kicker-caps text-kicker-caps text-amber-600 dark:text-secondary uppercase tracking-widest">
+<span class="inline-block w-2 h-2 rounded-full bg-amber-500 dark:bg-secondary animate-pulse"></span>
+<span class="">LIVE DAILY DISPATCH • UPSC GS II &amp; III • POLITY &amp; GOVERNANCE</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-[var(--text-primary)] font-semibold tracking-tight leading-tight">
+            Open to Investigation: Digital Personal Data Protection, State Surveillance &amp; the Right to Privacy
+          </h1>
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<div class="flex flex-wrap items-center gap-space-sm font-data-mono text-data-mono text-[var(--text-secondary)]">
+<span class="">Published 01 Nov 2026</span>
+<span class="text-[var(--text-muted)]">•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-emerald-600 dark:text-primary">schedule</span>
+                14 min read
+              </span>
+<span class="text-[var(--text-muted)]">•</span>
+<span class="text-amber-600 dark:text-secondary-fixed">The Hindu Desk</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="bg-[var(--bg-amber-soft)] border border-[var(--border-amber)] text-amber-700 dark:text-secondary text-[11px] font-bold font-label-ui px-2 py-0.5 rounded">GS-II</span>
+<span class="bg-[var(--bg-emerald-soft)] border border-[var(--border-emerald)] text-emerald-700 dark:text-primary text-[11px] font-bold font-label-ui px-2 py-0.5 rounded">GS-III</span>
+<button class="ml-2 flex items-center gap-1 bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] text-body-compact font-label-ui px-2.5 py-1 rounded border border-[var(--border-subtle)] transition-colors" onclick="window.print()" type="button">
+<span class="material-symbols-outlined text-[16px]">picture_as_pdf</span>
+<span class="">PDF (420 KB)</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Component 1: Executive Takeaway Box -->
+<section class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-space-lg relative overflow-hidden mb-space-lg shadow-sm">
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-emerald-600 dark:bg-primary"></div>
+<div class="flex items-center gap-space-xs mb-space-sm font-kicker-caps text-kicker-caps uppercase tracking-wider text-emerald-600 dark:text-primary font-bold">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span class="">Executive Takeaway &amp; Core Thesis</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm italic text-[var(--text-primary)] mb-space-md font-semibold">
+            Constitutional necessity demands proportionality audits over executive data intercepts under the DPDP framework.
+          </h3>
+<ul class="space-y-space-sm font-body-reading-desktop text-[17px] leading-relaxed text-[var(--text-secondary)]">
+<li class="flex items-start gap-space-sm">
+<span class="text-emerald-600 dark:text-primary font-bold mt-1 text-sm">◆</span>
+<span class=""><strong class="text-[var(--text-primary)]">The Proportionality Test:</strong> State surveillance regimes post-2023 notification continue to face the 4-fold <em>Puttaswamy</em> threshold (legality, legitimate goal, suitability, necessity).</span>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="text-emerald-600 dark:text-primary font-bold mt-1 text-sm">◆</span>
+<span class=""><strong class="text-[var(--text-primary)]">Section 36 &amp; Executive Exemptions:</strong> Blanket carve-outs for designated law enforcement agencies risk weakening Data Protection Board (DPB) judicial oversight.</span>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="text-emerald-600 dark:text-primary font-bold mt-1 text-sm">◆</span>
+<span class=""><strong class="text-[var(--text-primary)]">Judicial Doctrine:</strong> Separation of power mandates prior parliamentary review or judicial warrants over unilateral executive wiretaps and cloud telemetric data requests.</span>
+</li>
+<li class="flex items-start gap-space-sm">
+<span class="text-emerald-600 dark:text-primary font-bold mt-1 text-sm">◆</span>
+<span class=""><strong class="text-[var(--text-primary)]">Administrative Reform:</strong> Establishment of an independent Technical Oversight Commission modeled after Germany's G10 Commission for intelligence auditing.</span>
+</li>
+</ul>
+</section>
+<!-- In-Page Table of Contents -->
+<nav aria-label="Article sections" class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-space-md mb-space-xl shadow-sm">
+<div class="text-kicker-caps font-kicker-caps uppercase tracking-wider text-[var(--text-muted)] mb-space-xs font-bold">On This Page</div>
+<div class="flex flex-wrap gap-2 font-label-ui text-body-compact">
+<a class="bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-2.5 py-1 rounded transition-colors" href="#context-background">1. Context &amp; Background</a>
+<a class="bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-2.5 py-1 rounded transition-colors" href="#statutory-framework">2. Statutory Framework</a>
+<a class="bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-2.5 py-1 rounded transition-colors" href="#gs-matrix">3. GS Linkage Matrix</a>
+<a class="bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-2.5 py-1 rounded transition-colors" href="#hindi-summary">4. हिंदी मुख्य बिंदु</a>
+<a class="bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-2.5 py-1 rounded transition-colors" href="#mains-practice">5. Mains Practice Question</a>
+<a class="bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-2.5 py-1 rounded transition-colors" href="#administrative-verdict">6. Administrative Verdict</a>
+<a class="bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-2.5 py-1 rounded transition-colors" href="#quick-drill">7. Quick Drill MCQs</a>
+</div>
+</nav>
+<!-- Editorial Body Section -->
+<section class="space-y-space-md mb-space-xl" id="context-background">
+<div class="space-y-space-xs">
+<span class="font-kicker-caps text-kicker-caps uppercase tracking-wider text-amber-600 dark:text-secondary font-bold">GS II · Constitutional Safeguards &amp; Fundamental Rights</span>
+<h2 class="font-headline-md text-headline-md text-[var(--text-primary)] font-semibold">
+              The Tension Between National Security Invocations and Informational Self-Determination
+            </h2>
+</div>
+<div class="font-body-reading-desktop text-body-reading-desktop text-[var(--text-secondary)] space-y-space-md leading-relaxed">
+<p class="">
+              In contemporary constitutional jurisprudence, few domains generate sharper institutional friction than the intersection of citizen privacy and sovereignty-driven surveillance exceptions. The recent gazette notification regarding investigatory powers granted under the delegated rules of the Digital Personal Data Protection (DPDP) Act, 2023 has reopened a fundamental inquiry: can the executive retain unreviewable prerogative over digital telemetry in an era of ubiquitous state data gathering?
+            </p>
+<p class="">
+              Under Article 21, the right to privacy is not merely negative freedom against physical intrusion; it encompasses positive informational privacy. The Supreme Court's landmark nine-judge bench judgment in <em>Justice K.S. Puttaswamy (Retd.) v. Union of India (2017)</em> crystallized the constitutional standard. Any encroachment upon privacy must satisfy the quadripartite test of legality, legitimate state aim, suitability, and procedural proportionality with procedural safeguards against arbitrary abuse.
+            </p>
+</div>
+<!-- Editorial Illustration Visual -->
+<figure class="relative rounded-xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-space-sm space-y-2 shadow-sm">
+<img class="w-full h-64 object-cover rounded-lg" data-alt="Dark scholarly digital illustration representing data privacy and state surveillance in India. Features abstract constitutional law scales of justice intersecting glowing digital data packets, circuits, and legal broadsheet text in deep navy blue #0d131f with accents of officer green #68dba9 and warm saffron #d97707, evoking serious governance and judicial rigor." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQkPr4E28a11gvKXG6Es3MrdfM6K9K7iw5glnIqGAXvKC-QWMnpuF-Y0o3MaEuFp1XF_DVyqO6LmsPB-br_CQdNLsAlh7VDOWvFRa9B04iF5Lm65Va4KqHtB3srpRhmyUaZ2UCxrORF5eVM2j8cIMiKobsjPPd--5csRIHqqNeT4nmTyrLtVn0leoCvoV_UyTAEqFQV0E5eMVTX5vi97ngUpdaE0vxj8Me6Sff7Qw"/>
+<figcaption class="font-data-mono text-body-compact text-[var(--text-muted)] flex items-center justify-between px-space-xs">
+<span class="">Figure 1.1: Institutional balancing between Article 21 rights and Article 19(2) security interests.</span>
+<span class="text-indigo-600 dark:text-tertiary">THC Visual Matrix</span>
+</figcaption>
+</figure>
+<h3 class="font-headline-sm text-headline-sm text-[var(--text-primary)] pt-space-sm font-semibold" id="statutory-framework">
+            Statutory Architecture: Section 36 and Delegated Rule-Making
+          </h3>
+<div class="font-body-reading-desktop text-body-reading-desktop text-[var(--text-secondary)] space-y-space-md leading-relaxed">
+<p class="">
+              The crux of the editorial critique centers on Section 36 of the DPDP Act, which empowers the Central Government to exempt specific instrumentalities of the state from key obligations—including data minimization, storage limitation, and individual access requests—in the interest of the sovereignty and integrity of India, security of the State, or public order.
+            </p>
+<p class="">
+              While the existence of state exemptions is standard across global frameworks like the EU GDPR (Article 23), international benchmarks consistently integrate prior judicial clearance or an independent oversight committee. The Indian template, by leaving authorization squarely within home department secretariats under the Telegraph Act Rules (1951 / 2007) and IT Act Section 69, exposes the investigatory paradigm to procedural vulnerability.
+            </p>
+</div>
+</section>
+<!-- Component 3: Timeline Component -->
+<section class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-space-lg mb-space-xl shadow-sm">
+<div class="font-kicker-caps text-kicker-caps uppercase tracking-wider text-amber-600 dark:text-secondary mb-space-sm font-bold">
+            Jurisprudential Chronology
+          </div>
+<h3 class="font-headline-sm text-headline-sm text-[var(--text-primary)] mb-space-md font-semibold">
+            Evolution of Digital Surveillance Doctrine in India (2017–2026)
+          </h3>
+<div class="relative pl-6 space-y-space-lg before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[var(--border-subtle)]">
+<!-- 2017 -->
+<div class="relative group">
+<span class="absolute -left-6 top-1 w-3 h-3 rounded-full bg-emerald-600 dark:bg-primary ring-4 ring-[var(--bg-surface)]"></span>
+<div class="font-data-mono text-data-mono text-emerald-600 dark:text-primary font-bold">AUGUST 2017</div>
+<div class="font-label-ui text-label-ui text-[var(--text-primary)] font-semibold">Puttaswamy-I Landmark Verdict</div>
+<p class="font-body-compact text-body-compact text-[var(--text-secondary)] mt-1">
+                9-Judge Bench unanimously affirms Right to Privacy as intrinsic to Article 21; introduces four-fold proportionality test for surveillance regimes.
+              </p>
+</div>
+<!-- 2019 -->
+<div class="relative group">
+<span class="absolute -left-6 top-1 w-3 h-3 rounded-full bg-[var(--text-muted)] ring-4 ring-[var(--bg-surface)]"></span>
+<div class="font-data-mono text-data-mono text-[var(--text-muted)] font-bold">DECEMBER 2019</div>
+<div class="font-label-ui text-label-ui text-[var(--text-primary)] font-semibold">Personal Data Protection Bill Introduced</div>
+<p class="font-body-compact text-body-compact text-[var(--text-secondary)] mt-1">
+                JPC deliberation on Section 35 government exemptions sparks widespread academic discourse regarding administrative overreach.
+              </p>
+</div>
+<!-- 2023 -->
+<div class="relative group">
+<span class="absolute -left-6 top-1 w-3 h-3 rounded-full bg-amber-600 dark:bg-secondary ring-4 ring-[var(--bg-surface)]"></span>
+<div class="font-data-mono text-data-mono text-amber-600 dark:text-secondary font-bold">AUGUST 2023</div>
+<div class="font-label-ui text-label-ui text-[var(--text-primary)] font-semibold">DPDP Act Passed by Parliament</div>
+<p class="font-body-compact text-body-compact text-[var(--text-secondary)] mt-1">
+                Replaces overarching rights omnibus with digital-only remit; institutes executive-appointed Data Protection Board.
+              </p>
+</div>
+<!-- 2026 -->
+<div class="relative group">
+<span class="absolute -left-6 top-1 w-3 h-3 rounded-full bg-emerald-600 dark:bg-primary ring-4 ring-[var(--bg-surface)]"></span>
+<div class="font-data-mono text-data-mono text-emerald-600 dark:text-primary font-bold">OCTOBER 2026</div>
+<div class="font-label-ui text-label-ui text-[var(--text-primary)] font-semibold">Surveillance Rules &amp; Intercept Gazette</div>
+<p class="font-body-compact text-body-compact text-[var(--text-secondary)] mt-1">
+                Formal notification triggers current legal scrutiny over telemetry logs and non-disclosure imperatives during investigations.
+              </p>
+</div>
+</div>
+</section>
+<!-- Component 4: GS Syllabus Linkage Matrix -->
+<section class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-space-md mb-space-xl overflow-hidden shadow-sm" id="gs-matrix">
+<div class="flex items-center justify-between mb-space-sm">
+<span class="font-kicker-caps text-kicker-caps uppercase tracking-wider text-[var(--text-muted)] font-bold">UPSC Syllabus Integration</span>
+<span class="font-data-mono text-[12px] text-indigo-600 dark:text-tertiary">Mapped to CSE Mains 2026–27</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-compact text-body-compact">
+<thead>
+<tr class="bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] font-label-ui border-b border-[var(--border-subtle)]">
+<th class="p-3">Paper</th>
+<th class="p-3">Topic Linkage</th>
+<th class="p-3">Mains Dimension</th>
+<th class="p-3">Probable Question Anchor</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-[var(--border-subtle)]">
+<tr class="hover:bg-[var(--table-hover-bg)] transition-colors">
+<td class="p-3 font-data-mono text-amber-600 dark:text-secondary font-bold align-top">GS Paper II</td>
+<td class="p-3 text-[var(--text-primary)] align-top">Statutory &amp; Regulatory Bodies; Executive Discretion; Fundamental Rights.</td>
+<td class="p-3 text-[var(--text-secondary)] align-top">Judicial review of state-sponsored intercept notifications versus executive independence.</td>
+<td class="p-3 text-[var(--text-secondary)] align-top">Article 21 compliance and Puttaswamy test application in cyber statutes.</td>
+</tr>
+<tr class="bg-[var(--card-sub-bg)] hover:bg-[var(--table-hover-bg)] transition-colors">
+<td class="p-3 font-data-mono text-emerald-600 dark:text-primary font-bold align-top">GS Paper III</td>
+<td class="p-3 text-[var(--text-primary)] align-top">Internal Security; Cyber Governance; Telecommunication infrastructure.</td>
+<td class="p-3 text-[var(--text-secondary)] align-top">Counter-espionage intelligence requirements vs. encryption backdoor mandates.</td>
+<td class="p-3 text-[var(--text-secondary)] align-top">Balancing national telemetry monitoring with foreign investment in cloud data hubs.</td>
+</tr>
+<tr class="hover:bg-[var(--table-hover-bg)] transition-colors">
+<td class="p-3 font-data-mono text-indigo-600 dark:text-tertiary font-bold align-top">GS Paper IV</td>
+<td class="p-3 text-[var(--text-primary)] align-top">Public Service Ethics; Integrity in Surveillance; Whistleblowing.</td>
+<td class="p-3 text-[var(--text-secondary)] align-top">Moral duties of investigatory civil servants handling sensitive personal data leaks.</td>
+<td class="p-3 text-[var(--text-secondary)] align-top">Ethical dilemmas in mass data snooping without individualized reasonable suspicion.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Component 13: Sponsored Academic Slot -->
+<div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-space-md mb-space-xl flex flex-col sm:flex-row items-center justify-between gap-space-md shadow-sm">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] flex items-center justify-center text-amber-600 dark:text-secondary">
+<span class="material-symbols-outlined text-[28px]">school</span>
+</div>
+<div>
+<div class="font-kicker-caps text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Sponsored Study Resource</div>
+<div class="font-label-ui text-label-ui text-[var(--text-primary)] font-bold">Testbook UPSC SuperCoaching: GS-II &amp; Polity Cohort 2027</div>
+<p class="font-body-compact text-body-compact text-[var(--text-secondary)]">Live answer writing clinics with ex-civil servants &amp; updated DPDP case matrices.</p>
+</div>
+</div>
+<a class="whitespace-nowrap px-4 py-2 rounded bg-[var(--bg-surface-elevated)] hover:bg-emerald-600 hover:text-white dark:hover:bg-primary dark:hover:text-on-primary text-[var(--text-primary)] font-label-ui text-body-compact border border-[var(--border-subtle)] transition-colors font-medium" href="#">
+            Explore Free Classes
+          </a>
+</div>
+<!-- Component 5: Hindi Summary Block -->
+<section class="thc-hindi bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-space-lg mb-space-xl shadow-sm" id="hindi-summary" lang="hi">
+<div class="flex items-center justify-between mb-space-md">
+<span class="bg-[var(--bg-amber-soft)] border border-[var(--border-amber)] text-amber-700 dark:text-on-secondary-container font-label-ui text-[12px] font-bold px-2.5 py-0.5 rounded">
+              हिंदी मुख्य बिंदु • दैनिक संपादकीय सार
+            </span>
+<span class="font-data-mono text-[12px] text-[var(--text-muted)]">देवनागरी लिपि</span>
+</div>
+<div class="font-body-devanagari text-[19px] leading-[36px] text-[var(--text-secondary)] space-y-space-md">
+<div>
+<h3 class="font-headline-sm text-[21px] text-[var(--text-primary)] font-semibold mb-1">१. संदर्भ और पृष्ठभूमि</h3>
+<p class="">
+                डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम (DPDP), 2023 के तहत हालिया नियमों की अधिसूचना ने राज्य निगरानी और नागरिक की निजता के अधिकार के बीच संतुलन पर एक नई बहस छेड़ दी है। मुख्य संपादकीय इस बात पर जोर देता है कि राष्ट्रीय सुरक्षा के नाम पर कार्यपालिका को दी गई व्यापक छूटें न्यायिक समीक्षा के दायरे में आनी चाहिए।
+              </p>
+</div>
+<div>
+<h3 class="font-headline-sm text-[21px] text-[var(--text-primary)] font-semibold mb-1">२. संपादकीय का केंद्रीय तर्क</h3>
+<p class="">
+                पुट्टास्वामी निर्णय (2017) ने स्पष्ट किया था कि निजता का अधिकार अनुच्छेद 21 का अभिन्न अंग है। राज्य द्वारा किसी भी प्रकार का डेटा हस्तक्षेप 'आनुपातिकता परीक्षण' (Proportionality Test) पर खरा उतरना चाहिए। जांच एजेंसियों को बिना किसी स्वतंत्र वारंट के डेटा संग्रह की अनुमति देना संविधान के मूल ढांचे का उल्लंघन कर सकता है।
+              </p>
+</div>
+<div>
+<h3 class="font-headline-sm text-[21px] text-[var(--text-primary)] font-semibold mb-1">३. मुख्य संवैधानिक आयाम</h3>
+<p class="">
+                जर्मनी के 'G10 आयोग' की तर्ज पर भारत में भी निगरानी अनुमतियों के लिए एक संसदीय या न्यायिक निरीक्षण आयोग गठित किया जाना चाहिए, ताकि जांच और निजता दोनों में संवैधानिक संतुलन बना रहे।
+              </p>
+</div>
+</div>
+</section>
+<!-- Component 6: Mains Practice Question & Evaluation Framework -->
+<section class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-space-lg mb-space-xl shadow-sm" id="mains-practice">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-space-sm">
+<span class="font-kicker-caps text-kicker-caps text-amber-600 dark:text-secondary uppercase tracking-wider font-bold">Mains Answer Formulation Matrix</span>
+<div class="flex items-center gap-space-xs font-data-mono text-[12px]">
+<span class="bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] px-2 py-0.5 rounded font-medium">15 Marks</span>
+<span class="bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] px-2 py-0.5 rounded font-medium">250 Words</span>
+<span class="bg-[var(--bg-amber-soft)] border border-[var(--border-amber)] text-amber-700 dark:text-secondary px-2 py-0.5 rounded font-bold">GS Paper II</span>
+</div>
+</div>
+<!-- Prompt -->
+<div class="bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] p-space-md rounded-lg mb-space-md">
+<div class="font-label-ui text-label-ui text-amber-700 dark:text-secondary font-bold mb-1">QUESTION PROMPT (CSE MAINS 2027 SIMULATION):</div>
+<p class="font-body-reading-desktop text-[16px] text-[var(--text-primary)] font-medium leading-normal">
+              "The efficacy of digital data governance lies not in granting blanket exemptions to sovereign apparatuses, but in institutionalizing robust procedural safeguards." Critically examine this statement with reference to the Digital Personal Data Protection Act, 2023 and judicial pronouncements.
+            </p>
+</div>
+<!-- Step Matrix -->
+<div class="space-y-space-md">
+<!-- Step 1 -->
+<div class="bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] p-space-sm rounded">
+<div class="flex items-center gap-2 mb-1">
+<span class="w-5 h-5 rounded-full bg-emerald-600 dark:bg-primary text-white dark:text-on-primary font-data-mono text-[12px] flex items-center justify-center font-bold">1</span>
+<span class="font-label-ui text-label-ui text-[var(--text-primary)] font-semibold">Introduction (approx. 40 words)</span>
+</div>
+<p class="font-body-compact text-body-compact text-[var(--text-secondary)]">
+                Define informational privacy as established in <em>Puttaswamy (2017)</em>. Highlight that sovereignty and fundamental liberties are co-equal constitutional imperatives rather than mutually exclusive binaries.
+              </p>
+</div>
+<!-- Step 2 -->
+<div class="bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] p-space-sm rounded">
+<div class="flex items-center gap-2 mb-1">
+<span class="w-5 h-5 rounded-full bg-amber-600 dark:bg-secondary text-white dark:text-on-secondary font-data-mono text-[12px] flex items-center justify-center font-bold">2</span>
+<span class="font-label-ui text-label-ui text-[var(--text-primary)] font-semibold">Body Dimensions (approx. 160 words)</span>
+</div>
+<ul class="space-y-1 font-body-compact text-body-compact text-[var(--text-secondary)] list-disc list-inside">
+<li class=""><strong class="text-[var(--text-primary)]">Dimension A:</strong> Legality &amp; Exemption Breadth — Evaluate Section 36 against Article 14 (non-arbitrariness).</li>
+<li class=""><strong class="text-[var(--text-primary)]">Dimension B:</strong> Proportionality Failures — Absence of mandatory <em>ex-ante</em> judicial warrants in emergency intercept rules.</li>
+<li class=""><strong class="text-[var(--text-primary)]">Dimension C:</strong> Regulatory Independence — The structural dependence of the Data Protection Board on executive appointments.</li>
+<li class=""><strong class="text-[var(--text-primary)]">Dimension D:</strong> Comparative Precedents — EU GDPR Article 23 safeguards vs. UK Investigatory Powers Tribunal models.</li>
+</ul>
+</div>
+<!-- Step 3 -->
+<div class="bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] p-space-sm rounded">
+<div class="flex items-center gap-2 mb-1">
+<span class="w-5 h-5 rounded-full bg-indigo-600 dark:bg-tertiary text-white dark:text-on-tertiary font-data-mono text-[12px] flex items-center justify-center font-bold">3</span>
+<span class="font-label-ui text-label-ui text-[var(--text-primary)] font-semibold">Conclusion &amp; Way Forward (approx. 40 words)</span>
+</div>
+<p class="font-body-compact text-body-compact text-[var(--text-secondary)]">
+                Advocate for an independent parliamentary intelligence auditor. Conclude with B.N. Srikrishna Committee's mandate that democratic confidence hinges on state accountability.
+              </p>
+</div>
+<!-- High Scoring Keyword Chips -->
+<div class="flex flex-wrap items-center gap-1.5 pt-space-xs">
+<span class="font-kicker-caps text-[11px] text-[var(--text-muted)] uppercase font-bold mr-1">High-Scoring Anchors:</span>
+<span class="bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-emerald-700 dark:text-primary font-data-mono text-[11px] px-2 py-0.5 rounded font-medium">Proportionality Doctrine</span>
+<span class="bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-amber-700 dark:text-secondary font-data-mono text-[11px] px-2 py-0.5 rounded font-medium">Section 36 DPDP</span>
+<span class="bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-indigo-700 dark:text-tertiary font-data-mono text-[11px] px-2 py-0.5 rounded font-medium">Ex-ante Judicial Warrant</span>
+<span class="bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-data-mono text-[11px] px-2 py-0.5 rounded font-medium">Article 21 Tripartite Test</span>
+</div>
+</div>
+</section>
+<!-- Component 7: Administrative Verdict (Pull Quote) -->
+<blockquote class="relative my-space-lg p-space-lg rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] overflow-hidden shadow-sm" id="administrative-verdict">
+<span class="material-symbols-outlined absolute -right-2 -bottom-4 text-[96px] text-[var(--border-subtle)]/40 select-none pointer-events-none">format_quote</span>
+<p class="font-headline-md text-headline-md italic text-[var(--text-primary)] mb-space-sm leading-snug relative z-10 font-medium">
+            "An investigation that operates entirely in the shadows without structural checks will inevitably succumb to the fallacy that all information belongs to the State until proven private."
+          </p>
+<cite class="font-label-ui text-label-ui text-amber-600 dark:text-secondary not-italic flex items-center gap-2 font-semibold">
+<span class="inline-block w-4 h-0.5 bg-amber-600 dark:bg-secondary"></span>
+            Administrative Bench Observation &amp; Editorial Synthesis
+          </cite>
+</blockquote>
+<!-- Component 8: Official Source Citation Box -->
+<div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-space-md mb-space-xl flex items-center justify-between font-body-compact text-body-compact text-[var(--text-secondary)] shadow-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-[var(--text-muted)]">source</span>
+<span class="">Referenced Source: <em>The Hindu</em> Daily Broadsheet (National Editorial Desk, 01 Nov 2026 Edition)</span>
+</div>
+<a class="text-indigo-600 dark:text-tertiary hover:text-[var(--text-primary)] flex items-center gap-1 font-label-ui text-label-ui transition-colors font-medium" href="https://www.thehindu.com" rel="noopener noreferrer" target="_blank">
+<span class="">Original Archive</span>
+<span class="material-symbols-outlined text-[14px]">open_in_new</span>
+</a>
+</div>
+<!-- Component 9: Quick Revision Quiz MCQ Drill -->
+<section class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-space-lg mb-space-xl shadow-sm" id="quick-drill">
+<div class="flex items-center justify-between mb-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-emerald-600 dark:text-primary text-[20px]">quiz</span>
+<span class="font-kicker-caps text-kicker-caps uppercase tracking-wider text-[var(--text-primary)] font-bold">Daily Prelims MCQ Drill</span>
+</div>
+<span class="bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-emerald-600 dark:text-primary font-data-mono text-[12px] px-2 py-0.5 rounded font-bold">
+              Question 1 of 3
+            </span>
+</div>
+<p class="font-body-reading-desktop text-[16px] text-[var(--text-primary)] font-semibold mb-space-md">
+            With reference to Section 36 of the Digital Personal Data Protection (DPDP) Act, 2023, consider the following statements:
+          </p>
+<div class="bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] p-space-md rounded-lg font-body-compact text-body-compact text-[var(--text-secondary)] space-y-2 mb-space-md">
+<p class="">1. It allows the Central Government to exempt any instrumentality of the State from all provisions of the Act for national security or public order reasons.</p>
+<p class="">2. Prior approval from the Supreme Court Collegium is constitutionally mandatory before any agency exemption is notified under this section.</p>
+<p class="">3. Exempted data fiduciaries remain legally bound by the data minimization obligations specified under Section 6.</p>
+</div>
+<p class="font-label-ui text-label-ui text-[var(--text-primary)] font-semibold mb-space-sm">Which of the statements given above is/are correct?</p>
+<!-- Interactive Options Form -->
+<div class="space-y-space-xs mb-space-md" id="mcq-options">
+<button class="w-full text-left p-space-sm rounded-lg bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] transition-colors flex items-center gap-space-sm min-h-[48px] cursor-pointer" onclick="selectMcqOption(this, false)" type="button">
+<span class="font-data-mono font-bold text-[var(--text-muted)] w-6 text-center">A</span>
+<span class="font-body-regular text-body-regular text-[var(--text-primary)]">2 and 3 only</span>
+</button>
+<button class="w-full text-left p-space-sm rounded-lg bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] transition-colors flex items-center gap-space-sm min-h-[48px] cursor-pointer" onclick="selectMcqOption(this, true)" type="button">
+<span class="font-data-mono font-bold text-[var(--text-muted)] w-6 text-center">B</span>
+<span class="font-body-regular text-body-regular text-[var(--text-primary)]">1 only</span>
+</button>
+<button class="w-full text-left p-space-sm rounded-lg bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] transition-colors flex items-center gap-space-sm min-h-[48px] cursor-pointer" onclick="selectMcqOption(this, false)" type="button">
+<span class="font-data-mono font-bold text-[var(--text-muted)] w-6 text-center">C</span>
+<span class="font-body-regular text-body-regular text-[var(--text-primary)]">1 and 3 only</span>
+</button>
+<button class="w-full text-left p-space-sm rounded-lg bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] transition-colors flex items-center gap-space-sm min-h-[48px] cursor-pointer" onclick="selectMcqOption(this, false)" type="button">
+<span class="font-data-mono font-bold text-[var(--text-muted)] w-6 text-center">D</span>
+<span class="font-body-regular text-body-regular text-[var(--text-primary)]">1, 2 and 3</span>
+</button>
+</div>
+<!-- Reveal Rationale Block (Hidden by default, shown via JS) -->
+<div class="hidden p-space-md rounded-lg bg-[var(--bg-surface-elevated)] font-body-compact text-body-compact border-l-4 border-emerald-500 dark:border-primary border border-[var(--border-subtle)]" id="mcq-rationale">
+<div class="flex items-center gap-1 text-emerald-600 dark:text-primary font-bold mb-1">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span class="">Correct Answer: Option (B) — Statement 1 is correct</span>
+</div>
+<p class="text-[var(--text-secondary)] leading-relaxed">
+<strong class="text-[var(--text-primary)]">Editorial Explanation:</strong> Statement 1 is correct: Section 36 grants the Central Government wide discretionary latitude to exempt state instrumentalities via executive notification. Statement 2 is incorrect: No judicial collegium oversight exists under current statute. Statement 3 is incorrect: Exempted state instrumentalities are relieved from standard fiduciary obligations including data minimization and retention limits.
+            </p>
+</div>
+</section>
+<!-- Component 10: Action Buttons & Legal Fair-Dealing Disclosure -->
+<div class="space-y-space-md mb-space-section">
+<div class="flex flex-wrap items-center gap-space-sm">
+<a class="flex items-center gap-space-xs bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-primary dark:text-on-primary dark:hover:bg-primary-container px-space-lg py-2.5 rounded font-label-ui text-label-ui font-semibold shadow-md transition-all" href="#">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span class="">Download Editorial PDF (420 KB)</span>
+</a>
+<a class="flex items-center gap-space-xs bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-[var(--text-primary)] border border-[var(--border-subtle)] px-space-lg py-2.5 rounded font-label-ui text-label-ui transition-colors font-medium" href="https://t.me/TheHinduClub" rel="noopener noreferrer" target="_blank">
+<span class="material-symbols-outlined text-[18px] text-indigo-600 dark:text-tertiary">send</span>
+<span class="">Share on Telegram</span>
+</a>
+</div>
+<div class="p-space-sm rounded bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] text-[var(--text-muted)] font-data-mono text-[11px] leading-relaxed">
+<strong>ACADEMIC FAIR-DEALING NOTICE:</strong> Strictly published for educational synthesis, research, and non-commercial civil service exam preparation under Section 52(1)(a) of the Indian Copyright Act, 1957. Content derived from open editorial dialogue for competitive assessment analysis.
+          </div>
+</div>
+<!-- Component 12: Related Posts 2x2 Grid -->
+<section class="space-y-space-md mb-space-xl">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-[var(--text-primary)] font-semibold">Related Editorial Syntheses</h3>
+<a class="font-label-ui text-body-compact text-emerald-600 dark:text-primary hover:underline font-semibold" href="#">View All Analysis →</a>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<!-- Related 1 -->
+<a class="p-space-md bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-xl transition-colors space-y-space-xs group shadow-sm" href="#">
+<span class="text-amber-600 dark:text-secondary font-data-mono text-[11px] uppercase font-semibold">GS-II • Judiciary</span>
+<h4 class="font-headline-sm text-[18px] text-[var(--text-primary)] group-hover:text-emerald-600 dark:group-hover:text-primary transition-colors font-semibold">
+                The Collegium Conundrum: Transparency in High Court Elevation Lists
+              </h4>
+<p class="font-body-compact text-body-compact text-[var(--text-secondary)] line-clamp-2">
+                Evaluating the balance between administrative confidentiality and public right to information in higher judicial vacancies.
+              </p>
+<div class="font-data-mono text-[11px] text-[var(--text-muted)] pt-1">30 Oct 2026 • 11 min read</div>
+</a>
+<!-- Related 2 -->
+<a class="p-space-md bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-xl transition-colors space-y-space-xs group shadow-sm" href="#">
+<span class="text-emerald-600 dark:text-primary font-data-mono text-[11px] uppercase font-semibold">GS-III • Economy</span>
+<h4 class="font-headline-sm text-[18px] text-[var(--text-primary)] group-hover:text-emerald-600 dark:group-hover:text-primary transition-colors font-semibold">
+                Navigating the Fiscal Tightrope: Subsidies vs Capital Infrastructure Outlays
+              </h4>
+<p class="font-body-compact text-body-compact text-[var(--text-secondary)] line-clamp-2">
+                Analysis of the Finance Ministry's latest medium-term expenditure report and capital expenditure quality.
+              </p>
+<div class="font-data-mono text-[11px] text-[var(--text-muted)] pt-1">29 Oct 2026 • 15 min read</div>
+</a>
+<!-- Related 3 -->
+<a class="p-space-md bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-xl transition-colors space-y-space-xs group shadow-sm" href="#">
+<span class="text-indigo-600 dark:text-tertiary font-data-mono text-[11px] uppercase font-semibold">GS-II • International Relations</span>
+<h4 class="font-headline-sm text-[18px] text-[var(--text-primary)] group-hover:text-emerald-600 dark:group-hover:text-primary transition-colors font-semibold">
+                Global South Coalitions in the Post-COP30 Climate Finance Gridlock
+              </h4>
+<p class="font-body-compact text-body-compact text-[var(--text-secondary)] line-clamp-2">
+                India's strategic stance on adaptation funding transfers and common but differentiated responsibilities.
+              </p>
+<div class="font-data-mono text-[11px] text-[var(--text-muted)] pt-1">28 Oct 2026 • 12 min read</div>
+</a>
+<!-- Related 4 -->
+<a class="p-space-md bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-xl transition-colors space-y-space-xs group shadow-sm" href="#">
+<span class="text-amber-600 dark:text-secondary font-data-mono text-[11px] uppercase font-semibold">GS-II • Governance</span>
+<h4 class="font-headline-sm text-[18px] text-[var(--text-primary)] group-hover:text-emerald-600 dark:group-hover:text-primary transition-colors font-semibold">
+                Civil Services Capacity Building: Measuring Mission Karmayogi's On-Ground Impact
+              </h4>
+<p class="font-body-compact text-body-compact text-[var(--text-secondary)] line-clamp-2">
+                Transition from rules-based bureaucracy to roles-based performance frameworks in district administrations.
+              </p>
+<div class="font-data-mono text-[11px] text-[var(--text-muted)] pt-1">27 Oct 2026 • 9 min read</div>
+</a>
+</div>
+</section>
+</article>
+<!-- Sticky Study Sidebar (320px) -->
+<aside class="thc-editorial-sidebar flex flex-col gap-space-lg lg:sticky lg:top-36">
+<!-- Widget 1: Quick Shortcuts Widget -->
+<div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-space-md shadow-sm">
+<div class="flex items-center gap-2 mb-space-sm font-kicker-caps text-kicker-caps uppercase tracking-wider text-[var(--text-muted)] font-bold">
+<span class="material-symbols-outlined text-[16px] text-emerald-600 dark:text-primary">bookmark</span>
+<span class="">Study Navigation</span>
+</div>
+<div class="flex flex-col gap-1.5 font-label-ui text-body-compact">
+<a class="flex items-center justify-between p-2 rounded hover:bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] transition-colors" href="#context-background">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-emerald-600 dark:text-primary">lightbulb</span>
+                Core Thesis
+              </span>
+<span class="text-[11px] font-data-mono text-[var(--text-muted)]">01</span>
+</a>
+<a class="flex items-center justify-between p-2 rounded hover:bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] transition-colors" href="#hindi-summary">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-amber-600 dark:text-secondary">translate</span>
+                हिंदी सारांश
+              </span>
+<span class="text-[11px] font-data-mono text-[var(--text-muted)]">04</span>
+</a>
+<a class="flex items-center justify-between p-2 rounded hover:bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] transition-colors" href="#mains-practice">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-indigo-600 dark:text-tertiary">edit_note</span>
+                Mains Framework
+              </span>
+<span class="text-[11px] font-data-mono text-[var(--text-muted)]">05</span>
+</a>
+<a class="flex items-center justify-between p-2 rounded hover:bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] transition-colors" href="#quick-drill">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-emerald-600 dark:text-primary">quiz</span>
+                MCQ Revision
+              </span>
+<span class="text-[11px] font-data-mono text-[var(--text-muted)]">07</span>
+</a>
+</div>
+</div>
+<!-- Widget 2: Daily Audio Digest Player -->
+<div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-space-md shadow-sm">
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-kicker-caps text-kicker-caps uppercase tracking-wider text-amber-600 dark:text-secondary font-bold">Audio Summary</span>
+<span class="font-data-mono text-[11px] text-emerald-700 dark:text-primary bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] px-2 py-0.5 rounded font-bold">8 min digest</span>
+</div>
+<h4 class="font-label-ui text-label-ui text-[var(--text-primary)] font-semibold mb-space-sm">
+            Listen: Digital Surveillance vs Privacy Debrief
+          </h4>
+<div class="bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] p-space-sm rounded-lg flex items-center gap-space-sm">
+<button class="w-10 h-10 rounded-full bg-emerald-600 text-white dark:bg-primary dark:text-on-primary flex items-center justify-center hover:bg-emerald-700 dark:hover:bg-primary-container transition-colors shadow cursor-pointer" id="audio-play-btn" onclick="toggleAudio()" type="button">
+<span class="material-symbols-outlined text-[20px]" id="audio-icon">play_arrow</span>
+</button>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between font-data-mono text-[11px] text-[var(--text-secondary)] mb-1">
+<span class="" id="audio-time">02:14</span>
+<span class="">08:00</span>
+</div>
+<div class="w-full bg-[var(--border-subtle)] rounded-full h-1.5 overflow-hidden">
+<div class="bg-emerald-500 dark:bg-primary h-full rounded-full" style="width: 28%;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Widget 3: Aspirant Launchpad (Mains Submission) -->
+<div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center gap-2 font-kicker-caps text-kicker-caps uppercase tracking-wider text-[var(--text-muted)] font-bold">
+<span class="material-symbols-outlined text-[16px] text-indigo-600 dark:text-tertiary">assignment_turned_in</span>
+<span class="">Aspirant Launchpad</span>
+</div>
+<p class="font-body-compact text-body-compact text-[var(--text-secondary)]">
+            Submit your handwritten response to today's Mains question for peer review and rubric scoring.
+          </p>
+<div class="space-y-2">
+<div class="flex items-center justify-between font-data-mono text-[11px] text-[var(--text-muted)]">
+<span class="">Today's Submissions:</span>
+<span class="text-[var(--text-primary)] font-bold">142 Aspirants</span>
+</div>
+<a class="w-full block text-center py-2 rounded bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] text-emerald-600 dark:text-primary font-label-ui text-body-compact font-bold border border-[var(--border-subtle)] transition-colors" href="#">
+              Submit Answer via Portal
+            </a>
+</div>
+</div>
+<!-- Widget 4: UPSC CSE 2027 Study Cadence & Calendar -->
+<div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-space-md shadow-sm space-y-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-kicker-caps text-kicker-caps uppercase tracking-wider text-[var(--text-muted)] font-bold">CSE 2027 Cadence</span>
+<span class="font-data-mono text-[11px] text-amber-600 dark:text-secondary font-bold">568 Days Left</span>
+</div>
+<div class="p-space-sm bg-[var(--bg-surface-elevated)] border border-[var(--border-subtle)] rounded-lg space-y-space-xs font-body-compact text-body-compact">
+<div class="flex items-center justify-between text-[var(--text-primary)]">
+<span class="">Prelims Target Date:</span>
+<span class="font-data-mono text-[12px] font-bold">May 2027</span>
+</div>
+<div class="flex items-center justify-between text-[var(--text-secondary)]">
+<span class="">Current Phase:</span>
+<span class="text-emerald-600 dark:text-primary font-medium">Polity &amp; GS-II Foundation</span>
+</div>
+<div class="flex items-center justify-between text-[var(--text-secondary)]">
+<span class="">Daily Target Progress:</span>
+<span class="font-data-mono text-[12px] text-amber-600 dark:text-secondary font-bold">3/4 Modules</span>
+</div>
+</div>
+<div class="pt-1">
+<a class="flex items-center justify-center gap-1.5 w-full py-2 bg-[var(--bg-surface-elevated)] hover:bg-[var(--border-subtle)] rounded text-indigo-600 dark:text-tertiary font-label-ui text-body-compact border border-[var(--border-subtle)] transition-colors font-medium" href="https://t.me/TheHinduClub" rel="noopener noreferrer" target="_blank">
+<span class="material-symbols-outlined text-[16px]">notifications</span>
+<span class="">Sync with Study Telegram</span>
+</a>
+</div>
+</div>
+</aside>
+</div>
+</div>
+</div>
+<script>
+  // Dark / Light Theme Interactive Logic
+  (function initTheme() {
+    const savedTheme = localStorage.getItem('thc-theme');
+    const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    const isLight = savedTheme === 'light' || (!savedTheme && prefersLight);
+
+    if (isLight) {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('light');
+      document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+      document.documentElement.classList.remove('light');
+      document.documentElement.classList.add('dark');
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+
+    updateThemeButtonUI(isLight);
+  })();
+
+  function updateThemeButtonUI(isLight) {
+    const btnIcon = document.getElementById('theme-toggle-icon');
+    const btn = document.getElementById('theme-toggle');
+    if (btnIcon) {
+      // In light mode show moon icon (to switch to dark), in dark mode show sun icon (to switch to light)
+      btnIcon.textContent = isLight ? 'dark_mode' : 'light_mode';
+    }
+    if (btn) {
+      btn.setAttribute('title', isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode');
+      btn.setAttribute('aria-label', isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode');
+    }
+  }
+
+  const themeToggleBtn = document.getElementById('theme-toggle');
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      const isCurrentlyLight = document.documentElement.classList.contains('light');
+      if (isCurrentlyLight) {
+        document.documentElement.classList.remove('light');
+        document.documentElement.classList.add('dark');
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('thc-theme', 'dark');
+        updateThemeButtonUI(false);
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+        document.documentElement.setAttribute('data-theme', 'light');
+        localStorage.setItem('thc-theme', 'light');
+        updateThemeButtonUI(true);
+      }
+    });
+  }
+
+  // Simple MCQ Feedback Micro-Interaction
+  function selectMcqOption(button, isCorrect) {
+    const parent = button.closest('#mcq-options');
+    const buttons = parent.querySelectorAll('button');
+    const rationale = document.getElementById('mcq-rationale');
+
+    buttons.forEach(btn => {
+      btn.classList.remove('border-emerald-500', 'bg-emerald-500/10', 'text-emerald-700', 'border-red-500', 'bg-red-500/10', 'text-red-700');
+      btn.classList.add('opacity-70');
+    });
+
+    button.classList.remove('opacity-70');
+    if (isCorrect) {
+      button.classList.add('border-emerald-500', 'bg-emerald-500/10', 'text-emerald-700');
+    } else {
+      button.classList.add('border-red-500', 'bg-red-500/10', 'text-red-700');
+    }
+
+    if (rationale) {
+      rationale.classList.remove('hidden');
+    }
+  }
+
+  // Audio Play/Pause Button Toggle Simulation
+  let isPlaying = false;
+  function toggleAudio() {
+    isPlaying = !isPlaying;
+    const icon = document.getElementById('audio-icon');
+    if (icon) {
+      icon.textContent = isPlaying ? 'pause' : 'play_arrow';
+    }
+  }
+
+  // Scroll Progress Indicator
+  window.addEventListener('scroll', () => {
+    const docElem = document.documentElement;
+    const docBody = document.body;
+    const scrollTop = docElem.scrollTop || docBody.scrollTop;
+    const scrollBottom = (docElem.scrollHeight || docBody.scrollHeight) - window.innerHeight;
+    const scrollPercent = scrollBottom > 0 ? (scrollTop / scrollBottom) * 100 : 0;
+    const progressBar = document.getElementById('scroll-progress');
+    if (progressBar) {
+      progressBar.style.width = Math.min(100, Math.max(0, scrollPercent)) + '%';
+    }
+  });
+</script></div></main><footer class="w-full bg-[var(--header-bg-top)] border-t border-[var(--border-subtle)] text-[var(--text-secondary)]"><div class="max-w-[1120px] mx-auto px-gutter pt-space-section pb-space-xl"><div class="grid grid-cols-1 md:grid-cols-4 gap-space-xl mb-space-section"><div class="md:col-span-1"><div class="flex items-baseline gap-space-xs mb-space-xs"><span class="font-headline-sm text-headline-sm font-bold text-[var(--text-primary)]">The Hindu Club</span><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-primary inline-block"></span></div><p class="font-body-compact text-body-compact text-[var(--text-muted)] mb-space-md leading-relaxed">Architected for civil services candidates (UPSC CSE, State PCS, SSC CGL) demanding sustained broadsheet analytical reading and high-yield synthesis.</p><div class="flex items-center gap-space-xs font-data-mono text-data-mono text-amber-600 dark:text-secondary-fixed-dim"><span class="inline-block w-2 h-2 rounded-full bg-amber-500 dark:bg-secondary-container"></span><span class="">Official Channel: @TheHinduClub</span></div></div><div><h4 class="font-kicker-caps text-kicker-caps uppercase tracking-wider text-[var(--text-primary)] mb-space-md font-bold">Editorial Modules</h4><ul class="space-y-space-sm font-label-ui text-body-compact"><li class=""><a class="hover:text-emerald-600 dark:hover:text-primary transition-colors" data-path="today" href="#">Today's Lead Broadsheet</a></li><li class=""><a class="hover:text-emerald-600 dark:hover:text-primary transition-colors" data-path="editorials" href="#">Bilingual Translations (हिन्दी)</a></li><li class=""><a class="hover:text-emerald-600 dark:hover:text-primary transition-colors" data-path="mains-eval" href="#">Mains Arguments Matrix</a></li><li class=""><a class="hover:text-emerald-600 dark:hover:text-primary transition-colors" data-path="prelims-quiz" href="#">Daily Prelims Pointer Quiz</a></li></ul></div><div><h4 class="font-kicker-caps text-kicker-caps uppercase tracking-wider text-[var(--text-primary)] mb-space-md font-bold">Aspirant Utilities</h4><ul class="space-y-space-sm font-label-ui text-body-compact"><li class=""><a class="hover:text-emerald-600 dark:hover:text-primary transition-colors" data-path="typing-test" href="#">Typing Speed Test (WPM)</a></li><li class=""><a class="hover:text-emerald-600 dark:hover:text-primary transition-colors" data-path="steno" href="#">Steno Shorthand Transcriber</a></li><li class=""><a class="hover:text-emerald-600 dark:hover:text-primary transition-colors" data-path="photo-resizer" href="#">UPSC Photo &amp; Sign Resizer</a></li><li class=""><a class="hover:text-emerald-600 dark:hover:text-primary transition-colors" data-path="syllabus-tracker" href="#">GS-I to GS-IV Syllabus Mapping</a></li></ul></div><div><h4 class="font-kicker-caps text-kicker-caps uppercase tracking-wider text-[var(--text-primary)] mb-space-md font-bold">Academic Standards</h4><p class="font-body-compact text-body-compact text-[var(--text-muted)] leading-relaxed mb-space-sm">Strict educational fair dealing compliance. Editorial discussions, critiques, and précis summaries prepared for scholarly reference only under Section 52(1)(a) Indian Copyright Act.</p><span class="inline-flex items-center gap-space-xs font-data-mono text-data-mono text-indigo-600 dark:text-tertiary"><span class="material-symbols-outlined text-[14px]">verified</span>Certified Scholar Broadsheet</span></div></div><div class="pt-space-md border-t border-[var(--border-subtle)] flex flex-col md:flex-row items-center justify-between gap-space-sm font-data-mono text-data-mono text-[var(--text-muted)]"><p class="">© 2026 The Hindu Club (thehindu.club). All rights reserved.</p><div class="flex items-center gap-space-lg"><a class="hover:text-[var(--text-primary)] transition-colors" href="#">Fair-Dealing Policy</a><a class="hover:text-[var(--text-primary)] transition-colors" href="#">Syllabus Citations</a><a class="hover:text-[var(--text-primary)] transition-colors" href="#">Telegram Sync</a></div></div></div></footer>
+</body></html>
