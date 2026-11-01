@@ -16,6 +16,60 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-01 · Entry 17 · ONE order: make every post easy to read (editorial layout, LLM format, CSS)
+
+RB: "the post looks too clumsy, reading seems like solving a riddle or puzzle". Fix how posts are written and shown. **Branch `ag/e17-readable-posts`, from fresh `origin/main` after Entry 16's PR is merged** (you need its `sanitize_post_html()`; reuse it, do not write a second one). One draft PR. Do not merge, do not touch `AUTO_PUBLISH`, do not edit live posts. Do not touch the grid / `col-span-*` sidebar CSS (already hotfixed).
+
+**Before (what readers see now):** posts from `scripts/schedule_day.py` are one long wall of LLM HTML. Headings are jargon ("In-Depth Dimensional Analysis (Socio-Economic, Constitutional, Legal)"), paragraphs run 6-10 lines, bold is sprayed everywhere, the Hindi block is jammed in the middle, every slot uses a different structure, and the source box uses inline styles with tiny 0.8rem text. Nothing tells the reader in 10 seconds what the article is about.
+
+**After:** every editorial opens with a 3-line "In short" box, then short plain-English sections in the same order every day, key points as bullets, a glossary at the end, and exam questions in a clear box. Body text 17-18px, line-height 1.75, max ~70 characters per line, paragraphs of 2-4 sentences, plenty of space between sections. Same look on 360px mobile; sidebar unaffected.
+
+### 1. One fixed post skeleton (editorial slots 07:30, 08:30, 16:00, and Explained 12:00)
+Replace each prompt's ad-hoc section list with ONE shared prompt block (e.g. `EDITORIAL_FORMAT` constant in `schedule_day.py`) that tells the model to return exactly this, nothing else:
+
+```html
+<div class="thc-tldr"><h2>In short</h2><ul><li>…</li><li>…</li><li>…</li></ul></div>
+<section class="thc-sec"><h2>Why it matters</h2><p>…</p></section>
+<section class="thc-sec"><h2>Key points</h2><ul><li><strong>Term:</strong> one sentence.</li>…</ul></section>
+<section class="thc-sec"><h2>Background</h2><p>…</p></section>
+<section class="thc-sec"><h2>Analysis</h2><h3>Arguments for</h3><ul>…</ul><h3>Concerns</h3><ul>…</ul><h3>Way forward</h3><p>…</p></section>
+<section class="thc-sec thc-exam"><h2>Exam angle</h2><p><strong>GS Paper:</strong> …</p><p><strong>Prelims facts:</strong></p><ul>…</ul><p><strong>Mains question (15 marks):</strong> …</p><details><summary>Answer outline</summary><ul>…</ul></details></section>
+<section class="thc-sec thc-hindi" lang="hi"><h2>हिंदी में सार</h2><ul>…</ul></section>
+<section class="thc-sec thc-glossary"><h2>Glossary</h2><dl><dt>Term</dt><dd>Plain meaning in one line.</dd>…</dl></section>
+```
+Writing rules in the prompt: plain English, sentences under 25 words, paragraphs max 4 sentences, no paragraph before "In short", `<strong>` only for the term at the start of a bullet, no inline `style=`, no `<div>` other than `thc-tldr`, no markdown, no code fences, every tag closed. Total 700-1100 words.
+
+Hindi editorial (09:30): same skeleton with Hindi headings (संक्षेप में, क्यों महत्वपूर्ण, मुख्य बिंदु, पृष्ठभूमि, विश्लेषण, परीक्षा दृष्टि, शब्दावली), `lang="hi"` on the wrapper.
+
+### 2. Lighter skeletons for other post types (same classes, same CSS)
+- **Daily Current Affairs (07:00) and Recap (22:00):** `thc-tldr` with 3 top stories, then one `<section class="thc-sec thc-ca">` per topic: `<h2>` topic, `<p class="thc-tag">GS2 · Polity</p>`, 2-3 bullets "What happened / Why it matters / Key fact", then a final "Quick revision" `<ul>`. Drop the "Exam Relevance Matrix" table (wide tables break 360px); if a table is truly needed, wrap it in `<div class="thc-table">`.
+- **Concept of the day (19:00) and glossary-style posts:** `thc-tldr` (one-line definition), Meaning, Example from today's news, Prelims traps (bullets), Related terms as `<dl>`. Fix the regex at ~line 1091 that reads the title from `<h2>` so it still works with the new skeleton.
+- **What to Read (06:00), Reading Plan, PIB fact sheets, Mains Q (20:30), State PSC:** keep their own section names but apply the writing rules and wrap sections in `thc-sec`, start with `thc-tldr`.
+
+### 3. Validate before publishing (one choke point, extends Entry 16)
+In `publish_post()`, after `sanitize_post_html()`: strip any `style=` attributes and `<script>`/`<style>`/`<font>` from LLM HTML (keep our own `render_source_references_html` styling by moving it to classes, see 4), strip ```` ```html ```` fences, and for editorial slots check the output has `thc-tldr` and at least 5 `thc-sec`; if not, retry the generation once, then publish anyway but log `format_fallback`. Never fail the slot for format alone.
+
+### 4. CSS (`theme/thehinduclub/style.css`, section 9 "ENTRY CONTENT")
+- `.entry-content`: font-size 1.0625rem mobile / 1.125rem ≥768px, line-height 1.75, `max-width: 70ch`, `overflow-wrap: anywhere`. `p` margin 0 0 1rem. `h2` 1.375rem with 2.25rem top margin and a thin top border on `.thc-sec + .thc-sec`; `h3` 1.125rem.
+- `.thc-tldr`: soft tinted box (light + dark mode tokens already in the file), left border 4px brand green, 1rem padding, rounded, bullets slightly larger.
+- `.thc-exam`: amber-tinted box; `details/summary` styled as a tap-friendly button (min height 44px).
+- `.thc-hindi`: Noto Sans Devanagari / system Devanagari font, line-height 1.9.
+- `.thc-glossary dl`: `dt` bold, `dd` margin 0 0 0.75rem; 2 columns only ≥768px.
+- `.thc-tag`: small pill. `.thc-table`: `overflow-x:auto`. `img, iframe, table { max-width:100% }` inside `.entry-content`.
+- `render_source_references_html()`: replace inline styles with `class="thc-sources"` and add that rule to CSS (normal 0.9375rem text, not 0.8rem).
+- `single.php`: change the hardcoded "⏱️ 5 Min Read" to a real estimate (`str_word_count(strip_tags(get_the_content())) / 200`, min 1). For posts whose content has `thc-sec` headings, print a small collapsible "On this page" list of the `<h2>`s above the content (anchor ids added server-side via a `the_content` filter). Nothing else in `single.php`.
+- Old posts without the new classes must still look fine (the base `.entry-content` rules cover them).
+
+### 5. Proof (paste in PR and `docs/ai/ANTIGRAVITY_STATUS.md`)
+- `pytest -q` 0 new failures; new tests: (a) the editorial prompt contains the skeleton; (b) the validator strips `style=`, fences and `<script>`, keeps the `thc-*` classes; (c) a fake LLM output missing `thc-tldr` triggers one retry then `format_fallback`.
+- `php -l` on changed PHP.
+- One real dry generation per type (editorial, Hindi editorial, current affairs, concept) saved to `docs/screenshots/entry17/*.html` via the existing preview path, plus screenshots of each at 360, 412 and 1280 px, light and dark, and `python scripts/check_mobile_widths.py` passing (no horizontal scroll, sidebar intact at 1280).
+- Before/after screenshot of one existing live editorial (old content, new CSS) to show old posts did not break.
+
+When done, update `docs/ai/ANTIGRAVITY_STATUS.md` and tell RB: "Pushed Entry 17; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 15 · ONE combined order: post-launch cleanup (PDFs, draft dupes, stale test)
 
 Site is live with AUTO_PUBLISH on. Do only this entry, one branch `ag/e15-postlaunch`, from fresh `origin/main`, one draft PR. Do not merge, do not push to `main`. Same standing rules as before: everything free, no payments, proof for every step (`php -l`, `pytest -q`, `git status` clean).
