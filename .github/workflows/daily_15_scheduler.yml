@@ -120,7 +120,7 @@ jobs:
           PYTHONPATH=scripts python scripts/telegram_sharer.py
 
       - name: Health Check (Alert on < 12 Slots, No Auto-Repair)
-        if: github.event.schedule == '30 23 * * *' || inputs.window == 'all'
+        if: (github.event.schedule == '30 23 * * *' || inputs.window == 'all') && inputs.dry_run != true && inputs.dry_run != 'true'
         env:
           WP_USERNAME: ${{ secrets.WP_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
