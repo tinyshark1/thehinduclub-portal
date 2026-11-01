@@ -87,7 +87,7 @@ from ai_client import (
     log_incident,
     sanitize_error_message,
 )
-from wp_publisher import publish_post, classify_post_type
+from wp_publisher import publish_post, classify_post_type, validate_editorial_format
 from telegram_sharer import send_to_telegram
 from hindi_feeds import fetch_hindi_editorial_articles
 
@@ -400,8 +400,90 @@ def get_existing_slots(
 # HTML Builder & Source References Helper
 # ---------------------------------------------------------------------------
 
+
+# ---------------------------------------------------------------------------
+# Entry 17: Standard Post Skeletons, Writing Rules & Validation Retry Helper
+# ---------------------------------------------------------------------------
+
+EDITORIAL_FORMAT = """<div class="thc-tldr"><h2>In short</h2><ul><li>…</li><li>…</li><li>…</li></ul></div>
+<section class="thc-sec"><h2>Why it matters</h2><p>…</p></section>
+<section class="thc-sec"><h2>Key points</h2><ul><li><strong>Term:</strong> one sentence.</li>…</ul></section>
+<section class="thc-sec"><h2>Background</h2><p>…</p></section>
+<section class="thc-sec"><h2>Analysis</h2><h3>Arguments for</h3><ul>…</ul><h3>Concerns</h3><ul>…</ul><h3>Way forward</h3><p>…</p></section>
+<section class="thc-sec thc-exam"><h2>Exam angle</h2><p><strong>GS Paper:</strong> …</p><p><strong>Prelims facts:</strong></p><ul>…</ul><p><strong>Mains question (15 marks):</strong> …</p><details><summary>Answer outline</summary><ul>…</ul></details></section>
+<section class="thc-sec thc-hindi" lang="hi"><h2>हिंदी में सार</h2><ul>…</ul></section>
+<section class="thc-sec thc-glossary"><h2>Glossary</h2><dl><dt>Term</dt><dd>Plain meaning in one line.</dd>…</dl></section>"""
+
+EDITORIAL_WRITING_RULES = f"""Strict Writing & Layout Rules (Entry 17):
+1. Return clean semantic HTML only. Do NOT use markdown code fences (```html) or backticks.
+2. Follow this exact skeleton and order of sections, nothing else:
+{EDITORIAL_FORMAT}
+3. Writing Rules:
+- Plain English, reader-friendly, no dense jargon.
+- Sentences must be under 25 words.
+- Paragraphs must be at most 4 sentences.
+- Never write any introductory text or paragraph before the <div class="thc-tldr"> box.
+- Use <strong> only for the term at the start of a bullet (e.g. <li><strong>Term:</strong> explanation.</li>).
+- No inline style= attributes anywhere.
+- No <div> other than thc-tldr.
+- Every opened HTML tag must be properly closed.
+- Total length: 700 to 1100 words."""
+
+HINDI_EDITORIAL_FORMAT = """सख्त लेखन एवं प्रारूप नियम (Entry 17 Hindi Editorial Rules):
+1. केवल स्वच्छ सिमेंटिक HTML कोड दें। कोई मार्कडाउन या ```html कोड फेंस न लगाएं।
+2. संरचना: निम्नलिखित सटीक अनुक्रम और टैग का उपयोग करें:
+<div class="thc-tldr" lang="hi"><h2>संक्षेप में</h2><ul><li>मुख्य बिंदु 1</li><li>मुख्य बिंदु 2</li><li>मुख्य बिंदु 3</li></ul></div>
+<section class="thc-sec thc-hindi" lang="hi"><h2>क्यों महत्वपूर्ण</h2><p>मुद्दे का महत्व एवं समसामयिक संदर्भ।</p></section>
+<section class="thc-sec thc-hindi" lang="hi"><h2>मुख्य बिंदु</h2><ul><li><strong>शब्द / बिंदु:</strong> एक वाक्य में व्याख्या।</li></ul></section>
+<section class="thc-sec thc-hindi" lang="hi"><h2>पृष्ठभूमि</h2><p>संवैधानिक, ऐतिहासिक अथवा विधिक पृष्ठभूमि।</p></section>
+<section class="thc-sec thc-hindi" lang="hi"><h2>विश्लेषण</h2><h3>सकारात्मक पक्ष</h3><ul><li>पक्ष में तर्क।</li></ul><h3>चिंताएं एवं चुनौतियां</h3><ul><li>प्रमुख आपत्तियां या सीमाएं।</li></ul><h3>आगे की राह</h3><p>प्रशासनिक समाधान एवं निष्कर्ष।</p></section>
+<section class="thc-sec thc-exam thc-hindi" lang="hi"><h2>परीक्षा दृष्टि</h2><p><strong>जीएस प्रश्नपत्र:</strong> पाठ्यक्रम संबद्धता।</p><p><strong>प्रारंभिक परीक्षा तथ्य:</strong></p><ul><li>महत्वपूर्ण तथ्य।</li></ul><p><strong>मुख्य परीक्षा अभ्यास प्रश्न (15 अंक):</strong> अभ्यास प्रश्न।</p><details><summary>उत्तर की रूपरेखा</summary><ul><li>उत्तर का ढांचा।</li></ul></details></section>
+<section class="thc-sec thc-glossary thc-hindi" lang="hi"><h2>शब्दावली</h2><dl><dt>पारिभाषिक शब्द</dt><dd>एक पंक्ति में सरल अर्थ।</dd></dl></section>
+3. नियम:
+- सरल, स्पष्ट एवं प्रमाणिक हिंदी।
+- वाक्य 25 शब्दों से कम के हों।
+- पैराग्राफ अधिकतम 4 वाक्यों का हो।
+- संक्षेप में (<div class="thc-tldr">) से पूर्व कोई अन्य पाठ न लिखें।
+- <strong> केवल बुलेट के आरंभिक शब्द पर लगाएं।
+- कोई inline style= न लगाएं।
+- कोई कोड फेंस या मार्कडाउन न दें।
+- सभी टैग ठीक से बंद हों।
+- कुल शब्द संख्या: 700 से 1100 शब्द।"""
+
+
+def generate_editorial_with_retry(
+    prompt: str,
+    bot_name: str,
+    slot_id: str = "editorial",
+    generator_fn=None
+) -> Optional[str]:
+    """
+    Generate editorial content with Entry 17 format validation and 1-retry fallback.
+    If LLM output lacks thc-tldr or < 5 thc-sec, retries once with format reminder.
+    If still failing, logs 'format_fallback' and returns output anyway.
+    """
+    gen = generator_fn if generator_fn is not None else (lambda p: generate_text(p, bot_name=bot_name))
+
+    html_content = gen(prompt)
+    if not html_content:
+        return None
+
+    if validate_editorial_format(html_content):
+        return html_content
+
+    print(f"[{slot_id}] ⚠️ Editorial format validation failed (missing thc-tldr or < 5 thc-sec). Retrying once...")
+    retry_prompt = prompt + "\n\nCRITICAL REMINDER: You must strictly follow the required HTML skeleton with <div class=\"thc-tldr\"> and at least 5 <section class=\"thc-sec\"> sections."
+    retry_content = gen(retry_prompt)
+
+    if retry_content and validate_editorial_format(retry_content):
+        print(f"[{slot_id}] ✅ Retry produced valid editorial format.")
+        return retry_content
+
+    print(f"[{slot_id}] ⚠️ format_fallback: Retry still missing required format; publishing fallback content.")
+    return retry_content if retry_content else html_content
+
 def render_source_references_html(sources: List[Dict[str, str]]) -> str:
-    """Render structured source references block at the bottom of post."""
+    """Render structured source references block at the bottom of post (Entry 17: class thc-sources)."""
     if not sources:
         return ""
 
@@ -412,25 +494,25 @@ def render_source_references_html(sources: List[Dict[str, str]]) -> str:
         paper = html.escape(s.get("paper", s.get("source", "Official BroadSheet / Agency")))
         if url:
             items_html.append(
-                f'<li style="margin-bottom:0.35rem;">'
-                f'<span style="font-weight:600; color:#334155;">[{paper}]</span> '
-                f'<a href="{html.escape(url)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7; text-decoration:underline;">{name}</a>'
+                f'<li>'
+                f'<span class="thc-source-paper">[{paper}]</span> '
+                f'<a href="{html.escape(url)}" target="_blank" rel="noopener noreferrer">{name}</a>'
                 f'</li>'
             )
         else:
-            items_html.append(f'<li style="margin-bottom:0.35rem;">[{paper}] {name}</li>')
+            items_html.append(f'<li><span class="thc-source-paper">[{paper}]</span> {name}</li>')
 
     return (
-        f'\n\n<!-- THC PRIMARY SOURCES REFERENCES (FIX #48) -->'
-        f'<div class="source-references" style="margin-top:2.5rem; padding:1.25rem; border-top:2px solid #e2e8f0; border-radius:0.75rem; background-color:#f8fafc; font-family:sans-serif; font-size:0.875rem; color:#475569;">'
-        f'<div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">'
-        f'<span style="font-size:1.1rem;">📚</span>'
-        f'<strong style="font-size:0.95rem; color:#0f172a;">Primary Sources & Official Institutional References</strong>'
-        f'</div>'
-        f'<p style="margin:0 0 0.5rem 0; font-size:0.8rem; color:#64748b;">This analysis strictly synthesizes verified information from national broadsheets and gazetted government releases:</p>'
-        f'<ul style="margin:0; padding-left:1.25rem; list-style-type:disc;">'
-        f'{"".join(items_html)}'
-        f'</ul>'
+        f'\n\n<!-- THC PRIMARY SOURCES REFERENCES (FIX #48 / ENTRY 17) -->\n'
+        f'<div class="thc-sources source-references">\n'
+        f'  <div class="thc-sources-header">\n'
+        f'    <span class="thc-sources-icon">📚</span>\n'
+        f'    <strong class="thc-sources-title">Primary Sources & Official Institutional References</strong>\n'
+        f'  </div>\n'
+        f'  <p class="thc-sources-note">This analysis strictly synthesizes verified information from national broadsheets and gazetted government releases:</p>\n'
+        f'  <ul class="thc-sources-list">\n'
+        f'    {"".join(items_html)}\n'
+        f'  </ul>\n'
         f'</div>\n'
     )
 
@@ -466,13 +548,15 @@ Synthesize a comprehensive "What to Read Today" roadmap for {date_str}.
 Input genuine articles fetched today:
 {json.dumps([{'title': a['title'], 'summary': a.get('summary', '')[:200]} for a in all_articles], ensure_ascii=False)}
 
-Format in clean semantic HTML with <h2>, <h3>, <p>, <ul>, <li>, <strong> tags.
-Sections:
-1. <h2>Executive Reading Priority</h2>
-2. <h2>Must Read Editorials & Op-Eds (With GS I-IV Paper Mapping)</h2>
-3. <h2>What to Skip (Low syllabus yield news: purely partisan rhetoric, local crime)</h2>
-4. <h2>Aspirant 5-Point Broadsheet Takeaway</h2>
-Escape any special characters, do NOT invent fake headlines. Return HTML only."""
+Layout & Writing Rules:
+1. Start immediately with:
+<div class="thc-tldr"><h2>In short</h2><ul><li>Top reading priority 1</li><li>Top reading priority 2</li><li>Top reading priority 3</li></ul></div>
+2. Wrap sections in <section class="thc-sec">:
+<section class="thc-sec"><h2>Executive Reading Priority</h2><p>Top editorial focus.</p></section>
+<section class="thc-sec"><h2>Must Read Editorials & Op-Eds</h2><p class="thc-tag">GS Paper Alignment</p><p>Key editorials and GS mapping.</p></section>
+<section class="thc-sec"><h2>What to Skip</h2><p>Low syllabus yield news: purely partisan rhetoric, local crime.</p></section>
+<section class="thc-sec"><h2>Aspirant Broadsheet Takeaways</h2><ul><li><strong>Key Takeaway:</strong> One sentence.</li></ul></section>
+3. Sentences under 25 words, paragraphs max 4 sentences, no inline style= attributes, no markdown fences."""
 
     html_content = generate_text(prompt, bot_name="what_to_read_poster")
     if not html_content:
@@ -506,14 +590,18 @@ def generate_slot_0630_reading_plan(today_dt: datetime, dry_run: bool = False) -
 Analyze these genuine opinion pieces from The Hindu:
 {json.dumps([{'title': a['title'], 'lead': a.get('summary', '')[:200]} for a in th_opinion[:4]], ensure_ascii=False)}
 
-Format in clean HTML:
-For each article:
-- <h3>Article Title</h3>
-- <p><strong>GS Paper Tag:</strong> (GS1 / GS2 / GS3 / GS4)</p>
-- <p><strong>Recommendation:</strong> MUST_READ or SKIP</p>
-- <p><strong>Syllabus Anchor (2 lines):</strong> Exact syllabus topic linkage</p>
-- <p><strong>Key Concept:</strong> 1 high-yield doctrine or economic term</p>
-Return semantic HTML only."""
+Layout & Writing Rules:
+1. Start immediately with:
+<div class="thc-tldr"><h2>In short</h2><ul><li>Plan takeaway 1</li><li>Plan takeaway 2</li><li>Plan takeaway 3</li></ul></div>
+2. For each editorial article, wrap in <section class="thc-sec">:
+<section class="thc-sec">
+<h2>Article Title</h2>
+<p class="thc-tag">GS Paper Tag</p>
+<p><strong>Recommendation:</strong> MUST_READ or HIGH_PRIORITY</p>
+<p><strong>Syllabus Anchor:</strong> Exact syllabus topic linkage.</p>
+<ul><li><strong>Key Concept:</strong> One high-yield doctrine or economic term.</li></ul>
+</section>
+3. Sentences under 25 words, paragraphs max 4 sentences, no inline style= attributes, no markdown fences."""
 
     html_content = generate_text(prompt, bot_name="editorial_scanner")
     if not html_content:
@@ -550,11 +638,29 @@ def generate_slot_0700_current_affairs(today_dt: datetime, dry_run: bool = False
 Base your breakdown strictly on these genuine reports:
 {json.dumps([{'title': c['title'], 'summary': c.get('summary', '')[:250]} for c in combined], ensure_ascii=False)}
 
-Include:
-- 8-10 high-yield current affairs topics with headings, context, exam significance, and key facts.
-- Quick Revision Points for Prelims.
-- Exam Relevance Matrix (UPSC, UPPSC, BPSC).
-Return clean semantic HTML only."""
+Layout & Writing Rules (Entry 17):
+1. Start immediately with:
+<div class="thc-tldr"><h2>In short</h2><ul><li>Top current affairs story 1</li><li>Top story 2</li><li>Top story 3</li></ul></div>
+2. For each of 6-8 key topics, wrap in <section class="thc-sec thc-ca">:
+<section class="thc-sec thc-ca">
+<h2>Topic Headline</h2>
+<p class="thc-tag">GS2 · Governance</p>
+<ul>
+<li><strong>What happened:</strong> One sentence explaining the factual event.</li>
+<li><strong>Why it matters:</strong> One sentence on policy or national significance.</li>
+<li><strong>Key fact:</strong> One high-yield fact for Prelims.</li>
+</ul>
+</section>
+3. End with a quick revision section:
+<section class="thc-sec">
+<h2>Quick revision</h2>
+<ul>
+<li>High-yield point 1</li>
+<li>High-yield point 2</li>
+</ul>
+</section>
+4. Do NOT include wide tables (no Exam Relevance Matrix table). If a table is needed, wrap in <div class="thc-table">.
+5. Plain English, sentences under 25 words, paragraphs max 4 sentences, no inline style= attributes, no markdown fences."""
 
     html_content = generate_text(prompt, bot_name="daily_poster")
     if not html_content:
@@ -590,15 +696,9 @@ def generate_slot_0730_editorial_1(today_dt: datetime, dry_run: bool = False) ->
 Title: {item['title']}
 Lead text: {item.get('summary', '')}
 
-Include:
-1. <h2>Context & Structural Background</h2>
-2. <h2>In-Depth Dimensional Analysis (Socio-Economic, Constitutional, Legal)</h2>
-3. <h2>General Studies Paper & Syllabus Linkage</h2>
-4. <h2>हिंदी सारांश एवं मुख्य परीक्षा बिंदु (Hindi-First Key Insights & Concepts)</h2>
-5. <h2>Mains Practice Question (15 Marks, 250 Words) with Answer Blueprint</h2>
-Return semantic HTML only."""
+{EDITORIAL_WRITING_RULES}"""
 
-    html_content = generate_text(prompt, bot_name="editorial_analyzer")
+    html_content = generate_editorial_with_retry(prompt, bot_name="editorial_analyzer", slot_id="07:30")
     if not html_content:
         return None
 
@@ -632,15 +732,9 @@ def generate_slot_0830_editorial_2(today_dt: datetime, dry_run: bool = False) ->
 Title: {item['title']}
 Lead text: {item.get('summary', '')}
 
-Include:
-1. <h2>Context & Core Debate</h2>
-2. <h2>Detailed Implications for Governance & Policy</h2>
-3. <h2>Syllabus Linkage (GS Papers I-IV)</h2>
-4. <h2>हिंदी सारांश एवं मुख्य बिंदु (Hindi-First Key Insights)</h2>
-5. <h2>Mains Practice Question & Evaluation Criteria</h2>
-Return semantic HTML only."""
+{EDITORIAL_WRITING_RULES}"""
 
-    html_content = generate_text(prompt, bot_name="editorial_analyzer")
+    html_content = generate_editorial_with_retry(prompt, bot_name="editorial_analyzer", slot_id="08:30")
     if not html_content:
         return None
 
@@ -675,14 +769,9 @@ def generate_slot_0930_hindi_editorial(today_dt: datetime, dry_run: bool = False
 संपादकीय शीर्षक: {lead_item['title']}
 संक्षिप्त विवरण: {lead_item.get('lead_text', '')}
 
-संरचना (शुद्ध हिंदी में, आधिकारिक शब्दावली के साथ):
-1. <h2>संपादकीय संदर्भ एवं विषय प्रवेश</h2>
-2. <h2>प्रमुख विश्लेषणात्मक बिंदु एवं तथ्यात्मक साक्ष्य</h2>
-3. <h2>सिविल सेवा परीक्षा प्रासंगिकता (संबंधित GS पेपर एवं पाठ्यक्रम बिंदु)</h2>
-4. <h2>प्रारंभिक परीक्षा तथ्य एवं मुख्य परीक्षा अभ्यास प्रश्न</h2>
-केवल सिमेंटिक HTML कोड लौटाएं."""
+{HINDI_EDITORIAL_FORMAT}"""
 
-    html_content = generate_text(prompt, bot_name="hindi_editorial")
+    html_content = generate_editorial_with_retry(prompt, bot_name="hindi_editorial", slot_id="09:30")
     if not html_content:
         return None
 
@@ -717,12 +806,19 @@ def generate_slot_1030_pib_factsheet_1(today_dt: datetime, dry_run: bool = False
 Analyze these genuine government releases from PIB:
 {json.dumps([{'title': it['title'], 'summary': it.get('summary', '')[:200]} for it in batch], ensure_ascii=False)}
 
-For each notification:
-- <h3>Notification / Scheme Title</h3>
-- <p><strong>Nodal Ministry / Department:</strong> ...</p>
-- <p><strong>Salient Features & Objectives:</strong> 3-4 bullet points</p>
-- <p><strong>Prelims Trap Pointers:</strong> Target dates, funding patterns, statutory powers</p>
-Return semantic HTML only."""
+Layout & Writing Rules:
+1. Start immediately with:
+<div class="thc-tldr"><h2>In short</h2><ul><li>Release 1 takeaway</li><li>Release 2 takeaway</li><li>Release 3 takeaway</li></ul></div>
+2. For each notification, wrap in <section class="thc-sec">:
+<section class="thc-sec">
+<h2>Notification / Scheme Title</h2>
+<p class="thc-tag">Nodal Ministry / Department</p>
+<ul>
+<li><strong>Salient Features:</strong> Key policy objectives in one sentence.</li>
+<li><strong>Prelims Trap Pointers:</strong> Target dates, funding patterns, statutory powers.</li>
+</ul>
+</section>
+3. Sentences under 25 words, paragraphs max 4 sentences, no inline style= attributes, no markdown fences."""
 
     html_content = generate_text(prompt, bot_name="pib_factsheet")
     if not html_content:
@@ -756,19 +852,14 @@ def generate_slot_1200_explained(today_dt: datetime, dry_run: bool = False) -> O
     if dry_run:
         return {"title": title, "sources": sources, "cost": 0.0, "status": "would_create"}
 
-    prompt = f"""You are an expert civil services educator. Write a deep decode of this Indian Express Explained piece for {date_str}:
+    prompt = f"""You are an expert civil services educator. Write a deep decode of this Explained piece for {date_str}:
 Title: {item['title']}
 Context text: {item.get('summary', '')}
+Source paper: {source_paper}
 
-Sections:
-1. <h2>The Core Controversy: Why is it in the News?</h2>
-2. <h2>Historical & Policy Background</h2>
-3. <h2>Data, Statistics & Institutional Perspectives</h2>
-4. <h2>UPSC GS Paper & Syllabus Linkage</h2>
-5. <h2>हिंदी मुख्य बिंदु (Hindi Summary for Fast Revision)</h2>
-Return semantic HTML only."""
+{EDITORIAL_WRITING_RULES}"""
 
-    html_content = generate_text(prompt, bot_name="editorial_analyzer")
+    html_content = generate_editorial_with_retry(prompt, bot_name="editorial_analyzer", slot_id="12:00")
     if not html_content:
         return None
 
@@ -891,8 +982,20 @@ def generate_slot_1430_pib_factsheet_2(today_dt: datetime, dry_run: bool = False
 PIB releases:
 {json.dumps([{'title': it['title'], 'summary': it.get('summary', '')[:200]} for it in batch], ensure_ascii=False)}
 
-Summarize nodal ministry, key mandates, statutory provisions, and exam traps.
-Return semantic HTML only."""
+Layout & Writing Rules:
+1. Start immediately with:
+<div class="thc-tldr"><h2>In short</h2><ul><li>Afternoon release 1 takeaway</li><li>Release 2 takeaway</li><li>Release 3 takeaway</li></ul></div>
+2. For each notification, wrap in <section class="thc-sec">:
+<section class="thc-sec">
+<h2>Release / Notification Title</h2>
+<p class="thc-tag">Nodal Ministry / Department</p>
+<ul>
+<li><strong>Key Mandates:</strong> One sentence.</li>
+<li><strong>Statutory Provisions:</strong> Relevant act or power.</li>
+<li><strong>Exam Traps:</strong> Tricky nuances examiners test.</li>
+</ul>
+</section>
+3. Sentences under 25 words, paragraphs max 4 sentences, no inline style= attributes, no markdown fences."""
 
     html_content = generate_text(prompt, bot_name="pib_factsheet")
     if not html_content:
@@ -972,16 +1075,11 @@ def generate_slot_1600_editorial_3(
     prompt = f"""Provide an in-depth editorial analysis of The Indian Express Editorial for {date_str}:
 Title: {item['title']}
 Summary: {item.get('summary', '')}
+Broadsheet source: {source_paper}
 
-Include:
-1. <h2>Context & Background Debate</h2>
-2. <h2>Governance, Economic & Legal Dimensions</h2>
-3. <h2>General Studies Syllabus Linkage</h2>
-4. <h2>हिंदी मुख्य बिंदु (Hindi Summary)</h2>
-5. <h2>Mains Practice Question (15 Marks) with Evaluation Framework</h2>
-Return semantic HTML only."""
+{EDITORIAL_WRITING_RULES}"""
 
-    html_content = generate_text(prompt, bot_name="editorial_analyzer")
+    html_content = generate_editorial_with_retry(prompt, bot_name="editorial_analyzer", slot_id="16:00")
     if not html_content:
         return None
 
@@ -1029,13 +1127,16 @@ def generate_slot_1730_state_psc(today_dt: datetime, dry_run: bool = False) -> O
 Topic: {lead_item['title']}
 Context: {lead_item.get('summary', '')[:250]}
 
-Structure:
-1. <h2>State Governance Context</h2>
-2. <h2>UPPSC General Studies Paper 5 & 6 Mapping (Uttar Pradesh Special)</h2>
-3. <h2>BPSC General Studies Paper 1 & 2 Mapping (Bihar Special)</h2>
-4. <h2>Relevant State Statutes, Schemes & Budgetary Allocations</h2>
-5. <h2>Model State PCS Mains Practice Question</h2>
-Return semantic HTML only."""
+Layout & Writing Rules:
+1. Start immediately with:
+<div class="thc-tldr"><h2>In short</h2><ul><li>State governance takeaway 1</li><li>Takeaway 2</li><li>Takeaway 3</li></ul></div>
+2. Wrap sections in <section class="thc-sec">:
+<section class="thc-sec"><h2>State Governance Context</h2><p>Overview.</p></section>
+<section class="thc-sec"><h2>UPPSC GS Paper 5 & 6 Mapping (UP Special)</h2><p class="thc-tag">UPPSC Special</p><p>...</p></section>
+<section class="thc-sec"><h2>BPSC GS Paper 1 & 2 Mapping (Bihar Special)</h2><p class="thc-tag">BPSC Special</p><p>...</p></section>
+<section class="thc-sec"><h2>State Statutes & Schemes</h2><ul><li><strong>Scheme/Act:</strong> one sentence.</li></ul></section>
+<section class="thc-sec thc-exam"><h2>Model State PSC Question</h2><p>Practice question.</p></section>
+3. Sentences under 25 words, paragraphs max 4 sentences, no inline style= attributes, no markdown fences."""
 
     html_content = generate_text(prompt, bot_name="state_psc")
     if not html_content:
@@ -1077,19 +1178,31 @@ Topics published today:
 {json.dumps([p['title'] for p in today_posts[:5]], ensure_ascii=False)}
 
 Create an authoritative "Concept of the Day" educational post:
-1. <h2>Concept Definition & Etymology / Constitutional Foundation</h2>
-2. <h2>Detailed Explanation & Real-World Context in Today's News</h2>
-3. <h2>UPSC Prelims Traps & Nuances (How examiners test this)</h2>
-4. <h2>Explore Related Terminology in our <a href="https://www.thehindu.club/glossary/" style="color:#0284c7; text-decoration:underline;">Civil Services Glossary Hub</a></h2>
-Return semantic HTML with <h2>, <p>, <ul>, <li>, <strong> tags."""
+<div class="thc-tldr"><h2>In short</h2><p>One-line definition of the core concept.</p></div>
+<section class="thc-sec"><h2>Meaning</h2><p>Detailed explanation, etymology, and constitutional foundation.</p></section>
+<section class="thc-sec"><h2>Example from today\'s news</h2><p>Real-world application from current events.</p></section>
+<section class="thc-sec"><h2>Prelims traps</h2><ul><li><strong>Trap 1:</strong> Nuance examiners test.</li><li><strong>Trap 2:</strong> Common misconception.</li></ul></section>
+<section class="thc-sec thc-glossary"><h2>Related terms</h2><dl><dt>Term Name</dt><dd>Plain meaning in one line.</dd></dl></section>
+
+Writing rules: plain English, sentences under 25 words, paragraphs max 4 sentences, no inline style= attributes, no markdown fences."""
 
     html_content = generate_text(prompt, bot_name="concept")
     if not html_content:
         return None
 
-    # Extract concept term if possible from H1 or H2
-    match = re.search(r'<h2>([^<]+)</h2>', html_content)
-    term_name = match.group(1).strip() if match else "Constitutional & Economic Doctrine"
+    # Entry 17: Extract concept term: look for <dt> or non-"In short" <h2> so regex never picks "In short"
+    match_dt = re.search(r'<dt>([^<]+)</dt>', html_content)
+    h2_matches = [
+        m.group(1).strip()
+        for m in re.finditer(r'<h2>([^<]+)</h2>', html_content)
+        if m.group(1).strip().lower() not in ("in short", "summary")
+    ]
+    if match_dt:
+        term_name = match_dt.group(1).strip()
+    elif h2_matches:
+        term_name = re.sub(r'^(?:meaning|concept|term)\s*:\s*', '', h2_matches[0], flags=re.I).strip()
+    else:
+        term_name = "Constitutional & Economic Doctrine"
     title = f"Concept of the Day: {term_name} | UPSC Civil Services Dossier ({date_str})"
 
     full_html = html_content + render_source_references_html(sources)
@@ -1134,15 +1247,14 @@ def generate_slot_2030_mains_q(
     prompt = f"""Formulate 1 rigorous UPSC Mains Examination Question based on today's lead editorial:
 Editorial Title: {lead_title}
 
-Provide a complete model answer blueprint:
-1. <h2>Mains Practice Question (15 Marks / 250 Words)</h2>
-2. <h2>Approach & Answer Structuring Matrix (30-second plan)</h2>
-3. <h2>Model Introduction (20-30 words: defining context / constitutional article)</h2>
-4. <h2>Body Section 1: Core Arguments & Dimensions with Institutional Data</h2>
-5. <h2>Body Section 2: Counter-perspectives, Challenges & Federal/Socio-economic friction</h2>
-6. <h2>Way Forward: Recommendations from Committee Reports / Supreme Court Dicta</h2>
-7. <h2>Conclusion: Forward-looking sovereign synthesis</h2>
-Return semantic HTML only."""
+Layout & Writing Rules:
+1. Start immediately with:
+<div class="thc-tldr"><h2>In short</h2><ul><li>Core demand of question</li><li>Key directive decoded</li><li>Primary GS syllabus link</li></ul></div>
+2. Wrap sections in <section class="thc-sec">:
+<section class="thc-sec"><h2>Mains Practice Question (15 Marks / 250 Words)</h2><p>Question statement.</p><p class="thc-tag">GS2 · Governance</p></section>
+<section class="thc-sec"><h2>Directive Word Decoded</h2><p>Detailed directive analysis.</p></section>
+<section class="thc-sec thc-exam"><h2>Model Answer Blueprint</h2><p><strong>Introduction:</strong> Constitutional context.</p><p><strong>Body Dimensions:</strong> Arguments with data.</p><details><summary>Way forward & Conclusion</summary><p>Administrative synthesis.</p></details></section>
+3. Sentences under 25 words, paragraphs max 4 sentences, no inline style= attributes, no markdown fences."""
 
     html_content = generate_text(prompt, bot_name="mains_q")
     if not html_content:
@@ -1184,11 +1296,27 @@ def generate_slot_2200_recap(
 Today's published posts:
 {json.dumps([{'title': p['title'], 'link': p.get('link', '')} for p in today_posts], ensure_ascii=False)}
 
-Requirements:
-- Exactly 10 essential factual bullet points for UPSC Prelims.
-- Include hyperlinks back to the respective today's posts where applicable.
-- Cover committees, constitutional articles, economic indicators, and statutory bodies.
-Return semantic HTML only."""
+Layout & Writing Rules (Entry 17):
+1. Start immediately with:
+<div class="thc-tldr"><h2>In short</h2><ul><li>Evening takeaway 1</li><li>Evening takeaway 2</li><li>Evening takeaway 3</li></ul></div>
+2. Structure the 10 essential revision facts into topic sections:
+<section class="thc-sec thc-ca">
+<h2>Topic Headline</h2>
+<p class="thc-tag">GS Paper · Subject</p>
+<ul>
+<li><strong>What happened:</strong> Fact summary.</li>
+<li><strong>Exam angle:</strong> Prelims or Mains relevance.</li>
+</ul>
+</section>
+3. End with:
+<section class="thc-sec">
+<h2>Quick revision</h2>
+<ul>
+<li>Quick recall point 1</li>
+<li>Quick recall point 2</li>
+</ul>
+</section>
+4. Sentences under 25 words, no wide tables, no inline style= attributes, no markdown fences."""
 
     html_content = generate_text(prompt, bot_name="recap")
     if not html_content:

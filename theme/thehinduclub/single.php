@@ -174,7 +174,12 @@ get_header(); ?>
             <span class="text-slate-400">•</span>
             <span class="text-slate-500 dark:text-slate-400">Published: <?php echo esc_html(thc_get_post_display_date(get_the_ID(), 'd M Y')); ?></span>
             <span class="text-slate-400">•</span>
-            <span class="text-slate-500 dark:text-slate-400">⏱️ 5 Min Read</span>
+            <?php
+            $thc_content_clean = strip_tags(get_the_content());
+            $thc_word_count = str_word_count($thc_content_clean);
+            $thc_reading_time = max(1, (int)ceil($thc_word_count / 200));
+            ?>
+            <span class="text-slate-500 dark:text-slate-400">⏱️ <?php echo esc_html($thc_reading_time); ?> Min Read</span>
           </div>
 
           <h1 class="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-ashoka-900 dark:text-white leading-tight break-words">
@@ -185,6 +190,50 @@ get_header(); ?>
             <div class="rounded-xl overflow-hidden shadow-sm my-4 border border-slate-200 dark:border-night-border">
               <?php the_post_thumbnail('full', array('class' => 'w-full h-auto object-cover')); ?>
             </div>
+          <?php endif; ?>
+
+          <?php
+          $thc_raw_content = get_the_content();
+          $thc_toc_items = array();
+          if (strpos($thc_raw_content, 'thc-sec') !== false) {
+              if (preg_match_all('#<section[^>]*class="[^"]*thc-sec[^"]*"[^>]*>[\s\S]*?<h2[^>]*>(.*?)</h2>#i', $thc_raw_content, $thc_h2_matches)) {
+                  foreach ($thc_h2_matches[1] as $thc_h2_raw) {
+                      $thc_h2_text = trim(strip_tags($thc_h2_raw));
+                      if (!empty($thc_h2_text)) {
+                          $thc_h2_slug = sanitize_title($thc_h2_text);
+                          if (empty($thc_h2_slug)) {
+                              $thc_h2_slug = 'section-' . substr(md5($thc_h2_text), 0, 6);
+                          }
+                          $thc_toc_items[] = array(
+                              'title' => $thc_h2_text,
+                              'id' => $thc_h2_slug,
+                          );
+                      }
+                  }
+              }
+          }
+          if (!empty($thc_toc_items)) : ?>
+            <!-- Entry 17: Collapsible On this page TOC for thc-sec posts -->
+            <details class="thc-toc my-4 p-4 rounded-xl border border-slate-200 dark:border-night-border bg-slate-50 dark:bg-night-850">
+              <summary class="font-bold text-sm text-ashoka-900 dark:text-slate-100 cursor-pointer select-none flex items-center justify-between">
+                <span class="flex items-center gap-2">
+                  <span>📑</span>
+                  <span>On this page</span>
+                </span>
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">Jump to section ▼</span>
+              </summary>
+              <nav class="mt-3 pt-2 border-t border-slate-200 dark:border-night-border">
+                <ul class="space-y-1.5 text-sm">
+                  <?php foreach ($thc_toc_items as $toc_entry) : ?>
+                    <li>
+                      <a href="#<?php echo esc_attr($toc_entry['id']); ?>" class="text-officer-green dark:text-emerald-400 hover:underline">
+                        <?php echo esc_html($toc_entry['title']); ?>
+                      </a>
+                    </li>
+                  <?php endforeach; ?>
+                </ul>
+              </nav>
+            </details>
           <?php endif; ?>
 
           <div class="space-y-4 text-base text-slate-800 dark:text-slate-200 leading-relaxed font-sans entry-content">
