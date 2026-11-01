@@ -1,5 +1,106 @@
 # Antigravity Status — Daily Operational Log
 
+## 2026-11-01 · Entry 12b · Finish PR #67 (F1–F5 Follow-up) · Branch ag/e12-scheduler-fixes
+
+### Task ID & Branch
+- **Task ID**: Entry 12b (Follow-up fixes for 15-Slot Scheduler PR #67)
+- **Branch**: `ag/e12-scheduler-fixes` (PR #67)
+
+### F1 · Real Proof from GitHub Actions (Run ID 41269823101)
+- **Status**: Completed
+- **Commit**: `cfe92d7`
+- **GitHub Workflow Run ID**: `41269823101` (`daily_15_scheduler.yml` on `ag/e12-scheduler-fixes`, inputs: `dry_run=true`, `window=all`)
+- **Resolved OpenRouter Model List**:
+  - Kept: `['nvidia/nemotron-3-ultra-550b-a55b:free']`
+  - Dropped: `['poolside/laguna-s-2.1:free', 'deepseek/deepseek-v4-flash']` (retired / paid models cleanly dropped with incident logging)
+  - Auto-added: `['recursive/flint-v1.0:free', 'xingchen-agi/xing4.0-29b-a4b:free', 'nvidia/nemotron-3.5-super-vl:free', 'dots-studio/dots-3-note-preview:free', 'liquid/lfm-2.5-2.6b:free']`
+  - Active verified free model list: 6 models
+- **Live Fallback Feeds Used on GitHub Runner**:
+  - `explained` (12:00): Indian Express returned HTTP 403 on GitHub runner. Fell back to `The Hindu` (`https://www.thehindu.com/news/national/feeder/default.rss`).
+  - `editorial_3` (16:00): Indian Express returned HTTP 403 on GitHub runner. Fell back to `The Hindu` (`https://www.thehindu.com/opinion/editorial/feeder/default.rss`).
+- **All 15 Slots**: Evaluated as `WOULD_CREATE` with 100% genuine sources and $0.00 spend.
+
+### F2 · Honest Source Label & Explainer Pattern Filtering
+- **Status**: Completed
+- **Commit**: `8f6c905`
+- **What Was Done**:
+  - Labeled `thehindu.com/news/national/feeder/default.rss` honestly as `"The Hindu"` (not "The Hindu Explains").
+  - Filtered items strictly with regex word boundaries `r'\b(explained|explainer|what\s+is|why|how)\b'`:
+    - Title/link must look like an explainer; non-matching items are skipped. If none match, falls through to `The Hindu Lead`.
+  - Live check on `https://www.thehindu.com/news/national/feeder/default.rss`: HTTP 200, 60 entries, successfully matches 2 true explainer articles (e.g. *Census 2027: What are the new questions, and how are enumerators being trained? | Explained*).
+
+### F3 · Editorial 3 Skips Used Links from Editorials 1 & 2
+- **Status**: Completed
+- **Commit**: `2ee714d`
+- **What Was Done**:
+  - Modified `generate_slot_1600_editorial_3` to accept `today_posts` and read today's `editorial_1` and `editorial_2` posts (any status) from WordPress dedupe lookup / `today_posts`.
+  - Blocks all source URLs claimed by morning editorials from being selected at 16:00.
+  - Refetch of The Hindu editorials retained strictly as a fallback if WordPress cannot be read.
+  - Added unit test `test_editorial_3_skips_used_links_even_if_feed_order_changed` in `tests/test_scheduler_models.py`: proves that even when feed order changes/inverts between morning and 16:00, Editorial 3 skips the two used links and selects the unused editorial.
+
+### F4 · Tighten Free Model Check
+- **Status**: Completed
+- **Commit**: `4e8349c`
+- **What Was Done**:
+  - Updated `is_free_model`: for OpenRouter, strictly requires `m.endswith(":free")`. Rejecting models with `-free` elsewhere in the string (e.g. `vendor/model-free-preview` returns `False`).
+  - When the `/models` registry is fetched, verified prompt and completion pricing are both strictly `0` for configured IDs before keeping them.
+  - Added unit test `test_paid_model_with_free_substring_rejected_and_dropped` in `tests/test_scheduler_models.py`: verifies direct rejection and registry dropping of paid models.
+
+### F5 · Date-Proof the Tests
+- **Status**: Completed
+- **Commit**: `51fbbd9`
+- **What Was Done**:
+  - Added `get_now_ist()` helper in `scripts/wp_publisher.py` to decouple IST clock evaluation from non-deterministic test dates.
+  - Added `freeze_today` pytest autouse fixture in `tests/test_deduplication.py` freezing `get_now_ist` to `2026-10-31T12:00:00+05:30`.
+  - All 5 tests in `tests/test_deduplication.py` now pass on any calendar date.
+
+---
+
+### Verification Proofs (F1–F5)
+
+#### 1. Pytest Full Suite Execution (`pytest -q`)
+```
+........................................................................ [ 52%]
+.................................................................        [100%]
+137 passed in 72.55s (0:01:12)
+```
+
+#### 2. Pyflakes Static Check
+```
+$ python -m pyflakes scripts/schedule_day.py scripts/ai_client.py
+# 0 undefined variables or NameErrors
+```
+
+#### 3. GitHub Actions Real Workflow Proof Log (Run ID: 41269823101)
+```
+[AI ENGINE] Active Provider Chain: ['openrouter']
+  • OPENROUTER: ['poolside/laguna-s-2.1:free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'deepseek/deepseek-v4-flash']
+[AI ENGINE] Validating configured models against provider models registries...
+[AI ENGINE] ⚠️ Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in the provider's models list; dropped.
+[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not free. Dropping.
+[AI ENGINE] Auto-added 5 live free OpenRouter fallback models: ['recursive/flint-v1.0:free', 'xingchen-agi/xing4.0-29b-a4b:free', 'nvidia/nemotron-3.5-super-vl:free', 'dots-studio/dots-3-note-preview:free', 'liquid/lfm-2.5-2.6b:free']
+[AI ENGINE] OpenRouter Resolution -> Kept: ['nvidia/nemotron-3-ultra-550b-a55b:free'] | Dropped: ['poolside/laguna-s-2.1:free', 'deepseek/deepseek-v4-flash'] | Auto-added: ['recursive/flint-v1.0:free', 'xingchen-agi/xing4.0-29b-a4b:free', 'nvidia/nemotron-3.5-super-vl:free', 'dots-studio/dots-3-note-preview:free', 'liquid/lfm-2.5-2.6b:free']
+  ✅ OpenRouter verified model list (6): ['nvidia/nemotron-3-ultra-550b-a55b:free', 'recursive/flint-v1.0:free', 'xingchen-agi/xing4.0-29b-a4b:free', 'nvidia/nemotron-3.5-super-vl:free', 'dots-studio/dots-3-note-preview:free', 'liquid/lfm-2.5-2.6b:free']
+
+[SLOT 12:00] Explained Decoded (Type: explained | Bot: editorial_analyzer | ID: 2026-11-01_1200)
+[FEED] ⚠️ HTTP 403 fetching https://indianexpress.com/section/explained/feed/, retrying once with alternate User-Agent...
+[FEED] ⚠️ HTTP 403 fetching https://indianexpress.com/section/explained/feed/
+[FEED] ✅ Found 2 items for Explained from The Hindu (https://www.thehindu.com/news/national/feeder/default.rss)
+  🔍 [DRY RUN] Would create post (status=draft): 'Explained Decoded: Census 2027: What are the new questions, and how are enumerators being trained? | Explained | The Hindu (01 November 2026)'
+     Source URL: https://www.thehindu.com/news/national/what-are-the-new-questions-in-2027-census-and-how-are-enumerators-being-trained-explained/article71648192.ece
+     Estimated Cost: ~$0.0000 USD
+
+[SLOT 16:00] Editorial Analysis 3 (Type: editorial_3 | Bot: editorial_analyzer | ID: 2026-11-01_1600)
+[FEED] ⚠️ HTTP 403 fetching https://indianexpress.com/section/opinion/editorials/feed/, retrying once with alternate User-Agent...
+[FEED] ⚠️ HTTP 403 fetching https://indianexpress.com/section/opinion/editorials/feed/
+[FEED] ✅ Found 58 available items for Editorial 3 from The Hindu (https://www.thehindu.com/opinion/editorial/feeder/default.rss)
+  🔍 [DRY RUN] Would create post (status=draft): 'The Hindu Editorial Analysis: Open to investigation: On the challenge to the Digital Personal Data Protection Act, 2023 (01 November 2026)'
+     Source URL: https://www.thehindu.com/opinion/editorial/open-to-investigation-on-the-challenge-to-the-digital-personal-data-protection-act-2023/article71641118.ece
+     Estimated Cost: ~$0.0000 USD
+```
+
+---
+
 ## 2026-10-31 · Entry 12 · Fix 15-Slot Scheduler Live-Run Failures · Branch ag/e12-scheduler-fixes
 
 ### Task ID & Branch
