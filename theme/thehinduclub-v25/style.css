@@ -1961,3 +1961,168 @@ html:not(.dark) .thc-editorial-page {
   --card-sub-bg: #F8FAFC;
   --table-hover-bg: #F8FAFC;
 }
+
+
+/* ==========================================================================
+   ENTRY 21: STITCH EDITORIAL TYPOGRAPHY (Scoped to .thc-editorial-page)
+   ========================================================================== */
+.thc-editorial-page {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  color: var(--text-primary);
+}
+
+/* Headings: Newsreader */
+.thc-editorial-page h1,
+.thc-editorial-page .thc-h1 {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 600 !important;
+  font-size: 44px !important;
+  line-height: 52px !important;
+  letter-spacing: -0.02em;
+  color: var(--text-primary) !important;
+}
+
+.thc-editorial-page h2,
+.thc-editorial-page .thc-h2,
+.thc-editorial-page #main-lead-editorial .entry-content h2 {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 600 !important;
+  font-size: 34px !important;
+  line-height: 42px !important;
+  letter-spacing: -0.015em;
+  color: var(--text-primary) !important;
+}
+
+.thc-editorial-page h3,
+.thc-editorial-page .thc-h3,
+.thc-editorial-page #main-lead-editorial .entry-content h3 {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 500 !important;
+  font-size: 24px !important;
+  line-height: 32px !important;
+  color: var(--text-primary) !important;
+}
+
+.thc-editorial-page h4,
+.thc-editorial-page .thc-h4,
+.thc-editorial-page #main-lead-editorial .entry-content h4 {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 500 !important;
+  font-size: 20px !important;
+  line-height: 28px !important;
+  color: var(--text-primary) !important;
+}
+
+/* Replace Cinzel in the editorial sidebar headings with Newsreader */
+.thc-editorial-page .thc-editorial-sidebar h2,
+.thc-editorial-page .thc-editorial-sidebar h3,
+.thc-editorial-page .thc-editorial-sidebar h4,
+.thc-editorial-page .thc-editorial-sidebar [class*="font-cinzel"] {
+  font-family: 'Newsreader', Georgia, serif !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--text-primary) !important;
+}
+
+/* Kicker / Overline: Plus Jakarta Sans 700, uppercase, letter-spacing 0.08em, 12/16 */
+.thc-editorial-page .thc-kicker,
+.thc-editorial-page .pill-syllabus,
+.thc-editorial-page .editorial-kicker {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+}
+
+/* Body reading: Plus Jakarta Sans 400, 18/31.5 (mobile 17/29.75) */
+.thc-editorial-page .entry-content,
+.thc-editorial-page .entry-content p,
+.thc-editorial-page .thc-editorial-body p,
+.thc-editorial-page #main-lead-editorial .entry-content p {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: 18px !important;
+  line-height: 31.5px !important;
+  color: var(--text-secondary) !important;
+}
+
+/* Sidebar / compact body: Plus Jakarta Sans 400, 15/24 (compact 13/20) */
+.thc-editorial-page .thc-editorial-sidebar,
+.thc-editorial-page .thc-editorial-sidebar p,
+.thc-editorial-page .thc-editorial-sidebar li {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: 15px !important;
+  line-height: 24px !important;
+  color: var(--text-secondary);
+}
+
+.thc-editorial-page .thc-editorial-sidebar .compact,
+.thc-editorial-page .thc-editorial-sidebar small,
+.thc-editorial-page .thc-editorial-sidebar .text-xs {
+  font-size: 13px !important;
+  line-height: 20px !important;
+}
+
+/* UI labels: Plus Jakarta Sans 600, 14/20 */
+.thc-editorial-page button,
+.thc-editorial-page .ui-label,
+.thc-editorial-page nav a,
+.thc-editorial-page label {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Data / dates / MCQ letters: JetBrains Mono 500, 13/18 */
+.thc-editorial-page .font-mono,
+.thc-editorial-page [class*="font-mono"],
+.thc-editorial-page .thc-data,
+.thc-editorial-page time,
+.thc-editorial-page .edition-date {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+}
+
+/* Hindi body: Noto Sans Devanagari 400, 19/36, paragraph gap 1.5rem */
+.thc-editorial-page :lang(hi),
+.thc-editorial-page [lang="hi"],
+.thc-editorial-page .thc-hindi,
+.thc-editorial-page .entry-content [lang="hi"] {
+  font-family: 'Noto Sans Devanagari', 'Mangal', system-ui, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: 19px !important;
+  line-height: 36px !important;
+}
+
+.thc-editorial-page .thc-hindi p,
+.thc-editorial-page [lang="hi"] p {
+  margin-bottom: 1.5rem !important;
+}
+
+/* Mobile Typography (<768px): H1 32/40, H2 26/34, body 17/29.75 */
+@media (max-width: 767px) {
+  .thc-editorial-page h1,
+  .thc-editorial-page .thc-h1 {
+    font-size: 32px !important;
+    line-height: 40px !important;
+  }
+  .thc-editorial-page h2,
+  .thc-editorial-page .thc-h2,
+  .thc-editorial-page #main-lead-editorial .entry-content h2 {
+    font-size: 26px !important;
+    line-height: 34px !important;
+  }
+  .thc-editorial-page .entry-content,
+  .thc-editorial-page .entry-content p,
+  .thc-editorial-page .thc-editorial-body p,
+  .thc-editorial-page #main-lead-editorial .entry-content p {
+    font-size: 17px !important;
+    line-height: 29.75px !important;
+  }
+}
