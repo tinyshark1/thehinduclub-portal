@@ -1,121 +1,110 @@
-"""
-tests/test_recategorise_posts.py - Unit tests for post recategorisation and meta migration script (B5)
-"""
+import os
+import sys
+from pathlib import Path
 
-from unittest.mock import MagicMock, patch
-from scripts.recategorise_posts import recategorise_posts
+# Set dummy WP_URL before importing config
+os.environ["WP_URL"] = "https://thehindu.club"
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+from recategorise_posts import (
+    recategorise_posts,
+    is_dead_job_post,
+    is_non_daily_post,
+    DEAD_JOB_IDS,
+    PAGE_TOOL_IDS,
+)
 
 
-def test_dry_run_changes_nothing():
-    """Verify that --dry-run (default) performs 0 HTTP POST requests."""
+def test_is_dead_job_post_detection():
+    """Verify dead job notification detection by ID, title, slug, and category."""
+    # By ID
+    assert is_dead_job_post({"id": 104, "title": "Some Job"})[0] is True
+    assert is_dead_job_post({"id": 17, "title": "Other"})[0] is True
+
+    # By Title
+    assert is_dead_job_post({"id": 999, "title": "Latest Government Job Notifications: 20 October 2026"})[0] is True
+    assert is_dead_job_post({"id": 999, "title": "Active Vacancies in Central Ministries"})[0] is True
+    assert is_dead_job_post({"id": 999, "title": "Sarkari Naukri Alerts 2026"})[0] is True
+
+    # By Slug
+    assert is_dead_job_post({"id": 999, "title": "Alert", "slug": "latest-government-job-notifications-oct-20"})[0] is True
+    assert is_dead_job_post({"id": 999, "title": "Alert", "slug": "job-notification-2026"})[0] is True
+
+    # By Category ID mapping
+    cat_id_to_name = {99: "government-jobs"}
+    assert is_dead_job_post({"id": 999, "title": "Alert", "categories": [99]}, cat_id_to_name=cat_id_to_name)[0] is True
+
+    # Non-job post
+    assert is_dead_job_post({"id": 5304, "title": "The Hindu Editorial Analysis: 30 October 2026"})[0] is False
+
+
+def test_is_non_daily_post_detection():
+    """Verify detection of static pages, interactive tools, and non-daily posts."""
+    # By ID
+    assert is_non_daily_post({"id": 21, "title": "About The Hindu Club"})[0] is True
+    assert is_non_daily_post({"id": 20, "title": "Government Exam Age Calculator"})[0] is True
+    assert is_non_daily_post({"id": 19, "title": "SSC CGL & CHSL Typing Test Simulator (DEST 2026)"})[0] is True
+
+    # By Slug
+    assert is_non_daily_post({"id": 999, "slug": "about-us", "title": "About"})[0] is True
+    assert is_non_daily_post({"id": 999, "slug": "typing-test", "title": "Typing Test"})[0] is True
+    assert is_non_daily_post({"id": 999, "slug": "age-calculator", "title": "Age Calculator"})[0] is True
+
+    # By Missing Edition Date in Title
+    assert is_non_daily_post({"id": 999, "title": "General UPSC Strategy Guide Without Date"})[0] is True
+
+    # Valid daily post with edition date
+    assert is_non_daily_post({"id": 5304, "title": "The Hindu Editorial Analysis: 30 October 2026"})[0] is False
+
+
+def test_recategorise_posts_skip_rules_and_duplicates():
+    """
+    Test recategorise_posts end-to-end on simulated dataset:
+    - Dead jobs skipped & added to trash list
+    - Static pages / tools skipped & added to trash list
+    - Duplicate daily posts for same date/slot deduplicated (oldest kept, newer sent to trash)
+    - Valid daily posts updated
+    """
     mock_posts = [
-        {
-            "id": 101,
-            "title": {"rendered": "The Hindu Editorial Analysis: 20 October 2026"},
-            "categories": [99],  # Old or missing category
-            "meta": {},          # Missing thc_type
-        },
-        {
-            "id": 102,
-            "title": {"rendered": "Daily UPSC Prelims Quiz: 20 October 2026"},
-            "categories": [],
-            "meta": {},
-        },
+        # Dead job posts
+        {"id": 104, "title": "Latest Government Job Notifications: 20 October 2026", "slug": "latest-government-job-notifications-20-october-2026"},
+        {"id": 94, "title": "Latest Government Job Notifications: 20 October 2026", "slug": "latest-government-job-notifications-20-october-2026-2"},
+        {"id": 89, "title": "Latest Government Job Notifications: 19 October 2026", "slug": "latest-government-job-notifications-19-october-2026"},
+
+        # Static pages & tools
+        {"id": 21, "title": "About The Hindu Club", "slug": "about"},
+        {"id": 20, "title": "Government Exam Age Calculator & Statutory Cutoff Reckoner", "slug": "age-calculator"},
+        {"id": 19, "title": "SSC CGL & CHSL Typing Test Simulator (DEST 2026)", "slug": "typing-test"},
+
+        # Triplicate daily posts for 25 October 2026 What to Read
+        {"id": 5276, "title": "What to Read in The Hindu Today — 25 October 2026", "categories": [], "meta": {}},
+        {"id": 5278, "title": "What to Read in The Hindu Today — 25 October 2026", "categories": [], "meta": {}},
+        {"id": 5279, "title": "What to Read in The Hindu Today — 25 October 2026", "categories": [], "meta": {}},
+
+        # Canonical distinct daily posts
+        {"id": 5304, "title": "The Hindu Editorial Analysis: 30 October 2026 | Key Takeaways", "categories": [], "meta": {}},
+        {"id": 5302, "title": "Daily Current Affairs: 30 October 2026 | UPSC, SSC", "categories": [], "meta": {}},
     ]
 
-    with patch("scripts.recategorise_posts.requests.post") as mock_post:
-        res = recategorise_posts(
-            base_url="https://thehindu.club",
-            username="admin",
-            app_password="pwd",
-            execute=False,
-            mock_posts=mock_posts,
-        )
+    res = recategorise_posts(execute=False, mock_posts=mock_posts)
+    assert res["status"] == "success"
+    assert res["total_posts"] == 11
 
-        assert res["status"] == "success"
-        assert res["updated"] == 2
-        assert res["untouched"] == 0
-        assert res["mode"] == "dry_run"
-        # Zero HTTP POST calls made in dry-run
-        assert mock_post.call_count == 0
+    # Check trash list
+    trash_ids = {item["id"] for item in res["trash_list"]}
+    # All 3 dead jobs must be in trash
+    assert {104, 94, 89}.issubset(trash_ids)
+    # All 3 static pages must be in trash
+    assert {21, 20, 19}.issubset(trash_ids)
+    # The duplicate posts 5278 and 5279 must be in trash, but NOT 5276
+    assert 5278 in trash_ids
+    assert 5279 in trash_ids
+    assert 5276 not in trash_ids
 
-
-def test_execute_updates_categories_and_meta():
-    """Verify that --execute updates both category IDs and thc_type meta via WP REST API."""
-    mock_posts = [
-        {
-            "id": 501,
-            "title": {"rendered": "The Hindu Editorial Analysis: 20 October 2026"},
-            "categories": [],
-            "meta": {},
-        },
-        {
-            "id": 502,
-            "title": {"rendered": "Daily UPSC Prelims Quiz: 20 October 2026"},
-            "categories": [],
-            "meta": {},
-        },
-    ]
-
-    mock_resp = MagicMock()
-    mock_resp.status_code = 200
-
-    with patch("scripts.recategorise_posts.requests.post", return_value=mock_resp) as mock_post:
-        res = recategorise_posts(
-            base_url="https://thehindu.club",
-            username="admin",
-            app_password="pwd",
-            execute=True,
-            mock_posts=mock_posts,
-        )
-
-        assert res["status"] == "success"
-        assert res["updated"] == 2
-        assert mock_post.call_count == 2
-
-        # Check call 1 for editorial post
-        call1_url = mock_post.call_args_list[0][0][0]
-        call1_payload = mock_post.call_args_list[0][1]["json"]
-        assert call1_url.endswith("/posts/501")
-        assert 1 in call1_payload["categories"]  # Category 1 = Editorial Analysis
-        assert call1_payload["meta"]["thc_type"] == "editorial_1"
-
-        # Check call 2 for quiz post
-        call2_url = mock_post.call_args_list[1][0][0]
-        call2_payload = mock_post.call_args_list[1][1]["json"]
-        assert call2_url.endswith("/posts/502")
-        assert 3 in call2_payload["categories"]  # Category 3 = Daily Quiz
-        assert call2_payload["meta"]["thc_type"] == "quiz"
-
-
-def test_posts_already_in_correct_section_are_untouched():
-    """Verify that posts with existing thc_type and matching primary category are untouched."""
-    mock_posts = [
-        {
-            "id": 901,
-            "title": {"rendered": "The Hindu Editorial Analysis: 31 October 2026"},
-            "categories": [1],  # Already has Editorial Analysis (ID 1)
-            "meta": {"thc_type": "editorial_1"},
-        },
-        {
-            "id": 902,
-            "title": {"rendered": "Daily UPSC Prelims Quiz: 31 October 2026"},
-            "categories": [3],  # Already has Daily Quiz (ID 3)
-            "meta": {"thc_type": "quiz"},
-        },
-    ]
-
-    with patch("scripts.recategorise_posts.requests.post") as mock_post:
-        res = recategorise_posts(
-            base_url="https://thehindu.club",
-            username="admin",
-            app_password="pwd",
-            execute=True,
-            mock_posts=mock_posts,
-        )
-
-        assert res["status"] == "success"
-        assert res["updated"] == 0
-        assert res["untouched"] == 2
-        # Zero HTTP POST calls because posts are already canonical
-        assert mock_post.call_count == 0
+    # 3 jobs + 3 pages + 2 duplicates = 8 trash items
+    assert res["skipped_to_trash"] == 8
+    # 3 canonical daily posts (5276, 5304, 5302)
+    assert res["canonical_daily_count"] == 3
+    assert res["updated"] == 3

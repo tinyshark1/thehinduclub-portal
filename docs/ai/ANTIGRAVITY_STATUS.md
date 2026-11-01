@@ -1,5 +1,29 @@
 # Antigravity Status — Daily Operational Log
 
+## 2026-11-01 · Entry 13c (Part B) · Skip Rules, RB to Trash Reporting & Safe Pipefail · Branch ag/e13-recategorise-workflow
+
+### Task ID & Branch
+- **Task ID**: Entry 13c Part B (PR #73 fixes)
+- **Branch**: g/e13-recategorise-workflow
+
+### What Was Done
+1. **Added set -o pipefail to .github/workflows/recategorise_posts.yml**:
+   - Ensures any failure in 
+ecategorise_posts.py terminates the workflow with non-zero exit code instead of being masked by 	ee.
+   - Verified trigger is strictly workflow_dispatch only (no push trigger).
+2. **Post Skip & Cleanup Rules in scripts/recategorise_posts.py**:
+   - **Dead Job Posts Skipped**: Identifies and skips dead job notifications by ID (#104, #94, #89, #60, #48, #45, #44, #41, #37, #25, #17), slug prefixes, job titles, or job categories (Entry 8 T5 rules).
+   - **Static Pages & Tools Skipped**: Identifies and skips #21 About, #20 Age Calculator, #19 Typing Test, and any content without an edition date in title.
+   - **Deduplication of Daily Posts**: Groups valid daily articles by (edition_date, slot_type), keeps the oldest post ID (e.g. #5276), and skips newer duplicates (e.g. #5278, #5279).
+   - **RB to Trash Reporting**: Collects all skipped posts and duplicates into a dedicated RB TO TRASH summary block printed at the end of the run.
+3. **Automated Unit Testing (	ests/test_recategorise_posts.py)**:
+   - Tests detection of dead job posts, static pages/tools, and daily slot deduplication.
+   - Verified 3 passed in 0.30s.
+4. **Clean Pytest Suite**:
+   - pytest -q: 131 passed in 68.77s (0 failures).
+
+---
+
 ## 2026-11-01 · Entry 13 (Part B) · Post Recategorisation GitHub Workflow · Branch ag/e13-recategorise-workflow
 
 ### Task ID & Branch
