@@ -1240,23 +1240,91 @@ function thehinduclub_ads_allowed() {
     return true;
 }
 
-function thehinduclub_ad_slot($slot_id = '') {
-    $slot_id = trim((string)$slot_id);
-    if (empty($slot_id)) {
+/**
+ * Renders an accessible, non-intrusive manual AdSense ad unit (Entry 11 A2 & A3).
+ *
+ * Strict Rules:
+ *   - Never renders if thehinduclub_ads_allowed() is false.
+ *   - Reads slot ID from WP options (option 'thehinduclub_ad_slots' array or 'thehinduclub_ad_slot_' . $position)
+ *     or constant THC_AD_SLOT_<POSITION>.
+ *   - Empty slot ID renders NOTHING (zero empty blank boxes / zero layout shift).
+ *   - Maximum 3 slots rendered per page.
+ *   - Wrapper has fixed reserved height (min-height 100px mobile / 250px desktop) to eliminate CLS.
+ *   - Non-intrusive: static relative flow, z-index 10 (well below menus and modals).
+ *
+ * @param string $position Slot identifier or explicit slot ID.
+ */
+function thehinduclub_ad_slot($position = '') {
+    static $slots_rendered = 0;
+
+    // A3: Enforce max 3 ad slots per page
+    if ($slots_rendered >= 3) {
         return;
     }
-    $client = thehinduclub_get_adsense_client();
-    if (empty($client)) {
+
+    // A1: Check switchboard
+    if (function_exists('thehinduclub_ads_allowed') && !thehinduclub_ads_allowed()) {
         return;
     }
+
+    $client = function_exists('thehinduclub_get_adsense_client') ? thehinduclub_get_adsense_client() : '';
+    $position = trim((string)$position);
+
+    // Support force test mode (for check_mobile_widths / CLS bounding-box verification)
+    $force_test = (defined('THC_FORCE_ADS') && THC_FORCE_ADS) || isset($_GET['force_ad_slots']);
+
+    if (empty($client) && !$force_test) {
+        return;
+    }
+
+    // Resolve slot ID from option or constant
+    $slot_id = '';
+    if (function_exists('get_option')) {
+        $slots_map = get_option('thehinduclub_ad_slots', array());
+        if (is_array($slots_map) && !empty($slots_map[$position])) {
+            $slot_id = trim((string)$slots_map[$position]);
+        }
+        if (empty($slot_id)) {
+            $slot_id = trim((string)get_option('thehinduclub_ad_slot_' . $position, ''));
+        }
+    }
+    if (empty($slot_id) && !empty($position)) {
+        $const_name = 'THC_AD_SLOT_' . strtoupper(str_replace(array('-', ' '), '_', $position));
+        if (defined($const_name)) {
+            $slot_id = constant($const_name);
+        }
+    }
+    // Direct slot ID fallback if purely numeric
+    if (empty($slot_id) && ctype_digit($position)) {
+        $slot_id = $position;
+    }
+
+    // Empty slot ID renders absolutely nothing (no blank box)
+    if (empty($slot_id) && !$force_test) {
+        return;
+    }
+
+    $slots_rendered++;
+    $pos_class = !empty($position) ? ' thc-ad-pos-' . (function_exists('sanitize_html_class') ? sanitize_html_class($position) : preg_replace('/[^a-zA-Z0-9_-]/', '', $position)) : '';
     ?>
-    <ins class="adsbygoogle"
-         style="display:block; min-height:90px;"
-         data-ad-client="<?php echo esc_attr($client); ?>"
-         data-ad-slot="<?php echo esc_attr($slot_id); ?>"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    <div class="thc-ad-slot<?php echo esc_attr($pos_class); ?>" data-ad-position="<?php echo esc_attr($position); ?>">
+      <div class="thc-ad-label">Advertisement</div>
+      <div class="thc-ad-wrapper">
+        <?php if ($force_test && empty($slot_id)) : ?>
+          <div class="thc-ad-dummy" style="width:100%; height:100%; min-height:100px; background:#f1f5f9; border:1px dashed #cbd5e1; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#64748b; font-size:12px; font-family:monospace;">
+            Dummy Ad Unit (<?php echo esc_html($position ?: 'slot'); ?>)
+          </div>
+        <?php else : ?>
+          <ins class="adsbygoogle"
+               style="display:block; min-height:100px; width:100%;"
+               data-ad-client="<?php echo esc_attr($client); ?>"
+               data-ad-slot="<?php echo esc_attr($slot_id); ?>"
+               data-ad-format="auto"
+               data-full-width-responsive="true"></ins>
+          <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+        <?php endif; ?>
+      </div>
+    </div>
     <?php
 }
 
@@ -1269,6 +1337,14 @@ function thehinduclub_register_adsense_settings() {
         'description'       => 'Google AdSense Publisher Client ID (e.g., ca-pub-9196669065377363)',
         'sanitize_callback' => 'sanitize_text_field',
         'default'           => '',
+        'show_in_rest'      => false,
+    ));
+
+    register_setting('general', 'thehinduclub_ad_slots', array(
+        'type'              => 'array',
+        'description'       => 'Manual AdSense Slot IDs by position',
+        'sanitize_callback' => null,
+        'default'           => array(),
         'show_in_rest'      => false,
     ));
 
