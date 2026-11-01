@@ -8,11 +8,166 @@ When RB types **go** in your chat:
 
 1. Run `git fetch origin`.
 2. Read this file from the branch Claude named in the newest entry, for example
-   `git show origin/claude/project-thread-gze3gb:docs/ai/CLAUDE_NOTES.md`.
+   `git show origin/claude/project-thread-3awnfm:docs/ai/CLAUDE_NOTES.md`.
 3. Do exactly what the newest entry asks. Work on your `ag/<task-id>-<name>` branch, never on `main`.
 4. Before you stop, commit and push, then update `docs/ai/ANTIGRAVITY_STATUS.md` on your branch with:
    task ID and branch, what you did, how you verified it (commands and output), questions for Claude or "none", and what you'll do next.
 5. Then tell RB in one line: "Pushed; ready for Claude."
+
+---
+
+## 2026-11-01 · Entry 17 · ONE order: make every post easy to read (editorial layout, LLM format, CSS)
+
+RB: "the post looks too clumsy, reading seems like solving a riddle or puzzle". Fix how posts are written and shown. **Branch `ag/e17-readable-posts`, from fresh `origin/main` after Entry 16's PR is merged** (you need its `sanitize_post_html()`; reuse it, do not write a second one). One draft PR. Do not merge, do not touch `AUTO_PUBLISH`, do not edit live posts. Do not touch the grid / `col-span-*` sidebar CSS (already hotfixed).
+
+**Before (what readers see now):** posts from `scripts/schedule_day.py` are one long wall of LLM HTML. Headings are jargon ("In-Depth Dimensional Analysis (Socio-Economic, Constitutional, Legal)"), paragraphs run 6-10 lines, bold is sprayed everywhere, the Hindi block is jammed in the middle, every slot uses a different structure, and the source box uses inline styles with tiny 0.8rem text. Nothing tells the reader in 10 seconds what the article is about.
+
+**After:** every editorial opens with a 3-line "In short" box, then short plain-English sections in the same order every day, key points as bullets, a glossary at the end, and exam questions in a clear box. Body text 17-18px, line-height 1.75, max ~70 characters per line, paragraphs of 2-4 sentences, plenty of space between sections. Same look on 360px mobile; sidebar unaffected.
+
+### 1. One fixed post skeleton (editorial slots 07:30, 08:30, 16:00, and Explained 12:00)
+Replace each prompt's ad-hoc section list with ONE shared prompt block (e.g. `EDITORIAL_FORMAT` constant in `schedule_day.py`) that tells the model to return exactly this, nothing else:
+
+```html
+<div class="thc-tldr"><h2>In short</h2><ul><li>…</li><li>…</li><li>…</li></ul></div>
+<section class="thc-sec"><h2>Why it matters</h2><p>…</p></section>
+<section class="thc-sec"><h2>Key points</h2><ul><li><strong>Term:</strong> one sentence.</li>…</ul></section>
+<section class="thc-sec"><h2>Background</h2><p>…</p></section>
+<section class="thc-sec"><h2>Analysis</h2><h3>Arguments for</h3><ul>…</ul><h3>Concerns</h3><ul>…</ul><h3>Way forward</h3><p>…</p></section>
+<section class="thc-sec thc-exam"><h2>Exam angle</h2><p><strong>GS Paper:</strong> …</p><p><strong>Prelims facts:</strong></p><ul>…</ul><p><strong>Mains question (15 marks):</strong> …</p><details><summary>Answer outline</summary><ul>…</ul></details></section>
+<section class="thc-sec thc-hindi" lang="hi"><h2>हिंदी में सार</h2><ul>…</ul></section>
+<section class="thc-sec thc-glossary"><h2>Glossary</h2><dl><dt>Term</dt><dd>Plain meaning in one line.</dd>…</dl></section>
+```
+Writing rules in the prompt: plain English, sentences under 25 words, paragraphs max 4 sentences, no paragraph before "In short", `<strong>` only for the term at the start of a bullet, no inline `style=`, no `<div>` other than `thc-tldr`, no markdown, no code fences, every tag closed. Total 700-1100 words.
+
+Hindi editorial (09:30): same skeleton with Hindi headings (संक्षेप में, क्यों महत्वपूर्ण, मुख्य बिंदु, पृष्ठभूमि, विश्लेषण, परीक्षा दृष्टि, शब्दावली), `lang="hi"` on the wrapper.
+
+### 2. Lighter skeletons for other post types (same classes, same CSS)
+- **Daily Current Affairs (07:00) and Recap (22:00):** `thc-tldr` with 3 top stories, then one `<section class="thc-sec thc-ca">` per topic: `<h2>` topic, `<p class="thc-tag">GS2 · Polity</p>`, 2-3 bullets "What happened / Why it matters / Key fact", then a final "Quick revision" `<ul>`. Drop the "Exam Relevance Matrix" table (wide tables break 360px); if a table is truly needed, wrap it in `<div class="thc-table">`.
+- **Concept of the day (19:00) and glossary-style posts:** `thc-tldr` (one-line definition), Meaning, Example from today's news, Prelims traps (bullets), Related terms as `<dl>`. Fix the regex at ~line 1091 that reads the title from `<h2>` so it still works with the new skeleton.
+- **What to Read (06:00), Reading Plan, PIB fact sheets, Mains Q (20:30), State PSC:** keep their own section names but apply the writing rules and wrap sections in `thc-sec`, start with `thc-tldr`.
+
+### 3. Validate before publishing (one choke point, extends Entry 16)
+In `publish_post()`, after `sanitize_post_html()`: strip any `style=` attributes and `<script>`/`<style>`/`<font>` from LLM HTML (keep our own `render_source_references_html` styling by moving it to classes, see 4), strip ```` ```html ```` fences, and for editorial slots check the output has `thc-tldr` and at least 5 `thc-sec`; if not, retry the generation once, then publish anyway but log `format_fallback`. Never fail the slot for format alone.
+
+### 4. CSS (`theme/thehinduclub/style.css`, section 9 "ENTRY CONTENT")
+- `.entry-content`: font-size 1.0625rem mobile / 1.125rem ≥768px, line-height 1.75, `max-width: 70ch`, `overflow-wrap: anywhere`. `p` margin 0 0 1rem. `h2` 1.375rem with 2.25rem top margin and a thin top border on `.thc-sec + .thc-sec`; `h3` 1.125rem.
+- `.thc-tldr`: soft tinted box (light + dark mode tokens already in the file), left border 4px brand green, 1rem padding, rounded, bullets slightly larger.
+- `.thc-exam`: amber-tinted box; `details/summary` styled as a tap-friendly button (min height 44px).
+- `.thc-hindi`: Noto Sans Devanagari / system Devanagari font, line-height 1.9.
+- `.thc-glossary dl`: `dt` bold, `dd` margin 0 0 0.75rem; 2 columns only ≥768px.
+- `.thc-tag`: small pill. `.thc-table`: `overflow-x:auto`. `img, iframe, table { max-width:100% }` inside `.entry-content`.
+- `render_source_references_html()`: replace inline styles with `class="thc-sources"` and add that rule to CSS (normal 0.9375rem text, not 0.8rem).
+- `single.php`: change the hardcoded "⏱️ 5 Min Read" to a real estimate (`str_word_count(strip_tags(get_the_content())) / 200`, min 1). For posts whose content has `thc-sec` headings, print a small collapsible "On this page" list of the `<h2>`s above the content (anchor ids added server-side via a `the_content` filter). Nothing else in `single.php`.
+- Old posts without the new classes must still look fine (the base `.entry-content` rules cover them).
+
+### 5. Proof (paste in PR and `docs/ai/ANTIGRAVITY_STATUS.md`)
+- `pytest -q` 0 new failures; new tests: (a) the editorial prompt contains the skeleton; (b) the validator strips `style=`, fences and `<script>`, keeps the `thc-*` classes; (c) a fake LLM output missing `thc-tldr` triggers one retry then `format_fallback`.
+- `php -l` on changed PHP.
+- One real dry generation per type (editorial, Hindi editorial, current affairs, concept) saved to `docs/screenshots/entry17/*.html` via the existing preview path, plus screenshots of each at 360, 412 and 1280 px, light and dark, and `python scripts/check_mobile_widths.py` passing (no horizontal scroll, sidebar intact at 1280).
+- Before/after screenshot of one existing live editorial (old content, new CSS) to show old posts did not break.
+
+When done, update `docs/ai/ANTIGRAVITY_STATUS.md` and tell RB: "Pushed Entry 17; ready for Claude."
+
+---
+
+## 2026-11-01 · Entry 15 · ONE combined order: post-launch cleanup (PDFs, draft dupes, stale test)
+
+Site is live with AUTO_PUBLISH on. Do only this entry, one branch `ag/e15-postlaunch`, from fresh `origin/main`, one draft PR. Do not merge, do not push to `main`. Same standing rules as before: everything free, no payments, proof for every step (`php -l`, `pytest -q`, `git status` clean).
+
+**Do NOT touch `theme/thehinduclub/style.css`'s grid rules or `[class*="col-span-"]`/`.lg\:grid-cols-12` selectors** — that sidebar-squeeze bug is already fixed in a separate hotfix PR. Merge `origin/main` into your branch after it lands and keep that CSS as-is.
+
+**1. Current month's Digest PDF is stale.** `page-daily-editorial.php` (two places, ~line 72 and ~line 531) hard-codes "September 2026" and links a file that was never updated for Oct/Nov. Make it pick the latest `TheHinduClub_Monthly_Digest_<Month>_<Year>.pdf` that actually exists (don't hardcode a month), and if none exists for the current month, hide the button rather than show a stale one. New monthly PDFs must upload via the existing Cloudflare R2 uploader (`inc/r2-uploader.php`, serves from `cdn.thehindu.club`) — never into `wp-content/uploads`. This is now a standing rule for every PDF the site produces (current affairs, exam notices, study plans): check `monthly_pdf_compiler.py`, `generate_official_exam_pdfs.py`, `generate_plan_pdf.py`, `generate_pyq_vault_pdf.py`, `generate_sovereign_compendiums.py`, `generate_more_compendiums.py` — none of them currently call R2; wire whichever ones are actually used to upload there.
+
+**2. Duplicate drafts.** WP Admin → Posts → Drafts shows ~16 drafts with titles identical to already-published posts ("Editorial Reading Plan — 30/31 October 2026", "Daily Current Affairs: 30/31 October 2026", "What to Read Today: 30/31 October 2026", etc). `scripts/recategorise_posts.py` and the live dedupe in `wp_publisher.py` only checked `status=publish` posts — extend both to also scan `status=draft,future,pending` so these show up as duplicates. List every draft ID found with its title and the published post it duplicates, as a new `--dry-run` report; do not delete anything yourself, RB trashes them by hand same as before.
+
+**3. Stale test.** `tests/php/tools_hub_test.php` still asserts the 8 tool pages contain `.adsense-slot-above`, which Entry 11 (A3) deliberately removed. It's been failing since the ads PR (131 passed / 17 failed vs 139/9 on `main` before). Update the assertions to match the new ad placement (post_after_first_section / post_end) instead of the removed above-tool slot.
+
+Proof per step as usual, pasted into the PR. When done, update `docs/ai/ANTIGRAVITY_STATUS.md` and tell RB: "Pushed Entry 15; ready for Claude."
+
+---
+
+## 2026-11-01 · Entry 16 · Fix unclosed HTML tags in bot-generated post content (root cause of sidebar bug)
+
+RB sent a DevTools screenshot of the squeezed sidebar on a live post. Real root cause (not CSS — a template-safe CSS hotfix already shipped separately, leave that alone): the lead post's AI-generated "Executive Takeaway" callout has an **unclosed `<strong>` tag**. Per the HTML5 parsing spec, an unclosed inline formatting tag gets reconstructed across the next sibling block too — so the browser's parser literally re-opens that `<strong>` around the whole sidebar `<div class="lg:col-span-4">`, which isn't a grid item anymore (its parent, the `<strong>`, is), so its `col-span-4` is ignored and it collapses to almost nothing. Confirmed via the DOM tree in RB's screenshot: `<strong><!--SIDEBAR...--><div class="lg:col-span-4 space-y-6">...</div></strong>`.
+
+**Branch `ag/e16-html-sanitize`, one draft PR, from fresh `origin/main`.**
+
+1. Add one shared helper, e.g. `sanitize_post_html(html: str) -> str` in `scripts/wp_publisher.py`, that balances/closes any unclosed `<strong>/<b>/<em>/<i>/<a>` (or any tag) before the content is sent to WordPress. Use a real HTML parser round-trip (e.g. `lxml.html.fromstring(html)` then re-serialize, or `html5lib`) rather than a regex — regex tag-balancing is unreliable. Call it from `publish_post()` so every bot's content passes through it, one choke point.
+2. Test: feed it content with a deliberately unclosed `<strong>` followed by other block content, assert the output has the tag properly closed and no other content gets nested inside it.
+3. This only fixes *future* posts. Don't try to patch every already-published post's content — the CSS hotfix already shipped is enough of a safety net for old ones.
+
+Proof: the new test, `pytest -q`, `php -l` (none touched, python-only change). When done, update `docs/ai/ANTIGRAVITY_STATUS.md`, tell RB: "Pushed Entry 16; ready for Claude."
+
+---
+
+## 2026-11-01 · Entry 13d · ONE release branch for go-live (theme 2.4.5)
+
+Review at 08:25 UTC: #67, #62, #73, #75 and #72 are all approved on their own. Every branch edits `docs/ai/ANTIGRAVITY_STATUS.md`, and #62, #75 and #72 also edit `functions.php` and `style.css`, so merging them one by one means five rounds of conflicts. Do it once instead:
+
+1. New branch `ag/release-2.4.5` from `origin/main`. Merge, in this order and with `--no-ff`: `origin/ag/e12-scheduler-fixes`, `origin/ag/e9-steno`, `origin/ag/e11-ads-safe`, `origin/ag/e14-tools-menu`, `origin/ag/e13-recategorise-workflow`.
+2. Resolve conflicts by keeping both sides' changes. Status file: keep every section, newest on top. `functions.php`: keep the steno code, the ads switchboard and slots, and the tools menu. Theme version is **2.4.5** in `style.css`, the `functions.php` `@version` and `THEHINDUCLUB_VERSION`. `tests/test_deduplication.py` and `tests/test_build_zips.py`: keep the date-independent version, so no hardcoded dates or versions.
+3. Proof in the PR: `php -l` on every theme PHP file, `pytest -q` with 0 failures (only the `test_nav_more_menu` Playwright setup errors may remain), the steno PHP tests, `tests/php/adsense_setting_test.php`, and `git merge-tree --write-tree origin/main HEAD` clean. Also check that `grep -c "function thehinduclub_ads_allowed" theme/thehinduclub/functions.php` is 1 and no function is defined twice.
+4. One draft PR "Release 2.4.5: Entries 9-14". Do not merge it, do not change any other branch, and do not run `execute`.
+
+Tell RB: "Pushed release 2.4.5; ready for Claude."
+
+---
+
+## 2026-11-01 · Entry 13c · finish 13b items 1 and 2, then keep branches merge-ready
+
+Review at 07:55 UTC: #75 (ads) and #72 (tools menu, screenshots) are approved. Items 1 and 2 of Entry 13b were not done:
+- **#62:** `tests/test_build_zips.py` still hardcodes `2.4.2`. Make it read `style.css`.
+- **#73:** no `set -o pipefail`, and `scripts/recategorise_posts.py` still files job posts and About/Age Calculator/Typing Test into sections. Do 13b item 2 in full: skip rules, a test for them, the "RB to trash" list, a new `workflow_dispatch` dry-run, and the run ID and summary in the PR.
+
+Merge order for RB: #67, #62, #75, #72, then #73 once it is fixed. After each merge, `git merge origin/main` into the next PR's branch. `functions.php`, `style.css` and the status file will conflict: keep both sides' changes and the higher version. Run `pytest -q` and `php -l`, then push. Do not merge anything yourself.
+
+When done, tell RB: "Pushed 13c; ready for Claude."
+
+---
+
+## 2026-11-01 · Entry 13b · ONE combined fix list after review of #62, Part B and #72
+
+Do all of this in one go, top to bottom. Same rules as Entry 13: do not merge, do not push to `main`, never run `execute`, do not touch live posts.
+
+**1. PR #62 (`ag/e9-steno`)**
+- `tests/test_build_zips.py::test_get_theme_version` fails (`'2.4.3' == '2.4.2'`). Make the test read the version from `style.css` instead of a hardcoded string.
+- After RB merges #67, `git merge origin/main` again. Then `pytest -q` must have zero failures (only the `test_nav_more_menu` Playwright setup errors may remain). Paste the output in the PR.
+
+**2. Part B (`ag/e13-recategorise-workflow`)**
+- Remove the `push:` trigger. The order said `workflow_dispatch` only, and your status file says "no push triggers" while the file has one. Fix both.
+- Add `set -o pipefail` before the `python ... | tee` line, so a crash in the script fails the run (right now `tee` hides it).
+- Fix `scripts/recategorise_posts.py`. Your dry-run (run 41284644304) would put dead job posts and junk into live sections:
+  - The job-notification posts #104, #94, #89, #60, #48, #45, #44, #41, #37, #25, #17 would go to Current Affairs or Editorial Analysis. They must be skipped (job slugs and categories, same list as Entry 8 T5).
+  - #21 About, #20 Age Calculator and #19 Typing Test would become `editorial_1` in Editorial Analysis. Skip every post that is not a daily article (no edition date in the title, or it matches a page or tool slug).
+  - Print skipped posts in a separate "RB to trash" list at the end, together with the duplicates (#5276, #5278 and #5279 are all "25 October" What to Read: keep the oldest).
+- Add a test for both skip rules. Re-run the dry-run with `workflow_dispatch`, and paste the new run ID and summary in the PR.
+- Open the draft PR for this branch (there is none yet).
+
+**3. Part C (ads, `ag/e11-ads-safe`, theme 2.4.4)**: start after 1 and 2 are pushed, as written in Entry 13.
+
+**4. PR #72 (`ag/e14-tools-menu`)**: unchanged since the last review. After #62 and the ads PR are merged, merge `origin/main`, keep the theme at 2.4.5, and commit the 360/412/768/1280 screenshots to `docs/screenshots/entry14/`.
+
+When done, update `docs/ai/ANTIGRAVITY_STATUS.md` on each branch and tell RB: "Pushed 13b; ready for Claude."
+
+---
+
+## 2026-11-01 · Entry 13 · ONE combined go-live order (finish #62, recategorise workflow, then ads)
+
+**Do only this entry, top to bottom.** PR #67 (Entry 12) is approved; RB merges it, not you. Do not merge anything, do not push to `main`, do not change `AUTO_PUBLISH`, do not edit live posts. Standing rules from Entry 8 apply (all free, no payments, proof for every step).
+
+**Part A: make PR #62 (steno) mergeable** on `ag/e9-steno`
+- A1. `git merge origin/main` (after RB has merged #67). Only conflict is `docs/ai/ANTIGRAVITY_STATUS.md`: keep both sides' sections, newest on top.
+- A2. Bump theme to **2.4.3**: `style.css` `Version:`, `functions.php` `@version` and `THEHINDUCLUB_VERSION`.
+- A3. Proof: `pytest -q` (only the 6 `test_nav_more_menu` Playwright setup errors may remain if no browser), `php` run of `tests/php/steno_*.php`, `php -l` on changed PHP, `git merge-tree --write-tree origin/main HEAD` clean. Push, then tell RB "#62 ready".
+
+**Part B: run the post migration from GitHub, not RB's PC** on new branch `ag/e13-recategorise-workflow` from `origin/main`, one draft PR
+- B1. New `.github/workflows/recategorise_posts.yml`: `workflow_dispatch` only, input `mode` (choice `dry-run` | `execute`, default `dry-run`). Env exactly as `daily_15_scheduler.yml` uses: `WP_URL` (vars then secrets), `WP_USERNAME`, `WP_APP_PASSWORD`. Runs `python scripts/recategorise_posts.py --dry-run` or `--execute`, tees output to `recategorise_log.txt`, uploads it as an artifact. No schedule, no push trigger.
+- B2. Proof: run it once on your branch in **dry-run** and paste the run ID plus the summary lines (how many posts would move, to which sections) into the PR. Never run `execute` yourself.
+
+**Part C: Entry 11 ads** (start only after A and B PRs are up)
+- Do Entry 11 exactly as written on `claude/project-thread-cduci7` (`git show origin/claude/project-thread-cduci7:docs/ai/CLAUDE_NOTES.md`), branch `ag/e11-ads-safe`, its own draft PR. Base it on `origin/main` after #62 is merged; bump theme to 2.4.4.
+
+When done, update `docs/ai/ANTIGRAVITY_STATUS.md` on each branch and tell RB in one line: "Pushed A, B, C; ready for Claude."
 
 ---
 
