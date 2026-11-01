@@ -215,22 +215,34 @@ def fetch_explained_articles() -> List[Dict[str, str]]:
     """
     Fetch genuine explainer articles with ordered fallback feeds:
     1. Indian Express Explained RSS
-    2. The Hindu Explainers / National RSS
-    3. The Hindu Opinion/Lead RSS
-    Returns entries from the first feed that succeeds and returns items.
+    2. The Hindu National RSS (labeled 'The Hindu', filtered strictly for explainer patterns: 'explained', 'explainer', 'what is', 'why', 'how')
+    3. The Hindu Opinion/Lead RSS (labeled 'The Hindu Lead', filtered for explainer patterns)
+    Returns entries from the first feed that succeeds and yields matching items.
     """
+    explainer_pattern = re.compile(r'\b(explained|explainer|what\s+is|why|how)\b', re.IGNORECASE)
     feed_candidates = [
-        ("https://indianexpress.com/section/explained/feed/", "The Indian Express Explained"),
-        ("https://www.thehindu.com/news/national/feeder/default.rss", "The Hindu Explains"),
-        ("https://www.thehindu.com/opinion/lead/feeder/default.rss", "The Hindu Lead"),
+        ("https://indianexpress.com/section/explained/feed/", "The Indian Express Explained", False),
+        ("https://www.thehindu.com/news/national/feeder/default.rss", "The Hindu", True),
+        ("https://www.thehindu.com/opinion/lead/feeder/default.rss", "The Hindu Lead", True),
     ]
-    for url, label in feed_candidates:
+    for url, label, filter_explainers in feed_candidates:
         entries = fetch_feed_entries(url)
-        if entries:
-            print(f"[FEED] ✅ Found {len(entries)} items for Explained from {label} ({url})")
-            for e in entries:
-                e["paper"] = label
-            return entries
+        if not entries:
+            continue
+        if filter_explainers:
+            matching = [
+                e for e in entries
+                if explainer_pattern.search(e.get("title", "")) or explainer_pattern.search(e.get("link", ""))
+            ]
+            if not matching:
+                print(f"[FEED] ⏭️ {label} ({url}) has {len(entries)} items but none match explainer patterns; falling through.")
+                continue
+            entries = matching
+
+        print(f"[FEED] ✅ Found {len(entries)} items for Explained from {label} ({url})")
+        for e in entries:
+            e["paper"] = label
+        return entries
     return []
 
 
