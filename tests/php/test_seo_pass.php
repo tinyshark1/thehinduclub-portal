@@ -55,12 +55,12 @@ if (!function_exists('wp_register_sitemap_provider')) {
 }
 if (!function_exists('get_template_directory')) {
     function get_template_directory() {
-        return dirname(__DIR__, 2) . '/theme/thehinduclub';
+        return dirname(__DIR__, 2) . '/theme/thehinduclub-v25';
     }
 }
 if (!function_exists('get_template_directory_uri')) {
     function get_template_directory_uri() {
-        return 'https://thehindu.club/wp-content/themes/thehinduclub';
+        return 'https://thehindu.club/wp-content/themes/thehinduclub-v25';
     }
 }
 if (!function_exists('get_option')) {
@@ -90,7 +90,7 @@ function assert_true($cond, $msg) {
 echo "=== Running PR D: SEO Pass & Leftover Nits Test Suite ===\n";
 
 $repo_root = dirname(__DIR__, 2);
-$theme_dir = $repo_root . '/theme/thehinduclub';
+$theme_dir = $repo_root . '/theme/thehinduclub-v25';
 
 // 1. Audit all templates for H1 counts
 echo "\n-- 1. Auditing H1 Count Across Theme Templates --\n";

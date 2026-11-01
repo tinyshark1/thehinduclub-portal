@@ -27,7 +27,7 @@ if (!function_exists('home_url')) {
     function home_url($p = '') { return 'https://thehindu.club' . $p; }
 }
 if (!function_exists('get_template_directory_uri')) {
-    function get_template_directory_uri() { return 'https://thehindu.club/wp-content/themes/thehinduclub'; }
+    function get_template_directory_uri() { return 'https://thehindu.club/wp-content/themes/thehinduclub-v25'; }
 }
 
 

@@ -324,7 +324,7 @@ function wp_strip_all_tags($text) {
 function wp_reset_postdata() {}
 
 // Load steno-tool.php
-require_once __DIR__ . '/../../theme/thehinduclub/inc/steno-tool.php';
+require_once __DIR__ . '/../../theme/thehinduclub-v25/inc/steno-tool.php';
 
 // Test runner
 $assertions = 0;
@@ -530,7 +530,7 @@ assert_true($data_sub['passages'][3]['locked'] === false, "Passage 4 is unlocked
 assert_true(strpos($data_sub['passages'][3]['content'], 'Pro Subscription Required') === false, "Passage 4 returns full content for subscriber");
 
 // 7. Template Inspection and Sovereign Pacing Verification (Entry 9 S1)
-$template_content = file_get_contents(__DIR__ . '/../../theme/thehinduclub/page-dictation.php');
+$template_content = file_get_contents(__DIR__ . '/../../theme/thehinduclub-v25/page-dictation.php');
 assert_true(strpos($template_content, 'window.speechSynthesis') !== false, "Template implements Web Speech API speechSynthesis");
 assert_true(strpos($template_content, 'SpeechSynthesisUtterance') !== false, "Template uses SpeechSynthesisUtterance");
 assert_true(strpos($template_content, 'setSpeed(60)') !== false || strpos($template_content, 'setSpeed(0.75)') !== false, "Template has 60 WPM speed selector");
@@ -676,7 +676,7 @@ assert_true($import_res['success'] === true, "CSV importer parses valid CSV text
 assert_true($import_res['imported'] === 2, "CSV importer created exactly 2 test passages");
 
 // Verify Seed CSV file exists and imports cleanly
-$seed_file_path = __DIR__ . '/../../theme/thehinduclub/data/steno_passages_seed.csv';
+$seed_file_path = __DIR__ . '/../../theme/thehinduclub-v25/data/steno_passages_seed.csv';
 assert_true(file_exists($seed_file_path), "steno_passages_seed.csv exists on filesystem");
 $file_import_res = thehinduclub_import_steno_passages_csv($seed_file_path);
 assert_true($file_import_res['success'] === true, "steno_passages_seed.csv imports successfully");
@@ -688,7 +688,7 @@ $bad_res = thehinduclub_import_steno_passages_csv($bad_csv);
 assert_true($bad_res['success'] === false, "CSV missing required headers is rejected with error");
 
 // 11. Router and Functions.php inspection
-$functions_content = file_get_contents(__DIR__ . '/../../theme/thehinduclub/functions.php');
+$functions_content = file_get_contents(__DIR__ . '/../../theme/thehinduclub-v25/functions.php');
 assert_true(strpos($functions_content, 'inc/steno-tool.php') !== false, "functions.php requires inc/steno-tool.php");
 assert_true(preg_match("/'tools\/dictation-practice'\s*=>\s*'page-dictation\.php'/", $functions_content) === 1, "functions.php maps tools/dictation-practice to page-dictation.php");
 assert_true(preg_match("/'dictation-practice'\s*=>\s*'page-dictation\.php'/", $functions_content) === 1, "functions.php maps dictation-practice to page-dictation.php");

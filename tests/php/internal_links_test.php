@@ -14,8 +14,8 @@
  */
 
 $root_dir = dirname(__DIR__, 2);
-$functions_file = $root_dir . '/theme/thehinduclub/functions.php';
-$single_file    = $root_dir . '/theme/thehinduclub/single.php';
+$functions_file = $root_dir . '/theme/thehinduclub-v25/functions.php';
+$single_file    = $root_dir . '/theme/thehinduclub-v25/single.php';
 
 $functions_content = file_get_contents($functions_file);
 $single_content    = file_get_contents($single_file);

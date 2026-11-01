@@ -39,11 +39,11 @@ function add_action($tag, $callback, $priority = 10, $accepted_args = 1) {
 }
 
 function get_template_directory() {
-    return dirname(__DIR__, 2) . '/theme/thehinduclub';
+    return dirname(__DIR__, 2) . '/theme/thehinduclub-v25';
 }
 
 function get_template_directory_uri() {
-    return 'https://thehindu.club/wp-content/themes/thehinduclub';
+    return 'https://thehindu.club/wp-content/themes/thehinduclub-v25';
 }
 
 require_once get_template_directory() . '/inc/r2-uploader.php';

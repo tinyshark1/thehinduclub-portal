@@ -98,7 +98,7 @@ function __return_empty_string() {
 }
 
 // Load the security module
-require_once dirname(__DIR__, 2) . '/theme/thehinduclub/inc/security.php';
+require_once dirname(__DIR__, 2) . '/theme/thehinduclub-v25/inc/security.php';
 
 $passed = 0;
 $failed = 0;
@@ -186,7 +186,7 @@ $stripped_core = thehinduclub_security_strip_core_ver($core_script);
 assert_test($stripped_core === 'https://thehindu.club/wp-includes/js/jquery/jquery.min.js', 'Core asset ver= query parameter removed');
 
 // 10. Version Preserved on Theme/Plugin Assets
-$theme_style = 'https://thehindu.club/wp-content/themes/thehinduclub/style.css?ver=2.1.0';
+$theme_style = 'https://thehindu.club/wp-content/themes/thehinduclub-v25/style.css?ver=2.1.0';
 $preserved_theme = thehinduclub_security_strip_core_ver($theme_style);
 assert_test($preserved_theme === $theme_style, 'Theme asset version preserved for cache busting');
 

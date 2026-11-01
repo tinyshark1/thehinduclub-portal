@@ -15,8 +15,8 @@ if (!defined('ABSPATH')) {
     define('ABSPATH', __DIR__ . '/../../');
 }
 
-require_once __DIR__ . '/../../theme/thehinduclub/inc/exam-specs.php';
-require_once __DIR__ . '/../../theme/thehinduclub/inc/steno-result.php';
+require_once __DIR__ . '/../../theme/thehinduclub-v25/inc/exam-specs.php';
+require_once __DIR__ . '/../../theme/thehinduclub-v25/inc/steno-result.php';
 
 $passed = 0;
 $failed = 0;
@@ -92,7 +92,7 @@ assert_true($cutoffD === 7.0, "SSC Grade D allowed error limit is 7.0%");
 assert_true($cutoffCourt === 5.0, "High Court allowed error limit is 5.0%");
 
 // Test 7: Guard Test — All Dictation Templates Include Result Component
-$themeDir = __DIR__ . '/../../theme/thehinduclub';
+$themeDir = __DIR__ . '/../../theme/thehinduclub-v25';
 $files = glob($themeDir . '/*.php');
 $checkedTemplates = 0;
 foreach ($files as $f) {

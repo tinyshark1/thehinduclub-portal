@@ -2767,3 +2767,21 @@ function thehinduclub_add_thc_sec_heading_ids($content) {
     );
 }
 add_filter('the_content', 'thehinduclub_add_thc_sec_heading_ids');
+
+
+/**
+ * A4: One-time copy of theme mods and customizer settings from old slug (thehinduclub)
+ * to new slug (thehinduclub-v25) when theme is switched/activated.
+ */
+function thehinduclub_v25_migrate_theme_mods() {
+    $new_slug = get_stylesheet();
+    $old_slug = 'thehinduclub';
+    if ($new_slug !== $old_slug) {
+        $new_mods = get_option('theme_mods_' . $new_slug);
+        $old_mods = get_option('theme_mods_' . $old_slug);
+        if (empty($new_mods) && !empty($old_mods)) {
+            update_option('theme_mods_' . $new_slug, $old_mods);
+        }
+    }
+}
+add_action('after_switch_theme', 'thehinduclub_v25_migrate_theme_mods');

@@ -12,7 +12,7 @@
  */
 
 $root_dir = dirname(__DIR__, 2);
-$functions_file = $root_dir . '/theme/thehinduclub/functions.php';
+$functions_file = $root_dir . '/theme/thehinduclub-v25/functions.php';
 $functions_content = file_get_contents($functions_file);
 
 $workflow_file = $root_dir . '/.github/workflows/daily_editorial_scanner.yml';

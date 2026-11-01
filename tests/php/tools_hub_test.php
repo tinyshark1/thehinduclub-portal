@@ -28,7 +28,7 @@
  *    - Zero inline tool widgets (clean Practice Strip link to /tools/)
  */
 
-$theme_dir = dirname(__DIR__, 2) . '/theme/thehinduclub';
+$theme_dir = dirname(__DIR__, 2) . '/theme/thehinduclub-v25';
 $functions_file = $theme_dir . '/functions.php';
 $header_file    = $theme_dir . '/header.php';
 $index_file     = $theme_dir . '/index.php';

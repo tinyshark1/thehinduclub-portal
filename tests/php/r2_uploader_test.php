@@ -149,7 +149,7 @@ if (!defined('R2_PUBLIC_URL'))        define('R2_PUBLIC_URL', 'https://cdn.thehi
 if (!defined('R2_ACCOUNT_ID'))        define('R2_ACCOUNT_ID', '2d568e0ec59a38c9026a022d98ea72c0');
 
 // Load theme file under test
-require_once __DIR__ . '/../../theme/thehinduclub/inc/r2-uploader.php';
+require_once __DIR__ . '/../../theme/thehinduclub-v25/inc/r2-uploader.php';
 
 $pass_count = 0;
 $fail_count = 0;
@@ -168,7 +168,7 @@ function assert_test($condition, $name) {
 echo "=== The Hindu Club Cloudflare R2 Upload Engine Tests (P3-1) ===\n\n";
 
 // 1. Integration check in functions.php
-$functions_code = file_get_contents(__DIR__ . '/../../theme/thehinduclub/functions.php');
+$functions_code = file_get_contents(__DIR__ . '/../../theme/thehinduclub-v25/functions.php');
 assert_test(strpos($functions_code, "require_once __DIR__ . '/inc/r2-uploader.php';") !== false, 'functions.php requires inc/r2-uploader.php');
 
 // 2. Configuration & Constant Resolution

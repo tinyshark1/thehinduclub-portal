@@ -30,9 +30,9 @@
  */
 
 $root_dir = dirname(__DIR__, 2);
-$functions_file = $root_dir . '/theme/thehinduclub/functions.php';
-$single_file    = $root_dir . '/theme/thehinduclub/single.php';
-$index_file     = $root_dir . '/theme/thehinduclub/index.php';
+$functions_file = $root_dir . '/theme/thehinduclub-v25/functions.php';
+$single_file    = $root_dir . '/theme/thehinduclub-v25/single.php';
+$index_file     = $root_dir . '/theme/thehinduclub-v25/index.php';
 
 $functions_content = file_get_contents($functions_file);
 $single_content    = file_get_contents($single_file);
@@ -140,7 +140,7 @@ function render_index_editorial_card($mock_post, $meta_val, $tags = array(), $ca
     }
 
     // Extract the card block from index.php and run it directly
-    $index_code = file_get_contents(dirname(__DIR__, 2) . '/theme/thehinduclub/index.php');
+    $index_code = file_get_contents(dirname(__DIR__, 2) . '/theme/thehinduclub-v25/index.php');
     $start_token = '$post_id = get_the_ID();';
     $end_token   = '</article>';
     $start_pos   = strpos($index_code, $start_token);

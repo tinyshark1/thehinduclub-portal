@@ -7,7 +7,7 @@
  */
 
 $root_dir = dirname(__DIR__, 2);
-$theme_dir = $root_dir . '/theme/thehinduclub';
+$theme_dir = $root_dir . '/theme/thehinduclub-v25';
 $functions_file = $theme_dir . '/functions.php';
 $header_file    = $theme_dir . '/header.php';
 

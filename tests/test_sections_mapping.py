@@ -24,7 +24,7 @@ def test_php_and_python_type_section_maps_match_1_to_1():
     """Execute PHP CLI to extract thehinduclub_get_type_section_map() and assert exact 1:1 match with Python."""
     php_code = """
     define('ABSPATH', true);
-    require_once 'theme/thehinduclub/inc/sections.php';
+    require_once 'theme/thehinduclub-v25/inc/sections.php';
     echo json_encode(array(
         'sections' => thehinduclub_get_valid_sections(),
         'map' => thehinduclub_get_type_section_map()
