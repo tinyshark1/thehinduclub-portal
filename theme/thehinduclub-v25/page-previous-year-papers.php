@@ -173,6 +173,12 @@ get_header(); ?>
     </div>
 
     <div class="space-y-3" id="pyqList">
+      <?php if (empty($filtered_papers)) : ?>
+        <div class="p-8 text-center bg-white dark:bg-night-900 rounded-2xl border border-slate-200 dark:border-night-border text-slate-500">
+          <p class="font-bold text-base text-slate-700 dark:text-slate-300">Official commission question papers are currently being catalogued and synced to Cloudflare R2 CDN.</p>
+          <p class="text-xs mt-1 text-slate-500 dark:text-slate-400">All papers are ingested exclusively from official commission portals (.gov.in / .nic.in). Please check back shortly.</p>
+        </div>
+      <?php endif; ?>
       <?php foreach ($filtered_papers as $paper) : ?>
         <article class="pyq-item p-4 sm:p-5 rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border hover:border-slate-300 dark:hover:border-slate-700 transition flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs"
                  data-family="<?php echo esc_attr(strtolower($paper['exam_family'] ?? '')); ?>"
