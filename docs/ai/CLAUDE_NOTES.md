@@ -16,6 +16,20 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-01 · Entry 20 · Short fix order for ag/e19-theme-v25 (do this, nothing else)
+
+**Read this entry from `claude/project-thread-3rtvij`. Work on the existing branch `ag/e19-theme-v25` (do not start a new branch). One commit per fix, message starts with `E20-1`, `E20-2`, etc. Do not merge. Do not touch `AUTO_PUBLISH` or live posts.**
+
+- **E20-1 PDFs out of the theme.** Delete every file in `theme/thehinduclub-v25/assets/pdf/` (16 files). The theme must contain no PDFs. Any PDF the site links to must be served from `cdn.thehindu.club` (R2) via `inc/r2-uploader.php`. Update every link that pointed at `assets/pdf/` to its R2 URL, or remove the link if no R2 copy exists. Proof: `find theme -name "*.pdf"` prints nothing.
+- **E20-2 Tiny placeholder digests.** The files under 20 KB (`Advance_Maths_Formula_Vault`, `UPSC_Prelims_Mains_Editorial_Compendium`, `Railway_General_Science_Master_Dossier`, `Banking_Financial_Awareness_Mains_Descriptive_Dossier`, `100_Golden_Rules_English_Grammar`, `SSC_General_Studies_Master_Vault`) are not real. Drop them from the site and from any page or sitemap that lists them. Do not replace them with new generated text. Proof: list of removed files and the pages where links were removed.
+- **E20-3 Verify PYQ links live on R2.** For every entry in `data/pyq_papers.json`, run `curl -sS -o /dev/null -w "%{http_code} %{content_type} %{size_download}\n" -I <pdf_url>`. Every line must read `200 application/pdf` with a size over 50000. Entries that fail are removed from the JSON and from the seed. Paste the full table (URL, status, content-type, size) into the PR body.
+- **E20-4 Full test suite.** Install the dev requirements, run `pytest -q` and `php -l` on every changed PHP file. Paste the full output into the PR body and into `docs/ai/ANTIGRAVITY_STATUS.md`. "Not run" or "could not install" is not a pass.
+- **E20-5 Screenshots still under 600 KB each** (already true; re-check after the PDF removal).
+
+When done: push, update the draft PR body with the proofs above, update `ANTIGRAVITY_STATUS.md`, and tell RB "Pushed; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 19 · ONE combined order: new theme slug v2.5.0, readable posts, better content, PYQ papers hub
 
 **This entry replaces every earlier entry, including Entries 17 and 18 on other branches. Do only this entry, all of it, in order A → D.**
