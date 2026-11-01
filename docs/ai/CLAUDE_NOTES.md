@@ -43,7 +43,7 @@ Branch: create `ag/e21-stitch-editorial` from current `origin/main` (main must c
 
 **RB decided (2026-11-01): use Stitch's values for all four open questions.**
 - Search placeholder: Stitch's "Search Article 270, Photo Resizer, SSC CGL..."
-- Light page canvas: ivory `#FAF9F6` (RB chose ivory, per Stitch DESIGN.md). Cards `#FFFFFF`, border `#E2E8F0`.
+- Light page canvas: `#F8FAFC` (cooler; RB switched from ivory to this rendered Stitch value). Cards `#FFFFFF`, border `#E2E8F0`.
 - Light body text: Stitch's rendered value `#475569`.
 - Hindi font: Stitch's setup, Noto Sans Devanagari 19/36 loaded from Google Fonts in the existing `header.php` link.
 
