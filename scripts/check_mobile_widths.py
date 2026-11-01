@@ -52,7 +52,7 @@ VIEWPORTS = [
 
 def run_mobile_audit():
     repo_root = Path(__file__).resolve().parent.parent
-    local_css_path = repo_root / "theme" / "thehinduclub" / "style.css"
+    local_css_path = repo_root / "theme" / "thehinduclub-v25" / "style.css"
     local_css = local_css_path.read_text(encoding="utf-8") if local_css_path.exists() else ""
 
     print("=" * 80)
