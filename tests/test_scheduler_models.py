@@ -253,5 +253,50 @@ class TestSchedulerModelsAndFeeds(unittest.TestCase):
         self.assertEqual(result["sources"][0]["title"], "Fresh Afternoon Editorial 3 Topic")
 
 
+    @patch("scripts.ai_client.requests.get")
+    def test_paid_model_with_free_substring_rejected_and_dropped(self, mock_get):
+        """
+        F4: is_free_model rejects IDs like 'vendor/model-free-preview' that contain '-free'
+        but do not end in ':free'. When /models is fetched, models with non-zero pricing
+        are dropped from configured models.
+        """
+        # 1. Direct unit check on is_free_model
+        self.assertFalse(is_free_model("openrouter", "vendor/model-free-preview"))
+        self.assertFalse(is_free_model("openrouter", "some-free-model"))
+        self.assertTrue(is_free_model("openrouter", "valid/model:free"))
+
+        # 2. Configured model with non-zero pricing or non-:free suffix is dropped
+        mock_resp = MagicMock()
+        mock_resp.status_code = 200
+        mock_resp.json.return_value = {
+            "data": [
+                {
+                    "id": "vendor/model-free-preview",
+                    "pricing": {"prompt": "0.001", "completion": "0.002"},
+                },
+                {
+                    "id": "vendor/fake-zero:free",
+                    "pricing": {"prompt": "0.0001", "completion": "0"},
+                },
+                {
+                    "id": "verified/free-model:free",
+                    "pricing": {"prompt": "0", "completion": "0"},
+                },
+            ]
+        }
+        mock_get.return_value = mock_resp
+
+        os.environ["AI_PROVIDER_ORDER"] = "openrouter"
+        os.environ["OPENROUTER_MODEL"] = "vendor/model-free-preview,vendor/fake-zero:free,verified/free-model:free"
+        os.environ["OPENROUTER_API_KEY"] = "sk-or-v1-testkey123"
+
+        client = MultiProviderAIClient(skip_startup_model_check=False)
+
+        openrouter_models = client.models_by_provider.get("openrouter", [])
+        self.assertNotIn("vendor/model-free-preview", openrouter_models)
+        self.assertNotIn("vendor/fake-zero:free", openrouter_models)
+        self.assertIn("verified/free-model:free", openrouter_models)
+
+
 if __name__ == "__main__":
     unittest.main()

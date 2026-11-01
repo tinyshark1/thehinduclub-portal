@@ -100,7 +100,9 @@ def is_free_model(provider: str, model: str) -> bool:
     """Check if model or provider is completely free tier ($0.00 spend)."""
     p = str(provider or "").strip().lower()
     m = str(model or "").strip().lower()
-    if m.endswith(":free") or ":free" in m or "-free" in m:
+    if p == "openrouter":
+        return m.endswith(":free")
+    if m.endswith(":free"):
         return True
     if p in ("free", "mock", "dummy"):
         return True
@@ -410,6 +412,14 @@ class MultiProviderAIClient:
                             warn_msg = f"Bad model ID '{m_id}' configured for OpenRouter. The model is not in the provider's models list; dropped."
                             print(f"[AI ENGINE] ⚠️ {warn_msg}")
                             log_incident("ai_client_model_selector", warn_msg)
+                            dropped_models.append(m_id)
+                            continue
+
+                        # Check pricing: prompt and completion must both be 0 in live registry
+                        if m_id not in free_models:
+                            warn_msg = f"[AI ENGINE] 🛑 Hard guard: configured OpenRouter model '{m_id}' has non-zero pricing in live registry. Dropping."
+                            print(warn_msg)
+                            log_incident("zero_cost_guard", warn_msg)
                             dropped_models.append(m_id)
                             continue
 
