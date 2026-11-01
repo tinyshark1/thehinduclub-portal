@@ -16,6 +16,43 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-01 · Entry 21 · Stitch editorial design: one combined order (ag/e21-stitch-editorial)
+
+**Read this entry from `claude/project-thread-c42s35`. Read the analysis first: `docs/design/stitch-implementation-notes.md` on the same branch. The Stitch source is in `docs/design/stitch-reference/` (`code.html`, `DESIGN.md`, `screen.png`).**
+
+Branch: create `ag/e21-stitch-editorial` from current `origin/main` (main must contain commit `5cddcde`; if not, stop and tell Claude). Do not merge. Do not touch `AUTO_PUBLISH` or live posts. Open a **draft** PR when done.
+
+**Scope, exactly:**
+- Files you may change: `theme/thehinduclub-v25/page-daily-editorial.php`, the editorial section of `theme/thehinduclub-v25/style.css`, the search button markup and CSS in `header.php` (search button only), and the Google Fonts link in `header.php` (add Noto Sans Devanagari). Bump the theme to 2.5.1.
+- Do NOT touch: the logo, the top bar, the header layout, the main nav and every current menu item, `single.php`, other pages, PHP queries, data, or any PDF. Do NOT add Stitch's nav items, placeholder text, breadcrumb, progress bar, quiz, matrix, pull quote, or related cards as new content.
+- Do NOT load the Tailwind CDN or Google Material Symbols in production. Convert Stitch's classes into theme CSS.
+
+**Steps, one commit each, message starts with `E21-1`, `E21-2`, …**
+
+- **E21-1 Tokens.** Add Stitch's CSS variables (section 3 of the analysis) scoped to a wrapper class such as `.thc-editorial-page`, working with the theme's existing `html.dark`. Use the CSS-variable values, not the Tailwind palette. Light and dark both.
+- **E21-2 Typography.** Apply section 4 of the analysis to the editorial page only: Newsreader headings, Plus Jakarta Sans body, JetBrains Mono data, Noto Sans Devanagari for Hindi. Body 18/31.5 desktop, 17/29.75 mobile. Replace Cinzel in the editorial sidebar headings with Newsreader.
+- **E21-3 Layout.** Section 5: 1120px container, grid `minmax(0,720px) 320px`, gap 48px, `align-items: start`. Article max 68ch. Major gaps 3.5rem, 1px hairline rules between modules, radius 8px cards and 4px tags, no pills in body blocks.
+- **E21-4 Sidebar.** Section 6: on ≥1024px the editorial sidebar is `position: sticky`, `top` = the measured theme header height + 16px (set it with a CSS variable from the real header, not a fixed value). No `overflow: hidden/auto` on any ancestor. On <1024px, stack below the article, no sticky.
+- **E21-5 Search button.** Stitch pill style only (section 2): rounded-full, search icon left, `⌘K` hint right. Keep `#headerSearchForm`, the GET form to `/`, the ⌘K shortcut, and the current placeholder text. Nothing else in the header changes.
+- **E21-6 Proof.**
+  1. Text diff: extract the visible text of the editorial body on `main` and on your branch (Playwright, same data). The diff must be empty. Save both to `docs/screenshots/stitch/text-diff.txt`.
+  2. Screenshots at **360px and 1366px**, light and dark, full page, to `docs/screenshots/stitch/` (`360-light.png`, `360-dark.png`, `1366-light.png`, `1366-dark.png`).
+  3. Sidebar at 1366px dark and light: screenshots at scroll top, mid-article, and the end. At the end the sidebar must stop above the footer and must not overlap it.
+  4. `php -l` on every changed PHP file, and the existing theme tests. Paste the commands and output in `docs/ai/ANTIGRAVITY_STATUS.md`.
+- **E21-7 PR.** Draft PR. Body: the screenshot file list, the text-diff result, the sidebar check results, and the open questions from section 9 of the analysis. Do not add PDFs.
+
+**RB decided (2026-11-01): use Stitch's values for all four open questions.**
+- Search placeholder: Stitch's "Search Article 270, Photo Resizer, SSC CGL..."
+- Light page canvas: `#F8FAFC` (cooler; RB switched from ivory to this rendered Stitch value). Cards `#FFFFFF`, border `#E2E8F0`.
+- Light body text: Stitch's rendered value `#475569`.
+- Hindi font: Stitch's setup, Noto Sans Devanagari 19/36 loaded from Google Fonts in the existing `header.php` link.
+
+**Brief:** RB is reading `docs/design/stitch-editorial-brief.md`. It is on PR #86 (branch `claude/project-thread-yhvv22`), not yet in main. Read it from that branch for the component list and the "must stay unchanged" rules. If it conflicts with this entry, this entry wins for the four values above, and ask Claude.
+
+**Report:** update `docs/ai/ANTIGRAVITY_STATUS.md` on your branch (task ID, what you did, verification output, questions, next). Then tell RB one line: "Pushed; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 20 · Short fix order for ag/e19-theme-v25 (do this, nothing else)
 
 **Read this entry from `claude/project-thread-3rtvij`. Work on the existing branch `ag/e19-theme-v25` (do not start a new branch). One commit per fix, message starts with `E20-1`, `E20-2`, etc. Do not merge. Do not touch `AUTO_PUBLISH` or live posts.**
