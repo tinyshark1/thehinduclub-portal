@@ -28,12 +28,13 @@
   </script>
 
   <?php
+  $ads_allowed = function_exists('thehinduclub_ads_allowed') ? thehinduclub_ads_allowed() : true;
   $adsense_client = function_exists('thehinduclub_get_adsense_client')
       ? thehinduclub_get_adsense_client()
       : (defined('THC_ADSENSE_CLIENT') ? THC_ADSENSE_CLIENT : get_option('thehinduclub_adsense_client', ''));
-  if (!empty($adsense_client)) :
+  if ($ads_allowed && !empty($adsense_client)) :
   ?>
-  <!-- Google AdSense Auto Ads Integration -->
+  <!-- Google AdSense Manual Slots Only (Auto Ads disabled / suppressed) -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<?php echo esc_attr($adsense_client); ?>" crossorigin="anonymous"></script>
   <?php endif; ?>
   
