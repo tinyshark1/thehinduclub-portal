@@ -96,6 +96,17 @@ def is_daily_budget_exceeded() -> bool:
     return get_daily_ai_cost() >= cap
 
 
+def is_free_model(provider: str, model: str) -> bool:
+    """Check if model or provider is completely free tier ($0.00 spend)."""
+    p = str(provider or "").strip().lower()
+    m = str(model or "").strip().lower()
+    if m.endswith(":free") or ":free" in m or "-free" in m:
+        return True
+    if p in ("free", "mock", "dummy"):
+        return True
+    return False
+
+
 def record_ai_cost(provider: str, model: str, prompt_text: str, output_text: str) -> float:
     """Record estimated token cost for an AI completion call."""
     today = datetime.now(IST).strftime("%Y-%m-%d")
@@ -103,7 +114,11 @@ def record_ai_cost(provider: str, model: str, prompt_text: str, output_text: str
     output_tokens = int(len(str(output_text or "").split()) * 1.35)
 
     p = provider.lower()
-    if p == "deepseek":
+    m = model.lower()
+
+    if is_free_model(p, m):
+        cost = 0.0
+    elif p == "deepseek":
         cost = (input_tokens * 0.14 / 1_000_000) + (output_tokens * 0.28 / 1_000_000)
     elif p == "claude":
         cost = (input_tokens * 0.80 / 1_000_000) + (output_tokens * 4.00 / 1_000_000)

@@ -3,7 +3,7 @@
  * The Hindu Club Theme Functions
  *
  * @package TheHinduClub
- * @version 2.4.2
+ * @version 2.4.3
  */
 
 if (!defined('ABSPATH')) {
@@ -11,7 +11,7 @@ if (!defined('ABSPATH')) {
 }
 
 if (!defined('THEHINDUCLUB_VERSION')) {
-    define('THEHINDUCLUB_VERSION', '2.4.2');
+    define('THEHINDUCLUB_VERSION', '2.4.3');
 }
 
 // SEC-1: Security hardening (user enumeration, XML-RPC, security headers, version leaks, login hygiene)
@@ -32,6 +32,7 @@ require_once __DIR__ . '/inc/r2-uploader.php';
 // P3-5: Tools Technical SEO, WebApplication & FAQ Schema, XML Sitemaps
 require_once __DIR__ . '/inc/tools-seo.php';
 require_once __DIR__ . '/inc/exam-specs.php';
+require_once __DIR__ . '/inc/sections.php';
 
 function thehinduclub_theme_setup() {
     add_theme_support('title-tag');
@@ -75,6 +76,13 @@ function thehinduclub_register_schedule_meta() {
         'single'        => true,
         'type'          => 'string',
         'description'   => 'Daily schedule slot identifier (YYYY-MM-DD_HHMM)',
+        'auth_callback' => function() { return current_user_can('edit_posts'); }
+    ));
+    register_post_meta('post', 'thc_type', array(
+        'show_in_rest'  => true,
+        'single'        => true,
+        'type'          => 'string',
+        'description'   => 'Slot content type identifier (e.g. editorial_1, pib_1, quiz)',
         'auth_callback' => function() { return current_user_can('edit_posts'); }
     ));
     register_post_meta('post', 'thc_source_urls', array(
@@ -325,7 +333,10 @@ function thehinduclub_custom_post_link($permalink, $post) {
         $month = get_the_date('m', $post);
         return home_url("/{$year}/{$month}/{$post->post_name}.html");
     }
-    // New posts (2026+) get clean standard URL without .html
+    // Canonical section URL for all standard posts (B2/B4)
+    if (function_exists('thehinduclub_filter_post_link')) {
+        return thehinduclub_filter_post_link($permalink, $post, false);
+    }
     return home_url("/{$post->post_name}/");
 }
 add_filter('post_link', 'thehinduclub_custom_post_link', 10, 2);

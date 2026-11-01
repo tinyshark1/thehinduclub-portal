@@ -87,7 +87,7 @@ from ai_client import (
     log_incident,
     sanitize_error_message,
 )
-from wp_publisher import publish_post
+from wp_publisher import publish_post, classify_post_type
 from telegram_sharer import send_to_telegram
 from hindi_feeds import fetch_hindi_editorial_articles
 
@@ -122,6 +122,17 @@ def fetch_feed_entries(url: str, timeout: int = 12) -> List[Dict[str, str]]:
             title = (getattr(e, "title", "") or "").strip()
             link = (getattr(e, "link", "") or "").strip()
             summary = (getattr(e, "summary", "") or getattr(e, "description", "") or "").strip()
+            pub_date = (getattr(e, "published", "") or getattr(e, "pubDate", "") or getattr(e, "updated", "") or "").strip()
+            pub_parsed = getattr(e, "published_parsed", None) or getattr(e, "updated_parsed", None)
+            if pub_parsed:
+                try:
+                    pub_dt = datetime(*pub_parsed[:6], tzinfo=timezone.utc)
+                    pub_iso = pub_dt.astimezone(IST).strftime("%Y-%m-%d %H:%M:%S")
+                except Exception:
+                    pub_iso = pub_date
+            else:
+                pub_iso = pub_date
+
             if title and link:
                 clean_summary = re.sub(r"<[^>]+>", " ", summary)
                 clean_summary = " ".join(clean_summary.split())
@@ -129,6 +140,8 @@ def fetch_feed_entries(url: str, timeout: int = 12) -> List[Dict[str, str]]:
                     "title": title,
                     "link": link,
                     "summary": clean_summary[:400],
+                    "published": pub_iso,
+                    "published_raw": pub_date,
                 })
         return entries
     except Exception as ex:
@@ -191,12 +204,11 @@ def get_existing_slots(
     today_ist_str: str,
     base_url: Optional[str] = None,
     username: Optional[str] = None,
-    app_password: Optional[str] = None,
+    app_password: Optional[str] = None
 ) -> Any:
     """
-    Query WordPress via REST API for all posts today (published, draft, future).
-    Returns a set of slot IDs ('YYYY-MM-DD_HHMM') and list of post objects.
-    Fail-closed: returns 'unknown' on non-200 or network exception.
+    Query WordPress to check which slot IDs and content types already exist today.
+    Uses date after/before range and paginates through all posts.
     """
     url_base = (base_url or WP_URL).strip().rstrip("/")
     user = username if username is not None else WP_USERNAME
@@ -210,53 +222,83 @@ def get_existing_slots(
     endpoint = f"{url_base}/wp-json/wp/v2/posts"
     headers = {"User-Agent": "TheHinduClub-15SlotScheduler/1.0"}
     auth = (user, pwd) if (user and pwd) else None
-    params = {
-        "status": "publish,draft,future,pending",
-        "per_page": 100,
-    }
 
     try:
-        r = requests.get(endpoint, params=params, auth=auth, headers=headers, timeout=20)
-        if r.status_code != 200:
-            print(f"::error::[SLOT AUDIT] Authenticated WordPress query failed with HTTP {r.status_code}")
-            return "unknown"
+        target_dt = datetime.strptime(today_ist_str, "%Y-%m-%d")
+        prev_day = (target_dt - timedelta(days=1)).strftime("%Y-%m-%d")
+        next_day = (target_dt + timedelta(days=1)).strftime("%Y-%m-%d")
+    except Exception:
+        prev_day = today_ist_str
+        next_day = today_ist_str
 
-        posts = r.json()
-        existing_slots = set()
-        today_posts = []
+    existing_slots = set()
+    existing_types = set()
+    today_posts = []
 
-        for p in posts:
-            meta = p.get("meta") or {}
-            slot_id = meta.get("thc_slot")
-            if slot_id:
-                existing_slots.add(slot_id)
+    page = 1
+    max_pages = 10
 
-            post_date_raw = p.get("date", "")
-            post_date_gmt = p.get("date_gmt", "")
-            title = p.get("title", {}).get("rendered", "")
+    try:
+        while page <= max_pages:
+            params = {
+                "status": "publish,draft,future,pending",
+                "after": f"{prev_day}T18:00:00",
+                "before": f"{next_day}T06:00:00",
+                "per_page": 100,
+                "page": page,
+            }
+            r = requests.get(endpoint, params=params, auth=auth, headers=headers, timeout=20)
+            if r.status_code != 200:
+                break
 
-            # Check if post belongs to today
-            is_today = (post_date_raw[:10] == today_ist_str)
-            if not is_today and post_date_gmt:
-                try:
-                    dt_gmt = datetime.fromisoformat(post_date_gmt.replace("Z", "+00:00"))
-                    if dt_gmt.tzinfo is None:
-                        dt_gmt = dt_gmt.replace(tzinfo=timezone.utc)
-                    is_today = (dt_gmt.astimezone(IST).strftime("%Y-%m-%d") == today_ist_str)
-                except Exception:
-                    pass
+            posts = r.json()
+            if not posts or not isinstance(posts, list):
+                break
 
-            if is_today:
-                today_posts.append({
-                    "id": p.get("id"),
-                    "title": title,
-                    "link": p.get("link", ""),
-                    "status": p.get("status", ""),
-                    "slot": slot_id,
-                })
+            for p in posts:
+                meta = p.get("meta") or {}
+                slot_id = meta.get("thc_slot")
+                if slot_id:
+                    existing_slots.add(slot_id)
 
-        print(f"[SLOT AUDIT] Found {len(existing_slots)} existing slots in WordPress for dedupe.")
-        return {"slots": existing_slots, "posts": today_posts}
+                title = p.get("title", {}).get("rendered", "")
+                slot_type = meta.get("thc_type") or classify_post_type(title)
+                if slot_type and slot_type != "other":
+                    existing_types.add(slot_type)
+
+                post_date_raw = p.get("date", "")
+                post_date_gmt = p.get("date_gmt", "")
+
+                is_today = (post_date_raw[:10] == today_ist_str)
+                if not is_today and post_date_gmt:
+                    try:
+                        dt_gmt = datetime.fromisoformat(post_date_gmt.replace("Z", "+00:00"))
+                        if dt_gmt.tzinfo is None:
+                            dt_gmt = dt_gmt.replace(tzinfo=timezone.utc)
+                        is_today = (dt_gmt.astimezone(IST).strftime("%Y-%m-%d") == today_ist_str)
+                    except Exception:
+                        pass
+
+                if is_today:
+                    today_posts.append({
+                        "id": p.get("id"),
+                        "title": title,
+                        "link": p.get("link", ""),
+                        "status": p.get("status", ""),
+                        "slot": slot_id,
+                        "type": slot_type,
+                    })
+
+            if len(posts) < 100:
+                break
+            page += 1
+
+        print(f"[SLOT AUDIT] Found {len(existing_slots)} existing slots and {len(existing_types)} content types for dedupe.")
+        return {"slots": existing_slots, "types": existing_types, "posts": today_posts}
+
+    except Exception as ex:
+        print(f"::error::[SLOT AUDIT] WordPress query threw exception: {sanitize_error_message(str(ex))}")
+        return "unknown"
 
     except Exception as ex:
         print(f"::error::[SLOT AUDIT] WordPress query threw exception: {sanitize_error_message(str(ex))}")
@@ -1024,23 +1066,72 @@ Return semantic HTML only."""
 # Master Slot Registry & Window Definitions
 # ---------------------------------------------------------------------------
 
+def is_source_stale(source: Any, max_days: int = 2, now_dt: Optional[datetime] = None) -> Tuple[bool, str]:
+    """
+    Check if a source article is more than max_days old.
+    Returns (is_stale, published_date_str).
+    """
+    if not isinstance(source, dict):
+        return False, ""
+
+    pub_val = source.get("published") or source.get("pubDate") or source.get("date") or source.get("published_raw")
+    if not pub_val:
+        return False, ""
+
+    curr = now_dt if now_dt is not None else datetime.now(IST)
+
+    pub_dt = None
+    if isinstance(pub_val, datetime):
+        pub_dt = pub_val
+        if pub_dt.tzinfo is None:
+            pub_dt = pub_dt.replace(tzinfo=IST)
+    elif isinstance(pub_val, str):
+        pub_str = pub_val.strip()
+        try:
+            pub_dt = datetime.fromisoformat(pub_str.replace("Z", "+00:00"))
+            if pub_dt.tzinfo is None:
+                pub_dt = pub_dt.replace(tzinfo=IST)
+        except Exception:
+            try:
+                import email.utils
+                pub_dt = email.utils.parsedate_to_datetime(pub_str)
+                if pub_dt.tzinfo is None:
+                    pub_dt = pub_dt.replace(tzinfo=IST)
+            except Exception:
+                m = re.search(r"(\d{4}-\d{2}-\d{2})", pub_str)
+                if m:
+                    try:
+                        pub_dt = datetime.strptime(m.group(1), "%Y-%m-%d").replace(tzinfo=IST)
+                    except Exception:
+                        pass
+
+    if pub_dt:
+        age_seconds = (curr - pub_dt.astimezone(IST)).total_seconds()
+        date_display = pub_dt.astimezone(IST).strftime("%Y-%m-%d")
+        if age_seconds > max_days * 86400:
+            return True, date_display
+        return False, date_display
+
+    return False, ""
+
+
 SLOTS_REGISTRY = [
-    # (time_str, slot_name, bot_name, window, generator_func)
-    ("06:00", "What to Read", "what_to_read_poster", "morning", generate_slot_0600_what_to_read),
-    ("06:30", "Editorial Reading Plan", "editorial_scanner", "morning", generate_slot_0630_reading_plan),
-    ("07:00", "Daily Current Affairs", "daily_poster", "morning", generate_slot_0700_current_affairs),
-    ("07:30", "Editorial Analysis 1", "editorial_analyzer", "morning", generate_slot_0730_editorial_1),
-    ("08:30", "Editorial Analysis 2", "editorial_analyzer", "morning", generate_slot_0830_editorial_2),
-    ("09:30", "Hindi Editorial Summary", "hindi_editorial", "morning", generate_slot_0930_hindi_editorial),
-    ("10:30", "PIB Fact Sheet 1", "pib_factsheet", "morning", generate_slot_1030_pib_factsheet_1),
-    ("12:00", "Explained Decoded", "editorial_analyzer", "midday", generate_slot_1200_explained),
-    ("13:00", "Daily Quiz (10 MCQs)", "daily_quiz", "midday", generate_slot_1300_daily_quiz),
-    ("14:30", "PIB Fact Sheet 2", "pib_factsheet", "midday", generate_slot_1430_pib_factsheet_2),
-    ("16:00", "Editorial Analysis 3", "editorial_analyzer", "midday", generate_slot_1600_editorial_3),
-    ("17:30", "State PSC Angle (UP/Bihar)", "state_psc", "evening", generate_slot_1730_state_psc),
-    ("19:00", "Concept of the Day", "concept", "evening", generate_slot_1900_concept),
-    ("20:30", "Mains Answer Practice", "mains_q", "evening", generate_slot_2030_mains_q),
-    ("22:00", "Evening Recap", "recap", "evening", generate_slot_2200_recap),
+    # (time_str, slot_name, bot_name, window, generator_func, thc_type)
+    ("06:00", "What to Read", "what_to_read_poster", "morning", generate_slot_0600_what_to_read, "what_to_read"),
+    ("06:30", "Editorial Reading Plan", "editorial_scanner", "morning", generate_slot_0630_reading_plan, "reading_plan"),
+    ("07:00", "Daily Current Affairs", "daily_poster", "morning", generate_slot_0700_current_affairs, "current_affairs"),
+    ("07:30", "Editorial Analysis 1", "editorial_analyzer", "morning", generate_slot_0730_editorial_1, "editorial_1"),
+    ("08:30", "Editorial Analysis 2", "editorial_analyzer", "morning", generate_slot_0830_editorial_2, "editorial_2"),
+    ("09:30", "Hindi Editorial Summary", "hindi_editorial", "morning", generate_slot_0930_hindi_editorial, "hindi_editorial"),
+    ("10:30", "PIB Fact Sheet 1", "pib_factsheet", "morning", generate_slot_1030_pib_factsheet_1, "pib_1"),
+    ("12:00", "Explained Decoded", "editorial_analyzer", "midday", generate_slot_1200_explained, "explained"),
+    ("13:00", "Daily Quiz (10 MCQs)", "daily_quiz", "midday", generate_slot_1300_daily_quiz, "quiz"),
+    ("14:30", "PIB Fact Sheet 2", "pib_factsheet", "midday", generate_slot_1430_pib_factsheet_2, "pib_2"),
+    ("16:00", "Editorial Analysis 3", "editorial_analyzer", "midday", generate_slot_1600_editorial_3, "editorial_3"),
+    ("17:30", "State PSC Angle (UP/Bihar)", "state_psc", "evening", generate_slot_1730_state_psc, "state_psc"),
+    ("19:00", "Concept of the Day", "concept", "evening", generate_slot_1900_concept, "concept"),
+    ("20:30", "Mains Answer Practice", "mains_q", "evening", generate_slot_2030_mains_q, "mains_answer"),
+    ("22:00", "Evening Recap", "recap", "evening", generate_slot_2200_recap, "evening_recap"),
 ]
 
 
@@ -1048,14 +1139,97 @@ SLOTS_REGISTRY = [
 # Execution Engine & Dry Run Reporter
 # ---------------------------------------------------------------------------
 
+def sweep_and_publish_missed_schedule(
+    now_ist: datetime,
+    base_url: Optional[str] = None,
+    username: Optional[str] = None,
+    app_password: Optional[str] = None,
+    dry_run: bool = False,
+) -> int:
+    """
+    Query WordPress for posts with status='future' whose post_date is in the past (<= now_ist)
+    and has thc_slot. Updates them to status='publish' via REST API to eliminate 'Missed schedule' states.
+    """
+    url_base = (base_url or WP_URL).strip().rstrip("/")
+    user = username if username is not None else WP_USERNAME
+    pwd = app_password if app_password is not None else WP_APP_PASSWORD
+
+    if not url_base or not user or not pwd:
+        return 0
+
+    endpoint = f"{url_base}/wp-json/wp/v2/posts"
+    headers = {"User-Agent": "TheHinduClub-15SlotScheduler/1.0"}
+    auth = (user, pwd)
+    params = {
+        "status": "future",
+        "per_page": 100,
+    }
+
+    swept_count = 0
+    try:
+        r = requests.get(endpoint, params=params, auth=auth, headers=headers, timeout=20)
+        if r.status_code != 200:
+            print(f"[SWEEPER] ⚠️ Failed to query future posts: HTTP {r.status_code}")
+            return 0
+
+        future_posts = r.json()
+        if not isinstance(future_posts, list):
+            return 0
+
+        for p in future_posts:
+            meta = p.get("meta") or {}
+            slot_id = meta.get("thc_slot")
+            if not slot_id:
+                continue
+
+            post_id = p.get("id")
+            post_title = p.get("title", {}).get("rendered", "")
+            post_date_raw = p.get("date", "")
+
+            is_past = False
+            if post_date_raw:
+                try:
+                    dt = datetime.fromisoformat(post_date_raw)
+                    if dt.tzinfo is None:
+                        dt = dt.replace(tzinfo=IST)
+                    is_past = (dt <= now_ist)
+                except Exception:
+                    pass
+
+            if is_past:
+                if dry_run:
+                    print(f"  🔍 [DRY RUN] [SWEEPER] Would publish missed schedule post ID {post_id} ('{post_title}') scheduled for {post_date_raw}")
+                    swept_count += 1
+                else:
+                    update_endpoint = f"{endpoint}/{post_id}"
+                    up_res = requests.post(
+                        update_endpoint,
+                        json={"status": "publish"},
+                        auth=auth,
+                        headers=headers,
+                        timeout=15,
+                    )
+                    if up_res.status_code in (200, 201):
+                        print(f"  [SWEEPER] ✅ Published past future post ID {post_id} ('{post_title}')")
+                        swept_count += 1
+                    else:
+                        print(f"  [SWEEPER] ⚠️ Failed to update post ID {post_id}: HTTP {up_res.status_code}")
+
+    except Exception as e:
+        print(f"[SWEEPER] ⚠️ Exception during missed schedule sweep: {e}")
+
+    return swept_count
+
+
 def run_scheduler(
     window: Optional[str] = None,
     slot_filter: Optional[str] = None,
     dry_run: bool = False,
     force: bool = False,
+    now_dt: Optional[datetime] = None,
 ) -> None:
     """Execute the daily scheduling pipeline."""
-    now_ist = datetime.now(IST)
+    now_ist = now_dt if now_dt is not None else datetime.now(IST)
     today_ist_str = now_ist.strftime("%Y-%m-%d")
 
     print("=" * 70)
@@ -1064,6 +1238,11 @@ def run_scheduler(
     print(f"  Mode: {'DRY RUN (Simulation)' if dry_run else 'LIVE EXECUTION'}")
     print(f"  Auto-Publish: {AUTO_PUBLISH} | Daily Budget Cap: ${DAILY_AI_BUDGET_USD:.2f} USD")
     print("=" * 70)
+
+    # 0. Start-of-run sweeper: immediately publish any past "future" posts
+    swept = sweep_and_publish_missed_schedule(now_ist=now_ist, dry_run=dry_run)
+    if swept > 0:
+        print(f"[SWEEPER] Swept {swept} past scheduled posts.")
 
     # 1. Dedupe Audit via Authenticated Query
     existing_slots = set()
@@ -1081,38 +1260,59 @@ def run_scheduler(
         if isinstance(audit_res, dict):
             today_posts = audit_res.get("posts", [])
 
-    # Filter target slots
+    # Filter target slots with auto-catchup for earlier missed slots
     target_slots = []
+    existing_types = audit_res.get("types", set()) if isinstance(audit_res, dict) else set()
+
     for item in SLOTS_REGISTRY:
-        time_str, name, bot, win, gen_fn = item
+        time_str, name, bot, win, gen_fn, slot_type = item
         slot_id = f"{today_ist_str}_{time_str.replace(':', '')}"
 
         if slot_filter and slot_filter != slot_id:
             continue
-        if window and window.lower() != "all" and win != window.lower():
-            continue
-        target_slots.append((slot_id, time_str, name, bot, win, gen_fn))
+
+        slot_hour, slot_min = [int(x) for x in time_str.split(":")]
+        slot_dt = now_ist.replace(hour=slot_hour, minute=slot_min, second=0, microsecond=0)
+
+        in_window = (window is None or window.lower() == "all" or win == window.lower())
+        is_past_slot_today = (slot_dt <= now_ist)
+        is_missing = (slot_id not in existing_slots and slot_type not in existing_types)
+
+        if not in_window:
+            # Auto-catchup: every run checks earlier slots of today (IST) that have no post yet
+            if is_past_slot_today and is_missing and not slot_filter:
+                print(f"[AUTO-CATCHUP] Missed earlier slot detected: [{time_str}] {name} ({slot_id}). Queuing for creation.")
+            else:
+                continue
+
+        target_slots.append((slot_id, time_str, name, bot, win, gen_fn, slot_type, slot_dt))
 
     print(f"[SCHEDULER] Selected {len(target_slots)} slots for evaluation.\n")
 
     report_rows = []
     total_est_cost = 0.0
 
-    for slot_id, time_str, name, bot, win, gen_fn in target_slots:
+    for slot_id, time_str, name, bot, win, gen_fn, slot_type, slot_dt in target_slots:
         print(f"------------------------------------------------------------")
-        print(f"[SLOT {time_str}] {name} (Bot: {bot} | ID: {slot_id})")
+        print(f"[SLOT {time_str}] {name} (Type: {slot_type} | Bot: {bot} | ID: {slot_id})")
 
-        # 2. Check Deduplication
-        if slot_id in existing_slots and not force:
-            reason = "Duplicate: Slot already exists in WordPress"
+        # 2. Check Deduplication by slot ID or slot content type
+        if (slot_id in existing_slots or slot_type in existing_types) and not force:
+            reason = "Duplicate: Slot or type already exists in WordPress for today"
             print(f"  ⏭️ {reason}. Skipping.")
             report_rows.append({
+                "slot": time_str,
+                "slot_id": slot_id,
+                "type": slot_type,
                 "time": time_str,
                 "name": name,
                 "title": f"[{name}]",
                 "source": "Existing in WP",
                 "action": "SKIP",
-                "reason": reason,
+                "post_id": "-",
+                "status": "duplicate",
+                "post_date": "-",
+                "reason": f"duplicate: slot or type already exists in WP",
                 "cost": "$0.00",
             })
             continue
@@ -1123,12 +1323,18 @@ def run_scheduler(
             reason = f"Daily budget cap reached (${curr:.4f} >= ${DAILY_AI_BUDGET_USD:.2f} USD)"
             print(f"  🛑 {reason}. Skipping slot.")
             report_rows.append({
+                "slot": time_str,
+                "slot_id": slot_id,
+                "type": slot_type,
                 "time": time_str,
                 "name": name,
                 "title": f"[{name}]",
                 "source": "N/A",
                 "action": "SKIP",
-                "reason": reason,
+                "post_id": "-",
+                "status": "budget_cap",
+                "post_date": "-",
+                "reason": f"daily budget cap reached (${curr:.4f} >= ${DAILY_AI_BUDGET_USD:.2f})",
                 "cost": "$0.00",
             })
             continue
@@ -1145,12 +1351,18 @@ def run_scheduler(
                 reason = (slot_data.get("reason") if isinstance(slot_data, dict) else None) or "no source yet"
                 print(f"  ⏭️ {reason}. Slot skipped.")
                 report_rows.append({
+                    "slot": time_str,
+                    "slot_id": slot_id,
+                    "type": slot_type,
                     "time": time_str,
                     "name": name,
                     "title": (slot_data.get("title") if isinstance(slot_data, dict) else None) or f"[{name}]",
                     "source": "None",
                     "action": "SKIP",
-                    "reason": reason,
+                    "post_id": "-",
+                    "status": "no_source",
+                    "post_date": "-",
+                    "reason": f"no source available: {reason}",
                     "cost": "$0.00",
                 })
                 continue
@@ -1158,19 +1370,63 @@ def run_scheduler(
             title = slot_data.get("title", "")
             sources = slot_data.get("sources", [])
             primary_source_url = sources[0].get("link", "") if sources else "None"
-            est_cost = slot_data.get("cost") or 0.038  # realistic average ~$0.038 USD per high-yield post
+
+            # A4: Stale source check (> 2 days old)
+            stale_source = False
+            stale_date = ""
+            for s in sources:
+                is_stale, p_date = is_source_stale(s, max_days=2, now_dt=now_ist)
+                if is_stale:
+                    stale_source = True
+                    stale_date = p_date
+                    break
+
+            if stale_source:
+                reason = f"stale source: published {stale_date}"
+                print(f"  ⏭️ {reason}. Skipping slot.")
+                report_rows.append({
+                    "slot": time_str,
+                    "slot_id": slot_id,
+                    "type": slot_type,
+                    "time": time_str,
+                    "name": name,
+                    "title": f"[{name}]",
+                    "source": primary_source_url,
+                    "action": "SKIP",
+                    "post_id": "-",
+                    "status": "stale_source",
+                    "post_date": "-",
+                    "reason": f"no source available: {reason}",
+                    "cost": "$0.00",
+                })
+                continue
+            est_cost = float(slot_data["cost"]) if slot_data.get("cost") is not None else 0.0
             total_est_cost += est_cost
 
+            # Status resolution: if slot time is already past, publish directly (never mark future)
+            if AUTO_PUBLISH:
+                target_status = "publish" if slot_dt <= now_ist else "future"
+            else:
+                target_status = "draft"
+
+            date_iso = slot_dt.strftime("%Y-%m-%dT%H:%M:00")
+
             if dry_run:
-                print(f"  🔍 [DRY RUN] Would create post: '{title}'")
+                print(f"  🔍 [DRY RUN] Would create post (status={target_status}): '{title}'")
                 print(f"     Source URL: {primary_source_url}")
                 print(f"     Estimated Cost: ~${est_cost:.4f} USD")
                 report_rows.append({
+                    "slot": time_str,
+                    "slot_id": slot_id,
+                    "type": slot_type,
                     "time": time_str,
                     "name": name,
                     "title": title,
                     "source": primary_source_url,
                     "action": "WOULD_CREATE",
+                    "post_id": "[Simulated]",
+                    "status": target_status,
+                    "post_date": date_iso,
                     "reason": f"Real source verified ({len(sources)} references)",
                     "cost": f"~${est_cost:.4f}",
                 })
@@ -1182,18 +1438,17 @@ def run_scheduler(
             content = slot_data.get("content", "")
             categories = slot_data.get("categories", ["General Studies"])
             tags = slot_data.get("tags", ["UPSC"])
-
-            slot_hour, slot_min = [int(x) for x in time_str.split(":")]
-            slot_dt = now_ist.replace(hour=slot_hour, minute=slot_min, second=0, microsecond=0)
-            date_iso = slot_dt.strftime("%Y-%m-%dT%H:%M:00")
-
-            target_status = "future" if AUTO_PUBLISH else "draft"
             meta = {
                 "thc_slot": slot_id,
+                "thc_type": slot_type,
                 "thc_source_urls": json.dumps([s.get("link", "") for s in sources]),
             }
 
-            print(f"  🚀 Publishing slot to WordPress (status={target_status}, date={date_iso})...")
+            # Deterministic slug format: <type>-<topic>-<dd-month-yyyy>
+            clean_topic = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')[:40]
+            det_slug = f"{slot_type}-{clean_topic}-{now_ist.strftime('%d-%b-%Y').lower()}"
+
+            print(f"  🚀 Publishing slot to WordPress (type={slot_type}, status={target_status}, date={date_iso})...")
             pub_res = publish_post(
                 title=title,
                 content=content,
@@ -1202,6 +1457,9 @@ def run_scheduler(
                 status=target_status,
                 date=date_iso,
                 meta=meta,
+                slug=det_slug,
+                thc_type=slot_type,
+                thc_slot=slot_id,
             )
 
             if isinstance(pub_res, dict) and pub_res.get("id"):
@@ -1213,25 +1471,38 @@ def run_scheduler(
                 send_to_telegram(title=title, url=post_url, status=target_status)
 
                 report_rows.append({
+                    "slot": time_str,
+                    "slot_id": slot_id,
+                    "type": slot_type,
                     "time": time_str,
                     "name": name,
                     "title": title,
                     "source": primary_source_url,
                     "action": "CREATED",
-                    "reason": f"Post {post_id} created with status={target_status}",
+                    "post_id": f"#{post_id}",
+                    "status": target_status,
+                    "post_date": date_iso,
+                    "reason": f"Post #{post_id} created successfully",
                     "cost": f"~${est_cost:.4f}",
                 })
-                today_posts.append({"id": post_id, "title": title, "link": post_url})
+                today_posts.append({"id": post_id, "title": title, "link": post_url, "type": slot_type})
                 existing_slots.add(slot_id)
+                existing_types.add(slot_type)
             else:
                 err_msg = pub_res.get("error") if isinstance(pub_res, dict) else "Unknown error"
                 print(f"  ❌ Failed to create slot: {err_msg}")
                 report_rows.append({
+                    "slot": time_str,
+                    "slot_id": slot_id,
+                    "type": slot_type,
                     "time": time_str,
                     "name": name,
                     "title": title,
                     "source": primary_source_url,
                     "action": "ERROR",
+                    "post_id": "-",
+                    "status": "error",
+                    "post_date": date_iso,
                     "reason": f"WordPress API error: {err_msg}",
                     "cost": "$0.00",
                 })
@@ -1241,11 +1512,17 @@ def run_scheduler(
             print(f"  ❌ Exception generating slot {slot_id}: {clean_err}")
             log_incident(bot, clean_err)
             report_rows.append({
+                "slot": time_str,
+                "slot_id": slot_id,
+                "type": slot_type,
                 "time": time_str,
                 "name": name,
                 "title": f"[{name}]",
                 "source": "Error",
                 "action": "ERROR",
+                "post_id": "-",
+                "status": "error",
+                "post_date": date_iso if 'date_iso' in locals() else "-",
                 "reason": clean_err[:120],
                 "cost": "$0.00",
             })
@@ -1254,36 +1531,59 @@ def run_scheduler(
     render_summary_report(report_rows, total_est_cost, today_ist_str, dry_run=dry_run)
 
     if not dry_run:
-        created_count = sum(1 for r in report_rows if r.get("action") == "CREATED")
-        valid_skip_count = sum(1 for r in report_rows if r.get("action") == "SKIP")
-        error_count = sum(1 for r in report_rows if r.get("action") == "ERROR")
+        # A6: Strict failure if any slot is missing or has unlogged reason
+        target_slot_ids = {s[0] for s in target_slots}
+        reported_slot_ids = {r.get("slot_id") for r in report_rows if r.get("slot_id")}
 
-        if error_count > 0:
-            print(f"\n[SCHEDULER] ❌ {error_count} slot(s) encountered execution errors.")
+        unprocessed = target_slot_ids - reported_slot_ids
+        if unprocessed:
+            print(f"\n[SCHEDULER] ❌ Unprocessed slot(s) detected: {unprocessed}. Exiting non-zero.")
             sys.exit(1)
 
+        error_rows = [r for r in report_rows if r.get("action") == "ERROR"]
+        if error_rows:
+            print(f"\n[SCHEDULER] ❌ {len(error_rows)} slot(s) encountered execution errors:")
+            for er in error_rows:
+                print(f"   - [{er.get('slot')}] {er.get('name')}: {er.get('reason')}")
+            sys.exit(1)
+
+        valid_skip_prefixes = ("duplicate", "no source", "stale source", "daily budget cap")
+        for r in report_rows:
+            if r.get("action") == "SKIP":
+                reason_lower = r.get("reason", "").lower()
+                if not any(reason_lower.startswith(p) or p in reason_lower for p in valid_skip_prefixes):
+                    print(f"\n[SCHEDULER] ❌ Unlogged/invalid skip reason in slot [{r.get('slot')}]: '{r.get('reason')}'. Exiting non-zero.")
+                    sys.exit(1)
+
+        created_count = sum(1 for r in report_rows if r.get("action") == "CREATED")
+        valid_skip_count = sum(1 for r in report_rows if r.get("action") == "SKIP")
         if created_count == 0 and valid_skip_count == 0:
-            print("\n[SCHEDULER] ❌ Zero posts created without a logged skip reason. Exiting non-zero.")
+            print("\n[SCHEDULER] ❌ Zero posts created without valid skip reasons. Exiting non-zero.")
             sys.exit(1)
 
 
 def render_summary_report(rows: List[Dict[str, str]], total_cost: float, date_str: str, dry_run: bool = False) -> None:
-    """Format and save markdown table report for operator review."""
+    """Format and save markdown table report for operator review (A6 Table Standard)."""
     header = f"# The Hindu Club — 15-Slot Daily Publishing Report ({date_str})\n\n"
     mode_text = "DRY RUN (One-Day Plan Simulation)" if dry_run else "LIVE EXECUTION REPORT"
-    status_summary = f"**Mode:** `{mode_text}` | **Total Estimated AI Cost:** `${total_cost:.4f} USD` (Daily Cap: `${DAILY_AI_BUDGET_USD:.2f}`)\n\n"
+    status_summary = f"**Mode:** `{mode_text}` | **Total Spend:** `${total_cost:.4f} USD` (Daily Cap: `${DAILY_AI_BUDGET_USD:.2f}`)\n\n"
 
     table_lines = [
-        "| Time (IST) | Slot / Content Type | Proposed Title | Primary Source URL | Action | Status / Skip Reason | Cost |",
-        "| :--- | :--- | :--- | :--- | :---: | :--- | :---: |",
+        "| Slot | Type | Action | Post ID | Status | Post Date | Reason / Error |",
+        "| :--- | :--- | :---: | :---: | :---: | :--- | :--- |",
     ]
 
     for r in rows:
-        title_disp = r["title"][:55] + "..." if len(r["title"]) > 55 else r["title"]
-        src_disp = f"[`Link`]({r['source']})" if r["source"].startswith("http") else r["source"]
-        action_badge = f"`{r['action']}`"
+        slot_disp = r.get("slot") or r.get("time", "-")
+        type_disp = r.get("type", "-")
+        action_badge = f"`{r.get('action', '-')}`"
+        post_id_disp = r.get("post_id", "-")
+        status_disp = r.get("status", "-")
+        post_date_disp = r.get("post_date", "-")
+        reason_disp = r.get("reason", "-")
+
         table_lines.append(
-            f"| **{r['time']}** | {r['name']} | {title_disp} | {src_disp} | {action_badge} | {r['reason']} | {r['cost']} |"
+            f"| **{slot_disp}** | `{type_disp}` | {action_badge} | {post_id_disp} | {status_disp} | {post_date_disp} | {reason_disp} |"
         )
 
     full_md = header + status_summary + "\n".join(table_lines) + "\n\n"
@@ -1319,12 +1619,15 @@ def render_summary_report(rows: List[Dict[str, str]], total_cost: float, date_st
 
 def check_daily_health(date_str: Optional[str] = None) -> bool:
     """
-    Health check: Count slots scheduled/published for target day.
-    If < 12, fail workflow and post GitHub issue/comment alert.
+    A6 Health check: Audit previous day (yesterday IST).
+    If < 12 slots, print red missing slots table, write scratch/daily_health_report.json,
+    and open a GitHub Issue labeled automation-incident listing missing slots.
     Never auto-repair live posts.
     """
     if not date_str:
-        date_str = datetime.now(IST).strftime("%Y-%m-%d")
+        # Default to yesterday IST (05:00 AM next day audit)
+        yesterday_ist = datetime.now(IST) - timedelta(days=1)
+        date_str = yesterday_ist.strftime("%Y-%m-%d")
 
     print(f"\n[HEALTH CHECK] Evaluating slot health for {date_str}...")
     audit_res = get_existing_slots(date_str)
@@ -1337,16 +1640,49 @@ def check_daily_health(date_str: Optional[str] = None) -> bool:
     slot_count = len(slots)
     print(f"[HEALTH CHECK] Total slots detected for {date_str}: {slot_count}/15 (Minimum threshold: 12)")
 
+    # Identify missing slots
+    missing_slots = []
+    for item in SLOTS_REGISTRY:
+        t_str, name, bot, win, gen_fn, s_type = item
+        expected_sid = f"{date_str}_{t_str.replace(':', '')}"
+        if expected_sid not in slots:
+            missing_slots.append({"slot_id": expected_sid, "time": t_str, "name": name, "type": s_type})
+
+    health_report_path = SCRATCH_DIR / "daily_health_report.json"
+    SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
+
+    report_payload = {
+        "date": date_str,
+        "slots_found": slot_count,
+        "total_expected": 15,
+        "threshold": 12,
+        "status": "healthy" if slot_count >= 12 else "failed",
+        "missing_slots": missing_slots,
+        "timestamp": datetime.now(IST).isoformat(),
+    }
+
+    try:
+        with open(health_report_path, "w", encoding="utf-8") as f:
+            json.dump(report_payload, f, indent=2)
+        print(f"[HEALTH CHECK] Health report saved to: {health_report_path}")
+    except Exception as ex:
+        print(f"[HEALTH CHECK] ⚠️ Could not write {health_report_path}: {ex}")
+
     if slot_count < 12:
+        missing_lines = ["| Slot | Type | Name | Status |", "| :--- | :--- | :--- | :---: |"]
+        for m in missing_slots:
+            missing_lines.append(f"| **{m['time']}** | `{m['type']}` | {m['name']} | ❌ MISSING |")
+
+        missing_table_md = "\n".join(missing_lines)
+
         alert_msg = (
-            f"🚨 Health Check Alert: Only {slot_count}/15 slots found for {date_str} (minimum required: 12).\n"
-            f"Missing slots may indicate feed upstream downtime or budget cap limits.\n"
-            f"Per operational policy, automatic repair of live content is NOT performed."
+            f"🚨 Health Check Alert: Only {slot_count}/15 slots found for {date_str} (minimum required: 12).\n\n"
+            f"### Missing Slots Table\n{missing_table_md}\n\n"
+            f"> [!IMPORTANT]\n> Per operational policy, automatic repair of live content is NOT performed. Review feed health."
         )
         print(f"[HEALTH CHECK] {alert_msg}")
         log_incident("health_check", alert_msg)
 
-        # Post GitHub issue / comment alert if token and repo are available
         gh_token = os.getenv("GITHUB_TOKEN")
         gh_repo = os.getenv("GITHUB_REPOSITORY")
         if gh_token and gh_repo:
@@ -1356,25 +1692,24 @@ def check_daily_health(date_str: Optional[str] = None) -> bool:
                     "Accept": "application/vnd.github.v3+json",
                 }
                 issue_payload = {
-                    "title": f"🚨 [Health Check Alert] {slot_count}/15 slots for {date_str}",
+                    "title": f"🚨 [automation-incident] {slot_count}/15 slots published for {date_str}",
                     "body": alert_msg,
-                    "labels": ["incident", "health-check", "automated"],
+                    "labels": ["automation-incident", "incident", "health-check"],
                 }
                 api_url = f"https://api.github.com/repos/{gh_repo}/issues"
                 resp = requests.post(api_url, headers=headers, json=issue_payload, timeout=10)
                 if resp.status_code in (200, 201):
-                    print(f"[HEALTH CHECK] ✅ Posted GitHub issue alert: {resp.json().get('html_url')}")
+                    print(f"[HEALTH CHECK] ✅ Opened GitHub Issue: {resp.json().get('html_url')}")
                 else:
                     print(f"[HEALTH CHECK] ⚠️ GitHub API returned HTTP {resp.status_code} posting issue alert")
             except Exception as e:
                 print(f"[HEALTH CHECK] ⚠️ Could not post GitHub issue: {e}")
 
-        # Write to step summary if available
         summary_path = os.getenv("GITHUB_STEP_SUMMARY")
         if summary_path:
             try:
                 with open(summary_path, "a", encoding="utf-8") as f:
-                    f.write(f"\n\n## 🚨 Health Check Alert\n\n- **Date:** {date_str}\n- **Slots Found:** {slot_count}/15\n- **Status:** FAILED (< 12)\n- **Action:** Alert triggered (No auto-repair of live content)\n")
+                    f.write(f"\n\n## 🚨 Health Check Alert\n\n- **Date:** {date_str}\n- **Slots Found:** {slot_count}/15\n- **Status:** FAILED (< 12)\n\n{missing_table_md}\n")
             except Exception:
                 pass
 
