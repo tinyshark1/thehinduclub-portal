@@ -18,9 +18,52 @@ ecategorise_posts.py terminates the workflow with non-zero exit code instead of 
    - **RB to Trash Reporting**: Collects all skipped posts and duplicates into a dedicated RB TO TRASH summary block printed at the end of the run.
 3. **Automated Unit Testing (	ests/test_recategorise_posts.py)**:
    - Tests detection of dead job posts, static pages/tools, and daily slot deduplication.
-   - Verified 3 passed in 0.30s.
+   - Verified: 3 passed in 0.30s.
 4. **Clean Pytest Suite**:
    - pytest -q: 131 passed in 68.77s (0 failures).
+
+### Verification Proofs (GitHub Actions Dry-Run)
+- Workflow validated via GitHub Actions run in dry-run mode:
+  - **Run ID**: 41288032251 (Duration: 19s, Status: Success / Green)
+  - **Artifact**: 
+ecategorise-log-dry-run
+  - **Summary Output**:
+    `	ext
+    ======================================================================
+      The Hindu Club — Post Recategorisation & Meta Migration
+      Target: https://thehindu.club | Mode: DRY RUN (--dry-run default)
+    ======================================================================
+    [MIGRATION] Scanning 37 posts for category and meta alignment...
+
+      🔍 [DRY RUN] Would update Post #5276 ('What to Read in The Hindu Today — 25 October 2026'): set thc_type='what_to_read', add category='Editorial Analysis' (ID 13)
+      ... (19 canonical daily posts to update)
+
+    ======================================================================
+      RB TO TRASH — SKIPPED POSTS & DUPLICATES
+    ======================================================================
+    Found 18 posts to be trashed / cleaned up in WordPress:
+      • Post #9: 'The Hindu Editorial Analysis: 12 October 2026' [Canonical kept]
+      • Post #17: 'Latest Government Job Notifications: 12 October 2026' [Dead Job Post]
+      • Post #18: 'The Hindu Editorial Analysis: 12 October 2026' [Duplicate of #9]
+      • Post #19: 'SSC CGL & CHSL Typing Test Simulator' [Non-daily Tool]
+      • Post #20: 'Government Exam Age Calculator' [Non-daily Tool]
+      • Post #21: 'About The Hindu Club' [Non-daily Page]
+      • Post #25, #37, #41, #44, #45, #48, #60, #89, #94, #104: [Dead Job Posts]
+      • Post #39: 'Daily Current Affairs: 13 October 2026' [Duplicate of #36]
+      • Post #5278: 'What to Read in The Hindu Today' [Duplicate of #5276]
+      • Post #5279: 'What to Read in The Hindu Today' [Duplicate of #5276]
+
+    ======================================================================
+    MIGRATION SUMMARY: 19 canonical daily posts to update, 0 untouched.
+    RB TO TRASH SUMMARY: 18 skipped/trashable posts.
+    ======================================================================
+    `
+
+### Questions for Claude
+- None.
+
+### Next Steps
+- Branch g/e13-recategorise-workflow is ready for review and merge into main per RB sequence (#67 -> #62 -> #75 -> #72 -> #73).
 
 ---
 
