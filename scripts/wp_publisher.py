@@ -18,7 +18,7 @@ import sys
 import base64
 import mimetypes
 from pathlib import Path
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Tuple
 
 from datetime import datetime, timedelta, timezone
 import re
@@ -517,6 +517,40 @@ def drop_takeaway_box(html: str) -> str:
         return re.sub(r'<div[^>]*class=["\'][^"\']*thc-tldr[^"\']*["\'][^>]*>.*?</div>', '', html, flags=re.DOTALL)
 
 
+
+# ---------------------------------------------------------------------------
+# Entry 22: Paragraph Structure & Consecutive Unclosed Lines Check
+# ---------------------------------------------------------------------------
+
+def check_unstructured_consecutive_lines(html: str) -> Tuple[bool, str]:
+    """
+    Entry 22: Reject and log if a post body has more than 3 consecutive text lines
+    with no closing </p>, </li>, or heading tag (</h2>, </h3>, </h4>, </h1>, etc.).
+    Returns (is_valid, message).
+    """
+    if not html or not isinstance(html, str):
+        return True, "ok"
+
+    closing_pattern = re.compile(r"</(p|li|h[1-6]|summary|td|th|dt|dd)>", re.IGNORECASE)
+    consecutive_count = 0
+    for i, line in enumerate(html.splitlines(), start=1):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        # Skip pure container tags
+        if re.match(r"^</?(div|section|article|main|ul|ol|table|thead|tbody|tr|details|blockquote)[^>]*>$", stripped, re.IGNORECASE):
+            continue
+        if closing_pattern.search(stripped):
+            consecutive_count = 0
+        else:
+            consecutive_count += 1
+            if consecutive_count > 3:
+                msg = f"Post rejected: >3 consecutive text lines ({consecutive_count}) without closing </p>, </li> or heading tag at line {i}: '{stripped[:60]}...'"
+                return False, msg
+
+    return True, "ok"
+
+
 def publish_post(
     title: str,
     content: str,
@@ -552,6 +586,17 @@ def publish_post(
     if overlap_ratio > 0.60:
         print(f"[WP] ⚠️ Takeaway overlap is {overlap_ratio:.1%} (>60%). Dropping thc-tldr box to prevent repetition.")
         clean_content = drop_takeaway_box(clean_content)
+
+    # Entry 22: Reject and log if post body has > 3 consecutive text lines with no closing </p>, </li> or heading tag
+    lines_ok, lines_msg = check_unstructured_consecutive_lines(clean_content)
+    if not lines_ok:
+        print(f"[WP] ❌ UNSTRUCTURED TEXT REJECTED: {lines_msg} in post '{title}'. Publishing aborted.")
+        return {
+            "status": "blocked",
+            "reason": "unstructured_text_lines",
+            "details": lines_msg,
+            "title": title,
+        }
     # A4 Jobs Guard: permanently block job, recruitment, vacancy, vacancies, sarkari, notification
     jobs_terms = ["job", "recruitment", "vacancy", "vacancies", "sarkari", "notification"]
     strings_to_check = [title.lower()]
