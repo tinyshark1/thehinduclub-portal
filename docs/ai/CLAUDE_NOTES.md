@@ -41,7 +41,13 @@ Branch: create `ag/e21-stitch-editorial` from current `origin/main` (main must c
   4. `php -l` on every changed PHP file, and the existing theme tests. Paste the commands and output in `docs/ai/ANTIGRAVITY_STATUS.md`.
 - **E21-7 PR.** Draft PR. Body: the screenshot file list, the text-diff result, the sidebar check results, and the open questions from section 9 of the analysis. Do not add PDFs.
 
-**Open questions (RB decides; use the proposed default and list them in the PR):** search placeholder (keep current), light canvas `#F8FAFC` (proposed), light body text `#475569` (proposed), Devanagari font from Google Fonts (proposed) or Cloudflare.
+**RB decided (2026-11-01): use Stitch's values for all four open questions.**
+- Search placeholder: Stitch's "Search Article 270, Photo Resizer, SSC CGL..."
+- Light page canvas: Stitch's light values as rendered in `code.html` (`#F8FAFC`, cards `#FFFFFF`, border `#E2E8F0`).
+- Light body text: Stitch's rendered value `#475569`.
+- Hindi font: Stitch's setup, Noto Sans Devanagari 19/36 loaded from Google Fonts in the existing `header.php` link.
+
+**Brief:** RB is reading `docs/design/stitch-editorial-brief.md`. It is on PR #86 (branch `claude/project-thread-yhvv22`), not yet in main. Read it from that branch for the component list and the "must stay unchanged" rules. If it conflicts with this entry, this entry wins for the four values above, and ask Claude.
 
 **Report:** update `docs/ai/ANTIGRAVITY_STATUS.md` on your branch (task ID, what you did, verification output, questions, next). Then tell RB one line: "Pushed; ready for Claude."
 

@@ -103,7 +103,17 @@ The sidebar currently uses Cinzel (`font-cinzel`) for headings. Stitch does not.
 - Do not add Stitch's sample blocks (matrix, quiz, pull quote, related-syntheses cards, breadcrumb, reading-progress bar) as new content. Style the blocks that already exist.
 - Acceptance proof: extract the visible text of the editorial body before and after the change, and diff them. The only allowed difference is the header search button label, if any.
 
-## 9. Open questions for RB (not blocking the first pass)
+## 9. Decisions (RB, 2026-11-01)
+
+RB chose Stitch's values for all four questions below. Stitch's rendered CSS values are used, not the DESIGN.md text.
+1. Search placeholder: Stitch's "Search Article 270, Photo Resizer, SSC CGL...".
+2. Light page canvas: `#F8FAFC` (Stitch's rendered CSS).
+3. Light body text: `#475569` (Stitch's rendered CSS).
+4. Devanagari font: Noto Sans Devanagari, Stitch's setup, loaded in the existing Google Fonts link.
+
+The brief RB is reading is `docs/design/stitch-editorial-brief.md` on PR #86 (branch `claude/project-thread-yhvv22`), not yet in main.
+
+Former open questions, kept for reference:
 
 1. Search placeholder: keep the current text (proposed) or use Stitch's "Search Article 270, Photo Resizer, SSC CGL...".
 2. Light page canvas: `#F8FAFC` (proposed, matches CSS) or ivory `#FAF9F6` (matches DESIGN.md text).
