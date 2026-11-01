@@ -1581,3 +1581,53 @@ footer ins,
     min-height: 250px;
   }
 }
+
+
+/* ==========================================================================
+   B1: EDITORIAL LAYOUT GRID (Entry 19)
+   Single post and editorial pages use one CSS grid:
+   grid-template-columns: minmax(0, 720px) minmax(300px, 340px), gap 40px, centred.
+   Sidebar never below 300px. Under 1024px the sidebar drops below content, full width.
+   ========================================================================== */
+.thc-editorial-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 40px;
+  max-width: 1100px;
+  margin-left: auto;
+  margin-right: auto;
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .thc-editorial-layout {
+    grid-template-columns: minmax(0, 720px) minmax(300px, 340px);
+    justify-content: center;
+  }
+}
+
+.thc-editorial-main {
+  min-width: 0;
+  width: 100%;
+}
+
+.thc-editorial-sidebar {
+  min-width: 300px;
+  width: 100%;
+}
+
+@media (max-width: 1023px) {
+  .thc-editorial-sidebar {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+.thc-editorial-sidebar h3,
+.thc-editorial-sidebar h4,
+.thc-editorial-sidebar [class*="font-cinzel"],
+.thc-editorial-sidebar [class*="font-serif"] {
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}

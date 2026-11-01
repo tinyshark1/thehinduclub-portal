@@ -111,10 +111,10 @@ if ($lead_query->have_posts()) {
   <!-- ========================================================================
        3. PRIMARY EDITORIAL FEED & SYLLABUS MAPPING MATRIX
        ======================================================================== -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+  <div class="thc-editorial-layout">
 
     <!-- MAIN EDITORIAL CONTENT (8 COLS) -->
-    <div class="lg:col-span-8 space-y-8">
+    <div class="thc-editorial-main min-w-0 space-y-8">
 
       <?php
       if ($lead_query->have_posts()) :
@@ -497,7 +497,7 @@ if ($lead_query->have_posts()) {
     </div>
 
     <!-- SIDEBAR: GS SYLLABUS MAPPING & COMPENDIUMS (4 COLS) -->
-    <div class="lg:col-span-4 space-y-6">
+    <div class="thc-editorial-sidebar min-w-0 space-y-6">
 
       <!-- GS Paper Syllabus Navigator Card -->
       <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-6 shadow-sm space-y-4">

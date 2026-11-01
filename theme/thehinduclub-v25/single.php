@@ -10,9 +10,9 @@ get_header(); ?>
 
 <div id="progressBar" class="fixed top-0 left-0 h-1 bg-officer-green dark:bg-amber-400 z-50 transition-all duration-75" style="width: 0%;"></div>
 
-<main class="max-w-6xl w-full mx-auto px-2.5 sm:px-4 py-6 sm:py-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+<main class="thc-editorial-layout max-w-6xl w-full mx-auto px-2.5 sm:px-4 py-6 sm:py-8 flex-1">
   
-  <article class="lg:col-span-8 min-w-0 space-y-6">
+  <article class="thc-editorial-main min-w-0 space-y-6">
     <?php
     if (have_posts()) :
         while (have_posts()) : the_post(); ?>
@@ -488,7 +488,7 @@ get_header(); ?>
   </article>
 
   <!-- SIDEBAR -->
-  <aside class="lg:col-span-4 min-w-0 space-y-6 sticky top-20">
+  <aside class="thc-editorial-sidebar min-w-0 space-y-6 sticky top-20">
     <div class="p-5 rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border shadow-sm space-y-3">
       <h4 class="text-xs font-mono uppercase font-bold text-officer-green dark:text-emerald-400">Fast Aspirant Engines</h4>
       <div class="space-y-2 text-xs">
