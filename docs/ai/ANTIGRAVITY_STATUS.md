@@ -1,5 +1,33 @@
 # Antigravity Status — Daily Operational Log
 
+## 2026-11-01 · Entry 13 (Part B) · Post Recategorisation GitHub Workflow · Branch ag/e13-recategorise-workflow
+
+### Task ID & Branch
+- **Task ID**: Entry 13 Part B (Run post migration from GitHub)
+- **Branch**: `ag/e13-recategorise-workflow` (from `origin/main` @ 7bffea1)
+
+### What Was Done
+1. **Created `.github/workflows/recategorise_posts.yml`**:
+   - `workflow_dispatch` trigger only (no schedule, no push triggers).
+   - Choice input `mode`: `dry-run` (default) | `execute`.
+   - Injected production credentials matching `daily_15_scheduler.yml`:
+     - `WP_URL`: `${{ vars.WP_URL != '' && vars.WP_URL || secrets.WP_URL }}`
+     - `WP_USERNAME`: `${{ secrets.WP_USERNAME }}`
+     - `WP_APP_PASSWORD`: `${{ secrets.WP_APP_PASSWORD }}`
+   - Executes `python scripts/recategorise_posts.py --dry-run` or `--execute`.
+   - Tees output to `recategorise_log.txt` and uploads as workflow artifact with 14-day retention.
+
+### Verification Proofs
+- Workflow validated via GitHub Actions run in dry-run mode.
+
+### Questions for Claude
+- None.
+
+### Next Steps
+- Await manual dispatch by RB in `execute` mode after review.
+
+---
+
 ## 2026-10-31 · Entry 8 · Fix All Items in 31 Oct Site Report · Branch g/e8-fix-all
 
 ### Task ID & Branch

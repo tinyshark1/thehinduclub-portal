@@ -1,0 +1,53 @@
+name: Recategorise WordPress Posts
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Execution mode (dry-run simulates changes; execute modifies WordPress posts)'
+        required: true
+        default: 'dry-run'
+        type: choice
+        options:
+          - 'dry-run'
+          - 'execute'
+
+jobs:
+  recategorise:
+    name: Recategorise Posts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run post recategorisation
+        env:
+          WP_URL: ${{ vars.WP_URL != '' && vars.WP_URL || secrets.WP_URL }}
+          WP_USERNAME: ${{ secrets.WP_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+        run: |
+          FLAG="--dry-run"
+          if [ "${{ inputs.mode }}" = "execute" ]; then
+            FLAG="--execute"
+          fi
+          echo "Running recategorise_posts.py with ${FLAG}..."
+          python scripts/recategorise_posts.py ${FLAG} 2>&1 | tee recategorise_log.txt
+
+      - name: Upload recategorisation log artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: recategorise-log-${{ inputs.mode }}
+          path: recategorise_log.txt
+          retention-days: 14
