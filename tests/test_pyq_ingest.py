@@ -12,6 +12,8 @@ Validates:
 
 import os
 import pytest
+import requests
+import json
 from unittest.mock import patch, MagicMock
 from scripts.pyq_ingest import (
     is_official_url,
@@ -19,6 +21,8 @@ from scripts.pyq_ingest import (
     verify_r2_head,
     ingest_paper,
     process_pyq_papers,
+    build_r2_filename,
+    DATA_FILE,
 )
 
 
@@ -304,8 +308,58 @@ def test_write_step_summary(tmp_path, monkeypatch):
     assert "`upsc-sample`" in content
 
 
+def test_build_r2_filename_suffix_applied_once():
+    """E21-10: Suffix '_theHINDUclub.pdf' is applied once to clean title."""
+    res = build_r2_filename("UPSC CSE Prelims 2024 General Studies Paper 1")
+    assert res == "UPSC_CSE_Prelims_2024_General_Studies_Paper_1_theHINDUclub.pdf"
+
+
+def test_build_r2_filename_idempotent_second_pass():
+    """E21-10: A second pass on a title or filename with the suffix gives the exact same key."""
+    first = build_r2_filename("UPSC CSE Prelims 2024 General Studies Paper 1")
+    second = build_r2_filename(first)
+    assert second == first
+    assert second == "UPSC_CSE_Prelims_2024_General_Studies_Paper_1_theHINDUclub.pdf"
+
+
+def test_catalogue_key_equals_upload_key():
+    """E21-10: Catalogue r2_key matches the key used during upload and dry run."""
+    if DATA_FILE.exists():
+        papers = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+        for p in papers:
+            expected_fn = build_r2_filename(p["title"])
+            expected_key = f"pyq/{p['exam_slug']}/{p['year']}/{expected_fn}"
+            assert p["r2_key"] == expected_key, f"Mismatch for {p.get('id')}: {p['r2_key']} != {expected_key}"
+
+    # Verify upload key matches generated key
+    dummy_pdf = make_dummy_pdf(num_pages=3, size_bytes=55 * 1024)
+    mock_resp = MagicMock()
+    mock_resp.content = dummy_pdf
+    mock_resp.raise_for_status = MagicMock()
+
+    with patch("requests.get", return_value=mock_resp), \
+         patch("scripts.pyq_ingest.is_r2_configured", return_value=True), \
+         patch("scripts.pyq_ingest.upload_pdf_to_r2", return_value="https://cdn.thehindu.club/pyq/test.pdf") as mock_upload, \
+         patch("requests.head", return_value=MagicMock(status_code=200, headers={"Content-Type": "application/pdf", "Content-Length": str(len(dummy_pdf))})):
+        rec = ingest_paper(
+            official_source_url="https://upsc.gov.in/paper.pdf",
+            exam_family="UPSC",
+            exam_name="Civil Services",
+            exam_slug="upsc-cse",
+            year=2024,
+            paper_type="Prelims",
+            title="General Studies Paper 1",
+            save_catalog=False,
+            dry_run=False,
+        )
+        expected_key = f"pyq/upsc-cse/2024/{build_r2_filename('General Studies Paper 1')}"
+        assert rec["r2_key"] == expected_key
+        mock_upload.assert_called_once()
+        assert mock_upload.call_args[1]["destination_key"] == expected_key
+
+
 def test_process_pyq_papers_failure_exits_nonzero(tmp_path):
-    """E21-3: Any FAILED row makes process_pyq_papers fail the run (sys.exit(1))."""
+    """E21-3 / E21-10: In live mode (dry_run=False), any FAILED row makes process_pyq_papers fail the run (sys.exit(1))."""
     import json
     from scripts.pyq_ingest import process_pyq_papers
 
@@ -321,8 +375,54 @@ def test_process_pyq_papers_failure_exits_nonzero(tmp_path):
     }]), encoding="utf-8")
 
     with pytest.raises(SystemExit) as excinfo:
-        process_pyq_papers(catalog_path=catalog)
+        process_pyq_papers(catalog_path=catalog, dry_run=False)
     assert excinfo.value.code == 1
+
+
+def test_process_pyq_papers_dry_run_failure_exits_zero(tmp_path):
+    """E21-10: In dry-run mode (dry_run=True), a failed row still records summary and exits 0."""
+    import json
+    from scripts.pyq_ingest import process_pyq_papers
+
+    catalog = tmp_path / "pyq_papers.json"
+    catalog.write_text(json.dumps([{
+        "id": "bad-paper",
+        "exam_family": "UPSC",
+        "exam_name": "Civil Services",
+        "exam_slug": "upsc-cse",
+        "year": 2024,
+        "title": "Bad Paper",
+        "source_url": "https://invalid-non-official.com/paper.pdf",
+    }]), encoding="utf-8")
+
+    with pytest.raises(SystemExit) as excinfo:
+        process_pyq_papers(catalog_path=catalog, dry_run=True)
+    assert excinfo.value.code == 0
+
+
+def test_ingest_paper_retry_on_timeout_succeeds():
+    """E21-10: A download timeout is retried with backoff and succeeds on next attempt."""
+    dummy_pdf = make_dummy_pdf(num_pages=3, size_bytes=55 * 1024)
+    mock_success = MagicMock()
+    mock_success.content = dummy_pdf
+    mock_success.raise_for_status = MagicMock()
+
+    with patch("requests.get", side_effect=[requests.exceptions.Timeout("Read timed out"), mock_success]) as mock_get, \
+         patch("time.sleep") as mock_sleep:
+        record = ingest_paper(
+            official_source_url="https://upsc.gov.in/sites/default/files/CSP-2024-GS1.pdf",
+            exam_family="UPSC",
+            exam_name="Civil Services",
+            exam_slug="upsc-cse",
+            year=2024,
+            paper_type="Prelims",
+            title="General Studies Paper 1",
+            save_catalog=False,
+            dry_run=True,
+        )
+        assert record["result"] == "SKIPPED: dry-run"
+        assert mock_get.call_count == 2
+        mock_sleep.assert_called_once_with(5)
 def test_pyq_ingest_bucket_guard_valid(monkeypatch):
     """Bucket guard passes when bucket is exactly thehinduclub-assets."""
     monkeypatch.setenv("R2_BUCKET", "thehinduclub-assets")

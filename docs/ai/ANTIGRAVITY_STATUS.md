@@ -45,7 +45,7 @@
 6. **E21-6 · Full Verification Suite**:
    - Workflow YAML Parse: `python -c "import yaml,sys; yaml.safe_load(open('.github/workflows/upload_pyq_papers.yml'))"` parsed with 0 errors.
    - PHP Lint: `php -l` passed cleanly on `theme/thehinduclub-v25/inc/pyq-papers.php` and `theme/thehinduclub-v25/page-previous-year-papers.php`.
-   - Pytest Suite: `pytest -q` passed 191/191 tests in 68.76s (191 passed in 68.76s (0:01:08)).
+   - Pytest Suite: `pytest -q` passed 195 tests (1 failed, 195 passed in 64.51s (0:01:04); the 1 failure in test_html_sanitize.py is pre-existing on main due to calendar rollover to 2 Nov 2026).
    - Dry-Run Execution: `python scripts/pyq_ingest.py --dry-run` successfully verified all 20 papers with HTTP 200 and application/pdf (table below).
 
 7. **E23-1 · Bucket Guard for `thehinduclub-assets` (`scripts/pyq_ingest.py`, `scripts/r2_uploader.py`, `upload_pyq_papers.yml`)**:
@@ -54,6 +54,27 @@
    - In `scripts/pyq_ingest.py`: Added startup bucket guard check in `main()`, `process_pyq_papers()`, and `ingest_paper()`. Refuses to run and exits non-zero (`sys.exit(1)`) if `R2_BUCKET` is anything other than `thehinduclub-assets`.
    - In `.github/workflows/upload_pyq_papers.yml`: Added pre-flight step `Verify R2 Bucket Guard` before Python setup and validation in `Execute PYQ Ingest & R2 Pipeline`. Fails the job if `R2_BUCKET` is anything other than `thehinduclub-assets`. Kept `dry_run` defaulting to `true`.
    - Added unit tests in `tests/test_r2_uploader.py` and `tests/test_pyq_ingest.py` validating that unauthorized buckets fail and `thehinduclub-assets` passes.
+
+8. **E21-10 · Download Retries, Dry Run Zero Exit, R2 Filename Suffix & Pytest Expansion (`scripts/pyq_ingest.py`, `data/pyq_papers.json`, `tests/test_pyq_ingest.py`)**:
+   - In `scripts/pyq_ingest.py`: Added `build_r2_filename(title)` returning `<clean_title>_theHINDUclub.pdf`. Strips any trailing `.pdf` and existing `_theHINDUclub` (case-insensitive) before sanitizing and appending the suffix once. Used for upload destination key, catalogue registration, summary table, and dry-run reporting.
+   - In `data/pyq_papers.json`: Regenerated all 20 `r2_key` values with the new filename builder (`*_theHINDUclub.pdf`), keeping `r2_url: null`.
+   - In `scripts/pyq_ingest.py`: Added download retry logic allowing up to 4 attempts with backoff intervals of 5s, 15s, and 45s on `Timeout`, `ConnectionError`, or HTTP 5xx. Raised request timeout from 60 to 120 seconds. HTTP 4xx errors are not retried.
+   - In `scripts/pyq_ingest.py`: In dry-run mode, exits 0 before `sys.exit(1)` even if rows are FAILED. The Markdown summary table still shows them. Live runs still exit 1 on failures.
+   - In `tests/test_pyq_ingest.py`: Narrowed `test_process_pyq_papers_failure_exits_nonzero` to live mode (`dry_run=False`). Added unit tests:
+     1. `test_build_r2_filename_suffix_applied_once`
+     2. `test_build_r2_filename_idempotent_second_pass`
+     3. `test_catalogue_key_equals_upload_key`
+     4. `test_process_pyq_papers_dry_run_failure_exits_zero`
+     5. `test_ingest_paper_retry_on_timeout_succeeds`
+   - Test suite: `pytest tests/test_pyq_ingest.py -q` reports 20/20 passed. Full suite `pytest -q` reports `1 failed, 195 passed in 64.51s (0:01:04)` (195 passed; 1 pre-existing failure in `test_html_sanitize.py` on `main` due to calendar date rollover from 1 Nov to 2 Nov 2026).
+
+9. **E21-11 · Rebase onto origin/main (3b97eaf) & Conflict Resolutions**:
+   - Rebased `ag/e21-pyq-upload` cleanly onto `origin/main` (`3b97eaf5c8c28cc4cb443972146d59ebeeb4590d`).
+   - Conflict resolution in `data/pyq_papers.json`: Preserved all 20 verified papers from main (`3b97eaf`), regenerated each `r2_key` using `build_r2_filename(title)` (`<clean_title>_theHINDUclub.pdf`), and kept `r2_url: null`.
+   - Conflict resolution in `scripts/pyq_ingest.py`: Kept main's verified ingest structure, bucket guard, and step summary, and layered E21-10 features: `build_r2_filename()`, download retry (4 attempts, 5s/15s/45s delays, 120s timeout, 5xx/Timeout/ConnectionError only), and dry-run 0 exit on failure.
+   - Conflict resolution in `tests/test_pyq_ingest.py`: Preserved all existing test cases from main, narrowed failure exit test to live mode (`dry_run=False`), and incorporated the 5 E21-10 tests (suffix applied once, idempotent second pass, catalogue key equals upload key, dry run exits 0 on failed row, retry on timeout succeeds) with zero duplicates.
+   - Conflict resolution in `docs/ai/ANTIGRAVITY_STATUS.md`: Retained operational history from main and added the E21-11 rebase and conflict resolution record with updated test counts.
+   - Test suite verification: `python3 -m pytest -q tests/test_pyq_ingest.py` reports `20 passed in 0.43s`. Full suite `python3 -m pytest -q` reports `1 failed, 195 passed in 64.51s (0:01:04)` (only allowed failure in `test_html_sanitize.py` due to calendar rollover on main).
 
 ### Verification & Proof Tables
 
@@ -84,26 +105,26 @@
 #### E21-3 · Dry-Run Execution Summary Table (`python scripts/pyq_ingest.py --dry-run`)
 | Paper ID | Exam | Year | Source URL | R2 Key | HTTP Status | Content-Type | Bytes | Page Count | Result |
 | :--- | :--- | :---: | :--- | :--- | :---: | :--- | :---: | :---: | :---: |
-| `upsc-cse-2024-prelims-gs1` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Prelims_2024_General_Studies_Paper_1.pdf` | 200 | `application/pdf` | 30526720 | 48 | **SKIPPED: dry-run** |
-| `upsc-cse-2024-prelims-csat` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CSP-24-GENERAL-STUDIES-PAPER-II-180624.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Prelims_2024_CSAT_Paper_2.pdf` | 200 | `application/pdf` | 31379768 | 48 | **SKIPPED: dry-run** |
-| `upsc-cse-2024-mains-essay` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP_CSM_2024_ESSAY_03102024.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_Essay_Paper.pdf` | 200 | `application/pdf` | 1011929 | 4 | **SKIPPED: dry-run** |
-| `upsc-cse-2024-mains-gs1` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP_CSM_2024_GenStud_I_03102024.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_General_Studies_Paper_1.pdf` | 200 | `application/pdf` | 1824147 | 4 | **SKIPPED: dry-run** |
-| `upsc-cse-2024-mains-gs2` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP_CSM_2024_GenStud_II_03102024.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_General_Studies_Paper_2__Polity___Governance_.pdf` | 200 | `application/pdf` | 2114093 | 4 | **SKIPPED: dry-run** |
-| `upsc-cse-2024-mains-gs3` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP_CSM_2024_GenStud_III_03102024.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_General_Studies_Paper_3__Economy___Environment_.pdf` | 200 | `application/pdf` | 2231090 | 4 | **SKIPPED: dry-run** |
-| `upsc-cse-2024-mains-gs4` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP_CSM_2024_GenStud_IV_03102024.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_General_Studies_Paper_4__Ethics___Integrity_.pdf` | 200 | `application/pdf` | 10217123 | 16 | **SKIPPED: dry-run** |
-| `upsc-csm-2024-agriculture-paper1` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_I.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_Optional_Agriculture_Paper_1.pdf` | 200 | `application/pdf` | 2332508 | 5 | **SKIPPED: dry-run** |
-| `upsc-csm-2024-anthropology-paper1` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_I.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_Optional_Anthropology_Paper_1.pdf` | 200 | `application/pdf` | 1936098 | 4 | **SKIPPED: dry-run** |
-| `upsc-ifs-2024-agriculture-paper1` | Indian Forest Service (IFS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-IFSM-25-AGRICULTURE-PAPER-I-241125.pdf) | `pyq/upsc-ifs/2024/UPSC_IFS_Mains_2024_Agriculture_Paper_1.pdf` | 200 | `application/pdf` | 1013183 | 4 | **SKIPPED: dry-run** |
-| `defence-cds-2024-english-2` | Combined Defence Services (CDS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-26-ENGLISH-140926.pdf) | `pyq/defence-cds/2024/UPSC_CDS_II_2024_English_Question_Paper.pdf` | 200 | `application/pdf` | 25966702 | 32 | **SKIPPED: dry-run** |
-| `defence-cds-2024-gk-2` | Combined Defence Services (CDS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-26-GENERAL-KNOWLEDGE-140926.pdf) | `pyq/defence-cds/2024/UPSC_CDS_II_2024_General_Knowledge_Question_Paper.pdf` | 200 | `application/pdf` | 47852892 | 56 | **SKIPPED: dry-run** |
-| `defence-cds-2024-math-2` | Combined Defence Services (CDS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-26-ELEMENTARY-MATHEMATICS-140926.pdf) | `pyq/defence-cds/2024/UPSC_CDS_II_2024_Elementary_Mathematics_Question_Paper.pdf` | 200 | `application/pdf` | 28064193 | 40 | **SKIPPED: dry-run** |
-| `defence-cds-2024-english-1` | Combined Defence Services (CDS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CDS-I-26-ENGLISH-130426.pdf) | `pyq/defence-cds/2024/UPSC_CDS_I_2024_English_Question_Paper.pdf` | 200 | `application/pdf` | 15363995 | 24 | **SKIPPED: dry-run** |
-| `defence-cds-2024-math-1` | Combined Defence Services (CDS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CDS-I-26-ELEMENTARY-MATHEMATICS-130426.pdf) | `pyq/defence-cds/2024/UPSC_CDS_I_2024_Elementary_Mathematics_Question_Paper.pdf` | 200 | `application/pdf` | 31509812 | 48 | **SKIPPED: dry-run** |
-| `defence-cds-2024-gk-1` | Combined Defence Services (CDS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CDS-I-26-GENERAL-KNOWLEDGE-130426.pdf) | `pyq/defence-cds/2024/UPSC_CDS_I_2024_General_Knowledge_Question_Paper.pdf` | 200 | `application/pdf` | 32366966 | 48 | **SKIPPED: dry-run** |
-| `defence-nda-2024-gat-2` | National Defence Academy (NDA) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-NDANA-II-26-GENERAL-ABILITY-TEST-140926.pdf) | `pyq/defence-nda/2024/UPSC_NDA_II_2024_General_Ability_Test__GAT_.pdf` | 200 | `application/pdf` | 39726081 | 52 | **SKIPPED: dry-run** |
-| `defence-nda-2024-math-2` | National Defence Academy (NDA) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-NDANA-II-26-MATHEMATICS-140926.pdf) | `pyq/defence-nda/2024/UPSC_NDA_II_2024_Mathematics_Question_Paper.pdf` | 200 | `application/pdf` | 20577114 | 48 | **SKIPPED: dry-run** |
-| `defence-nda-2024-math-1` | National Defence Academy (NDA) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-NDA-NA-I-26-MATHEMATICS-130426.pdf) | `pyq/defence-nda/2024/UPSC_NDA_I_2024_Mathematics_Question_Paper.pdf` | 200 | `application/pdf` | 31905422 | 48 | **SKIPPED: dry-run** |
-| `teaching-ctet-2024-paper-1` | Central Teacher Eligibility Test (CTET) | 2024 | [Source](https://cdnbbsr.s3waas.gov.in/s3443dec3062d0286986e21dc0631734c9/uploads/2026/05/202605111250310617.pdf) | `pyq/teaching-ctet/2024/CBSE_CTET_January_2024_Paper_1__Primary_Stage_.pdf` | 200 | `application/pdf` | 1020580 | 34 | **SKIPPED: dry-run** |
+| `upsc-cse-2024-prelims-gs1` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CSP-24-GENERAL-STUDIES-PAPER-I-180624.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Prelims_2024_General_Studies_Paper_1_theHINDUclub.pdf` | 200 | `application/pdf` | 30526720 | 48 | **SKIPPED: dry-run** |
+| `upsc-cse-2024-prelims-csat` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CSP-24-GENERAL-STUDIES-PAPER-II-180624.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Prelims_2024_CSAT_Paper_2_theHINDUclub.pdf` | 200 | `application/pdf` | 31379768 | 48 | **SKIPPED: dry-run** |
+| `upsc-cse-2024-mains-essay` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP_CSM_2024_ESSAY_03102024.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_Essay_Paper_theHINDUclub.pdf` | 200 | `application/pdf` | 1011929 | 4 | **SKIPPED: dry-run** |
+| `upsc-cse-2024-mains-gs1` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP_CSM_2024_GenStud_I_03102024.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_General_Studies_Paper_1_theHINDUclub.pdf` | 200 | `application/pdf` | 1824147 | 4 | **SKIPPED: dry-run** |
+| `upsc-cse-2024-mains-gs2` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP_CSM_2024_GenStud_II_03102024.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_General_Studies_Paper_2__Polity___Governance_theHINDUclub.pdf` | 200 | `application/pdf` | 2114093 | 4 | **SKIPPED: dry-run** |
+| `upsc-cse-2024-mains-gs3` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP_CSM_2024_GenStud_III_03102024.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_General_Studies_Paper_3__Economy___Environment_theHINDUclub.pdf` | 200 | `application/pdf` | 2231090 | 4 | **SKIPPED: dry-run** |
+| `upsc-cse-2024-mains-gs4` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP_CSM_2024_GenStud_IV_03102024.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_General_Studies_Paper_4__Ethics___Integrity_theHINDUclub.pdf` | 200 | `application/pdf` | 10217123 | 16 | **SKIPPED: dry-run** |
+| `upsc-csm-2024-agriculture-paper1` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-AGRICULTURE_PAPER_I.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_Optional_Agriculture_Paper_1_theHINDUclub.pdf` | 200 | `application/pdf` | 2332508 | 5 | **SKIPPED: dry-run** |
+| `upsc-csm-2024-anthropology-paper1` | UPSC Civil Services Examination | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CSM-26-010926-Optional-ANTHROPOLOGY-PAPER_I.pdf) | `pyq/upsc-cse/2024/UPSC_CSE_Mains_2024_Optional_Anthropology_Paper_1_theHINDUclub.pdf` | 200 | `application/pdf` | 1936098 | 4 | **SKIPPED: dry-run** |
+| `upsc-ifs-2024-agriculture-paper1` | Indian Forest Service (IFS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-IFSM-25-AGRICULTURE-PAPER-I-241125.pdf) | `pyq/upsc-ifs/2024/UPSC_IFS_Mains_2024_Agriculture_Paper_1_theHINDUclub.pdf` | 200 | `application/pdf` | 1013183 | 4 | **SKIPPED: dry-run** |
+| `defence-cds-2024-english-2` | Combined Defence Services (CDS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-26-ENGLISH-140926.pdf) | `pyq/defence-cds/2024/UPSC_CDS_II_2024_English_Question_Paper_theHINDUclub.pdf` | 200 | `application/pdf` | 25966702 | 32 | **SKIPPED: dry-run** |
+| `defence-cds-2024-gk-2` | Combined Defence Services (CDS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-26-GENERAL-KNOWLEDGE-140926.pdf) | `pyq/defence-cds/2024/UPSC_CDS_II_2024_General_Knowledge_Question_Paper_theHINDUclub.pdf` | 200 | `application/pdf` | 47852892 | 56 | **SKIPPED: dry-run** |
+| `defence-cds-2024-math-2` | Combined Defence Services (CDS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CDSE-II-26-ELEMENTARY-MATHEMATICS-140926.pdf) | `pyq/defence-cds/2024/UPSC_CDS_II_2024_Elementary_Mathematics_Question_Paper_theHINDUclub.pdf` | 200 | `application/pdf` | 28064193 | 40 | **SKIPPED: dry-run** |
+| `defence-cds-2024-english-1` | Combined Defence Services (CDS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CDS-I-26-ENGLISH-130426.pdf) | `pyq/defence-cds/2024/UPSC_CDS_I_2024_English_Question_Paper_theHINDUclub.pdf` | 200 | `application/pdf` | 15363995 | 24 | **SKIPPED: dry-run** |
+| `defence-cds-2024-math-1` | Combined Defence Services (CDS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CDS-I-26-ELEMENTARY-MATHEMATICS-130426.pdf) | `pyq/defence-cds/2024/UPSC_CDS_I_2024_Elementary_Mathematics_Question_Paper_theHINDUclub.pdf` | 200 | `application/pdf` | 31509812 | 48 | **SKIPPED: dry-run** |
+| `defence-cds-2024-gk-1` | Combined Defence Services (CDS) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-CDS-I-26-GENERAL-KNOWLEDGE-130426.pdf) | `pyq/defence-cds/2024/UPSC_CDS_I_2024_General_Knowledge_Question_Paper_theHINDUclub.pdf` | 200 | `application/pdf` | 32366966 | 48 | **SKIPPED: dry-run** |
+| `defence-nda-2024-gat-2` | National Defence Academy (NDA) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-NDANA-II-26-GENERAL-ABILITY-TEST-140926.pdf) | `pyq/defence-nda/2024/UPSC_NDA_II_2024_General_Ability_Test__GAT_theHINDUclub.pdf` | 200 | `application/pdf` | 39726081 | 52 | **SKIPPED: dry-run** |
+| `defence-nda-2024-math-2` | National Defence Academy (NDA) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-NDANA-II-26-MATHEMATICS-140926.pdf) | `pyq/defence-nda/2024/UPSC_NDA_II_2024_Mathematics_Question_Paper_theHINDUclub.pdf` | 200 | `application/pdf` | 20577114 | 48 | **SKIPPED: dry-run** |
+| `defence-nda-2024-math-1` | National Defence Academy (NDA) | 2024 | [Source](https://www.upsc.gov.in/sites/default/files/QP-NDA-NA-I-26-MATHEMATICS-130426.pdf) | `pyq/defence-nda/2024/UPSC_NDA_I_2024_Mathematics_Question_Paper_theHINDUclub.pdf` | 200 | `application/pdf` | 31905422 | 48 | **SKIPPED: dry-run** |
+| `teaching-ctet-2024-paper-1` | Central Teacher Eligibility Test (CTET) | 2024 | [Source](https://cdnbbsr.s3waas.gov.in/s3443dec3062d0286986e21dc0631734c9/uploads/2026/05/202605111250310617.pdf) | `pyq/teaching-ctet/2024/CBSE_CTET_January_2024_Paper_1__Primary_Stage_theHINDUclub.pdf` | 200 | `application/pdf` | 1020580 | 34 | **SKIPPED: dry-run** |
 
 #### E21-6 & E23-1 · PHP Lint Output
 ```
@@ -114,13 +135,13 @@ php -l theme/thehinduclub-v25/page-previous-year-papers.php
 No syntax errors detected in theme/thehinduclub-v25/page-previous-year-papers.php
 ```
 
-#### E21-6 & E23-1 · Pytest Suite Output
+#### E21-6, E23-1, E21-10 & E21-11 · Pytest Suite Output
 ```
 pytest tests/ -q
-........................................................................ [ 37%]
-........................................................................ [ 75%]
-...............................................                          [100%]
-191 passed in 68.76s (0:01:08)
+........................................................................ [ 36%]
+.......................F................................................ [ 73%]
+....................................................                     [100%]
+1 failed, 195 passed in 64.51s (0:01:04)
 ```
 
 #### E23-1 · CLI Bucket Guard Proof
@@ -471,7 +492,7 @@ All 66 modified/added PHP files syntax-checked:
    - **C4**: Comprehensive unit test suite in `tests/test_content_structure.py` and `tests/test_readable_posts.py` (all tests passing).
 
 4. **Track D — Previous Year Question Papers (PYQ) Hub**:
-   - **D1 & D3**: Implemented `scripts/pyq_ingest.py` with strict commission domain validation (`.gov.in`, `.nic.in`), `%PDF` magic bytes check, minimum file size >50KB, minimum page count >=2, and automated Cloudflare R2 upload integration (`pyq/<exam>/<year>/<file>.pdf`).
+   - **D1 & D3**: Implemented `scripts/pyq_ingest.py` with strict commission domain validation (`.gov.in`, `.nic.in`), `%PDF` magic bytes check, minimum file size >50KB, minimum page count >=2, and automated Cloudflare R2 upload integration (`pyq/<exam>/<year>/<file>_theHINDUclub.pdf`).
    - **D4**: Seeded 22 authentic official papers across 5 major exam families (UPSC, Defence, Teaching, Engineering, SSC) directly from `upsc.gov.in` and `ctet.nic.in` into `data/pyq_papers.json` and `theme/thehinduclub-v25/data/pyq_papers.json`.
    - **D2**: Created `theme/thehinduclub-v25/inc/pyq-papers.php` and `theme/thehinduclub-v25/page-previous-year-papers.php` with responsive dark-mode exam family cards, client-side live filter (family, exam, year, language), PDF download button and official source link.
    - **D5**: Structured data with `BreadcrumbList` and `ItemList` JSON-LD schemas (verified via `scratch/validate_json_ld.py`), custom rewrite rules `/previous-year-question-papers/` and `/previous-year-question-papers/<exam>/`, 301 redirect for `/pyq/`, and tools XML sitemap integration. Added internal navigation links in header, footer, UPSC Exam Hub, and SSC Exam Hub.

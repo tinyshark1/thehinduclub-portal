@@ -22,6 +22,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 from typing import Dict, Any, Optional, List
 from urllib.parse import urlparse
@@ -83,6 +84,22 @@ def format_bytes(size: int) -> str:
     return f"{size / 1024:.1f} KB"
 
 
+def build_r2_filename(title: str) -> str:
+    """
+    Build standardized R2 filename returning '<clean_title>_theHINDUclub.pdf'.
+    Strips trailing '.pdf' and any existing '_theHINDUclub' first for idempotence.
+    """
+    raw = str(title).strip()
+    if raw.lower().endswith(".pdf"):
+        raw = raw[:-4]
+    raw = re.sub(r'_?theHINDUclub$', '', raw, flags=re.IGNORECASE)
+    raw = re.sub(r'_?theHINDUclub', '', raw, flags=re.IGNORECASE)
+    clean_title = re.sub(r'[^a-zA-Z0-9_-]', '_', raw)
+    clean_title = re.sub(r'_?theHINDUclub$', '', clean_title, flags=re.IGNORECASE)
+    clean_title = re.sub(r'_?theHINDUclub', '', clean_title, flags=re.IGNORECASE)
+    return f"{clean_title}_theHINDUclub.pdf"
+
+
 def verify_r2_head(url: str, expected_size: int, timeout: int = 15) -> tuple[int, str, int]:
     """
     Perform a HEAD request on the public R2 URL to verify availability and integrity.
@@ -134,8 +151,39 @@ def ingest_paper(
 
     print(f"[PYQ Ingest] Downloading from official source: {official_source_url}")
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) TheHinduClub-PYQ-Ingest/2.5"}
-    resp = requests.get(official_source_url, headers=headers, timeout=60)
-    resp.raise_for_status()
+
+    max_attempts = 4
+    delays = [5, 15, 45]
+    resp = None
+
+    for attempt in range(1, max_attempts + 1):
+        try:
+            resp = requests.get(official_source_url, headers=headers, timeout=120)
+            status = getattr(resp, "status_code", None)
+            if isinstance(status, int) and 500 <= status < 600:
+                raise requests.exceptions.HTTPError(f"HTTP {status} Server Error", response=resp)
+            if isinstance(status, int) and 400 <= status < 500:
+                raise requests.exceptions.HTTPError(f"HTTP {status} Client Error", response=resp)
+            resp.raise_for_status()
+            break
+        except (requests.exceptions.Timeout, requests.exceptions.ConnectionError) as exc:
+            if attempt >= max_attempts:
+                raise
+            delay = delays[attempt - 1]
+            print(f"[PYQ Ingest] Download attempt {attempt}/{max_attempts} failed ({type(exc).__name__}: {exc}). Retrying in {delay}s...")
+            time.sleep(delay)
+        except requests.exceptions.HTTPError as exc:
+            status = getattr(exc.response, "status_code", None)
+            if isinstance(status, int) and 500 <= status < 600:
+                if attempt >= max_attempts:
+                    raise
+                delay = delays[attempt - 1]
+                print(f"[PYQ Ingest] Download attempt {attempt}/{max_attempts} failed (HTTP {status}). Retrying in {delay}s...")
+                time.sleep(delay)
+            else:
+                # Do not retry 4xx or other client errors
+                raise
+
     pdf_bytes = resp.content
 
     # 1. Header validation
@@ -153,8 +201,7 @@ def ingest_paper(
         raise ValueError(f"File has only {page_count} page(s). Official papers must have at least 2 pages.")
 
     # 4. Construct R2 Key
-    clean_title = re.sub(r'[^a-zA-Z0-9_-]', '_', title)
-    filename = custom_filename or f"{clean_title}.pdf"
+    filename = custom_filename or build_r2_filename(title)
     if not filename.endswith(".pdf"):
         filename += ".pdf"
     r2_key = f"pyq/{exam_slug}/{year}/{filename}"
@@ -341,8 +388,8 @@ def process_pyq_papers(
     for p in target_papers:
         pid = p.get("id", "unknown")
         src_url = p.get("source_url", "")
-        clean_title = re.sub(r'[^a-zA-Z0-9_-]', '_', p.get("title", pid))
-        r2_key = f"pyq/{p.get('exam_slug', 'exam')}/{p.get('year', 2024)}/{clean_title}.pdf"
+        filename = build_r2_filename(p.get("title", pid))
+        r2_key = f"pyq/{p.get('exam_slug', 'exam')}/{p.get('year', 2024)}/{filename}"
 
         try:
             rec = ingest_paper(
@@ -380,6 +427,9 @@ def process_pyq_papers(
     write_step_summary(results)
 
     if has_failure:
+        if dry_run:
+            print("[PYQ Ingest] Dry run completed with failure rows; exiting 0.")
+            sys.exit(0)
         print("[PYQ Ingest] One or more papers failed ingestion/upload. Exiting with status 1.")
         sys.exit(1)
 
