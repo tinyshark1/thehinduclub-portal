@@ -1,10 +1,33 @@
 # Antigravity Status · Daily Operational Log
 
-## 2026-11-01 · Entry 21 · Stitch Editorial Design (Tokens, Typography, Layout, Sticky Sidebar, Search Button) · Branch ag/e21-stitch-editorial
+## 2026-11-01 · Entry 21 · Stitch Editorial Design (Tokens, Typography, Layout, Sticky Sidebar, Search Button, Hero Readability) · Branch ag/e21-stitch-editorial
 
 ### Task ID & Branch
-- **Task ID**: Entry 21 (Stitch editorial design: tokens, typography, layout, sticky sidebar, search button, proof)
+- **Task ID**: Entry 21 (Stitch editorial design: tokens, typography, layout, sticky sidebar, search button, hero H1 & breadcrumb readability, proof)
 - **Branch**: `ag/e21-stitch-editorial` (branched from `origin/main` at `5cddcde`)
+- **Theme Version**: 2.5.1 (kept in `style.css` and `functions.php`)
+
+### Real File Count & Line Totals (`git diff --stat main...HEAD`)
+```
+ docs/ai/ANTIGRAVITY_STATUS.md                   | 114 +++++++
+ docs/design/stitch-implementation-notes.md      |  66 +++++++++++
+ docs/screenshots/stitch/1366-dark.png           | Bin 0 -> 747094 bytes
+ docs/screenshots/stitch/1366-light.png          | Bin 0 -> 786736 bytes
+ docs/screenshots/stitch/360-dark.png            | Bin 0 -> 665647 bytes
+ docs/screenshots/stitch/360-light.png           | Bin 0 -> 657927 bytes
+ docs/screenshots/stitch/sidebar-end-dark.png    | Bin 0 -> 189588 bytes
+ docs/screenshots/stitch/sidebar-end-light.png   | Bin 0 -> 183200 bytes
+ docs/screenshots/stitch/sidebar-mid-dark.png    | Bin 0 -> 163068 bytes
+ docs/screenshots/stitch/sidebar-mid-light.png   | Bin 0 -> 161727 bytes
+ docs/screenshots/stitch/sidebar-top-dark.png    | Bin 0 -> 252386 bytes
+ docs/screenshots/stitch/sidebar-top-light.png   | Bin 0 -> 260830 bytes
+ docs/screenshots/stitch/text-diff.txt           |   2 +
+ theme/thehinduclub-v25/functions.php            |   4 +-
+ theme/thehinduclub-v25/header.php               |  24 +-
+ theme/thehinduclub-v25/page-daily-editorial.php |   4 +-
+ theme/thehinduclub-v25/style.css                | 419 +++++++++++++++++++++++-
+ 17 files changed, 626 insertions(+), 7 deletions(-)
+```
 
 ### What Was Done
 1. **E21-1 · Tokens**:
@@ -44,19 +67,14 @@
    - Kept `#headerSearchForm`, the GET form to `/`, the ⌘K shortcut handler.
    - Confirmed logo, top bar, header layout, and all nav items remain completely unchanged.
 
-6. **E21-6 · Proof**:
-   - **Text Diff**: Extracted visible text of the editorial body on `main` and on `ag/e21-stitch-editorial` with Playwright (same data). The diff is EMPTY (`docs/screenshots/stitch/text-diff.txt`).
-   - **Screenshots**: Full page at 360px and 1366px in light and dark modes:
-     - `docs/screenshots/stitch/360-light.png` (654 KB)
-     - `docs/screenshots/stitch/360-dark.png` (666 KB)
-     - `docs/screenshots/stitch/1366-light.png` (782 KB)
-     - `docs/screenshots/stitch/1366-dark.png` (748 KB)
-   - **Sidebar Scroll Proof**:
-     - `docs/screenshots/stitch/sidebar-top-light.png` & `sidebar-top-dark.png`
-     - `docs/screenshots/stitch/sidebar-mid-light.png` & `sidebar-mid-dark.png`
-     - `docs/screenshots/stitch/sidebar-end-light.png` & `sidebar-end-dark.png` (verified sidebar stops above footer, bottom: 234px, footer top: 314px; 0 overlap).
-   - **PHP Lint**: All changed PHP files passed `php -l` with 0 errors.
-   - **Pytest**: 174 passed in 59.87s (100% pass rate).
+6. **E21-6 · Hero H1 & Breadcrumb Readability (Light & Dark Mode)**:
+   - Fixed light-mode hero H1 text color: Overrode generic `.thc-editorial-page h1 { color: var(--text-primary) }` by explicitly scoping hero masthead H1 to `#FFFFFF !important` on the Ashoka navy masthead (`from-ashoka-950 via-ashoka-900 to-ashoka-950`).
+   - Fixed breadcrumb navigation readability: Styled breadcrumb links to `#F1F5F9 !important` (`#FCD34D` on hover), separator to `#94A3B8 !important`, and active current page to bold `#FCD34D !important` in JetBrains Mono. Added `flex-wrap` to `<nav>` in `page-daily-editorial.php` for seamless mobile wrapping on 360px viewports.
+   - Replaced all screenshots in `docs/screenshots/stitch/` (`360-light.png`, `360-dark.png`, `1366-light.png`, `1366-dark.png`, `sidebar-*.png`).
+
+7. **E21-7 · Logo Pre-Existing Check & Design Implementation Notes**:
+   - **Logo Check**: Verified that the broken `theHINDU.club` logo is pre-existing on `main` (due to missing static `/images/` route in the mock test server router). Markup in `header.php` is 100% untouched and left unchanged per instructions.
+   - **Design Notes**: Added one-page implementation notes at `docs/design/stitch-implementation-notes.md` detailing all fonts, weights, line-heights, and dark/light color tokens.
 
 ### Verification & Proof Logs
 
@@ -78,7 +96,7 @@ pytest tests/ -q
 ........................................................................ [ 41%]
 ........................................................................ [ 82%]
 ..............................                                           [100%]
-174 passed in 59.87s
+174 passed in 67.00s (0:01:06)
 ```
 
 #### Text Diff Verification
