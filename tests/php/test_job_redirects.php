@@ -36,7 +36,7 @@ if (!function_exists('is_page')) {
 }
 
 // Extract thehinduclub_get_job_301_redirect from functions.php if not defined
-$functions_content = file_get_contents(dirname(__DIR__, 2) . '/theme/thehinduclub/functions.php');
+$functions_content = file_get_contents(dirname(__DIR__, 2) . '/theme/thehinduclub-v25/functions.php');
 if (!function_exists('thehinduclub_get_job_301_redirect')) {
     if (preg_match('/function thehinduclub_get_job_301_redirect\(\$uri\)\s*\{(.*?)\n\}/s', $functions_content, $matches)) {
         eval('function thehinduclub_get_job_301_redirect($uri) {' . $matches[1] . '}');

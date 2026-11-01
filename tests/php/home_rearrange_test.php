@@ -30,8 +30,8 @@
  *    - thc_read_items and thc_skip_items registered with show_in_rest
  */
 
-$index_file = dirname(__DIR__, 2) . '/theme/thehinduclub/index.php';
-$functions_file = dirname(__DIR__, 2) . '/theme/thehinduclub/functions.php';
+$index_file = dirname(__DIR__, 2) . '/theme/thehinduclub-v25/index.php';
+$functions_file = dirname(__DIR__, 2) . '/theme/thehinduclub-v25/functions.php';
 
 $index_content = file_get_contents($index_file);
 $functions_content = file_get_contents($functions_file);

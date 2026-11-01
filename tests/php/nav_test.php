@@ -10,8 +10,8 @@
  * 5. Audio dock and toast elements are adjusted for mobile bottom bar avoidance
  */
 
-$header_content = file_get_contents(dirname(__DIR__, 2) . '/theme/thehinduclub/header.php');
-$footer_content = file_get_contents(dirname(__DIR__, 2) . '/theme/thehinduclub/footer.php');
+$header_content = file_get_contents(dirname(__DIR__, 2) . '/theme/thehinduclub-v25/header.php');
+$footer_content = file_get_contents(dirname(__DIR__, 2) . '/theme/thehinduclub-v25/footer.php');
 
 $passed = 0;
 $failed = 0;

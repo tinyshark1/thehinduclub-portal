@@ -3,7 +3,7 @@
 build_release_zips.py - Theme & Plugin Packaging Engine for The Hindu Club
 
 Builds production-ready, clean WordPress theme and plugin zip archives from main:
-1. Standard WordPress theme zip (inside 'thehinduclub/' directory)
+1. Standard WordPress theme zip (inside 'thehinduclub-v25/' directory)
 2. Root-level theme zip (inside zip root for direct extraction)
 3. Plugin zips for recruitment-radar and testbook-promoter
 
@@ -94,7 +94,7 @@ def create_zip(source_dir: Path, target_zip: Path, archive_prefix: str = "") -> 
 
 
 def build_all(repo_root: Path, output_dir: Path) -> list:
-    theme_dir = repo_root / "theme" / "thehinduclub"
+    theme_dir = repo_root / "theme" / "thehinduclub-v25"
     plugins_dir = repo_root / "plugins"
     promoter_dir = plugins_dir / "thehinduclub-testbook-promoter"
 
@@ -107,9 +107,9 @@ def build_all(repo_root: Path, output_dir: Path) -> list:
     output_dir.mkdir(parents=True, exist_ok=True)
     built_files = []
 
-    # 1. Standard WordPress Theme Zip (thehinduclub/...)
-    std_theme_zip = output_dir / "thehinduclub.zip"
-    count = create_zip(theme_dir, std_theme_zip, archive_prefix="thehinduclub")
+    # 1. Standard WordPress Theme Zip (thehinduclub-v25/...)
+    std_theme_zip = output_dir / "thehinduclub-v25.zip"
+    count = create_zip(theme_dir, std_theme_zip, archive_prefix="thehinduclub-v25")
     built_files.append({
         "type": "theme",
         "format": "standard",
@@ -123,7 +123,7 @@ def build_all(repo_root: Path, output_dir: Path) -> list:
 
     # 2. Versioned Theme Zip (TheHinduClub_V-2.3.0.zip)
     ver_theme_zip = output_dir / f"TheHinduClub_V-{theme_version}.zip"
-    count = create_zip(theme_dir, ver_theme_zip, archive_prefix="thehinduclub")
+    count = create_zip(theme_dir, ver_theme_zip, archive_prefix="thehinduclub-v25")
     built_files.append({
         "type": "theme",
         "format": "standard_versioned",

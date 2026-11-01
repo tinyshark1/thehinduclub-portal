@@ -28,7 +28,7 @@ function assert_true($cond, $msg) {
 
 echo "=== Running PR C Glossary Test Suite ===\n";
 
-$theme_dir = dirname(__DIR__, 2) . '/theme/thehinduclub';
+$theme_dir = dirname(__DIR__, 2) . '/theme/thehinduclub-v25';
 $glossary_file = $theme_dir . '/page-glossary.php';
 $functions_file = $theme_dir . '/functions.php';
 $footer_file = $theme_dir . '/footer.php';

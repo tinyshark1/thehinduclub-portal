@@ -157,7 +157,7 @@ if _logo_file.exists():
     import base64
     TESTBOOK_LOGO_DATA_URI = "data:image/png;base64," + base64.b64encode(_logo_file.read_bytes()).decode("utf-8")
 else:
-    TESTBOOK_LOGO_DATA_URI = "https://thehindu.club/wp-content/themes/thehinduclub/assets/img/testbook-pass-logo.png"
+    TESTBOOK_LOGO_DATA_URI = "https://thehindu.club/wp-content/themes/thehinduclub-v25-v25/assets/img/testbook-pass-logo.png"
 
 
 # ---------------------------------------------------------------------------

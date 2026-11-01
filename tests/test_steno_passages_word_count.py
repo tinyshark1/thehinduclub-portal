@@ -3,7 +3,9 @@ import os
 import re
 import pytest
 
-CSV_PATH = os.path.join(os.path.dirname(__file__), '..', 'theme', 'thehinduclub', 'data', 'steno_passages_seed.csv')
+_v25 = os.path.join(os.path.dirname(__file__), '..', 'theme', 'thehinduclub-v25', 'data', 'steno_passages_seed.csv')
+_v24 = os.path.join(os.path.dirname(__file__), '..', 'theme', 'thehinduclub', 'data', 'steno_passages_seed.csv')
+CSV_PATH = _v25 if os.path.exists(_v25) else _v24
 
 def test_steno_passages_seed_word_counts():
     assert os.path.exists(CSV_PATH), "steno_passages_seed.csv must exist"

@@ -3,7 +3,7 @@
  * Test Harness for The Hindu Club Related Reading & Backlinks Block (PR B.4)
  */
 
-$single_content = file_get_contents(dirname(__DIR__, 2) . '/theme/thehinduclub/single.php');
+$single_content = file_get_contents(dirname(__DIR__, 2) . '/theme/thehinduclub-v25/single.php');
 
 $passed = 0;
 $failed = 0;

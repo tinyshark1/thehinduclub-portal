@@ -19,11 +19,11 @@
  */
 
 $root_dir = dirname(__DIR__, 2);
-$index_file     = $root_dir . '/theme/thehinduclub/index.php';
-$functions_file = $root_dir . '/theme/thehinduclub/functions.php';
-$profile_file   = $root_dir . '/theme/thehinduclub/page-profile.php';
-$inc_file       = $root_dir . '/theme/thehinduclub/inc/profile-settings.php';
-$header_file    = $root_dir . '/theme/thehinduclub/header.php';
+$index_file     = $root_dir . '/theme/thehinduclub-v25/index.php';
+$functions_file = $root_dir . '/theme/thehinduclub-v25/functions.php';
+$profile_file   = $root_dir . '/theme/thehinduclub-v25/page-profile.php';
+$inc_file       = $root_dir . '/theme/thehinduclub-v25/inc/profile-settings.php';
+$header_file    = $root_dir . '/theme/thehinduclub-v25/header.php';
 
 $index_content     = file_get_contents($index_file);
 $functions_content = file_get_contents($functions_file);

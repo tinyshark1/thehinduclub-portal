@@ -1,0 +1,57 @@
+name: Repair Post HTML (Entry 18)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run in dry-run mode (set false to apply changes to live posts)"
+        required: true
+        type: boolean
+        default: true
+      limit:
+        description: "Maximum number of posts to audit"
+        required: false
+        type: string
+        default: "100"
+      status:
+        description: "Post status to audit (publish, draft, future)"
+        required: false
+        type: string
+        default: "publish"
+
+jobs:
+  repair-post-html:
+    name: Sanitize and Repair Post HTML
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install requests beautifulsoup4
+
+      - name: Run HTML Repair Engine
+        env:
+          WP_URL: ${{ secrets.WP_URL }}
+          WP_USERNAME: ${{ secrets.WP_USERNAME }}
+          WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+        run: |
+          FLAGS="--limit ${{ github.event.inputs.limit }} --status ${{ github.event.inputs.status }}"
+          if [ "${{ github.event.inputs.dry_run }}" != "false" ]; then
+            echo "[MODE] Running in DRY-RUN mode. No posts will be modified."
+            python scripts/repair_post_html.py $FLAGS --dry-run
+          else
+            echo "[MODE] Running in LIVE EXECUTE mode. Updating modified posts."
+            python scripts/repair_post_html.py $FLAGS --execute
+          fi

@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
 
 // Mock WordPress environment
 require_once __DIR__ . '/steno_tool_test.php';
-require_once __DIR__ . '/../../theme/thehinduclub/inc/steno-upload.php';
+require_once __DIR__ . '/../../theme/thehinduclub-v25/inc/steno-upload.php';
 
 $passed = 0;
 $failed = 0;

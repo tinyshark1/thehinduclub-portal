@@ -444,6 +444,79 @@ def validate_editorial_format(html: str) -> bool:
         return has_tldr and sec_count >= 5
 
 
+
+# ---------------------------------------------------------------------------
+# Entry 19 (C1, C3): Banned Phrases & Executive Takeaway Overlap Helpers
+# ---------------------------------------------------------------------------
+
+BANNED_PHRASES = [
+    "simulated",
+    "hypothetical scenario",
+    "lorem",
+    "placeholder",
+    "as an ai",
+    "as a language model",
+]
+
+
+def check_banned_phrases(html: str) -> list:
+    """Check for forbidden AI boilerplate or fake framing phrases (C3)."""
+    if not html or not isinstance(html, str):
+        return []
+    lower_html = html.lower()
+    return [phrase for phrase in BANNED_PHRASES if phrase in lower_html]
+
+
+def calculate_takeaway_overlap(html: str) -> float:
+    """Calculate word overlap ratio between thc-tldr and first body paragraph (C1)."""
+    if not html or not isinstance(html, str):
+        return 0.0
+    try:
+        from bs4 import BeautifulSoup
+        soup = BeautifulSoup(html, "html.parser")
+        tldr = soup.find(class_=lambda c: c and "thc-tldr" in c.split())
+        if not tldr:
+            return 0.0
+        tldr_text = tldr.get_text(separator=" ", strip=True)
+
+        first_p_text = ""
+        for p in soup.find_all("p"):
+            if not p.find_parent(class_=lambda c: c and "thc-tldr" in c.split()):
+                first_p_text = p.get_text(separator=" ", strip=True)
+                break
+
+        if not first_p_text:
+            return 0.0
+
+        tldr_words = set(re.findall(r'\b[a-zA-Z]{4,}\b', tldr_text.lower()))
+        first_p_words = set(re.findall(r'\b[a-zA-Z]{4,}\b', first_p_text.lower()))
+
+        if not tldr_words or not first_p_words:
+            return 0.0
+
+        shared = tldr_words.intersection(first_p_words)
+        return len(shared) / max(len(tldr_words), len(first_p_words))
+    except Exception:
+        return 0.0
+
+
+def drop_takeaway_box(html: str) -> str:
+    """Drop the thc-tldr box from HTML if it repeats content (C1)."""
+    if not html or not isinstance(html, str):
+        return html
+    try:
+        from bs4 import BeautifulSoup
+        soup = BeautifulSoup(html, "html.parser")
+        tldr = soup.find(class_=lambda c: c and "thc-tldr" in c.split())
+        if tldr:
+            tldr.decompose()
+            return str(soup)
+        return html
+    except Exception:
+        import re
+        return re.sub(r'<div[^>]*class=["\'][^"\']*thc-tldr[^"\']*["\'][^>]*>.*?</div>', '', html, flags=re.DOTALL)
+
+
 def publish_post(
     title: str,
     content: str,
@@ -460,6 +533,25 @@ def publish_post(
     thc_slot: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Publish a post to WordPress using the REST API."""
+    # Entry 16: Sanitize and balance HTML content before WordPress dispatch
+    clean_content = sanitize_post_html(content)
+
+    # Entry 19 C3: Banned phrases check (blocks fake framing upfront)
+    banned_found = check_banned_phrases(clean_content)
+    if banned_found:
+        print(f"[WP] ❌ BANNED PHRASES BLOCKED: {banned_found} found in post '{title}'. Publishing aborted.")
+        return {
+            "status": "blocked",
+            "reason": "banned_phrases",
+            "details": banned_found,
+            "title": title,
+        }
+
+    # Entry 19 C1: Executive takeaway overlap check (>60% shares with first paragraph)
+    overlap_ratio = calculate_takeaway_overlap(clean_content)
+    if overlap_ratio > 0.60:
+        print(f"[WP] ⚠️ Takeaway overlap is {overlap_ratio:.1%} (>60%). Dropping thc-tldr box to prevent repetition.")
+        clean_content = drop_takeaway_box(clean_content)
     # A4 Jobs Guard: permanently block job, recruitment, vacancy, vacancies, sarkari, notification
     jobs_terms = ["job", "recruitment", "vacancy", "vacancies", "sarkari", "notification"]
     strings_to_check = [title.lower()]
@@ -503,8 +595,8 @@ def publish_post(
             if tid:
                 tag_ids.append(tid)
 
-    # Entry 16: Sanitize and balance HTML content before WordPress dispatch
-    clean_content = sanitize_post_html(content)
+
+
 
     # Entry 17: Format validation check for editorial slots
     editorial_types = ("editorial_1", "editorial_2", "editorial_3", "explained", "hindi_editorial")

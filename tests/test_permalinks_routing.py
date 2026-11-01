@@ -27,7 +27,7 @@ def test_php_post_link_filter_returns_canonical_section_url():
     function sanitize_title($str) { return strtolower(preg_replace('/[^a-zA-Z0-9_-]/', '-', $str)); }
     function get_the_category($id) { return array(); }
 
-    require_once 'theme/thehinduclub/inc/sections.php';
+    require_once 'theme/thehinduclub-v25/inc/sections.php';
 
     global $mock_thc_type;
 
@@ -72,7 +72,7 @@ def test_php_post_link_filter_ignores_non_posts():
     function sanitize_title($str) { return $str; }
     function get_the_category($id) { return array(); }
 
-    require_once 'theme/thehinduclub/inc/sections.php';
+    require_once 'theme/thehinduclub-v25/inc/sections.php';
 
     $page = (object) array(
         'ID' => 456,

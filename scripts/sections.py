@@ -21,7 +21,7 @@ VALID_SECTIONS = [
     "other-exams",
 ]
 
-# Canonical 1:1 map matching theme/thehinduclub/inc/sections.php
+# Canonical 1:1 map matching theme/thehinduclub-v25/inc/sections.php
 SLOT_TYPE_SECTION_MAP: Dict[str, str] = {
     "what_to_read": "editorial-analysis",
     "reading_plan": "editorial-analysis",

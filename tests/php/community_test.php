@@ -267,7 +267,7 @@ class WP_REST_Response {
 }
 
 // Require Theme Functions
-require_once dirname(__DIR__, 2) . '/theme/thehinduclub/functions.php';
+require_once dirname(__DIR__, 2) . '/theme/thehinduclub-v25/functions.php';
 
 // Assertions Helper
 $pass_count = 0;
