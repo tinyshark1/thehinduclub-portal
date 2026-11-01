@@ -16,6 +16,20 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-01 · Entry 14 · ONE order: put the top tools in the top menu (desktop + mobile)
+
+Branch: `ag/e14-tools-menu` from latest `main` (after Entry 13 is merged; bump theme to the next patch version after Entry 13's, e.g. 2.4.5). One PR. Files: `theme/thehinduclub/header.php`, `theme/thehinduclub/footer.php`, CSS/JS only if needed. Do not touch scripts/ or .github/.
+
+Why: RB wants the tools visible without opening a submenu. Picks are based on Indian govt-exam search demand (no Search Console data yet), and only tools that work today. Quiz / test series stay in "Practice" until the quiz shell is fixed (Entry 7 Step 4) — do not promote a page that shows "Rank 142".
+
+1. **Desktop nav (`#desktopPrimaryNav`)**: final order = Today · Editorials · ⌨️ Typing Test (`/tools/typing-test/`) · 🎧 Steno (`/tools/dictation-practice/`) · 🖼️ Photo Resizer (`/tools/photo-resizer/`) · Practice ▾ (unchanged) · Tools (`/tools/`, label "All Tools") · More ▾. Remove the duplicate Tools link from the More panel. Typing Test stays inside Practice too (fine). Must fit one row at 768px and 1024px with no wrap or overflow; shorten labels to "Typing", "Steno", "Photo" below 1024px if needed.
+2. **Mobile (below md)**: add ONE quick-tools chip row directly under the header bar: `⌨️ Typing` · `🎧 Steno` · `🖼️ Photo` · `All tools →`. Single line at 360px, horizontal scroll if it ever overflows (no wrap), chip tap target ≥ 40px high, not sticky (header must not grow taller on scroll). Keep the bottom nav as is (Today, Editorials, Practice, More) and add the same 3 tools at the top of the More drawer.
+3. **Active state**: the matching link/chip gets the existing active style (`aria-current="page"`) on its page.
+4. **Links**: canonical `/tools/...` URLs only (report item B5). No new pages, no ads in the nav.
+5. **Proof in PR**: screenshots at 360, 412, 768, 1280 px (light + dark), `php -l` on changed files, existing tests green. Update `docs/ai/ANTIGRAVITY_STATUS.md`.
+
+Later (not now): once Search Console has 4 weeks of data, swap a slot if another tool (e.g. Age or Rank calculator) gets more clicks.
+
 ## 2026-10-31 · Entry 8 · ONE combined order: fix everything in the 31 Oct site report
 
 **This entry replaces Entry 7 and every earlier entry. Do only this entry.** Everything Entry 7 asked is included below. Source: Claude's live-site report `reviews/site-report-2026-10-31.md` (RB has it). Work top to bottom: Top priority first, then Medium, then Low. Do not skip ahead.
