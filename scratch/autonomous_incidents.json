@@ -19,5 +19,33 @@
     "attempt": 2,
     "error": "OpenRouter Claude API returned HTTP 400: {\"error\":{\"message\":\"claude-haiku-5-5 is not a valid model ID\",\"code\":400},\"user_id\":\"[REDACTED_USER]\"}",
     "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/thehinduclub-portal/thehinduclub-portal/scripts/editorial_scanner.py\", line 516, in run_with_retry\n    res = execute_scan_and_publish(is_preview=is_preview)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/thehinduclub-portal/thehinduclub-portal/scripts/editorial_scanner.py\", line 403, in execute_scan_and_publish\n    analyzed = analyze_headlines_with_claude(headlines)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/thehinduclub-portal/thehinduclub-portal/scripts/editorial_scanner.py\", line 291, in analyze_headlines_with_claude\n    raise RuntimeError(f\"OpenRouter Claude API returned HTTP {res.status_code}: {res.text[:300]}\")\nRuntimeError: OpenRouter Claude API returned HTTP 400: {\"error\":{\"message\":\"claude-haiku-5-5 is not a valid model ID\",\"code\":400},\"user_id\":\"[REDACTED_USER]\"}\n"
+  },
+  {
+    "timestamp": "2026-11-01T14:51:26.790635+05:30",
+    "component": "ai_client_model_selector",
+    "attempt": 1,
+    "error": "Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in the provider's models list; dropped.",
+    "traceback": ""
+  },
+  {
+    "timestamp": "2026-11-01T14:51:26.791225+05:30",
+    "component": "zero_cost_guard",
+    "attempt": 1,
+    "error": "[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not free. Dropping.",
+    "traceback": ""
+  },
+  {
+    "timestamp": "2026-11-01T14:51:31.762201+05:30",
+    "component": "ai_client_model_selector",
+    "attempt": 1,
+    "error": "Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in the provider's models list; dropped.",
+    "traceback": ""
+  },
+  {
+    "timestamp": "2026-11-01T14:51:31.762672+05:30",
+    "component": "zero_cost_guard",
+    "attempt": 1,
+    "error": "[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not free. Dropping.",
+    "traceback": ""
   }
 ]
