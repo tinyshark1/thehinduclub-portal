@@ -45,7 +45,7 @@
 6. **E21-6 · Full Verification Suite**:
    - Workflow YAML Parse: `python -c "import yaml,sys; yaml.safe_load(open('.github/workflows/upload_pyq_papers.yml'))"` parsed with 0 errors.
    - PHP Lint: `php -l` passed cleanly on `theme/thehinduclub-v25/inc/pyq-papers.php` and `theme/thehinduclub-v25/page-previous-year-papers.php`.
-   - Pytest Suite: `pytest -q` passed 187/187 tests in 72.28s.
+   - Pytest Suite: `pytest -q` passed 191/191 tests in 68.76s (191 passed in 68.76s (0:01:08)).
    - Dry-Run Execution: `python scripts/pyq_ingest.py --dry-run` successfully verified all 20 papers with HTTP 200 and application/pdf (table below).
 
 7. **E23-1 · Bucket Guard for `thehinduclub-assets` (`scripts/pyq_ingest.py`, `scripts/r2_uploader.py`, `upload_pyq_papers.yml`)**:
@@ -120,7 +120,7 @@ pytest tests/ -q
 ........................................................................ [ 37%]
 ........................................................................ [ 75%]
 ...............................................                          [100%]
-191 passed in 64.48s (0:01:04)
+191 passed in 68.76s (0:01:08)
 ```
 
 #### E23-1 · CLI Bucket Guard Proof
