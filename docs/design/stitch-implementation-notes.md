@@ -107,7 +107,7 @@ The sidebar currently uses Cinzel (`font-cinzel`) for headings. Stitch does not.
 
 RB chose Stitch's values for all four questions below. Stitch's rendered CSS values are used, not the DESIGN.md text.
 1. Search placeholder: Stitch's "Search Article 270, Photo Resizer, SSC CGL...".
-2. Light page canvas: `#F8FAFC` (Stitch's rendered CSS).
+2. Light page canvas: ivory `#FAF9F6` (RB chose ivory, from Stitch DESIGN.md).
 3. Light body text: `#475569` (Stitch's rendered CSS).
 4. Devanagari font: Noto Sans Devanagari, Stitch's setup, loaded in the existing Google Fonts link.
 
