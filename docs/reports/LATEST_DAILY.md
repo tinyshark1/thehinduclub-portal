@@ -1,58 +1,41 @@
-# Daily Operations Report — 01 November 2026
-**Generated:** `2026-11-01 03:18:05 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-11-01`)
+# Daily Operations Report — 02 November 2026
+**Generated:** `2026-11-02 03:46:09 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-11-02`)
 
 ## 1. Executive Telemetry Summary
 
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| **Posts Published / Drafted** | 13 (6 Published, 7 Drafts) | 🟢 Active |
-| **Bot Runs Total** | 2 runs | — |
-| **Bot Pass Rate** | 100.0% (2 Pass / 0 Fail) | 🟢 Stable |
-| **Autonomous Incidents** | 0 logged | 🟢 None |
-| **Open Pull Requests** | 7 open PRs | ℹ️ Pending Review |
+| **Posts Published / Drafted** | 18 (11 Published, 7 Drafts) | 🟢 Active |
+| **Bot Runs Total** | 14 runs | — |
+| **Bot Pass Rate** | 78.6% (11 Pass / 3 Fail) | 🔴 Review Needed |
+| **Autonomous Incidents** | 8 logged | ⚠️ Attention Required |
+| **Open Pull Requests** | 12 open PRs | ℹ️ Pending Review |
 
 ## 2. Published & Drafted Content
 
 | ID | Title | Status | State PSC Angle | Link |
 | :--- | :--- | :--- | :--- | :--- |
-| `#5276` | What to Read in The Hindu Today — 25 October 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/what-to-read-in-the-hindu-today-25-october-2026-3/) |
-| `#5278` | What to Read in The Hindu Today — 25 October 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/what-to-read-in-the-hindu-today-25-october-2026-2/) |
-| `#5300` | Editorial Reading Plan — 29 October 2026 | `PUBLISH` | 🏛️ Relevant for UPPSC/BPSC/MPPSC on state disaster management plans and recent cyclone impacts.
+| `#5347` | Evening Current Affairs &#038; Editorial Recap (10 Key Facts): 01 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/evening_recap-evening-current-affairs-editorial-recap-01-nov-2026/) |
+| `#5346` | Daily Mains Answer Practice (Question &#038; Answer Outline): 01 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/upsc-exams/mains_answer-daily-mains-answer-practice-question-ans-01-nov-2026/) |
+| `#5345` | Concept of the Day: Data Principal | UPSC Civil Services Dossier (01 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/upsc-exams/concept-concept-of-the-day-data-principal-upsc-c-01-nov-2026/) |
+| `#5344` | State PSC Angle (UPPSC &#038; BPSC Special): ‘You can break a stick, not a bundle’: From an IT couple to a hospital patient, citizens turn up for INDIA bloc rally (01 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/other-exams/state_psc-state-psc-angle-uppsc-bpsc-special-you-c-01-nov-2026/) |
+| `#5339` | The Hindu Editorial Analysis: Open to investigation: On the challenge to the Digital Personal Data Protection Act, 2023 (01 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_3-the-hindu-editorial-analysis-open-to-inv-01-nov-2026/) |
+| `#5309` | Editorial Reading Plan — 31 October 2026 | `DRAFT` | 🏛️ Relevant for UPPSC/BPSC as both states face rising cyber frauds; important for rural policing and e-governance modules.
 
-Limited direct state relevance; UPSC/state PSC may ask on India-Israel strategic ties.
+Crucial for UPPSC/BPSC as both states have large informal sectors; useful for questions on labour law reforms and state-level social security initiatives.
 
-Relevant for coastal states' PSC; general awareness for UPPSC/BPSC on maritime security.
+Important for UPPSC/BPSC as SIR affects local body elections; relevant for polity and governance sections in state exams.
 
-Directly relevant for RPSC; UPPSC/BPSC/MPPSC for environmental governance and pollution control mechanisms.
+Relevant for UPPSC/BPSC as states implement data protection rules; useful for questions on IT Act amendments and citizen rights.
 
-Limited state-specific; UPSC/state PSC may ask on BRICS dynamics and India-Latin America ties.
+Highly relevant for BPSC as West Bengal often faces cyclonic storms; important for environment and disaster management syllabus.
 
-Relevant for UPPSC/BPSC/MPPSC on state medical education regulation and NMC-state coordination.
+Important for BPSC/UPSC as public sector banks play major role in state finances; useful for banking awareness and financial inclusion topics.
 
-Similar to #2; state PSC may focus on India's balancing act in West Asia.
-
-Highly relevant for all state PSCs on cyber security, digital banking frauds, and emerging tech governance.
-
-Relevant for UPPSC/BPSC/MPPSC on state investment promotion, single-window clearances, and export hubs.
-
-Critical for state PSCs of affected states (Andhra, Odisha, Chhattisgarh, MP, Rajasthan); general disaster management for others. | [View Post](https://thehindu.club/editorial-reading-plan-29-october-2026/) |
-| `#5299` | Editorial Reading Plan — 28 October 2026 | `PUBLISH` | 🏛️ Directly relevant for UPPSC (Ganga pollution), BPSC (Ganga basin), MPPSC (Narmada/Chambal pollution) syllabi on state environmental governance.
-
-Highly relevant for UPPSC/BPSC/MPPSC as health is a state subject; state medical councils and fee regulation issues frequently appear.
-
-Crucial for UPPSC (agriculture dependency), BPSC (flood/drought management), MPPSC (water resource planning) state-specific climatology.
-
-Directly aligns with UPPSC/BPSC/MPPSC syllabi on state skill development missions, labour reforms, and employment generation schemes.
-
-High relevance for UPPSC (UP alert), MPPSC (MP alert), BPSC (disaster management framework); state-specific cyclone/flood preparedness case study.
-
-Relevant for all state PSCs on internal security modules; Kerala-specific but illustrates pan-India radicalisation trends.
-
-Universal relevance for UPPSC/BPSC/MPPSC: High Court appointments, state judicial services, and federal judiciary-executive relations. | [View Post](https://thehindu.club/editorial-reading-plan-28-october-2026/) |
-| `#104` | Latest Government Job Notifications: 20 October 2026 | SSC, Banking, Railways, State PSC | TheHindu.Club | `PUBLISH` | — | [View Post](https://thehindu.club/latest-government-job-notifications-20-october-2026-ssc-banking-railways-state-psc-thehindu-club-2/) |
-| `#94` | Latest Government Job Notifications: 20 October 2026 | SSC, Banking, Railways, State PSC | TheHindu.Club | `PUBLISH` | — | [View Post](https://thehindu.club/latest-government-job-notifications-20-october-2026-ssc-banking-railways-state-psc-thehindu-club/) |
-| `#5301` | What to Read Today: 30 October 2026 | The Hindu &#038; The Indian Express Editorial &#038; Explained Roadmap | `DRAFT` | — | [View Post](https://thehindu.club/) |
-| `#5302` | Daily Current Affairs: 30 October 2026 | UPSC, SSC, Railways, Banking | TheHindu.Club | `DRAFT` | — | [View Post](https://thehindu.club/) |
+Very relevant for BPSC/UPSC as malnutrition is a key concern in Bihar; useful for public health and women-child development syllabus. | [View Post](https://thehindu.club/?p=5309) |
+| `#5307` | Daily Current Affairs: 31 October 2026 | UPSC, SSC, Railways, Banking | TheHindu.Club | `DRAFT` | — | [View Post](https://thehindu.club/?p=5307) |
+| `#5306` | What to Read Today: 31 October 2026 | The Hindu &#038; The Indian Express Editorial &#038; Explained Roadmap | `DRAFT` | — | [View Post](https://thehindu.club/?p=5306) |
+| `#5304` | The Hindu Editorial Analysis: 30 October 2026 | Key Topics for UPSC Mains | TheHindu.Club | `DRAFT` | — | [View Post](https://thehindu.club/?p=5304) |
 | `#5303` | Editorial Reading Plan — 30 October 2026 | `DRAFT` | 🏛️ Relevant to UPPSC/BPSC Polity syllabus on Election Commission and constitutional amendments.
 
 Crucial for UPPSC/BPSC IT Law and Governance modules; aligns with digital India policies.
@@ -75,43 +58,61 @@ Important for UPPSC/BPSC Polity and Policing sections.
 
 Useful for UPPSC/BPSC Polity and Governance modules.
 
-Critical for BPSC/UPPSC Environment, Disaster Management, and Regional Cooperation sections. | [View Post](https://thehindu.club/) |
-| `#5304` | The Hindu Editorial Analysis: 30 October 2026 | Key Topics for UPSC Mains | TheHindu.Club | `DRAFT` | — | [View Post](https://thehindu.club/) |
-| `#5306` | What to Read Today: 31 October 2026 | The Hindu &#038; The Indian Express Editorial &#038; Explained Roadmap | `DRAFT` | — | [View Post](https://thehindu.club/) |
-| `#5307` | Daily Current Affairs: 31 October 2026 | UPSC, SSC, Railways, Banking | TheHindu.Club | `DRAFT` | — | [View Post](https://thehindu.club/) |
-| `#5309` | Editorial Reading Plan — 31 October 2026 | `DRAFT` | 🏛️ Relevant for UPPSC/BPSC as both states face rising cyber frauds; important for rural policing and e-governance modules.
-
-Crucial for UPPSC/BPSC as both states have large informal sectors; useful for questions on labour law reforms and state-level social security initiatives.
-
-Important for UPPSC/BPSC as SIR affects local body elections; relevant for polity and governance sections in state exams.
-
-Relevant for UPPSC/BPSC as states implement data protection rules; useful for questions on IT Act amendments and citizen rights.
-
-Highly relevant for BPSC as West Bengal often faces cyclonic storms; important for environment and disaster management syllabus.
-
-Important for BPSC/UPSC as public sector banks play major role in state finances; useful for banking awareness and financial inclusion topics.
-
-Very relevant for BPSC/UPSC as malnutrition is a key concern in Bihar; useful for public health and women-child development syllabus. | [View Post](https://thehindu.club/) |
+Critical for BPSC/UPPSC Environment, Disaster Management, and Regional Cooperation sections. | [View Post](https://thehindu.club/?p=5303) |
+| `#5302` | Daily Current Affairs: 30 October 2026 | UPSC, SSC, Railways, Banking | TheHindu.Club | `DRAFT` | — | [View Post](https://thehindu.club/?p=5302) |
+| `#5301` | What to Read Today: 30 October 2026 | The Hindu &#038; The Indian Express Editorial &#038; Explained Roadmap | `DRAFT` | — | [View Post](https://thehindu.club/?p=5301) |
+| `#5338` | PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): 01 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_2-pib-5-minute-prelims-fact-sheet-afternoo-01-nov-2026/) |
+| `#5337` | Daily UPSC Prelims Quiz (10 MCQs): 01 November 2026 | Testing Today&#8217;s Editorials &#038; Current Affairs | `PUBLISH` | — | [View Post](https://thehindu.club/quiz/quiz-daily-upsc-prelims-quiz-10-mcqs-01-novem-01-nov-2026/) |
+| `#5336` | Explained Decoded: How were the States formed and how has the Indian map changed since 1947? | The Hindu (01 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/explained-explained-decoded-how-were-the-states-fo-01-nov-2026/) |
+| `#5335` | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 01 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_1-pib-5-minute-prelims-fact-sheet-morning-01-nov-2026/) |
+| `#5334` | दैनिक हिंदी संपादकीय सारांश: राजमोहन गांधी के पटेल: नेहरू के साथ राजनीतिक मतभेदों से आगे बढ़ना होगा, दोनों के संबंध-साझा संकल्प देखना जरूरी | Amar Ujala (01 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/hindi_editorial-amar-ujala-01-november-2026-01-nov-2026/) |
+| `#5333` | The Hindu Editorial Analysis #2: Suboptimal outcomes: On social security boards for unorganised, gig, platform workers (01 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-suboptima-01-nov-2026/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-10-31 12:54:36` | `editorial_scanner` | 🟢 PASS | 1 | Headlines: 0 |
-| `2026-10-31 12:54:39` | `editorial_scanner` | 🟢 PASS | 1 | Headlines: 12 |
+| `2026-11-01 14:54:13` | `editorial_analyzer` | 🟢 PASS | 1 | Headlines: 0 |
+| `2026-11-01 14:56:25` | `hindi_editorial` | 🟢 PASS | 1 | Headlines: 0 |
+| `2026-11-01 14:58:09` | `pib_factsheet` | 🟢 PASS | 1 | Headlines: 0 |
+| `2026-11-01 15:01:42` | `editorial_analyzer` | 🟢 PASS | 1 | Headlines: 0 |
+| `2026-11-01 15:04:02` | `daily_quiz` | 🟢 PASS | 1 | Headlines: 0 |
+| `2026-11-01 15:05:57` | `pib_factsheet` | 🟢 PASS | 1 | Headlines: 0 |
+| `2026-11-01 15:08:19` | `editorial_analyzer` | 🟢 PASS | 1 | Headlines: 0 |
+| `2026-11-01 17:29:05` | `state_psc` | 🟢 PASS | 1 | Headlines: 0 |
+| `2026-11-01 17:30:10` | `concept` | 🟢 PASS | 1 | Headlines: 0 |
+| `2026-11-01 17:31:40` | `mains_q` | 🟢 PASS | 1 | Headlines: 0 |
+| `2026-11-01 17:32:49` | `recap` | 🔴 FAIL | 1 | OpenRouter returned empty choices |
+| `2026-11-01 17:32:50` | `recap` | 🔴 FAIL | 1 | OpenRouter returned HTTP 503: {"error":{"message":"Provider retur |
+| `2026-11-01 17:32:52` | `recap` | 🔴 FAIL | 1 | HTTP 429: Rate limit exceeded |
+| `2026-11-01 17:34:04` | `recap` | 🟢 PASS | 1 | Headlines: 0 |
 
 ## 4. Autonomous Incident Log
 
-> 🟢 *Zero incidents recorded. All autonomous engines operating normally.*
+| Timestamp | Component | Attempt | Error Message |
+| :--- | :--- | :--- | :--- |
+| `2026-11-01 14:51:26` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-01 14:51:26` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-11-01 14:51:31` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-01 14:51:31` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-11-01 17:28:12` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-01 17:28:12` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-11-01 17:28:16` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-01 17:28:16` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
 
 ## 5. Open Pull Requests
 
 | PR # | Title | Branch | Author | Created |
 | :--- | :--- | :--- | :--- | :--- |
+| [#87](https://github.com/tinyshark1/thehinduclub-portal/pull/87) | docs: Stitch editorial analysis and Antigravity order (Entry 21) | `claude/project-thread-c42s35` | @tinyshark1 | `2026-11-01` |
+| [#86](https://github.com/tinyshark1/thehinduclub-portal/pull/86) | Stitch design brief for editorial page and post body | `claude/project-thread-yhvv22` | @tinyshark1 | `2026-11-01` |
+| [#85](https://github.com/tinyshark1/thehinduclub-portal/pull/85) | Entry 22: Editorial Spacing, Paragraph Structure & Post HTML Repair Engine | `ag/e22-spacing` | @tinyshark1 | `2026-11-01` |
+| [#78](https://github.com/tinyshark1/thehinduclub-portal/pull/78) | Entry 17 AG order: readable post layout | `claude/project-thread-37xojp` | @tinyshark1 | `2026-11-01` |
+| [#74](https://github.com/tinyshark1/thehinduclub-portal/pull/74) | docs(ai): Entry 13b combined fix list for AG | `claude/project-thread-9ailhz` | @tinyshark1 | `2026-11-01` |
+| [#71](https://github.com/tinyshark1/thehinduclub-portal/pull/71) | docs(ai): Entry 14 AG order for top-menu tool links | `claude/project-thread-3sekdx` | @tinyshark1 | `2026-11-01` |
+| [#70](https://github.com/tinyshark1/thehinduclub-portal/pull/70) | Notes: Entry 13 go-live order for AG | `claude/project-thread-3awnfm` | @tinyshark1 | `2026-11-01` |
 | [#68](https://github.com/tinyshark1/thehinduclub-portal/pull/68) | Entry 12b: combined follow-up for PR #67 review | `claude/project-thread-09mv47` | @tinyshark1 | `2026-10-31` |
-| [#67](https://github.com/tinyshark1/thehinduclub-portal/pull/67) | Entry 12: fix 15-slot scheduler live-run failures (models, lead_post, feed fallbacks) | `ag/e12-scheduler-fixes` | @tinyshark1 | `2026-10-31` |
 | [#66](https://github.com/tinyshark1/thehinduclub-portal/pull/66) | Entry 12 AG order: fix scheduler model and lead_post errors | `claude/project-thread-svnxj2` | @tinyshark1 | `2026-10-31` |
 | [#65](https://github.com/tinyshark1/thehinduclub-portal/pull/65) | docs: Entry 11 AG order for non-intrusive ads | `claude/project-thread-cduci7` | @tinyshark1 | `2026-10-31` |
 | [#63](https://github.com/tinyshark1/thehinduclub-portal/pull/63) | Entry 10 order: post URLs under menu sections + daily automation | `claude/project-thread-4oppca` | @tinyshark1 | `2026-10-31` |
-| [#62](https://github.com/tinyshark1/thehinduclub-portal/pull/62) | Entry 9: steno upgrade (S1-S6) | `ag/e9-steno` | @tinyshark1 | `2026-10-31` |
 | [#61](https://github.com/tinyshark1/thehinduclub-portal/pull/61) | Notes: Entry 9 order for AG (steno upgrade) | `claude/project-thread-by3mov` | @tinyshark1 | `2026-10-31` |

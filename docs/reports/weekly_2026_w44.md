@@ -1,0 +1,65 @@
+# Weekly Operations Summary — 2026-W43 (26 Oct 2026 – 02 Nov 2026)
+**Generated:** `2026-11-02 03:46:11 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+
+## 1. Weekly Performance Scorecard
+
+| Metric | Weekly Total | Benchmark / Target | Status |
+| :--- | :--- | :--- | :--- |
+| **Content Output** | 26 articles | >= 7 per week | 🟢 On Track |
+| **Bot Reliability** | 80.8% pass rate | >= 90.0% | 🟢 Healthy |
+| **Total Incidents** | 8 logged | <= 3 per week | ⚠️ Review Needed |
+| **Backlogged PRs** | 12 open | <= 5 open | 🟡 Backlog Growing |
+
+## 2. Bot Reliability & Execution Summary
+
+- **Total Bot Executions in Window:** 26
+- **Successful Executions:** 21
+- **Failed / Retried Executions:** 5
+
+### Recent Run Breakdown
+
+| Timestamp | Bot | Status | Attempt | Details |
+| :--- | :--- | :--- | :--- | :--- |
+| `2026-10-26 12:15:37` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
+| `2026-10-27 12:08:58` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
+| `2026-10-28 12:41:15` | `editorial_scanner` | `FAIL` | 1 | HTTP 429: Rate limit exceeded |
+| `2026-10-28 12:43:45` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
+| `2026-10-28 12:43:51` | `editorial_scanner` | `PASS` | 1 | Headlines: 12 |
+| `2026-10-29 13:02:31` | `editorial_scanner` | `FAIL` | 1 | HTTP 429: Rate limit exceeded |
+| `2026-10-29 13:08:17` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
+| `2026-10-29 13:08:21` | `editorial_scanner` | `PASS` | 1 | Headlines: 12 |
+| `2026-10-30 13:07:58` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
+| `2026-10-30 13:08:01` | `editorial_scanner` | `PASS` | 1 | Headlines: 12 |
+| `2026-10-31 12:54:36` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
+| `2026-10-31 12:54:39` | `editorial_scanner` | `PASS` | 1 | Headlines: 12 |
+| `2026-11-01 14:54:13` | `editorial_analyzer` | `PASS` | 1 | Headlines: 0 |
+| `2026-11-01 14:56:25` | `hindi_editorial` | `PASS` | 1 | Headlines: 0 |
+| `2026-11-01 14:58:09` | `pib_factsheet` | `PASS` | 1 | Headlines: 0 |
+
+## 3. Weekly Per-Model Success Rate
+
+| AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `claude-3-5-haiku-20241022` | `unknown` | 2 | 2 | 0 | **100.0%** | 🟢 Stable |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 15 | 14 | 1 | **93.3%** | 🟢 Stable |
+| `nvidia/nemotron-3.5-super-vl:free` | `openrouter` | 1 | 1 | 0 | **100.0%** | 🟢 Stable |
+| `poolside/laguna-s-2.1:free` | `openrouter` | 6 | 4 | 2 | **66.7%** | 🟡 Degraded |
+| `recursive/flint-v1.0:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
+| `xingchen-agi/xing4.0-29b-a4b:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
+
+## 4. Pull Request Review Queue
+
+| PR # | Title | Branch | Author | Created |
+| :--- | :--- | :--- | :--- | :--- |
+| [#87](https://github.com/tinyshark1/thehinduclub-portal/pull/87) | docs: Stitch editorial analysis and Antigravity order (Entry 21) | `claude/project-thread-c42s35` | @tinyshark1 | `2026-11-01` |
+| [#86](https://github.com/tinyshark1/thehinduclub-portal/pull/86) | Stitch design brief for editorial page and post body | `claude/project-thread-yhvv22` | @tinyshark1 | `2026-11-01` |
+| [#85](https://github.com/tinyshark1/thehinduclub-portal/pull/85) | Entry 22: Editorial Spacing, Paragraph Structure & Post HTML Repair Engine | `ag/e22-spacing` | @tinyshark1 | `2026-11-01` |
+| [#78](https://github.com/tinyshark1/thehinduclub-portal/pull/78) | Entry 17 AG order: readable post layout | `claude/project-thread-37xojp` | @tinyshark1 | `2026-11-01` |
+| [#74](https://github.com/tinyshark1/thehinduclub-portal/pull/74) | docs(ai): Entry 13b combined fix list for AG | `claude/project-thread-9ailhz` | @tinyshark1 | `2026-11-01` |
+| [#71](https://github.com/tinyshark1/thehinduclub-portal/pull/71) | docs(ai): Entry 14 AG order for top-menu tool links | `claude/project-thread-3sekdx` | @tinyshark1 | `2026-11-01` |
+| [#70](https://github.com/tinyshark1/thehinduclub-portal/pull/70) | Notes: Entry 13 go-live order for AG | `claude/project-thread-3awnfm` | @tinyshark1 | `2026-11-01` |
+| [#68](https://github.com/tinyshark1/thehinduclub-portal/pull/68) | Entry 12b: combined follow-up for PR #67 review | `claude/project-thread-09mv47` | @tinyshark1 | `2026-10-31` |
+| [#66](https://github.com/tinyshark1/thehinduclub-portal/pull/66) | Entry 12 AG order: fix scheduler model and lead_post errors | `claude/project-thread-svnxj2` | @tinyshark1 | `2026-10-31` |
+| [#65](https://github.com/tinyshark1/thehinduclub-portal/pull/65) | docs: Entry 11 AG order for non-intrusive ads | `claude/project-thread-cduci7` | @tinyshark1 | `2026-10-31` |
+| [#63](https://github.com/tinyshark1/thehinduclub-portal/pull/63) | Entry 10 order: post URLs under menu sections + daily automation | `claude/project-thread-4oppca` | @tinyshark1 | `2026-10-31` |
+| [#61](https://github.com/tinyshark1/thehinduclub-portal/pull/61) | Notes: Entry 9 order for AG (steno upgrade) | `claude/project-thread-by3mov` | @tinyshark1 | `2026-10-31` |
