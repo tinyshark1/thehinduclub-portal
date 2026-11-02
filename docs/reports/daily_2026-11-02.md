@@ -1,11 +1,11 @@
 # Daily Operations Report — 02 November 2026
-**Generated:** `2026-11-02 03:46:09 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-11-02`)
+**Generated:** `2026-11-02 12:04:55 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-11-02`)
 
 ## 1. Executive Telemetry Summary
 
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| **Posts Published / Drafted** | 18 (11 Published, 7 Drafts) | 🟢 Active |
+| **Posts Published / Drafted** | 21 (14 Published, 7 Drafts) | 🟢 Active |
 | **Bot Runs Total** | 14 runs | — |
 | **Bot Pass Rate** | 78.6% (11 Pass / 3 Fail) | 🔴 Review Needed |
 | **Autonomous Incidents** | 8 logged | ⚠️ Attention Required |
@@ -15,6 +15,13 @@
 
 | ID | Title | Status | State PSC Angle | Link |
 | :--- | :--- | :--- | :--- | :--- |
+| `#5360` | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 02 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_1-pib-5-minute-prelims-fact-sheet-morning-02-nov-2026/) |
+| `#5359` | दैनिक हिंदी संपादकीय सारांश: राजमोहन गांधी के पटेल: नेहरू के साथ राजनीतिक मतभेदों से आगे बढ़ना होगा, दोनों के संबंध-साझा संकल्प देखना जरूरी | Amar Ujala (02 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/hindi_editorial-amar-ujala-02-november-2026-02-nov-2026/) |
+| `#5358` | The Hindu Editorial Analysis #2: Dwindling support: On the U.S. and the Cuban embargo (02 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-dwindling-02-nov-2026/) |
+| `#5357` | The Hindu Editorial Analysis: Slow recovery: On the ISRO’s GSLV-F18 mission (02 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-slow-recove-02-nov-2026/) |
+| `#5356` | Daily Current Affairs Digest: 02 November 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-02-november-02-nov-2026/) |
+| `#5355` | Editorial Reading Plan: 02 November 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-02-november-2026-02-nov-2026/) |
+| `#5354` | What to Read Today: 02 November 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-02-november-2026-the-02-nov-2026/) |
 | `#5347` | Evening Current Affairs &#038; Editorial Recap (10 Key Facts): 01 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/evening_recap-evening-current-affairs-editorial-recap-01-nov-2026/) |
 | `#5346` | Daily Mains Answer Practice (Question &#038; Answer Outline): 01 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/upsc-exams/mains_answer-daily-mains-answer-practice-question-ans-01-nov-2026/) |
 | `#5345` | Concept of the Day: Data Principal | UPSC Civil Services Dossier (01 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/upsc-exams/concept-concept-of-the-day-data-principal-upsc-c-01-nov-2026/) |
@@ -63,10 +70,6 @@ Critical for BPSC/UPPSC Environment, Disaster Management, and Regional Cooperati
 | `#5301` | What to Read Today: 30 October 2026 | The Hindu &#038; The Indian Express Editorial &#038; Explained Roadmap | `DRAFT` | — | [View Post](https://thehindu.club/?p=5301) |
 | `#5338` | PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): 01 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_2-pib-5-minute-prelims-fact-sheet-afternoo-01-nov-2026/) |
 | `#5337` | Daily UPSC Prelims Quiz (10 MCQs): 01 November 2026 | Testing Today&#8217;s Editorials &#038; Current Affairs | `PUBLISH` | — | [View Post](https://thehindu.club/quiz/quiz-daily-upsc-prelims-quiz-10-mcqs-01-novem-01-nov-2026/) |
-| `#5336` | Explained Decoded: How were the States formed and how has the Indian map changed since 1947? | The Hindu (01 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/explained-explained-decoded-how-were-the-states-fo-01-nov-2026/) |
-| `#5335` | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 01 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_1-pib-5-minute-prelims-fact-sheet-morning-01-nov-2026/) |
-| `#5334` | दैनिक हिंदी संपादकीय सारांश: राजमोहन गांधी के पटेल: नेहरू के साथ राजनीतिक मतभेदों से आगे बढ़ना होगा, दोनों के संबंध-साझा संकल्प देखना जरूरी | Amar Ujala (01 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/hindi_editorial-amar-ujala-01-november-2026-01-nov-2026/) |
-| `#5333` | The Hindu Editorial Analysis #2: Suboptimal outcomes: On social security boards for unorganised, gig, platform workers (01 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-suboptima-01-nov-2026/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 

@@ -1,11 +1,11 @@
 # Weekly Operations Summary — 2026-W43 (26 Oct 2026 – 02 Nov 2026)
-**Generated:** `2026-11-02 03:46:11 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+**Generated:** `2026-11-02 12:04:56 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
-| **Content Output** | 26 articles | >= 7 per week | 🟢 On Track |
+| **Content Output** | 33 articles | >= 7 per week | 🟢 On Track |
 | **Bot Reliability** | 80.8% pass rate | >= 90.0% | 🟢 Healthy |
 | **Total Incidents** | 8 logged | <= 3 per week | ⚠️ Review Needed |
 | **Backlogged PRs** | 12 open | <= 5 open | 🟡 Backlog Growing |
