@@ -1,26 +1,25 @@
-# Weekly Operations Summary — 2026-W43 (26 Oct 2026 – 02 Nov 2026)
-**Generated:** `2026-11-02 12:04:56 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W43 (27 Oct 2026 – 03 Nov 2026)
+**Generated:** `2026-11-03 06:39:39 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
-| **Content Output** | 33 articles | >= 7 per week | 🟢 On Track |
-| **Bot Reliability** | 80.8% pass rate | >= 90.0% | 🟢 Healthy |
-| **Total Incidents** | 8 logged | <= 3 per week | ⚠️ Review Needed |
+| **Content Output** | 38 articles | >= 7 per week | 🟢 On Track |
+| **Bot Reliability** | 86.5% pass rate | >= 90.0% | 🟢 Healthy |
+| **Total Incidents** | 16 logged | <= 3 per week | ⚠️ Review Needed |
 | **Backlogged PRs** | 12 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 26
-- **Successful Executions:** 21
+- **Total Bot Executions in Window:** 37
+- **Successful Executions:** 32
 - **Failed / Retried Executions:** 5
 
 ### Recent Run Breakdown
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-10-26 12:15:37` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
 | `2026-10-27 12:08:58` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
 | `2026-10-28 12:41:15` | `editorial_scanner` | `FAIL` | 1 | HTTP 429: Rate limit exceeded |
 | `2026-10-28 12:43:45` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
@@ -35,13 +34,14 @@
 | `2026-11-01 14:54:13` | `editorial_analyzer` | `PASS` | 1 | Headlines: 0 |
 | `2026-11-01 14:56:25` | `hindi_editorial` | `PASS` | 1 | Headlines: 0 |
 | `2026-11-01 14:58:09` | `pib_factsheet` | `PASS` | 1 | Headlines: 0 |
+| `2026-11-01 15:01:42` | `editorial_analyzer` | `PASS` | 1 | Headlines: 0 |
 
 ## 3. Weekly Per-Model Success Rate
 
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `claude-3-5-haiku-20241022` | `unknown` | 2 | 2 | 0 | **100.0%** | 🟢 Stable |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 15 | 14 | 1 | **93.3%** | 🟢 Stable |
+| `claude-3-5-haiku-20241022` | `unknown` | 1 | 1 | 0 | **100.0%** | 🟢 Stable |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 27 | 26 | 1 | **96.3%** | 🟢 Stable |
 | `nvidia/nemotron-3.5-super-vl:free` | `openrouter` | 1 | 1 | 0 | **100.0%** | 🟢 Stable |
 | `poolside/laguna-s-2.1:free` | `openrouter` | 6 | 4 | 2 | **66.7%** | 🟡 Degraded |
 | `recursive/flint-v1.0:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
