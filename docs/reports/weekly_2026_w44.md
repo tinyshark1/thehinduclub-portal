@@ -1,28 +1,25 @@
-# Weekly Operations Summary — 2026-W43 (28 Oct 2026 – 04 Nov 2026)
-**Generated:** `2026-11-04 05:05:46 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W43 (29 Oct 2026 – 05 Nov 2026)
+**Generated:** `2026-11-05 05:22:20 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
 | **Content Output** | 50 articles | >= 7 per week | 🟢 On Track |
-| **Bot Reliability** | 88.6% pass rate | >= 90.0% | 🟢 Healthy |
-| **Total Incidents** | 20 logged | <= 3 per week | ⚠️ Review Needed |
+| **Bot Reliability** | 92.5% pass rate | >= 90.0% | 🟢 Healthy |
+| **Total Incidents** | 32 logged | <= 3 per week | ⚠️ Review Needed |
 | **Backlogged PRs** | 12 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 44
-- **Successful Executions:** 39
-- **Failed / Retried Executions:** 5
+- **Total Bot Executions in Window:** 53
+- **Successful Executions:** 49
+- **Failed / Retried Executions:** 4
 
 ### Recent Run Breakdown
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-10-28 12:41:15` | `editorial_scanner` | `FAIL` | 1 | HTTP 429: Rate limit exceeded |
-| `2026-10-28 12:43:45` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
-| `2026-10-28 12:43:51` | `editorial_scanner` | `PASS` | 1 | Headlines: 12 |
 | `2026-10-29 13:02:31` | `editorial_scanner` | `FAIL` | 1 | HTTP 429: Rate limit exceeded |
 | `2026-10-29 13:08:17` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
 | `2026-10-29 13:08:21` | `editorial_scanner` | `PASS` | 1 | Headlines: 12 |
@@ -35,14 +32,17 @@
 | `2026-11-01 14:58:09` | `pib_factsheet` | `PASS` | 1 | Headlines: 0 |
 | `2026-11-01 15:01:42` | `editorial_analyzer` | `PASS` | 1 | Headlines: 0 |
 | `2026-11-01 15:04:02` | `daily_quiz` | `PASS` | 1 | Headlines: 0 |
+| `2026-11-01 15:05:57` | `pib_factsheet` | `PASS` | 1 | Headlines: 0 |
+| `2026-11-01 15:08:19` | `editorial_analyzer` | `PASS` | 1 | Headlines: 0 |
+| `2026-11-01 17:29:05` | `state_psc` | `PASS` | 1 | Headlines: 0 |
 
 ## 3. Weekly Per-Model Success Rate
 
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 35 | 34 | 1 | **97.1%** | 🟢 Stable |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 45 | 44 | 1 | **97.8%** | 🟢 Stable |
 | `nvidia/nemotron-3.5-super-vl:free` | `openrouter` | 1 | 1 | 0 | **100.0%** | 🟢 Stable |
-| `poolside/laguna-s-2.1:free` | `openrouter` | 6 | 4 | 2 | **66.7%** | 🟡 Degraded |
+| `poolside/laguna-s-2.1:free` | `openrouter` | 5 | 4 | 1 | **80.0%** | 🟡 Degraded |
 | `recursive/flint-v1.0:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
 | `xingchen-agi/xing4.0-29b-a4b:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
 
