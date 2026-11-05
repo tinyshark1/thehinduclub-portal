@@ -1,28 +1,25 @@
-# Weekly Operations Summary — 2026-W43 (29 Oct 2026 – 05 Nov 2026)
-**Generated:** `2026-11-05 05:22:20 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W43 (30 Oct 2026 – 06 Nov 2026)
+**Generated:** `2026-11-06 05:17:43 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
 | **Content Output** | 50 articles | >= 7 per week | 🟢 On Track |
-| **Bot Reliability** | 92.5% pass rate | >= 90.0% | 🟢 Healthy |
-| **Total Incidents** | 32 logged | <= 3 per week | ⚠️ Review Needed |
-| **Backlogged PRs** | 12 open | <= 5 open | 🟡 Backlog Growing |
+| **Bot Reliability** | 95.4% pass rate | >= 90.0% | 🟢 Healthy |
+| **Total Incidents** | 40 logged | <= 3 per week | ⚠️ Review Needed |
+| **Backlogged PRs** | 13 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 53
-- **Successful Executions:** 49
-- **Failed / Retried Executions:** 4
+- **Total Bot Executions in Window:** 65
+- **Successful Executions:** 62
+- **Failed / Retried Executions:** 3
 
 ### Recent Run Breakdown
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-10-29 13:02:31` | `editorial_scanner` | `FAIL` | 1 | HTTP 429: Rate limit exceeded |
-| `2026-10-29 13:08:17` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
-| `2026-10-29 13:08:21` | `editorial_scanner` | `PASS` | 1 | Headlines: 12 |
 | `2026-10-30 13:07:58` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
 | `2026-10-30 13:08:01` | `editorial_scanner` | `PASS` | 1 | Headlines: 12 |
 | `2026-10-31 12:54:36` | `editorial_scanner` | `PASS` | 1 | Headlines: 0 |
@@ -35,14 +32,17 @@
 | `2026-11-01 15:05:57` | `pib_factsheet` | `PASS` | 1 | Headlines: 0 |
 | `2026-11-01 15:08:19` | `editorial_analyzer` | `PASS` | 1 | Headlines: 0 |
 | `2026-11-01 17:29:05` | `state_psc` | `PASS` | 1 | Headlines: 0 |
+| `2026-11-01 17:30:10` | `concept` | `PASS` | 1 | Headlines: 0 |
+| `2026-11-01 17:31:40` | `mains_q` | `PASS` | 1 | Headlines: 0 |
+| `2026-11-01 17:32:49` | `recap` | `FAIL` | 1 | OpenRouter returned empty choices |
 
 ## 3. Weekly Per-Model Success Rate
 
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 45 | 44 | 1 | **97.8%** | 🟢 Stable |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 58 | 57 | 1 | **98.3%** | 🟢 Stable |
 | `nvidia/nemotron-3.5-super-vl:free` | `openrouter` | 1 | 1 | 0 | **100.0%** | 🟢 Stable |
-| `poolside/laguna-s-2.1:free` | `openrouter` | 5 | 4 | 1 | **80.0%** | 🟡 Degraded |
+| `poolside/laguna-s-2.1:free` | `openrouter` | 4 | 4 | 0 | **100.0%** | 🟢 Stable |
 | `recursive/flint-v1.0:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
 | `xingchen-agi/xing4.0-29b-a4b:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
 
@@ -50,6 +50,7 @@
 
 | PR # | Title | Branch | Author | Created |
 | :--- | :--- | :--- | :--- | :--- |
+| [#91](https://github.com/tinyshark1/thehinduclub-portal/pull/91) | docs(ai): Entry 23 combined audit-fix order for AG | `claude/project-thread-2zc1zr` | @tinyshark1 | `2026-11-05` |
 | [#87](https://github.com/tinyshark1/thehinduclub-portal/pull/87) | docs: Stitch editorial analysis and Antigravity order (Entry 21) | `claude/project-thread-c42s35` | @tinyshark1 | `2026-11-01` |
 | [#86](https://github.com/tinyshark1/thehinduclub-portal/pull/86) | Stitch design brief for editorial page and post body | `claude/project-thread-yhvv22` | @tinyshark1 | `2026-11-01` |
 | [#85](https://github.com/tinyshark1/thehinduclub-portal/pull/85) | Entry 22: Editorial Spacing, Paragraph Structure & Post HTML Repair Engine | `ag/e22-spacing` | @tinyshark1 | `2026-11-01` |
