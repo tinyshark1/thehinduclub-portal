@@ -72,3 +72,23 @@ def test_live_network_mock_success():
 
         result = verify_permalinks("https://thehindu.club", "the-hindu-editorial-31-october-2026", dry_run=False)
         assert result is True
+
+
+def test_archive_pagination_is_routed_only_for_real_archives():
+    """Page 2+ of the editorial and current-affairs archives return 200; page 1 goes to the hub; other sections 404."""
+    assert simulate_local_redirect_rules("/editorial-analysis/page/2/")["status_code"] == 200
+    assert simulate_local_redirect_rules("/editorial-analysis/page/3/")["status_code"] == 200
+    assert simulate_local_redirect_rules("/current-affairs/page/2/")["status_code"] == 200
+    sim_p1 = simulate_local_redirect_rules("/editorial-analysis/page/1/")
+    assert sim_p1["status_code"] == 301
+    assert sim_p1["location"] == "/editorial-analysis/"
+    assert simulate_local_redirect_rules("/quiz/page/2/")["status_code"] == 404
+
+
+def test_theme_router_has_pagination_route():
+    """Guard the PHP side: the early router must keep a pagination route for both archives."""
+    import pathlib
+    php = pathlib.Path(__file__).resolve().parent.parent / "theme" / "thehinduclub-v25" / "functions.php"
+    src = php.read_text(encoding="utf-8")
+    assert "#^(editorial-analysis|current-affairs)/page/([0-9]+)$#" in src
+    assert "set_query_var('paged', $pg_number);" in src
