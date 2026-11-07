@@ -358,7 +358,8 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
     def test_fallback_chain_default_order_and_fallthrough_no_secrets_printed(self, mock_raw, mock_sleep):
         """
         Verify the verified fallback chain order:
-        Google (gemini-1.5-flash) -> Nemotron (OpenRouter) -> DeepSeek Flash (deepseek) -> Laguna (OpenRouter) -> Claude
+        Nemotron Nano Omni Reasoning (OpenRouter) -> Nemotron Ultra (OpenRouter) ->
+        DeepSeek Flash (deepseek) -> Google (gemini-1.5-flash) -> Claude (safety net)
         1. Order matches exactly.
         2. Failing provider is logged and skipped, falling through to the next candidate.
         3. Never fills in a fake result.
@@ -379,42 +380,43 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
         candidates = client.get_candidate_chain()
 
         expected_chain = [
-            ("gemini", "gemini-1.5-flash"),
+            ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"),
             ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
             ("deepseek", "deepseek-flash"),
+            ("gemini", "gemini-1.5-flash"),
             ("claude", "claude-3-5-haiku-20241022"),
         ]
         self.assertEqual(candidates, expected_chain)
 
-        # Simulate first 3 failing, and 4th (Claude) answering
+        # Simulate the first 3 failing, and 4th (Gemini) answering
         call_history = []
         def side_effect(provider, model, prompt, system_prompt=""):
             call_history.append((provider, model))
             if (provider, model) in [
-                ("gemini", "gemini-1.5-flash"),
+                ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"),
                 ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
                 ("deepseek", "deepseek-flash"),
             ]:
                 raise RuntimeError(f"{provider} ({model}) simulated upstream outage")
-            elif provider == "claude":
-                return "Valid UPSC answer synthesized by Claude 3.5 Haiku."
+            elif provider == "gemini":
+                return "Valid UPSC answer synthesized by Gemini 1.5 Flash."
             raise ValueError(f"Unexpected provider {provider}")
 
         mock_raw.side_effect = side_effect
 
         text, prov, mod = client.generate_text_with_fallback("Test Prompt", bot_name="chain_bot")
-        self.assertEqual(prov, "claude")
-        self.assertEqual(mod, "claude-3-5-haiku-20241022")
+        self.assertEqual(prov, "gemini")
+        self.assertEqual(mod, "gemini-1.5-flash")
         self.assertIn("Valid UPSC answer", text)
 
         # Verify call order and 2-attempt retries for each failing candidate
-        self.assertEqual(call_history[0], ("gemini", "gemini-1.5-flash"))
-        self.assertEqual(call_history[1], ("gemini", "gemini-1.5-flash"))
+        self.assertEqual(call_history[0], ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"))
+        self.assertEqual(call_history[1], ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"))
         self.assertEqual(call_history[2], ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"))
         self.assertEqual(call_history[3], ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"))
         self.assertEqual(call_history[4], ("deepseek", "deepseek-flash"))
         self.assertEqual(call_history[5], ("deepseek", "deepseek-flash"))
-        self.assertEqual(call_history[6], ("claude", "claude-3-5-haiku-20241022"))
+        self.assertEqual(call_history[6], ("gemini", "gemini-1.5-flash"))
 
         # Verify no keys were leaked
         for filepath in self.mock_scratch.glob("*.json"):
@@ -452,14 +454,14 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
         self.assertIn("deepseek:bad-model-id-deepseek-broken", client.skipped_models)
 
     def test_provider_order_config_and_client(self):
-        """Task 2: Assert default provider order is gemini, openrouter, deepseek, claude."""
+        """Task 2: Assert default provider order is openrouter (Nemotron), deepseek, gemini, claude."""
         import scripts.config as cfg
-        self.assertEqual(cfg.AI_PROVIDER_ORDER, "gemini,openrouter,deepseek,claude")
+        self.assertEqual(cfg.AI_PROVIDER_ORDER, "openrouter,deepseek,gemini,claude")
 
         os.environ.pop("AI_PROVIDER_ORDER", None)
         os.environ.pop("AI_PROVIDER", None)
         client = MultiProviderAIClient(skip_startup_model_check=True)
-        self.assertEqual(client.providers_chain, ["gemini", "openrouter", "deepseek", "claude"])
+        self.assertEqual(client.providers_chain, ["openrouter", "deepseek", "gemini", "claude"])
 
     def test_missing_key_skips_provider(self):
         """Task 4: A missing API key skips that provider entirely from candidates."""

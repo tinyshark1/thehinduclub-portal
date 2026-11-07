@@ -326,7 +326,7 @@ class MultiProviderAIClient:
     def _resolve_providers_and_models(self) -> Tuple[List[str], Dict[str, List[str]]]:
         """Resolve ordered provider chain and list of models per provider."""
         # 1. Base order from AI_PROVIDER_ORDER
-        raw_order = os.environ.get("AI_PROVIDER_ORDER", "gemini,openrouter,deepseek,claude").strip().lower()
+        raw_order = os.environ.get("AI_PROVIDER_ORDER", "openrouter,deepseek,gemini,claude").strip().lower()
         order = [p.strip() for p in raw_order.split(",") if p.strip()]
 
         # 2. If AI_PROVIDER is set and not 'auto', place it first
@@ -363,7 +363,7 @@ class MultiProviderAIClient:
         if not or_model_env:
             or_model_env = os.environ.get("AI_MODEL", "").strip()
         if not or_model_env:
-            or_model_env = "nvidia/nemotron-3-ultra-550b-a55b:free"
+            or_model_env = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,nvidia/nemotron-3-ultra-550b-a55b:free"
 
         or_models = [m.strip() for m in or_model_env.split(",") if m.strip()]
         models_by_provider["openrouter"] = or_models
@@ -527,7 +527,7 @@ class MultiProviderAIClient:
             if not self.skip_startup_model_check:
                 self.validate_configured_models()
 
-        raw_order = os.environ.get("AI_PROVIDER_ORDER", "gemini,openrouter,deepseek,claude").strip().lower()
+        raw_order = os.environ.get("AI_PROVIDER_ORDER", "openrouter,deepseek,gemini,claude").strip().lower()
         forced_first = os.environ.get("AI_PROVIDER", "").strip().lower()
 
         # If OpenRouter is the only provider or forced first, try its models strictly in order
