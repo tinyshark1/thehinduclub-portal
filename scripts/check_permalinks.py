@@ -29,10 +29,15 @@ if hasattr(sys.stdout, "reconfigure"):
 
 from sections import VALID_SECTIONS, SLOT_TYPE_SECTION_MAP, get_post_section
 
+# Archives that have a paginated route in the theme (functions.php early router).
+PAGINATED_SECTIONS = {"editorial-analysis", "current-affairs"}
+
 
 def simulate_local_redirect_rules(path: str, post_registry: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
     """
-    Simulate the theme's redirect and rewrite architecture locally.
+    Model the theme's redirect and rewrite rules locally (dry-run mode).
+    This is a model of the PHP rules, not a request to the server; live mode
+    (without --dry-run) checks the real site. Keep the two in step.
     post_registry: maps slug -> canonical section.
     """
     clean = path.strip().strip("/")
@@ -53,9 +58,15 @@ def simulate_local_redirect_rules(path: str, post_registry: Optional[Dict[str, s
     stem = clean[:-5] if is_html else clean
     segments = stem.split("/")
 
-    # Check for pagination: /editorial-analysis/page/2
-    if len(segments) == 3 and segments[0] in VALID_SECTIONS and segments[1] == "page":
-        return {"status_code": 200, "final_url": f"/{clean}/"}
+    # Check for pagination: /editorial-analysis/page/N and /current-affairs/page/N.
+    # Mirrors the early router in functions.php (thehinduclub_early_page_router).
+    # Only these two archives have a route; page 1 redirects to the hub.
+    if len(segments) == 3 and segments[0] in PAGINATED_SECTIONS and segments[1] == "page":
+        if segments[2].isdigit() and int(segments[2]) >= 2:
+            return {"status_code": 200, "final_url": f"/{clean}/"}
+        if segments[2].isdigit() and int(segments[2]) == 1:
+            return {"status_code": 301, "location": f"/{segments[0]}/", "hop_count": 1}
+        return {"status_code": 404, "final_url": f"/{clean}/"}
 
     # Check for tool: /tools/age-calculator
     if len(segments) == 2 and segments[0] == "tools":

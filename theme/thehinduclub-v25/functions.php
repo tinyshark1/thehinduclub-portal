@@ -911,10 +911,40 @@ function thehinduclub_early_page_router() {
         }
     }
 
+    // Section archive pagination: /editorial-analysis/page/N/ and /current-affairs/page/N/
+    // Without this, WordPress resolves the path as a missing page and returns 404.
+    if (preg_match('#^(editorial-analysis|current-affairs)/page/([0-9]+)$#', $path, $pg_match)) {
+        $pg_section = $pg_match[1];
+        $pg_number  = (int) $pg_match[2];
+        if ($pg_number <= 1) {
+            // /page/1/ duplicates the hub, so send it there
+            wp_redirect(home_url('/' . $pg_section . '/'), 301);
+            exit;
+        }
+        $pg_templates = array(
+            'editorial-analysis' => 'page-daily-editorial.php',
+            'current-affairs'    => 'page-current-affairs.php',
+        );
+        $pg_file = get_template_directory() . '/' . $pg_templates[$pg_section];
+        if (file_exists($pg_file)) {
+            remove_action('template_redirect', 'redirect_canonical');
+            status_header(200);
+            global $wp_query;
+            if ($wp_query) {
+                $wp_query->is_404 = false;
+                $wp_query->is_page = true;
+                $wp_query->is_singular = true;
+            }
+            set_query_var('paged', $pg_number);
+            include $pg_file;
+            exit;
+        }
+    }
+
     if (isset($routes[$path])) {
         // Prevent core WordPress redirect_canonical from guessing 404
         remove_action('template_redirect', 'redirect_canonical');
-        
+
         $theme_file = get_template_directory() . '/' . $routes[$path];
         if (file_exists($theme_file)) {
             status_header(200);
