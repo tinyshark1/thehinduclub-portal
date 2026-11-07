@@ -363,7 +363,7 @@ class MultiProviderAIClient:
         if not or_model_env:
             or_model_env = os.environ.get("AI_MODEL", "").strip()
         if not or_model_env:
-            or_model_env = "nvidia/nemotron-3-ultra-550b-a55b:free,nvidia/nemotron-3.5-lightning:free"
+            or_model_env = "nvidia/nemotron-3-ultra-550b-a55b:free"
 
         or_models = [m.strip() for m in or_model_env.split(",") if m.strip()]
         models_by_provider["openrouter"] = or_models
