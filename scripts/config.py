@@ -83,13 +83,13 @@ BLOG_FEED_URL = f"{BLOG_URL}/feeds/posts/default"
 # ---------------------------------------------------------------------------
 # Multi-Model AI Engine Settings (Provider-Agnostic)
 # ---------------------------------------------------------------------------
-AI_PROVIDER_ORDER = os.environ.get("AI_PROVIDER_ORDER", "gemini,openrouter,deepseek,claude").strip().lower()
+AI_PROVIDER_ORDER = os.environ.get("AI_PROVIDER_ORDER", "openrouter,deepseek,gemini,claude").strip().lower()
 AI_PROVIDER = os.environ.get("AI_PROVIDER", "").strip().lower()
 AI_MODEL = os.environ.get("AI_MODEL", "").strip()
 
 # Per-Provider Model Configurations
 DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash").strip()
-OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free").strip()
+OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,nvidia/nemotron-3-ultra-550b-a55b:free").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash").strip()
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-3-5-haiku-20241022").strip()
 
