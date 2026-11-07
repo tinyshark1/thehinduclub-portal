@@ -382,12 +382,11 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
             ("gemini", "gemini-1.5-flash"),
             ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
             ("deepseek", "deepseek-flash"),
-            ("openrouter", "nvidia/nemotron-3.5-lightning:free"),
             ("claude", "claude-3-5-haiku-20241022"),
         ]
         self.assertEqual(candidates, expected_chain)
 
-        # Simulate first 4 failing, and 5th (Claude) answering
+        # Simulate first 3 failing, and 4th (Claude) answering
         call_history = []
         def side_effect(provider, model, prompt, system_prompt=""):
             call_history.append((provider, model))
@@ -395,7 +394,6 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
                 ("gemini", "gemini-1.5-flash"),
                 ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
                 ("deepseek", "deepseek-flash"),
-                ("openrouter", "nvidia/nemotron-3.5-lightning:free"),
             ]:
                 raise RuntimeError(f"{provider} ({model}) simulated upstream outage")
             elif provider == "claude":
@@ -416,9 +414,7 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
         self.assertEqual(call_history[3], ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"))
         self.assertEqual(call_history[4], ("deepseek", "deepseek-flash"))
         self.assertEqual(call_history[5], ("deepseek", "deepseek-flash"))
-        self.assertEqual(call_history[6], ("openrouter", "nvidia/nemotron-3.5-lightning:free"))
-        self.assertEqual(call_history[7], ("openrouter", "nvidia/nemotron-3.5-lightning:free"))
-        self.assertEqual(call_history[8], ("claude", "claude-3-5-haiku-20241022"))
+        self.assertEqual(call_history[6], ("claude", "claude-3-5-haiku-20241022"))
 
         # Verify no keys were leaked
         for filepath in self.mock_scratch.glob("*.json"):
