@@ -16,6 +16,26 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-07 · Entry 24 · ONE combined fix order (supersedes Entry 23 on claude/project-thread-2zc1zr)
+
+**Read this entry from `claude/project-thread-9goswx`. Branch `ag/e24-site-fixes` from fresh `origin/main`. Do all steps, in order. One commit per step, message starts with the step ID. One draft PR at the end. Do not merge. Do not touch `AUTO_PUBLISH` or live posts. Everything free, payments stay off, all PDFs on Cloudflare R2.**
+
+Source of findings: `/mnt/project-files/reviews/site-report-2026-11-07.md` (sections N1-N11).
+
+- **E24-1 Quiz rank is fake (N1, P0).** `theme/thehinduclub-v25/page-quiz.php` ~L4583-4589: remove `simulatedRank` and the `Math.random()` logic. Show only real score, accuracy and counts. Hide the rank and percentile elements (`scoreRank`, `scorePercentile`) until a real source exists. Proof: `grep -n "Math.random\|simulatedRank" theme/thehinduclub-v25/page-quiz.php` prints nothing.
+- **E24-2 Digest month not hardcoded (N2).** `page-current-affairs.php` ~L80 and ~L286: replace "September 2026" with the month and year from `current_time()`. Use the same source as `thehinduclub_get_current_monthly_digest()` (`inc/r2-uploader.php`). If no digest exists for the month, hide the card and button. Proof: `grep -rn "September 2026" theme/thehinduclub-v25` prints nothing.
+- **E24-3 PDF buttons render only when the file exists (N3).** `thehinduclub_render_verified_pdf_button()` (`functions.php` ~L1480): before returning the R2 link, check that the object exists. Use a manifest of known R2 keys (`inc/r2-manifest.php`, created by this step) that the uploader writes. If the key is not in the manifest, return empty. Add a PHP unit test. Proof: list each filename used in `page-ssc-exams.php` and `page-banking-exams.php` with its status (in manifest or not) in the PR body. Do not upload anything to R2 in this step.
+- **E24-4 Editorial "Headlines: 0" counter (N7).** `scripts/generate_reports.py` ~L306 and ~L405: report the real item count for every bot, or "n/a" when the bot does not report a count. Do not change how the editorial scanner fails. Add a test. Proof: `pytest -q` output in the PR.
+- **E24-5 Bad OpenRouter model removed (N6, PR #91 E23-1).** Replace `poolside/laguna-s-2.1:free` with a valid free model in every config, and remove any model the zero-cost guard rejects from the fallback list. Proof: run the model selector in dry mode and paste the chosen model.
+- **E24-6 Editorial "Simulated" text guard (N10).** Confirm the guard in `scripts/wp_publisher.py` (~L453) covers "Simulated Context" and "Hypothetical". Add a test for both phrases. Do not run the repair on live posts; that is RB's job.
+- **E24-7 Theme and proof.** Bump `style.css` to 2.5.2. Run `php -l` on every changed PHP file, `pytest -q`, and `python scripts/check_mobile_widths.py` at 360 and 412 px for the changed pages. Paste full output into the PR and `docs/ai/ANTIGRAVITY_STATUS.md`. "Not run" is not a pass.
+
+**Not in this order (RB decides first):** PYQ papers on R2 (N4), Auto Ads exclusions on test pages (N5), closing old order PRs (N8).
+
+When done: push, update the draft PR body with the proofs, update `ANTIGRAVITY_STATUS.md`, and tell RB "Pushed; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 20 · Short fix order for ag/e19-theme-v25 (do this, nothing else)
 
 **Read this entry from `claude/project-thread-3rtvij`. Work on the existing branch `ag/e19-theme-v25` (do not start a new branch). One commit per fix, message starts with `E20-1`, `E20-2`, etc. Do not merge. Do not touch `AUTO_PUBLISH` or live posts.**
