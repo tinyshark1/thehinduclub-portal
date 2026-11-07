@@ -110,3 +110,30 @@ def test_hindi_summary_in_lang_hi_section():
     assert 'lang="hi"' in EDITORIAL_FORMAT
     assert 'thc-hindi' in EDITORIAL_FORMAT
     assert 'हिंदी में सार' in EDITORIAL_FORMAT
+
+
+def test_banned_phrases_covers_simulated_context_and_hypothetical():
+    """E24-6: Explicitly verify guard covers 'Simulated Context' and 'Hypothetical'."""
+    res_sim = check_banned_phrases("<p>Editorial notes (Simulated Context for Nov 2026)</p>")
+    assert any("simulated" in p for p in res_sim)
+    assert "simulated context" in res_sim or "simulated" in res_sim
+
+    res_hypo = check_banned_phrases("<p>A hypothetical case analysis for UPSC Mains.</p>")
+    assert "hypothetical" in res_hypo
+
+    # Verify publish_post blocks posts containing each phrase
+    blocked_sim = publish_post(
+        title="Simulated Context Test",
+        content="<p>Analysis with Simulated Context included.</p>",
+        categories=["Editorial"],
+    )
+    assert blocked_sim.get("status") == "blocked"
+    assert blocked_sim.get("reason") == "banned_phrases"
+
+    blocked_hypo = publish_post(
+        title="Hypothetical Test",
+        content="<p>An article discussing a Hypothetical formulation.</p>",
+        categories=["Editorial"],
+    )
+    assert blocked_hypo.get("status") == "blocked"
+    assert blocked_hypo.get("reason") == "banned_phrases"
