@@ -382,7 +382,7 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
             ("gemini", "gemini-1.5-flash"),
             ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
             ("deepseek", "deepseek-flash"),
-            ("openrouter", "poolside/laguna-s-2.1:free"),
+            ("openrouter", "nvidia/nemotron-3.5-lightning:free"),
             ("claude", "claude-3-5-haiku-20241022"),
         ]
         self.assertEqual(candidates, expected_chain)
@@ -395,7 +395,7 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
                 ("gemini", "gemini-1.5-flash"),
                 ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
                 ("deepseek", "deepseek-flash"),
-                ("openrouter", "poolside/laguna-s-2.1:free"),
+                ("openrouter", "nvidia/nemotron-3.5-lightning:free"),
             ]:
                 raise RuntimeError(f"{provider} ({model}) simulated upstream outage")
             elif provider == "claude":
@@ -416,8 +416,8 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
         self.assertEqual(call_history[3], ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"))
         self.assertEqual(call_history[4], ("deepseek", "deepseek-flash"))
         self.assertEqual(call_history[5], ("deepseek", "deepseek-flash"))
-        self.assertEqual(call_history[6], ("openrouter", "poolside/laguna-s-2.1:free"))
-        self.assertEqual(call_history[7], ("openrouter", "poolside/laguna-s-2.1:free"))
+        self.assertEqual(call_history[6], ("openrouter", "nvidia/nemotron-3.5-lightning:free"))
+        self.assertEqual(call_history[7], ("openrouter", "nvidia/nemotron-3.5-lightning:free"))
         self.assertEqual(call_history[8], ("claude", "claude-3-5-haiku-20241022"))
 
         # Verify no keys were leaked
@@ -536,6 +536,18 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
         )
         self.assertGreater(cost, 0.0)
         self.assertAlmostEqual(get_daily_ai_cost(), cost, places=4)
+
+    def test_default_openrouter_models_are_valid_free(self):
+        """E24-5 / E23-1: Default OpenRouter models in config and ai_client must end in :free and exclude bad IDs."""
+        import scripts.config as cfg
+        from scripts.ai_client import is_free_model
+
+        bad_models = {"poolside/laguna-s-2.1:free", "deepseek/deepseek-v4-flash"}
+        configured = [m.strip() for m in cfg.OPENROUTER_MODEL.split(",") if m.strip()]
+        self.assertTrue(len(configured) > 0)
+        for m in configured:
+            self.assertNotIn(m, bad_models, f"Config contains banned/bad model: {m}")
+            self.assertTrue(is_free_model("openrouter", m), f"Model {m} is not recognized as a zero-cost free model")
 
 if __name__ == "__main__":
     unittest.main()

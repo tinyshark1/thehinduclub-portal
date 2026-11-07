@@ -451,6 +451,8 @@ def validate_editorial_format(html: str) -> bool:
 
 BANNED_PHRASES = [
     "simulated",
+    "simulated context",
+    "hypothetical",
     "hypothetical scenario",
     "lorem",
     "placeholder",

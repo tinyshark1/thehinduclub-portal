@@ -29,6 +29,7 @@ from generate_reports import (
     generate_reports,
     update_reports_index,
     write_report_file,
+    format_bot_run_details,
     REPORTS_DIR,
     IST,
 )
@@ -149,6 +150,23 @@ class TestGenerateReports(unittest.TestCase):
         with open(index_file, "r", encoding="utf-8") as f:
             index_content = f.read()
             self.assertIn("Operational Reports Hub", index_content)
+
+    def test_format_bot_run_details_real_counts_and_na(self):
+        """E24-4: Verify format_bot_run_details reports real item counts or 'n/a', not 'Headlines: 0'."""
+        # 1. Error takes precedence
+        self.assertEqual(format_bot_run_details({"error": "Timeout occurred"}), "Timeout occurred")
+        # 2. Note takes precedence
+        self.assertEqual(format_bot_run_details({"note": "DAILY_COST_CAP_REACHED"}), "DAILY_COST_CAP_REACHED")
+        # 3. Explicit headlines_analyzed
+        self.assertEqual(format_bot_run_details({"headlines_analyzed": 12}), "Headlines: 12")
+        self.assertEqual(format_bot_run_details({"headlines_analyzed": 0}), "Headlines: 0")
+        # 4. Other real item counts
+        self.assertEqual(format_bot_run_details({"posts_processed": 5}), "Posts Processed: 5")
+        self.assertEqual(format_bot_run_details({"questions_count": 10}), "Questions Count: 10")
+        self.assertEqual(format_bot_run_details({"items_count": 8}), "Items Count: 8")
+        # 5. Bot without any count reports 'n/a', never 'Headlines: 0'
+        self.assertEqual(format_bot_run_details({"bot": "daily_quiz", "status": "PASS"}), "n/a")
+        self.assertEqual(format_bot_run_details({}), "n/a")
 
 
 if __name__ == "__main__":

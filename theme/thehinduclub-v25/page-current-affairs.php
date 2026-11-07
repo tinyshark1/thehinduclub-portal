@@ -7,7 +7,9 @@
  * @version 1.1.7
  */
 
-get_header(); ?>
+get_header(); 
+$current_digest = function_exists('thehinduclub_get_current_monthly_digest') ? thehinduclub_get_current_monthly_digest() : null;
+?>
 
 <main class="container-deck flex-1 py-8 space-y-8">
 
@@ -77,7 +79,11 @@ get_header(); ?>
     <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 text-xs font-mono font-bold custom-scroll" id="monthPillBar">
       <span class="text-slate-400 uppercase text-[10px] mr-1 hidden sm:inline">Filter Month:</span>
       <button class="px-3 py-1 rounded-lg bg-ashoka-800 dark:bg-amber-500 text-white dark:text-slate-950 shadow-xs">October 2026</button>
-      <button class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-night-700 transition">September 2026</button>
+      <?php if ($current_digest) : ?>
+        <a href="<?php echo esc_url($current_digest['url']); ?>" download="<?php echo esc_attr($current_digest['download']); ?>" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-night-700 transition inline-flex items-center gap-1.5" title="<?php echo esc_attr($current_digest['label']); ?>">
+          <span>📥 <?php echo esc_html($current_digest['month'] . ' ' . $current_digest['year']); ?></span>
+        </a>
+      <?php endif; ?>
       <button class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-night-700 transition">August 2026</button>
       <button class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-night-700 transition">July 2026</button>
       <button class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-night-700 transition">June 2026</button>
@@ -281,14 +287,19 @@ get_header(); ?>
   <div id="caMonthlyContainer" class="hidden space-y-6">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       
+      <?php if ($current_digest) : ?>
       <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-6 shadow-sm space-y-3">
         <span class="text-xs font-mono font-bold text-officer-green uppercase">52-PAGE REVISION COMPILATION</span>
-        <h3 class="font-cinzel text-base font-bold text-slate-900 dark:text-white">September 2026 Monthly Magazine</h3>
+        <h3 class="font-cinzel text-base font-bold text-slate-900 dark:text-white"><?php echo esc_html($current_digest['month'] . ' ' . $current_digest['year']); ?> Monthly Magazine</h3>
         <p class="text-xs text-slate-600 dark:text-slate-400">
           Complete 30-day archive of every editorial, GS syllabus mapping, and 50 solved Prelims mock questions.
         </p>
-        <span class="text-[11px] font-mono text-slate-400 italic">Monthly compendium archived</span>
+        <a href="<?php echo esc_url($current_digest['url']); ?>" download="<?php echo esc_attr($current_digest['download']); ?>" class="inline-flex items-center gap-1.5 text-xs font-bold font-mono text-kesar-600 dark:text-kesar-400 hover:underline">
+          <span>📥</span>
+          <span><?php echo esc_html($current_digest['label']); ?> &rarr;</span>
+        </a>
       </div>
+      <?php endif; ?>
 
       <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-2xl p-6 shadow-sm space-y-3">
         <span class="text-xs font-mono font-bold text-officer-green uppercase">48-PAGE COMPILATION</span>

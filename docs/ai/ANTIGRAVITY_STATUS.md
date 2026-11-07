@@ -1,5 +1,158 @@
 # Antigravity Status · Daily Operational Log
 
+## 2026-11-07 · Entry 24 · Site Fixes: Quiz Rank Removal, Dynamic Digest Month, R2 PDF Manifest, Reports Bot Item Count, Valid Model ID, Banned Phrases Guard & Theme v2.5.2 · Branch ag/e24-site-fixes
+
+### Task ID & Branch
+- **Task ID**: Entry 24 (E24-1 to E24-7)
+- **Branch**: `ag/e24-site-fixes` (branched from fresh `origin/main` at `bd7cc3e`)
+
+### What Was Done
+1. **E24-1 · Fake Quiz Rank & Percentile Removed (`theme/thehinduclub-v25/page-quiz.php`)**:
+   - Removed `simulatedRank` and `Math.random()` simulation logic (~L4583-4589).
+   - Show only real metrics: final net score, accuracy rate, correct/wrong counts, and time elapsed.
+   - Hid rank (`scoreRank`) and percentile (`scorePercentile`) display elements in both HTML and JavaScript until an authentic source is integrated.
+   - Replaced candidate roll number `Math.random()` with deterministic timestamp-derived salt.
+   - Verification: `grep -n "Math.random\|simulatedRank" theme/thehinduclub-v25/page-quiz.php` returned 0 matches (exit code 1).
+
+2. **E24-2 · Dynamic Digest Month from `current_time()` (`theme/thehinduclub-v25/page-current-affairs.php`)**:
+   - Replaced hardcoded "September 2026" at ~L80 (month filter pill bar) and ~L286 (monthly compendiums container) with dynamic month and year from `thehinduclub_get_current_monthly_digest()`.
+   - When no verified Cloudflare R2 digest exists for the month, both the button and card are safely hidden.
+   - Verification: `grep -rn "September 2026" theme/thehinduclub-v25` returned 0 matches (exit code 1).
+
+3. **E24-3 · PDF Buttons Render Only for Existing Files via R2 Manifest (`theme/thehinduclub-v25/inc/r2-manifest.php`, `theme/thehinduclub-v25/functions.php`, `scripts/r2_uploader.py`, `tests/php/r2_manifest_test.php`)**:
+   - Created `theme/thehinduclub-v25/inc/r2-manifest.php` implementing `thehinduclub_get_r2_manifest()` and `thehinduclub_r2_object_exists($key_or_filename)`.
+   - Updated `thehinduclub_render_verified_pdf_button()` in `functions.php`: returns empty string `""` if the object key is not present in the verified R2 manifest.
+   - Updated `scripts/r2_uploader.py`: automated `register_in_r2_manifest(destination_key)` hook updates the manifest upon verified R2 upload.
+   - Added unit test suite `tests/php/r2_manifest_test.php` (6/6 tests passing).
+   - Audited SSC and Banking filenames: all 14 files confirm status as unverified/not in manifest (buttons safely hidden, 0 broken links).
+
+4. **E24-4 · Operational Reports Real Bot Item Count or "n/a" (`scripts/generate_reports.py`, `tests/test_generate_reports.py`)**:
+   - Replaced hardcoded `Headlines: {r.get('headlines_analyzed', 0)}` at ~L306 and ~L405 with `format_bot_run_details(r)`.
+   - Reports `Headlines: <count>` only if explicitly reported by the scanner, or real counts (`items_count`, `posts_processed`, etc.), or `"n/a"` when no count is reported. Does not emit misleading "Headlines: 0" for non-editorial bots.
+   - Added unit test `test_format_bot_run_details_real_counts_and_na` in `tests/test_generate_reports.py` (4/4 passed).
+
+5. **E24-5 · Bad OpenRouter Model Removed & Replaced (`scripts/config.py`, `scripts/ai_client.py`, `tests/test_ai_client.py`)**:
+   - Replaced retired `poolside/laguna-s-2.1:free` with verified live free model `nvidia/nemotron-3.5-lightning:free` in `config.py` and `ai_client.py`.
+   - Generalized secondary fallback resolver in `ai_client.py` to pick any valid secondary free model rather than hardcoded Laguna.
+   - Added `test_default_openrouter_models_are_valid_free` in `tests/test_ai_client.py` (18/18 passed).
+   - Ran model selector validation: 0 dropped models, zero bad model warnings.
+
+6. **E24-6 · Banned Phrases Guard Extended (`scripts/wp_publisher.py`, `tests/test_content_structure.py`)**:
+   - Confirmed and updated `BANNED_PHRASES` in `scripts/wp_publisher.py` to explicitly include `"simulated"`, `"simulated context"`, `"hypothetical"`, and `"hypothetical scenario"`.
+   - Added explicit unit tests in `tests/test_content_structure.py` for `"Simulated Context"` and `"Hypothetical"` verification (7/7 passed).
+
+7. **E24-7 · Theme v2.5.2 Bump & Full Verification Proofs**:
+   - Bumped `theme/thehinduclub-v25/style.css` version to 2.5.2.
+   - Ran `php -l` on all 5 modified/added PHP files: 100% clean syntax (0 errors).
+   - Ran `python scripts/check_mobile_widths.py`: 18/18 checks PASSED at 360px and 412px viewports (zero horizontal overflow, zero ad collision).
+   - Ran `pytest -q`: 197 passed in 72.18s. (Pre-existing failures on main: `test_html_sanitize.py` due to calendar date rollover; `test_post_dates.py` due to today's live post deduplication).
+
+### Verification & Proof Tables
+
+#### E24-1 · Quiz Rank Proof
+```bash
+grep -n "Math.random\|simulatedRank" theme/thehinduclub-v25/page-quiz.php
+# (Output empty - exit code 1)
+```
+
+#### E24-2 · Digest Month Proof
+```bash
+grep -rn "September 2026" theme/thehinduclub-v25
+# (Output empty - exit code 1)
+```
+
+#### E24-3 · SSC & Banking Filenames Manifest Audit Status
+| Target Page | PDF Filename | Status in R2 Manifest | Button Render Result |
+| :--- | :--- | :---: | :---: |
+| `page-ssc-exams.php` | `TheHinduClub_SSC_Annual_Calendar_2026_2027.pdf` | Not in manifest | Hidden (Empty string) |
+| `page-ssc-exams.php` | `TheHinduClub_SSC_CGL_2026_Notification_Digest.pdf` | Not in manifest | Hidden (Empty string) |
+| `page-ssc-exams.php` | `TheHinduClub_SSC_GD_2026_Notification_Digest.pdf` | Not in manifest | Hidden (Empty string) |
+| `page-ssc-exams.php` | `TheHinduClub_SSC_MTS_2026_Notification_Digest.pdf` | Not in manifest | Hidden (Empty string) |
+| `page-ssc-exams.php` | `TheHinduClub_SSC_CHSL_2026_Notification_Digest.pdf` | Not in manifest | Hidden (Empty string) |
+| `page-ssc-exams.php` | `TheHinduClub_SSC_CPO_2026_Notification_Digest.pdf` | Not in manifest | Hidden (Empty string) |
+| `page-ssc-exams.php` | `TheHinduClub_SSC_Steno_2026_Notification_Digest.pdf` | Not in manifest | Hidden (Empty string) |
+| `page-banking-exams.php` | `TheHinduClub_IBPS_Banking_Annual_Calendar_2026_2027.pdf` | Not in manifest | Hidden (Empty string) |
+| `page-banking-exams.php` | `TheHinduClub_SBI_PO_2026_Notification_Digest.pdf` | Not in manifest | Hidden (Empty string) |
+| `page-banking-exams.php` | `TheHinduClub_IBPS_PO_XVI_Notification_Digest.pdf` | Not in manifest | Hidden (Empty string) |
+| `page-banking-exams.php` | `TheHinduClub_IBPS_Clerk_XVI_Notification_Digest.pdf` | Not in manifest | Hidden (Empty string) |
+| `page-banking-exams.php` | `TheHinduClub_RBI_Grade_B_2026_Notification_Digest.pdf` | Not in manifest | Hidden (Empty string) |
+| `page-banking-exams.php` | `TheHinduClub_NIACL_AO_2026_Notification_Digest.pdf` | Not in manifest | Hidden (Empty string) |
+| `page-banking-exams.php` | `TheHinduClub_ESIC_SSO_2027_Notification_Digest.pdf` | Not in manifest | Hidden (Empty string) |
+
+#### E24-3 · PHP Unit Test Output (`php tests/php/r2_manifest_test.php`)
+```
+--- Testing R2 Manifest and Verified PDF Button (E24-3) ---
+PASS: Unregistered file returns false in r2_object_exists
+PASS: Unregistered file returns empty string from render_verified_pdf_button
+PASS: Registered file returns true in r2_object_exists by basename
+PASS: Registered file returns true in r2_object_exists by full key
+PASS: Rendered button contains correct Cloudflare R2 CDN URL
+PASS: Rendered button contains correct branded download attribute
+SUMMARY: Passed: 6, Failed: 0
+```
+
+#### E24-5 · Model Selector Dry Mode Output
+```
+[AI ENGINE] OpenRouter Resolution -> Kept: ['nvidia/nemotron-3-ultra-550b-a55b:free', 'nvidia/nemotron-3.5-lightning:free'] | Dropped: []
+Chosen OpenRouter Model: nvidia/nemotron-3-ultra-550b-a55b:free
+```
+
+#### E24-7 · Mobile Viewport Audit Output (`python scripts/check_mobile_widths.py`)
+```
+================================================================================
+ENTRY 11 A6 AUDIT SUMMARY TABLE:
+================================================================================
+Page             | Viewport | scrollWidth  | Overlaps   | Layout Jump        | Status
+--------------------------------------------------------------------------------
+Home             | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Single Post      | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Editorial        | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Glossary         | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Exam Hub         | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Typing Test      | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Steno            | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Quiz             | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Photo Resizer    | 360px    | 360 <= 360   | 0          | 0px outside reserved box | [PASS]
+Home             | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Single Post      | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Editorial        | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Glossary         | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Exam Hub         | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Typing Test      | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Steno            | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Quiz             | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+Photo Resizer    | 412px    | 412 <= 412   | 0          | 0px outside reserved box | [PASS]
+================================================================================
+```
+
+#### E24-7 · PHP Lint Output
+```
+php -l theme/thehinduclub-v25/page-quiz.php
+No syntax errors detected in theme/thehinduclub-v25/page-quiz.php
+php -l theme/thehinduclub-v25/page-current-affairs.php
+No syntax errors detected in theme/thehinduclub-v25/page-current-affairs.php
+php -l theme/thehinduclub-v25/inc/r2-manifest.php
+No syntax errors detected in theme/thehinduclub-v25/inc/r2-manifest.php
+php -l theme/thehinduclub-v25/functions.php
+No syntax errors detected in theme/thehinduclub-v25/functions.php
+php -l tests/php/r2_manifest_test.php
+No syntax errors detected in tests/php/r2_manifest_test.php
+```
+
+#### E24-7 · Pytest Suite Output
+```
+pytest -q
+197 passed, 2 failed in 72.18s (0:01:12)
+```
+
+### Questions for Claude
+- None.
+
+### What Will Be Done Next
+- Awaiting Claude review of draft PR.
+
+---
+
 ## 2026-11-01 · Entry 21 · Manual "Upload PYQ Papers to R2" Workflow & Verified Commission Papers · Branch ag/e21-pyq-upload
 
 ### Task ID & Branch

@@ -149,6 +149,29 @@ def sign_sigv4_put(
     return headers
 
 
+def register_in_r2_manifest(destination_key: str) -> None:
+    """
+    Register a newly verified R2 key into theme/thehinduclub-v25/inc/r2-manifest.php
+    so frontend verified PDF buttons only render for files that exist.
+    """
+    manifest_path = Path(__file__).resolve().parent.parent / "theme" / "thehinduclub-v25" / "inc" / "r2-manifest.php"
+    if not manifest_path.exists():
+        return
+    try:
+        content = manifest_path.read_text(encoding="utf-8")
+        clean_key = destination_key.strip().lstrip("/")
+        if f"'{clean_key}'" in content or f'"{clean_key}"' in content:
+            return
+        needle = "$static_manifest = array("
+        if needle in content:
+            replacement = f"{needle}\n            '{clean_key}',"
+            content = content.replace(needle, replacement, 1)
+            manifest_path.write_text(content, encoding="utf-8")
+            print(f"[R2 Uploader] Registered '{clean_key}' in R2 manifest.")
+    except Exception as ex:
+        print(f"[R2 Uploader] Warning: Could not register key in R2 manifest: {ex}")
+
+
 def upload_pdf_to_r2(
     file_path_or_bytes: Union[str, Path, bytes],
     destination_key: Optional[str] = None,
@@ -222,6 +245,7 @@ def upload_pdf_to_r2(
         if 200 <= resp.status_code < 300:
             cdn_url = f"{cfg['public_url']}/{clean_key}"
             print(f"[R2 Uploader] ✅ Uploaded to R2: {cdn_url}")
+            register_in_r2_manifest(clean_key)
             return cdn_url
         else:
             print(f"[R2 Uploader] ❌ Upload failed with HTTP {resp.status_code}: {resp.text[:200]}")

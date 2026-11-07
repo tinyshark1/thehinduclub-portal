@@ -707,11 +707,11 @@ get_header(); ?>
           <span class="text-slate-300 text-[10px] block">FINAL NET SCORE</span>
           <strong class="text-xl text-amber-400 font-extrabold" id="scoreFinalMarks">—</strong>
         </div>
-        <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
+        <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center hidden" id="scoreRankWrapper">
           <span class="text-slate-300 text-[10px] block">PREDICTED RANK</span>
           <strong class="text-xl text-sky-300 font-extrabold" id="scoreRank">—</strong>
         </div>
-        <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center">
+        <div class="p-3 bg-white/10 rounded-xl border border-white/20 text-center hidden" id="scorePercentileWrapper">
           <span class="text-slate-300 text-[10px] block">PERCENTILE</span>
           <strong class="text-xl text-emerald-400 font-extrabold" id="scorePercentile">—</strong>
         </div>
@@ -4233,7 +4233,7 @@ get_header(); ?>
 
     // Header Badges
     document.getElementById('cbtExamBadge').innerText = activePackage.badge;
-    const rollNum = 'THC-2026-' + Math.floor(1000 + Math.random() * 9000);
+    const rollNum = 'THC-2026-' + (Date.now() % 9000 + 1000);
     document.getElementById('cbtCandidateRoll').innerText = rollNum;
     document.getElementById('cbtSideRoll').innerText = rollNum;
     document.getElementById('cbtPosMarks').innerText = `+${activePackage.posMarks.toFixed(2)}`;
@@ -4580,14 +4580,14 @@ get_header(); ?>
     const accuracy = attempted > 0 ? Math.round((totalCorrect / attempted) * 100) : 0;
     const timeSpentMin = Math.ceil(totalTimeSpentSec / 60);
 
-    // Realistic Percentile & Rank simulation
-    const percentile = Math.min(99.9, Math.max(45.0, (netScore / activePackage.marks) * 100 + 12.5)).toFixed(1);
-    const simulatedRank = Math.max(1, Math.round((100 - percentile) * 85 + Math.random() * 15));
+    // Hide rank and percentile elements until a real source exists (E24-1)
+    const scoreRankEl = document.getElementById('scoreRank');
+    if (scoreRankEl && scoreRankEl.closest('div')) scoreRankEl.closest('div').classList.add('hidden');
+    const scorePercentileEl = document.getElementById('scorePercentile');
+    if (scorePercentileEl && scorePercentileEl.closest('div')) scorePercentileEl.closest('div').classList.add('hidden');
 
-    // Populate Scorecard Hero
+    // Populate Scorecard Hero (real score, accuracy and counts only)
     document.getElementById('scoreFinalMarks').innerText = `${netScore.toFixed(2)} / ${activePackage.marks}`;
-    document.getElementById('scoreRank').innerText = `Rank ${simulatedRank}`;
-    document.getElementById('scorePercentile').innerText = `${percentile}%`;
     document.getElementById('scoreAccuracy').innerText = `${accuracy}%`;
     document.getElementById('scoreCounts').innerText = `${totalCorrect} / ${totalWrong}`;
     document.getElementById('scoreTimeTaken').innerText = `${timeSpentMin}m`;
