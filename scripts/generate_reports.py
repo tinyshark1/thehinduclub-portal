@@ -231,6 +231,29 @@ def _mock_prs() -> List[Dict[str, Any]]:
 # Report Builders
 # ---------------------------------------------------------------------------
 
+def format_bot_run_details(r: Dict[str, Any]) -> str:
+    """
+    Format execution details for bot run reports (E24-4).
+    Reports error or note if present, real count when reported, or 'n/a' when not reported.
+    """
+    if r.get("error"):
+        return str(r["error"])
+    if r.get("note"):
+        return str(r["note"])
+
+    # If the bot explicitly reported headlines_analyzed, report that
+    if "headlines_analyzed" in r and r["headlines_analyzed"] is not None:
+        return f"Headlines: {r['headlines_analyzed']}"
+
+    # Check for other item count fields reported by bots
+    for k in ("items_count", "item_count", "count", "posts_processed", "posts_tagged", "questions_count", "articles_count", "articles_analyzed", "topics_analyzed"):
+        if k in r and r[k] is not None:
+            label = k.replace("_", " ").title()
+            return f"{label}: {r[k]}"
+
+    return "n/a"
+
+
 def build_daily_report_markdown(
     report_date: datetime,
     posts: List[Dict[str, Any]],
@@ -303,7 +326,7 @@ def build_daily_report_markdown(
             st = r.get("status", "UNKNOWN")
             st_badge = "🟢 PASS" if st in ("PASS", "OK", "SUCCESS") else f"🔴 {st}"
             attempt = r.get("attempt", 1)
-            details = r.get("error") or r.get("note") or f"Headlines: {r.get('headlines_analyzed', 0)}"
+            details = format_bot_run_details(r)
             # Truncate details
             details_trunc = str(details).replace("\n", " ")[:65]
             lines.append(f"| `{ts}` | `{bot}` | {st_badge} | {attempt} | {details_trunc} |")
@@ -402,7 +425,7 @@ def build_weekly_report_markdown(
             bot = r.get("bot", "unknown")
             st = r.get("status", "UNKNOWN")
             attempt = r.get("attempt", 1)
-            details = r.get("error") or r.get("note") or f"Headlines: {r.get('headlines_analyzed', 0)}"
+            details = format_bot_run_details(r)
             details_trunc = str(details).replace("\n", " ")[:65]
             lines.append(f"| `{ts}` | `{bot}` | `{st}` | {attempt} | {details_trunc} |")
         lines.append("")
