@@ -358,8 +358,8 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
     def test_fallback_chain_default_order_and_fallthrough_no_secrets_printed(self, mock_raw, mock_sleep):
         """
         Verify the verified fallback chain order:
-        Nemotron Nano Omni Reasoning (OpenRouter) -> Nemotron Ultra (OpenRouter) ->
-        DeepSeek Flash (deepseek) -> Google (gemini-1.5-flash) -> Claude (safety net)
+        Nemotron Nano Omni Reasoning (OpenRouter) -> Nemotron 3.5 Lightning (OpenRouter) ->
+        Nemotron Ultra (OpenRouter) -> DeepSeek Flash (deepseek) -> Google (gemini-1.5-flash) -> Claude (safety net)
         1. Order matches exactly.
         2. Failing provider is logged and skipped, falling through to the next candidate.
         3. Never fills in a fake result.
@@ -381,6 +381,7 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
 
         expected_chain = [
             ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"),
+            ("openrouter", "nvidia/nemotron-3.5-lightning:free"),
             ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
             ("deepseek", "deepseek-flash"),
             ("gemini", "gemini-1.5-flash"),
@@ -388,12 +389,13 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
         ]
         self.assertEqual(candidates, expected_chain)
 
-        # Simulate the first 3 failing, and 4th (Gemini) answering
+        # Simulate the first 4 failing, and 5th (Gemini) answering
         call_history = []
         def side_effect(provider, model, prompt, system_prompt=""):
             call_history.append((provider, model))
             if (provider, model) in [
                 ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"),
+                ("openrouter", "nvidia/nemotron-3.5-lightning:free"),
                 ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
                 ("deepseek", "deepseek-flash"),
             ]:
@@ -412,11 +414,13 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
         # Verify call order and 2-attempt retries for each failing candidate
         self.assertEqual(call_history[0], ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"))
         self.assertEqual(call_history[1], ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"))
-        self.assertEqual(call_history[2], ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"))
-        self.assertEqual(call_history[3], ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"))
-        self.assertEqual(call_history[4], ("deepseek", "deepseek-flash"))
-        self.assertEqual(call_history[5], ("deepseek", "deepseek-flash"))
-        self.assertEqual(call_history[6], ("gemini", "gemini-1.5-flash"))
+        self.assertEqual(call_history[2], ("openrouter", "nvidia/nemotron-3.5-lightning:free"))
+        self.assertEqual(call_history[3], ("openrouter", "nvidia/nemotron-3.5-lightning:free"))
+        self.assertEqual(call_history[4], ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"))
+        self.assertEqual(call_history[5], ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"))
+        self.assertEqual(call_history[6], ("deepseek", "deepseek-flash"))
+        self.assertEqual(call_history[7], ("deepseek", "deepseek-flash"))
+        self.assertEqual(call_history[8], ("gemini", "gemini-1.5-flash"))
 
         # Verify no keys were leaked
         for filepath in self.mock_scratch.glob("*.json"):
