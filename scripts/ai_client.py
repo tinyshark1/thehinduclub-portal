@@ -363,7 +363,7 @@ class MultiProviderAIClient:
         if not or_model_env:
             or_model_env = os.environ.get("AI_MODEL", "").strip()
         if not or_model_env:
-            or_model_env = "nvidia/nemotron-3-ultra-550b-a55b:free,poolside/laguna-s-2.1:free"
+            or_model_env = "nvidia/nemotron-3-ultra-550b-a55b:free,nvidia/nemotron-3.5-lightning:free"
 
         or_models = [m.strip() for m in or_model_env.split(",") if m.strip()]
         models_by_provider["openrouter"] = or_models
@@ -548,7 +548,7 @@ class MultiProviderAIClient:
 
             or_models = [m for m in self.models_by_provider.get("openrouter", []) if is_free_model("openrouter", m)]
             nemotron_model = next((m for m in or_models if "nemotron" in m.lower()), None) or (or_models[0] if or_models else None)
-            laguna_model = next((m for m in or_models if "laguna" in m.lower()), None) or (or_models[1] if len(or_models) > 1 else None)
+            secondary_or_model = next((m for m in or_models if m != nemotron_model), None)
 
             if "openrouter" in self.providers_chain and nemotron_model:
                 candidates.append(("openrouter", nemotron_model))
@@ -557,13 +557,13 @@ class MultiProviderAIClient:
                 for m in self.models_by_provider.get("deepseek", []):
                     candidates.append(("deepseek", m))
 
-            if "openrouter" in self.providers_chain and laguna_model and laguna_model != nemotron_model:
-                candidates.append(("openrouter", laguna_model))
+            if "openrouter" in self.providers_chain and secondary_or_model:
+                candidates.append(("openrouter", secondary_or_model))
 
             # Any additional custom/fallback openrouter models in order
             if "openrouter" in self.providers_chain:
                 for m in or_models:
-                    if m not in (nemotron_model, laguna_model):
+                    if m not in (nemotron_model, secondary_or_model):
                         candidates.append(("openrouter", m))
 
             if "claude" in self.providers_chain:
