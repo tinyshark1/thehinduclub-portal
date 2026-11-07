@@ -16,6 +16,22 @@ When RB types **go** in your chat:
 
 ---
 
+## 2026-11-05 · Entry 23 · Audit fixes (one combined order, do this, nothing else)
+
+**Read this entry from `claude/project-thread-2zc1zr`. Work on a new branch `ag/e23-audit-fixes` cut from the current `origin/main`. One commit per fix, message starts with `E23-1`, `E23-2`, etc. Do not merge anything. Do not change `AUTO_PUBLISH`. Do not edit or trash live posts. Do not run any script with `--execute`.**
+
+- **E23-1 Valid OpenRouter model.** The bad ID `poolside/laguna-s-2.1:free` is hardcoded as a default in `scripts/config.py` (line 92) and `scripts/ai_client.py` (line 366). Replace it with a model that is on OpenRouter's live free list. Check the list from a real run log, not from memory. Remove the bad ID everywhere it appears in `scripts/` and `.github/`. Add a unit test that fails if a default contains an ID missing from the static list. Proof: run `daily_15_scheduler.yml` with `dry_run` on your branch and paste the run ID and the grep output showing zero `Bad model ID` lines.
+- **E23-2 "Headlines: 0" on every bot line.** In `scripts/generate_reports.py` (lines 306 and 405) the detail reads `headlines_analyzed`, which many bots may never set, so it always shows 0. For each bot in the 2 Nov and 5 Nov reports (`what_to_read_poster`, `editorial_scanner`, `daily_poster`, `editorial_analyzer`, `hindi_editorial`, `pib_factsheet`, `daily_quiz`, `state_psc`, `concept`, `mains_q`, `recap`), find where the real source count is produced and report that number. If a bot truly used zero source items and still published, make that run fail and log it. Proof: a report sample with real counts and a list of bots that were affected.
+- **E23-3 Digest PDF link.** Grep `theme/thehinduclub-v25` for `Digest`, `September` and any hardcoded month. If one remains, make the link pick the current month's file from R2 through the existing uploader lookup, and hide the button when no file exists. Proof: the grep output before and after.
+- **E23-4 Stray prose in the PSC angle field.** The 31 Oct draft (post #5309) has seven unrelated bullet lines in the "State PSC Angle" field. Find the generator that fills that field and make it emit one short line. Add a test that rejects multi-paragraph or bulleted angle fields. Proof: the test output and one sample angle.
+- **E23-5 "Simulated" text and PR #85.** The live 1 Nov editorial contains "(Simulated Context for Nov 2026)". Rebase `ag/e22-spacing` (PR #85) onto current `origin/main`. It predates PR #88 and #89 and will conflict in `style.css` and `functions.php`. Keep its changes. Extend the banned-phrase check in `scripts/wp_publisher.py` (line 453) to cover "simulated", "hypothetical" and "simulated context" as whole phrases. Paste the dry-run diff of the repair script for the 1 Nov editorial into the PR body. Do not run it with `--execute`. Mark #85 ready for review only when tests pass.
+- **E23-6 Theme 2.5.1 release.** Confirm the version in `theme/thehinduclub-v25/style.css` is 2.5.1 (set by PR #88). Build `TheHinduClub_V-2.5.1.zip` with top folder `thehinduclub-v25`. Confirm the theme-mods migration from Entry 19 (A4) runs on first activation. Write `releases/v2.5.1-<short-sha>/GO_LIVE.md` with: the upload step, Settings > Permalinks > Save, a cache purge, and rollback to the 2.4.5 zip. Proof: zip listing and sha256.
+- **E23-7 Tests and lint.** Run `pytest -q` and `php -l` on every changed PHP file. Fix or remove the stale PHP test that still expects the removed above-tool ad slots (left over from PR #76). Paste the full output into the PR body and into `docs/ai/ANTIGRAVITY_STATUS.md`. "Not run" is not a pass.
+
+When done: push, open a **draft** PR titled "Entry 23: audit fixes (model ID, headlines, PSC prose, simulated text, theme 2.5.1)", update `ANTIGRAVITY_STATUS.md`, and tell RB "Pushed; ready for Claude."
+
+---
+
 ## 2026-11-01 · Entry 20 · Short fix order for ag/e19-theme-v25 (do this, nothing else)
 
 **Read this entry from `claude/project-thread-3rtvij`. Work on the existing branch `ag/e19-theme-v25` (do not start a new branch). One commit per fix, message starts with `E20-1`, `E20-2`, etc. Do not merge. Do not touch `AUTO_PUBLISH` or live posts.**
