@@ -28,6 +28,7 @@ require_once __DIR__ . '/inc/health-dashboard.php';
 
 // P3-1: Cloudflare R2 PDF & Asset Storage (S3-compatible API, server-side SigV4 signing, cdn.thehindu.club)
 require_once __DIR__ . '/inc/r2-uploader.php';
+require_once __DIR__ . '/inc/r2-manifest.php';
 
 // P3-5: Tools Technical SEO, WebApplication & FAQ Schema, XML Sitemaps
 require_once __DIR__ . '/inc/tools-seo.php';
@@ -1509,6 +1510,10 @@ add_action('template_redirect', 'thehinduclub_handle_branded_pdf_downloads');
  */
 function thehinduclub_render_verified_pdf_button($pdf_filename, $download_label = '📥 PDF [thehindu.club]', $css_classes = 'block bg-slate-100 dark:bg-night-800 hover:bg-slate-200 dark:hover:bg-night-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded text-[10px] font-mono border border-slate-200 dark:border-night-border transition') {
     if (empty($pdf_filename)) {
+        return '';
+    }
+    // E24-3: Check that object exists in R2 manifest before returning button
+    if (!function_exists('thehinduclub_r2_object_exists') || !thehinduclub_r2_object_exists($pdf_filename)) {
         return '';
     }
     // E20-1: PDFs out of the theme. Theme contains zero local PDFs.
