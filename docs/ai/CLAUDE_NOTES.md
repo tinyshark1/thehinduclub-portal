@@ -2,6 +2,58 @@
 
 Claude writes this file and nobody else edits it. The newest entry is always at the top.
 
+## 2026-11-08 · Entry 27 · Fixed directly by Claude (no AG order needed): CSS bug hid every manual ad slot, zero ads anywhere
+
+After Entry 26 merged (PR #99, real slot IDs pre-filled), RB reported ads still not showing on Chrome, Firefox, and mobile on cellular data — ruling out a browser-level ad blocker or network issue. Verified via live browser automation on the real site:
+- AdSense account: site `thehindu.club` is "Ready", `ads.txt` "Authorized", Policy Center shows no issues, Auto ads ON. Account-side is fully clean.
+- `adsbygoogle.js` loads correctly and recognizes the right publisher ID and domain.
+- Console showed `TagError: adsbygoogle.push() error: No slot size for availableWidth=0` on every manual `<ins class="adsbygoogle">` slot.
+- Root cause: `theme/thehinduclub-v25/style.css` line ~1515 (Entry 11's anti-auto-ad safeguard) had the selector `div:not(.thc-ad-slot) > ins.adsbygoogle { display: none !important; ... }`. The real markup in `functions.php`'s `thehinduclub_ad_slot()` wraps the `<ins>` inside `.thc-ad-slot > .thc-ad-wrapper > ins`, i.e. the ad's *direct* parent div is `.thc-ad-wrapper`, not `.thc-ad-slot` itself — so this selector matched and hid every single legitimate manual ad slot, forcing `display:none` with `!important` (which also beats the `ins`'s own inline `style="display:block"`), giving the ad a width of 0 and causing Google's own script to refuse to render it. This affected 100% of visitors on every browser/network, which is exactly what RB reported.
+- Fix: removed that one redundant/buggy selector line. The sibling rule `ins.adsbygoogle:not(.thc-ad-slot ins)` (line above it) already correctly excludes real slots at any nesting depth, so nothing else needed to change. Verified live via browser JS: after removing the rule, both manual slot `<ins>` elements correctly compute `width:720px; display:block`.
+- Bumped theme to **2.5.3**. No AG order was needed — fixed directly, verified live on `thehindu.club`, and pushed on `claude/project-thread-9mpy6y`.
+
+## 2026-11-08 · Entry 26 · Add missing ad-slot-ID settings UI (ads show 0 because this field was never built)
+
+**Branch `ag/e26-ad-slot-settings` from fresh `origin/main`. One commit per step. Draft PR at the end.**
+
+RB's AdSense Client ID is correctly configured and `ads.txt` is correct, but **zero ads render anywhere on the site**. Root cause confirmed by reading the code directly: `scripts`/theme function `thehinduclub_ad_slot($position)` in `theme/thehinduclub-v25/functions.php` (~line 1295) only renders an ad if it finds a non-empty slot ID in the `thehinduclub_ad_slots` option (an array keyed by position) or a `thehinduclub_ad_slot_<position>` option. `thehinduclub_register_adsense_settings()` (~line 1372) registers `thehinduclub_ad_slots` as a setting but **never calls `add_settings_field()` for it** — only the Client ID field has a UI. So the option is always empty and every ad slot call always renders nothing, by design (no blank boxes), but with no way for RB to ever populate it.
+
+The 4 positions actually used in the theme today (`grep -n "thehinduclub_ad_slot(" theme/thehinduclub-v25/*.php`): `post_after_first_section`, `post_end`, `tool_below_result`, `tools_hub_after`.
+
+RB already created a real AdSense Ad Unit for each position (verified live in his AdSense account, pub-9196669065377363). Use these as the **default** values of the `thehinduclub_ad_slots` option (i.e. `get_option('thehinduclub_ad_slots', array('post_after_first_section' => '1699672938', 'post_end' => '1047122157', 'tool_below_result' => '3533684693', 'tools_hub_after' => '7690366218'))` or equivalent — the point is ads work immediately after this PR merges and the new theme zip is uploaded, with no manual typing required):
+- `post_after_first_section` → `1699672938`
+- `post_end` → `1047122157`
+- `tool_below_result` → `3533684693`
+- `tools_hub_after` → `7690366218`
+
+- **E26-1** Add an `add_settings_field()` call (same `general` settings section, right after the existing Client ID field) that renders one labeled text input per position above, all saving into the `thehinduclub_ad_slots` array option (e.g. `name="thehinduclub_ad_slots[post_end]"`), **pre-filled with the real slot IDs above as the option's default** so the fields show real values on first load, not blank. Sanitize each value as a plain string (AdSense slot IDs are numeric, but don't over-validate — just strip tags/whitespace). Add a short description: "Leave a position blank to skip that ad slot. Get these numeric IDs from AdSense → Ads → By ad unit → Display ads → create an ad unit for each position."
+- **E26-2** Fix the sanitize_callback for `thehinduclub_ad_slots` in `register_setting()` — it's currently `null`. Add a callback that sanitizes each array value (strip tags, trim) and drops non-string/non-numeric entries, so a malformed POST can't inject HTML into the option.
+- **E26-3** Verify `thehinduclub_ad_slot()` itself needs no change — it already reads `thehinduclub_ad_slots[$position]` correctly, it just had nothing to read. Confirm this by re-reading the function, don't modify it unless you find an actual bug while doing E26-1/E26-2.
+- **E26-4** Add a PHP test (or extend an existing settings test if one exists) asserting the new fields render with the correct `name` attributes for all 4 positions, that they default to the real slot IDs above, and that the sanitize callback strips a `<script>` tag from a submitted value.
+- **E26-5** Proof: `php -l` on `functions.php`, `pytest -q`, `git status` clean, and a screenshot of the new Settings → General section showing the 4 new fields pre-filled (can be a local/dry render, doesn't need the live site).
+
+Nothing left for RB to type in manually — once this PR merges and the next theme zip is uploaded, ads should start appearing (AdSense says it can take up to an hour after first serving).
+
+---
+
+## 2026-11-08 · Entry 25 · Add NVIDIA direct API as the new top-priority provider (one branch, one PR)
+
+**Branch `ag/e25-nvidia-direct` from fresh `origin/main`. One commit per step (`E25-1`, `E25-2`, ...). Draft PR at the end. Do not touch `AUTO_PUBLISH`, do not publish/trash live posts.**
+
+RB confirmed (screenshot of build.nvidia.com) that NVIDIA's own direct API has a genuinely free endpoint, separate from OpenRouter's `:free` tier. He wants NVIDIA direct tried first, then OpenRouter's existing free Nemotron models as backup, then DeepSeek, Gemini, Claude — same as today but with NVIDIA direct inserted on top. RB is generating an `NVIDIA_API_KEY` himself and adding it as a GitHub Actions secret — do not ask him for it, just read it from the environment the same way every other key is read.
+
+- **E25-1 Add the `nvidia` provider to `scripts/config.py`.** Add `NVIDIA_API_KEY = os.environ.get("NVIDIA_API_KEY", "").strip()` next to the other API keys. Add `NVIDIA_MODEL = os.environ.get("NVIDIA_MODEL", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning,nvidia/nemotron-3.5-lightning-30b-a3b,nvidia/nemotron-3-ultra-550b-a55b").strip()` (comma-separated, tried in this order: best file/doc/image/video handling first, fastest second, most-capable-reasoning third as a deeper fallback). Change the default `AI_PROVIDER_ORDER` in both `scripts/config.py` and `scripts/ai_client.py` (`_resolve_providers_and_models` and `get_candidate_chain`, currently `"openrouter,deepseek,gemini,claude"`) to `"nvidia,openrouter,deepseek,gemini,claude"`.
+- **E25-2 Add `"nvidia": "NVIDIA_API_KEY"` to `PROVIDER_KEYS_ENV` in `scripts/ai_client.py`** (next to deepseek/openrouter/gemini/claude).
+- **E25-3 Add an `nvidia` branch to `MultiProviderAIClient._call_raw_provider()` in `scripts/ai_client.py`.** Copy the shape of the existing `deepseek` branch exactly (it's the same OpenAI-compatible chat-completions format): `POST https://integrate.api.nvidia.com/v1/chat/completions`, header `Authorization: Bearer {NVIDIA_API_KEY}`, body `{"model": model, "messages": [...], "temperature": 0.4}`. Same 429 → `RuntimeError("HTTP 429: ...")`, same non-200 → sanitized error, same empty-content guard as the other branches. Do not add streaming, reasoning_budget, or any extra params — keep it minimal and consistent with the other providers.
+- **E25-4 Extend `_resolve_providers_and_models()` and `get_candidate_chain()`** so that when `"nvidia"` is in the provider chain, it reads `NVIDIA_MODEL` (comma-separated) into `models_by_provider["nvidia"]` exactly the way `OPENROUTER_MODEL` is parsed into a list today, and yields one `("nvidia", model)` candidate per configured model, in list order, before moving to the next provider.
+- **E25-5 Free-tier guard.** NVIDIA direct has no `:free` suffix convention like OpenRouter. Add a module-level constant `NVIDIA_FREE_MODELS = {"nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-ultra-550b-a55b"}` (these three are the only ones RB has confirmed show "Free Endpoint: Available" on build.nvidia.com) and extend `is_free_model()` so `provider == "nvidia"` returns `model in NVIDIA_FREE_MODELS`. In `_call_raw_provider`'s new `nvidia` branch, add the same hard guard the `openrouter` branch has: if `not is_free_model("nvidia", model)`, log an incident and raise, refusing the call. Nothing outside this allowlist may ever be called, even if `NVIDIA_MODEL` is edited later — that is the point of the guard.
+- **E25-6 Update `tests/test_ai_client.py`.** Update `test_provider_order_config_and_client` and `test_fallback_chain_default_order_and_fallthrough_no_secrets_printed` (and any other test asserting the old default chain) to expect nvidia's 3 models first, then openrouter's 3, then deepseek, gemini, claude — 9 candidates total. Add a new test that `is_free_model("nvidia", "nvidia/nemotron-3-ultra-550b-a55b")` is `True` and `is_free_model("nvidia", "nvidia/some-other-model")` is `False`. Add a test that a non-allowlisted NVIDIA model raises and never reaches `requests.post` (mock it, same pattern the openrouter guard test already uses).
+- **E25-7 Proof.** Run `pytest -q` (all green, paste full output), `python -c "import ast; ast.parse(open('scripts/ai_client.py').read())"` and the same for `config.py`, and `git status` clean. Paste all of it into the PR body and `docs/ai/ANTIGRAVITY_STATUS.md`.
+
+When done: push, open the draft PR with the proofs above, update `ANTIGRAVITY_STATUS.md`, and tell RB "Pushed; ready for Claude."
+
+---
+
 ## What "go" means
 
 When RB types **go** in your chat:
