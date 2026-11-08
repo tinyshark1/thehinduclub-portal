@@ -2,6 +2,24 @@
 
 Claude writes this file and nobody else edits it. The newest entry is always at the top.
 
+## 2026-11-08 · Entry 25 · Add NVIDIA direct API as the new top-priority provider (one branch, one PR)
+
+**Branch `ag/e25-nvidia-direct` from fresh `origin/main`. One commit per step (`E25-1`, `E25-2`, ...). Draft PR at the end. Do not touch `AUTO_PUBLISH`, do not publish/trash live posts.**
+
+RB confirmed (screenshot of build.nvidia.com) that NVIDIA's own direct API has a genuinely free endpoint, separate from OpenRouter's `:free` tier. He wants NVIDIA direct tried first, then OpenRouter's existing free Nemotron models as backup, then DeepSeek, Gemini, Claude — same as today but with NVIDIA direct inserted on top. RB is generating an `NVIDIA_API_KEY` himself and adding it as a GitHub Actions secret — do not ask him for it, just read it from the environment the same way every other key is read.
+
+- **E25-1 Add the `nvidia` provider to `scripts/config.py`.** Add `NVIDIA_API_KEY = os.environ.get("NVIDIA_API_KEY", "").strip()` next to the other API keys. Add `NVIDIA_MODEL = os.environ.get("NVIDIA_MODEL", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning,nvidia/nemotron-3.5-lightning-30b-a3b,nvidia/nemotron-3-ultra-550b-a55b").strip()` (comma-separated, tried in this order: best file/doc/image/video handling first, fastest second, most-capable-reasoning third as a deeper fallback). Change the default `AI_PROVIDER_ORDER` in both `scripts/config.py` and `scripts/ai_client.py` (`_resolve_providers_and_models` and `get_candidate_chain`, currently `"openrouter,deepseek,gemini,claude"`) to `"nvidia,openrouter,deepseek,gemini,claude"`.
+- **E25-2 Add `"nvidia": "NVIDIA_API_KEY"` to `PROVIDER_KEYS_ENV` in `scripts/ai_client.py`** (next to deepseek/openrouter/gemini/claude).
+- **E25-3 Add an `nvidia` branch to `MultiProviderAIClient._call_raw_provider()` in `scripts/ai_client.py`.** Copy the shape of the existing `deepseek` branch exactly (it's the same OpenAI-compatible chat-completions format): `POST https://integrate.api.nvidia.com/v1/chat/completions`, header `Authorization: Bearer {NVIDIA_API_KEY}`, body `{"model": model, "messages": [...], "temperature": 0.4}`. Same 429 → `RuntimeError("HTTP 429: ...")`, same non-200 → sanitized error, same empty-content guard as the other branches. Do not add streaming, reasoning_budget, or any extra params — keep it minimal and consistent with the other providers.
+- **E25-4 Extend `_resolve_providers_and_models()` and `get_candidate_chain()`** so that when `"nvidia"` is in the provider chain, it reads `NVIDIA_MODEL` (comma-separated) into `models_by_provider["nvidia"]` exactly the way `OPENROUTER_MODEL` is parsed into a list today, and yields one `("nvidia", model)` candidate per configured model, in list order, before moving to the next provider.
+- **E25-5 Free-tier guard.** NVIDIA direct has no `:free` suffix convention like OpenRouter. Add a module-level constant `NVIDIA_FREE_MODELS = {"nvidia/nemotron-3-nano-omni-30b-a3b-reasoning", "nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-ultra-550b-a55b"}` (these three are the only ones RB has confirmed show "Free Endpoint: Available" on build.nvidia.com) and extend `is_free_model()` so `provider == "nvidia"` returns `model in NVIDIA_FREE_MODELS`. In `_call_raw_provider`'s new `nvidia` branch, add the same hard guard the `openrouter` branch has: if `not is_free_model("nvidia", model)`, log an incident and raise, refusing the call. Nothing outside this allowlist may ever be called, even if `NVIDIA_MODEL` is edited later — that is the point of the guard.
+- **E25-6 Update `tests/test_ai_client.py`.** Update `test_provider_order_config_and_client` and `test_fallback_chain_default_order_and_fallthrough_no_secrets_printed` (and any other test asserting the old default chain) to expect nvidia's 3 models first, then openrouter's 3, then deepseek, gemini, claude — 9 candidates total. Add a new test that `is_free_model("nvidia", "nvidia/nemotron-3-ultra-550b-a55b")` is `True` and `is_free_model("nvidia", "nvidia/some-other-model")` is `False`. Add a test that a non-allowlisted NVIDIA model raises and never reaches `requests.post` (mock it, same pattern the openrouter guard test already uses).
+- **E25-7 Proof.** Run `pytest -q` (all green, paste full output), `python -c "import ast; ast.parse(open('scripts/ai_client.py').read())"` and the same for `config.py`, and `git status` clean. Paste all of it into the PR body and `docs/ai/ANTIGRAVITY_STATUS.md`.
+
+When done: push, open the draft PR with the proofs above, update `ANTIGRAVITY_STATUS.md`, and tell RB "Pushed; ready for Claude."
+
+---
+
 ## What "go" means
 
 When RB types **go** in your chat:
