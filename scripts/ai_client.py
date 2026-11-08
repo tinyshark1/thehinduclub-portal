@@ -2,7 +2,7 @@
 TheHindu.Club — Universal Multi-Provider AI Engine (Provider-Agnostic)
 ======================================================================
 Architected for high reliability across competitive exam content operations:
-- Provider Chain Order from AI_PROVIDER_ORDER (default: deepseek,openrouter,gemini,claude)
+- Provider Chain Order from AI_PROVIDER_ORDER (default: nvidia,openrouter,deepseek,gemini,claude)
 - AI_PROVIDER tried first if set
 - Keys loaded strictly from environment / GitHub Secrets:
     DEEPSEEK_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY
@@ -326,7 +326,7 @@ class MultiProviderAIClient:
     def _resolve_providers_and_models(self) -> Tuple[List[str], Dict[str, List[str]]]:
         """Resolve ordered provider chain and list of models per provider."""
         # 1. Base order from AI_PROVIDER_ORDER
-        raw_order = os.environ.get("AI_PROVIDER_ORDER", "openrouter,deepseek,gemini,claude").strip().lower()
+        raw_order = os.environ.get("AI_PROVIDER_ORDER", "nvidia,openrouter,deepseek,gemini,claude").strip().lower()
         order = [p.strip() for p in raw_order.split(",") if p.strip()]
 
         # 2. If AI_PROVIDER is set and not 'auto', place it first
@@ -527,7 +527,7 @@ class MultiProviderAIClient:
             if not self.skip_startup_model_check:
                 self.validate_configured_models()
 
-        raw_order = os.environ.get("AI_PROVIDER_ORDER", "openrouter,deepseek,gemini,claude").strip().lower()
+        raw_order = os.environ.get("AI_PROVIDER_ORDER", "nvidia,openrouter,deepseek,gemini,claude").strip().lower()
         forced_first = os.environ.get("AI_PROVIDER", "").strip().lower()
 
         # If OpenRouter is the only provider or forced first, try its models strictly in order
