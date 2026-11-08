@@ -2,6 +2,78 @@
 
 Claude writes this file and nobody else edits it. The newest entry is always at the top.
 
+## 2026-11-08 · Entry 28 · Content depth: PYQ papers, mock question counts, steno passage length, custom typing duration (one combined order)
+
+**Read this entry from `claude/project-thread-qxwxn5`. Branch `ag/e28-content-depth` from fresh `origin/main`. One commit per step, message starts with `E28-1`, `E28-2`, etc. Draft PR at the end. Do not touch `AUTO_PUBLISH`, do not publish or trash live posts, do not add payment keys. Do the steps in order.**
+
+### Root causes (verified by reading the code, Claude 2026-11-08)
+
+1. **PYQ menu is empty.** The menu link works and the page renders. `thehinduclub_get_pyq_papers()` in `theme/thehinduclub-v25/inc/pyq-papers.php` drops every paper whose `r2_url` is empty. All 20 entries in `data/pyq_papers.json` have `r2_url: null`, so the hub has zero papers to show. The ingest workflow `upload_pyq_papers.yml` has never been run for them (manual dispatch only).
+2. **Mock tests have 8 questions, not 25.** The question bank is hard-coded in JavaScript inside `theme/thehinduclub-v25/exam-shell.php` (`QUESTION_BANK`). `ssc-cgl-tier1` has 8 questions (2 per section) while its catalog says `total_q => 25`. `upsc-prelims-gs1` has 2, `daily-quiz` has 2, `ibps-po-prelims` and `rrb-ntpc-cbt1` are not in the bank at all. Also, an unknown test ID silently falls back to SSC CGL (`$test_catalog[$test_id] ?? $test_catalog['ssc-cgl-tier1']`), which is why `/exam/upsc_nda_pyq_official/` shows an SSC CGL paper.
+3. **Steno dictation is 1–2 minutes.** The 48 real passages (400–1000 words) live in `theme/thehinduclub-v25/data/steno_passages_seed.csv`, and they only load when an admin clicks the seed import button (`inc/steno-tool.php` ~line 977). When the steno passage post type is empty, `thehinduclub_get_all_steno_passages()` falls back to 13 hard-coded passages of 84–110 words, which is about 1 to 1.5 minutes at 80 WPM. That matches what RB hears. Live check still needed: count `steno_passage` posts in WP Admin.
+4. **Typing test duration is fixed.** `theme/thehinduclub-v25/page-typing-tests.php` offers only 5, 10, 15 and 30 minute buttons (`setTestDuration`). Each exam has one fixed passage in `EXAM_TESTS` (~line 664, 22 passages), so the text length does not depend on the duration.
+
+### Steps
+
+**E28-1 PYQ: never show an empty or foreign hub, and never link to upsc.gov.in.**
+- In `inc/pyq-papers.php`, keep the `r2_url` filter. Add a visible empty-state message on the hub (`page-previous-year-papers.php`): "Papers are being added. Check back soon." Do not fall back to `source_url` or any other host.
+- Search `theme/` and `data/` for `upsc.gov.in`, `ssc.gov.in`, or other non-R2 download links on the PYQ pages and remove them as download targets. RB's rule: every PDF is served from Cloudflare R2 (`cdn.thehindu.club`), never from WP uploads or other hosts.
+- Test: a PHP test in `tests/php/` that renders the hub with zero R2 papers and asserts the empty-state text.
+
+**E28-2 PYQ: fill the catalog from R2 (needs RB's secrets, see below).**
+- Run `upload_pyq_papers.yml` with `dry_run = true` first. Paste the output. Then run it with `dry_run = false`.
+- After the run, for every entry in `data/pyq_papers.json` with an `r2_url`, run `curl -sS -o /dev/null -w "%{http_code} %{content_type} %{size_download}\n" -I <r2_url>`. Every line must be `200 application/pdf` and size > 50000. Paste the full table into the PR body.
+- If the R2 secrets are missing, stop after E28-1 and write `BLOCKED: R2 secrets not set` in `docs/ai/ANTIGRAVITY_STATUS.md`. Do not work around it.
+- Secrets RB must set (do not ask for values): `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`, and `R2_BUCKET` = `thehinduclub-assets`.
+
+**E28-3 PYQ: depth plan (plan only, no downloads yet).**
+- Write `docs/ai/PYQ_PLAN.md`: a table of the exam families and years you propose next (SSC CGL Tier-I, SSC CHSL, UPSC CSE Prelims GS-I, State PSC examples), each with its official source URL on a `.gov.in` or `.nic.in` domain and whether that PDF was checked live. Claude reviews this before any new ingest. Do not add new entries to `data/pyq_papers.json` in this step.
+
+**E28-4 Mocks: move question banks into data files and stop the silent fallback.**
+- Create `data/mock_tests/<test-id>.json` for each entry in `$test_catalog` in `exam-shell.php`. Move the `QUESTION_BANK` content out of the PHP/JS into these files. `exam-shell.php` reads the file for the current test ID and embeds it as JSON, the same way `TEST_CONFIG` is embedded now.
+- Unknown test IDs return HTTP 404 with the standard theme 404 page. They must not render SSC CGL.
+- Test: `tests/test_mock_banks.py` loads every JSON file and checks: count per section equals the spec in the catalog, every `ans` is a valid index, options are 4 distinct strings, stems are unique within the file, no stem is a substring of another stem.
+
+**E28-5 Mocks: build SSC CGL Tier-I to the real pattern.**
+- `ssc-cgl-tier1`: 100 questions, 4 sections of 25 (General Intelligence, General Awareness, Quantitative Aptitude, English Comprehension), +2 / -0.5, 60 minutes. Fix the catalog `total_q` to match the real count.
+- Write every question yourself. Each has: stem, 4 options, one correct answer, a short explanation. No repeated stems, no looping, no text cut mid-sentence, no placeholder text. This is the lesson from PR #62: pass the tests and still check the content.
+- One commit per section (25 questions each). Include the test output after each commit.
+- Section time limits: **do not add them.** RB's message said "each section must be 10 restricted". Claude is asking RB what that means. Add a catalog field `section_time_limit_minutes` set to `null` for now. Do not enforce it.
+
+**E28-6 Mocks: the other mocks come after SSC CGL is approved.**
+- Do not start `upsc-prelims-gs1`, `ibps-po-prelims`, `rrb-ntpc-cbt1`, or `daily-quiz` until Claude approves the SSC CGL content in review. Claude will then set the per-mock section sizes (for example 25 per subject, matching each real exam).
+
+**E28-7 Steno: stop serving the short fallback passages.**
+- Automatically import `data/steno_passages_seed.csv` once when the steno passage count is zero (idempotent: import only if the count is zero, never duplicate). Keep the admin button.
+- Delete the hard-coded fallback array in `inc/steno-tool.php` (the 13 passages of 84–110 words). If the CPT is empty after the auto-import, the endpoint returns an empty list and the dictation page shows "No passages yet" instead of a short passage.
+- Test: a PHP test that asserts no fallback passage with fewer than 250 words can be returned.
+
+**E28-8 Steno: passage length must match duration.**
+- Rule: `word_count >= duration_min × speed_wpm × 0.95`. The seed passages already follow this (for example 10 min at 80 WPM = 766–810 words). Add a test that checks every seed row and every imported passage.
+- Before writing any new passage, confirm the real dictation length from SSC's official instruction PDF (linked from the SSC Stenographer notice). Paste the quoted sentence in the PR. Claude has not confirmed the 10-minute figure from the source yet.
+
+**E28-9 Typing: custom duration from 1 to 300 minutes.**
+- Replace the fixed buttons with a number input (min 1, max 300, step 1, default 15) plus the existing presets as shortcuts. The hint text shows the chosen duration and the target word count.
+- Target words = minutes × 30 (put 30 in one constant so it can change).
+
+**E28-10 Typing: passages scale with duration, never loop.**
+- Create `data/typing_passages/` with real passages, one file per paragraph (no repeats). Build the test text by joining distinct paragraphs until the target word count is reached.
+- If the bank cannot reach the target, cap the test at the largest available length, show "Maximum available passage for this run: N words", and do not repeat text. A 5-hour test needs about 9,000 words of unique text. That content does not exist yet, so the cap will apply until the bank is expanded in a later entry.
+- Test: `tests/php/typing_duration_test.php` checks that 1 minute and 300 minutes produce the right timer and target, and that repeated text is never produced.
+
+**E28-11 Proof for the whole entry.**
+- `pytest -q` (full output), `php -l` on every changed PHP file, and the mock content check output.
+- Screenshots at 360 and 1280 px (deviceScaleFactor 2 for the screenshot people see): the PYQ empty state, the SSC CGL mock console showing question 25 of section 1, the steno passage count, and the typing setup with a custom duration of 90 minutes. Keep each under 600 KB.
+- Write what you did not verify (for example, live R2 links if secrets were missing) in `docs/ai/ANTIGRAVITY_STATUS.md` on your branch.
+
+### Questions for RB (Claude asks, AG does not wait on these)
+1. "Each section must be 10 restricted": did you mean a 10-minute time limit per section, or 10 questions minimum? Until you answer, the build uses no section timer.
+2. Please confirm the R2 secrets are set in GitHub Actions (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT`, `R2_BUCKET`).
+
+When done: push, open the draft PR with the proofs, update `ANTIGRAVITY_STATUS.md`, and tell RB "Pushed; ready for Claude."
+
+---
+
 ## 2026-11-08 · Entry 27 · Fixed directly by Claude (no AG order needed): CSS bug hid every manual ad slot, zero ads anywhere
 
 After Entry 26 merged (PR #99, real slot IDs pre-filled), RB reported ads still not showing on Chrome, Firefox, and mobile on cellular data — ruling out a browser-level ad blocker or network issue. Verified via live browser automation on the real site:
