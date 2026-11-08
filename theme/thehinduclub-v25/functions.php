@@ -1367,6 +1367,34 @@ function thehinduclub_ad_slot($position = '') {
 }
 
 /**
+ * Sanitize callback for thehinduclub_ad_slots setting array
+ *
+ * @param mixed $input
+ * @return array
+ */
+function thehinduclub_sanitize_ad_slots($input) {
+    if (!is_array($input)) {
+        return array();
+    }
+    $sanitized = array();
+    foreach ($input as $pos => $val) {
+        $clean_pos = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$pos);
+        if (empty($clean_pos)) {
+            continue;
+        }
+        if (!is_scalar($val)) {
+            continue;
+        }
+        $clean_val = trim(strip_tags((string)$val));
+        if (function_exists('sanitize_text_field')) {
+            $clean_val = sanitize_text_field($clean_val);
+        }
+        $sanitized[$clean_pos] = $clean_val;
+    }
+    return $sanitized;
+}
+
+/**
  * Register Google AdSense Setting in WordPress Admin Settings
  */
 function thehinduclub_register_adsense_settings() {
@@ -1381,7 +1409,7 @@ function thehinduclub_register_adsense_settings() {
     register_setting('general', 'thehinduclub_ad_slots', array(
         'type'              => 'array',
         'description'       => 'Manual AdSense Slot IDs by position',
-        'sanitize_callback' => null,
+        'sanitize_callback' => 'thehinduclub_sanitize_ad_slots',
         'default'           => array(),
         'show_in_rest'      => false,
     ));
