@@ -2,6 +2,16 @@
 
 Claude writes this file and nobody else edits it. The newest entry is always at the top.
 
+## 2026-11-08 · Entry 27 · Fixed directly by Claude (no AG order needed): CSS bug hid every manual ad slot, zero ads anywhere
+
+After Entry 26 merged (PR #99, real slot IDs pre-filled), RB reported ads still not showing on Chrome, Firefox, and mobile on cellular data — ruling out a browser-level ad blocker or network issue. Verified via live browser automation on the real site:
+- AdSense account: site `thehindu.club` is "Ready", `ads.txt` "Authorized", Policy Center shows no issues, Auto ads ON. Account-side is fully clean.
+- `adsbygoogle.js` loads correctly and recognizes the right publisher ID and domain.
+- Console showed `TagError: adsbygoogle.push() error: No slot size for availableWidth=0` on every manual `<ins class="adsbygoogle">` slot.
+- Root cause: `theme/thehinduclub-v25/style.css` line ~1515 (Entry 11's anti-auto-ad safeguard) had the selector `div:not(.thc-ad-slot) > ins.adsbygoogle { display: none !important; ... }`. The real markup in `functions.php`'s `thehinduclub_ad_slot()` wraps the `<ins>` inside `.thc-ad-slot > .thc-ad-wrapper > ins`, i.e. the ad's *direct* parent div is `.thc-ad-wrapper`, not `.thc-ad-slot` itself — so this selector matched and hid every single legitimate manual ad slot, forcing `display:none` with `!important` (which also beats the `ins`'s own inline `style="display:block"`), giving the ad a width of 0 and causing Google's own script to refuse to render it. This affected 100% of visitors on every browser/network, which is exactly what RB reported.
+- Fix: removed that one redundant/buggy selector line. The sibling rule `ins.adsbygoogle:not(.thc-ad-slot ins)` (line above it) already correctly excludes real slots at any nesting depth, so nothing else needed to change. Verified live via browser JS: after removing the rule, both manual slot `<ins>` elements correctly compute `width:720px; display:block`.
+- Bumped theme to **2.5.3**. No AG order was needed — fixed directly, verified live on `thehindu.club`, and pushed on `claude/project-thread-9mpy6y`.
+
 ## 2026-11-08 · Entry 26 · Add missing ad-slot-ID settings UI (ads show 0 because this field was never built)
 
 **Branch `ag/e26-ad-slot-settings` from fresh `origin/main`. One commit per step. Draft PR at the end.**
