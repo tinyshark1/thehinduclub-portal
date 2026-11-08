@@ -1,54 +1,52 @@
-# Weekly Operations Summary — 2026-W43 (01 Nov 2026 – 08 Nov 2026)
-**Generated:** `2026-11-08 03:43:05 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W44 (02 Nov 2026 – 09 Nov 2026)
+**Generated:** `2026-11-09 03:52:13 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
 | **Content Output** | 50 articles | >= 7 per week | 🟢 On Track |
-| **Bot Reliability** | 96.6% pass rate | >= 90.0% | 🟢 Healthy |
+| **Bot Reliability** | 100.0% pass rate | >= 90.0% | 🟢 Healthy |
 | **Total Incidents** | 56 logged | <= 3 per week | ⚠️ Review Needed |
-| **Backlogged PRs** | 14 open | <= 5 open | 🟡 Backlog Growing |
+| **Backlogged PRs** | 15 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 88
-- **Successful Executions:** 85
-- **Failed / Retried Executions:** 3
+- **Total Bot Executions in Window:** 86
+- **Successful Executions:** 86
+- **Failed / Retried Executions:** 0
 
 ### Recent Run Breakdown
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-11-01 14:54:13` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-01 14:56:25` | `hindi_editorial` | `PASS` | 1 | n/a |
-| `2026-11-01 14:58:09` | `pib_factsheet` | `PASS` | 1 | n/a |
-| `2026-11-01 15:01:42` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-01 15:04:02` | `daily_quiz` | `PASS` | 1 | n/a |
-| `2026-11-01 15:05:57` | `pib_factsheet` | `PASS` | 1 | n/a |
-| `2026-11-01 15:08:19` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-01 17:29:05` | `state_psc` | `PASS` | 1 | n/a |
-| `2026-11-01 17:30:10` | `concept` | `PASS` | 1 | n/a |
-| `2026-11-01 17:31:40` | `mains_q` | `PASS` | 1 | n/a |
-| `2026-11-01 17:32:49` | `recap` | `FAIL` | 1 | OpenRouter returned empty choices |
-| `2026-11-01 17:32:50` | `recap` | `FAIL` | 1 | OpenRouter returned HTTP 503: {"error":{"message":"Provider retur |
-| `2026-11-01 17:32:52` | `recap` | `FAIL` | 1 | HTTP 429: Rate limit exceeded |
-| `2026-11-01 17:34:04` | `recap` | `PASS` | 1 | n/a |
 | `2026-11-02 19:17:38` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-02 19:20:35` | `daily_quiz` | `PASS` | 1 | n/a |
+| `2026-11-02 19:21:32` | `pib_factsheet` | `PASS` | 1 | n/a |
+| `2026-11-02 19:22:48` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-02 19:23:44` | `state_psc` | `PASS` | 1 | n/a |
+| `2026-11-03 01:58:12` | `what_to_read_poster` | `PASS` | 1 | n/a |
+| `2026-11-03 01:58:44` | `editorial_scanner` | `PASS` | 1 | n/a |
+| `2026-11-03 01:59:44` | `daily_poster` | `PASS` | 1 | n/a |
+| `2026-11-03 02:01:26` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-03 02:03:05` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-03 02:04:35` | `hindi_editorial` | `PASS` | 1 | n/a |
+| `2026-11-03 02:05:30` | `pib_factsheet` | `PASS` | 1 | n/a |
+| `2026-11-03 18:28:37` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-03 18:31:36` | `daily_quiz` | `PASS` | 1 | n/a |
+| `2026-11-03 18:32:41` | `pib_factsheet` | `PASS` | 1 | n/a |
 
 ## 3. Weekly Per-Model Success Rate
 
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 85 | 84 | 1 | **98.8%** | 🟢 Stable |
-| `nvidia/nemotron-3.5-super-vl:free` | `openrouter` | 1 | 1 | 0 | **100.0%** | 🟢 Stable |
-| `recursive/flint-v1.0:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
-| `xingchen-agi/xing4.0-29b-a4b:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 86 | 86 | 0 | **100.0%** | 🟢 Stable |
 
 ## 4. Pull Request Review Queue
 
 | PR # | Title | Branch | Author | Created |
 | :--- | :--- | :--- | :--- | :--- |
+| [#101](https://github.com/tinyshark1/thehinduclub-portal/pull/101) | Entry 28: content depth order (PYQ, mocks, steno, typing) | `claude/project-thread-qxwxn5` | @tinyshark1 | `2026-11-08` |
 | [#93](https://github.com/tinyshark1/thehinduclub-portal/pull/93) | docs(ai): Entry 24 combined site fix order for AG | `claude/project-thread-9goswx` | @tinyshark1 | `2026-11-07` |
 | [#91](https://github.com/tinyshark1/thehinduclub-portal/pull/91) | docs(ai): Entry 23 combined audit-fix order for AG | `claude/project-thread-2zc1zr` | @tinyshark1 | `2026-11-05` |
 | [#87](https://github.com/tinyshark1/thehinduclub-portal/pull/87) | docs: Stitch editorial analysis and Antigravity order (Entry 21) | `claude/project-thread-c42s35` | @tinyshark1 | `2026-11-01` |
