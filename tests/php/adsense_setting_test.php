@@ -79,12 +79,38 @@ if (!function_exists('add_filter')) {
     function add_filter($hook, $callback, $priority = 10, $accepted_args = 1) {}
 }
 
+if (!function_exists('esc_html')) {
+    function esc_html($text) {
+        return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8');
+    }
+}
+
+if (!function_exists('sanitize_text_field')) {
+    function sanitize_text_field($str) {
+        return trim(strip_tags((string)$str));
+    }
+}
+
+$GLOBALS['mock_registered_settings'] = array();
+$GLOBALS['mock_settings_fields'] = array();
+
 if (!function_exists('register_setting')) {
-    function register_setting($option_group, $option_name, $args = array()) {}
+    function register_setting($option_group, $option_name, $args = array()) {
+        $GLOBALS['mock_registered_settings'][$option_name] = $args;
+    }
 }
 
 if (!function_exists('add_settings_field')) {
-    function add_settings_field($id, $title, $callback, $page, $section = 'default', $args = array()) {}
+    function add_settings_field($id, $title, $callback, $page, $section = 'default', $args = array()) {
+        $GLOBALS['mock_settings_fields'][$id] = array(
+            'id'       => $id,
+            'title'    => $title,
+            'callback' => $callback,
+            'page'     => $page,
+            'section'  => $section,
+            'args'     => $args,
+        );
+    }
 }
 
 // Extract and eval the AdSense helper functions
@@ -109,6 +135,20 @@ if (!function_exists('thehinduclub_ad_slot')) {
     if (!empty($m2[0])) {
         eval($m2[0]);
     }
+}
+
+$start_san = strpos($clean_code, 'function thehinduclub_sanitize_ad_slots');
+$end_san   = strpos($clean_code, 'function thehinduclub_register_adsense_settings');
+if (!function_exists('thehinduclub_sanitize_ad_slots') && $start_san !== false && $end_san !== false) {
+    $m3_code = substr($clean_code, $start_san, $end_san - $start_san);
+    eval($m3_code);
+}
+
+$start_reg = strpos($clean_code, 'function thehinduclub_register_adsense_settings');
+$end_reg   = strpos($clean_code, "add_action('admin_init', 'thehinduclub_register_adsense_settings');");
+if (!function_exists('thehinduclub_register_adsense_settings') && $start_reg !== false && $end_reg !== false) {
+    $m4_code = substr($clean_code, $start_reg, $end_reg - $start_reg);
+    eval($m4_code);
 }
 
 // 3. Test Empty Default Behavior
@@ -167,6 +207,99 @@ $header_code = file_get_contents($header_file);
 assert_test(strpos($header_code, 'thehinduclub_get_adsense_client') !== false, "header.php checks thehinduclub_get_adsense_client()");
 assert_test(strpos($header_code, '!empty($adsense_client)') !== false, "header.php conditionally renders only when client is not empty");
 assert_test(strpos($header_code, '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9196669065377363"') === false, "header.php contains NO hardcoded ca-pub publisher ID");
+
+// 7. Test Entry 26: Manual AdSense Slot IDs Settings UI & Sanitization
+thehinduclub_register_adsense_settings();
+
+assert_test(isset($GLOBALS['mock_settings_fields']['thehinduclub_ad_slots']), "add_settings_field called for thehinduclub_ad_slots");
+
+// Verify settings UI renders inputs for all 4 positions with proper names
+$GLOBALS['mock_options']['thehinduclub_ad_slots'] = array(
+    'post_after_first_section' => '1111111111',
+    'post_end'                 => '2222222222',
+    'tool_below_result'        => '3333333333',
+    'tools_hub_after'          => '4444444444',
+);
+
+ob_start();
+call_user_func($GLOBALS['mock_settings_fields']['thehinduclub_ad_slots']['callback']);
+$slots_ui_output = ob_get_clean();
+
+$expected_positions = array(
+    'post_after_first_section' => '1111111111',
+    'post_end'                 => '2222222222',
+    'tool_below_result'        => '3333333333',
+    'tools_hub_after'          => '4444444444',
+);
+
+foreach ($expected_positions as $pos => $expected_val) {
+    assert_test(
+        strpos($slots_ui_output, 'name="thehinduclub_ad_slots[' . $pos . ']"') !== false,
+        "Settings UI renders input with name='thehinduclub_ad_slots[$pos]'"
+    );
+    assert_test(
+        strpos($slots_ui_output, 'value="' . $expected_val . '"') !== false,
+        "Settings UI populates correct value for position '$pos'"
+    );
+}
+
+assert_test(
+    strpos($slots_ui_output, 'Leave a position blank to skip that ad slot') !== false,
+    "Settings UI includes description instructing user on how to obtain and configure slot IDs"
+);
+
+// Verify sanitize_callback for thehinduclub_ad_slots
+assert_test(
+    isset($GLOBALS['mock_registered_settings']['thehinduclub_ad_slots']['sanitize_callback']) &&
+    $GLOBALS['mock_registered_settings']['thehinduclub_ad_slots']['sanitize_callback'] === 'thehinduclub_sanitize_ad_slots',
+    "thehinduclub_ad_slots is registered with sanitize_callback 'thehinduclub_sanitize_ad_slots'"
+);
+
+// Test sanitization strips <script> tags and whitespace, drops non-scalar entries
+$xss_input = array(
+    'post_end'          => '<script>alert("xss")</script>9876543210',
+    'tool_below_result' => "  1234567890\n",
+    'malformed<tag>'    => '999',
+    'invalid_nested'    => array('bad' => 'nested_array'),
+);
+
+$sanitized = thehinduclub_sanitize_ad_slots($xss_input);
+
+assert_test(
+    isset($sanitized['post_end']) && $sanitized['post_end'] === '9876543210',
+    "thehinduclub_sanitize_ad_slots strips <script> tags from submitted slot ID"
+);
+assert_test(
+    strpos($sanitized['post_end'], '<script>') === false,
+    "thehinduclub_sanitize_ad_slots contains NO script tags"
+);
+assert_test(
+    isset($sanitized['tool_below_result']) && $sanitized['tool_below_result'] === '1234567890',
+    "thehinduclub_sanitize_ad_slots trims whitespace"
+);
+assert_test(
+    !isset($sanitized['invalid_nested']),
+    "thehinduclub_sanitize_ad_slots drops non-scalar nested arrays"
+);
+assert_test(
+    isset($sanitized['malformedtag']),
+    "thehinduclub_sanitize_ad_slots cleans malformed keys"
+);
+
+// Verify thehinduclub_ad_slot renders when thehinduclub_ad_slots option is set
+$GLOBALS['mock_options']['thehinduclub_adsense_client'] = 'ca-pub-9196669065377363';
+$GLOBALS['mock_options']['thehinduclub_ad_slots'] = array(
+    'post_end' => '8888888888',
+);
+
+ob_start();
+thehinduclub_ad_slot('post_end');
+$slot_rendered_output = ob_get_clean();
+
+assert_test(
+    strpos($slot_rendered_output, 'data-ad-slot="8888888888"') !== false,
+    "thehinduclub_ad_slot correctly reads and renders slot ID from thehinduclub_ad_slots option"
+);
 
 echo "\n==========================================\n";
 echo "SUMMARY: Passed: $passed, Failed: $failed\n";

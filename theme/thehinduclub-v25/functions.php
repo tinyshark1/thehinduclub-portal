@@ -1385,7 +1385,8 @@ function thehinduclub_sanitize_ad_slots($input) {
         if (!is_scalar($val)) {
             continue;
         }
-        $clean_val = trim(strip_tags((string)$val));
+        $str = preg_replace('@<(script|style)[^>]*?>.*?</\\1>@si', '', (string)$val);
+        $clean_val = trim(strip_tags($str));
         if (function_exists('sanitize_text_field')) {
             $clean_val = sanitize_text_field($clean_val);
         }
