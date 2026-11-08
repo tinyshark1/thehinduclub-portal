@@ -2,6 +2,24 @@
 
 Claude writes this file and nobody else edits it. The newest entry is always at the top.
 
+## 2026-11-08 · Entry 26 · Add missing ad-slot-ID settings UI (ads show 0 because this field was never built)
+
+**Branch `ag/e26-ad-slot-settings` from fresh `origin/main`. One commit per step. Draft PR at the end.**
+
+RB's AdSense Client ID is correctly configured and `ads.txt` is correct, but **zero ads render anywhere on the site**. Root cause confirmed by reading the code directly: `scripts`/theme function `thehinduclub_ad_slot($position)` in `theme/thehinduclub-v25/functions.php` (~line 1295) only renders an ad if it finds a non-empty slot ID in the `thehinduclub_ad_slots` option (an array keyed by position) or a `thehinduclub_ad_slot_<position>` option. `thehinduclub_register_adsense_settings()` (~line 1372) registers `thehinduclub_ad_slots` as a setting but **never calls `add_settings_field()` for it** — only the Client ID field has a UI. So the option is always empty and every ad slot call always renders nothing, by design (no blank boxes), but with no way for RB to ever populate it.
+
+The 4 positions actually used in the theme today (`grep -n "thehinduclub_ad_slot(" theme/thehinduclub-v25/*.php`): `post_after_first_section`, `post_end`, `tool_below_result`, `tools_hub_after`.
+
+- **E26-1** Add an `add_settings_field()` call (same `general` settings section, right after the existing Client ID field) that renders one labeled text input per position above, all saving into the `thehinduclub_ad_slots` array option (e.g. `name="thehinduclub_ad_slots[post_end]"`). Sanitize each value as a plain string (AdSense slot IDs are numeric, but don't over-validate — just strip tags/whitespace). Add a short description: "Leave a position blank to skip that ad slot. Get these numeric IDs from AdSense → Ads → By ad unit → Display ads → create an ad unit for each position."
+- **E26-2** Fix the sanitize_callback for `thehinduclub_ad_slots` in `register_setting()` — it's currently `null`. Add a callback that sanitizes each array value (strip tags, trim) and drops non-string/non-numeric entries, so a malformed POST can't inject HTML into the option.
+- **E26-3** Verify `thehinduclub_ad_slot()` itself needs no change — it already reads `thehinduclub_ad_slots[$position]` correctly, it just had nothing to read. Confirm this by re-reading the function, don't modify it unless you find an actual bug while doing E26-1/E26-2.
+- **E26-4** Add a PHP test (or extend an existing settings test if one exists) asserting the new fields render with the correct `name` attributes for all 4 positions, and that the sanitize callback strips a `<script>` tag from a submitted value.
+- **E26-5** Proof: `php -l` on `functions.php`, `pytest -q`, `git status` clean, and a screenshot of the new Settings → General section showing the 4 new fields (can be a local/dry render, doesn't need the live site).
+
+RB still needs to create the actual numeric Ad Units in his Google AdSense account (Ads → By ad unit) and paste the resulting slot IDs into these new fields himself — that part can't be automated from here.
+
+---
+
 ## 2026-11-08 · Entry 25 · Add NVIDIA direct API as the new top-priority provider (one branch, one PR)
 
 **Branch `ag/e25-nvidia-direct` from fresh `origin/main`. One commit per step (`E25-1`, `E25-2`, ...). Draft PR at the end. Do not touch `AUTO_PUBLISH`, do not publish/trash live posts.**
