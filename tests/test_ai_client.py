@@ -48,6 +48,7 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
 
     def setUp(self):
         self.orig_env = os.environ.copy()
+        os.environ["NVIDIA_API_KEY"] = "nvapi-test-nvidia-key-1234567890123"
         os.environ["DEEPSEEK_API_KEY"] = "sk-test-deepseek-key-1234567890123"
         os.environ["OPENROUTER_API_KEY"] = "sk-or-v1-test-openrouter-key-123456789"
         os.environ["GEMINI_API_KEY"] = "AIzaSyDummyGeminiKeyForTestingPurposes12345"
@@ -358,20 +359,22 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
     def test_fallback_chain_default_order_and_fallthrough_no_secrets_printed(self, mock_raw, mock_sleep):
         """
         Verify the verified fallback chain order:
-        Nemotron Nano Omni Reasoning (OpenRouter) -> Nemotron 3.5 Lightning (OpenRouter) ->
-        Nemotron Ultra (OpenRouter) -> DeepSeek Flash (deepseek) -> Google (gemini-1.5-flash) -> Claude (safety net)
-        1. Order matches exactly.
+        NVIDIA direct (3 models) -> OpenRouter Nemotron (3 models) ->
+        DeepSeek Flash (deepseek) -> Google (gemini-1.5-flash) -> Claude (safety net)
+        1. Order matches exactly (9 candidates).
         2. Failing provider is logged and skipped, falling through to the next candidate.
         3. Never fills in a fake result.
         4. Strictly NO API key is printed or logged.
         """
-        # Ensure all 4 provider keys are set in environment
+        # Ensure all 5 provider keys are set in environment
+        os.environ["NVIDIA_API_KEY"] = "nvapi-test-nvidia-key-1234567890123"
         os.environ["GEMINI_API_KEY"] = "AIzaSyTestGeminiSecretKey1234567890123"
         os.environ["OPENROUTER_API_KEY"] = "sk-or-v1-testopenroutersecretkey1234567"
         os.environ["DEEPSEEK_API_KEY"] = "sk-ds-testdeepseeksecretkey1234567890"
         os.environ["ANTHROPIC_API_KEY"] = "sk-ant-testclaudesecretkey1234567890123"
         os.environ.pop("AI_PROVIDER_ORDER", None)
         os.environ.pop("AI_PROVIDER", None)
+        os.environ.pop("NVIDIA_MODEL", None)
         os.environ.pop("OPENROUTER_MODEL", None)
         os.environ.pop("DEEPSEEK_MODEL", None)
         os.environ.pop("GEMINI_MODEL", None)
@@ -380,6 +383,9 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
         candidates = client.get_candidate_chain()
 
         expected_chain = [
+            ("nvidia", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"),
+            ("nvidia", "nvidia/nemotron-3.5-lightning-30b-a3b"),
+            ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"),
             ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"),
             ("openrouter", "nvidia/nemotron-3.5-lightning:free"),
             ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
@@ -388,12 +394,16 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
             ("claude", "claude-3-5-haiku-20241022"),
         ]
         self.assertEqual(candidates, expected_chain)
+        self.assertEqual(len(candidates), 9)
 
-        # Simulate the first 4 failing, and 5th (Gemini) answering
+        # Simulate the first 7 failing, and 8th (Gemini) answering
         call_history = []
         def side_effect(provider, model, prompt, system_prompt=""):
             call_history.append((provider, model))
             if (provider, model) in [
+                ("nvidia", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"),
+                ("nvidia", "nvidia/nemotron-3.5-lightning-30b-a3b"),
+                ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"),
                 ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"),
                 ("openrouter", "nvidia/nemotron-3.5-lightning:free"),
                 ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"),
@@ -411,21 +421,28 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
         self.assertEqual(mod, "gemini-1.5-flash")
         self.assertIn("Valid UPSC answer", text)
 
-        # Verify call order and 2-attempt retries for each failing candidate
-        self.assertEqual(call_history[0], ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"))
-        self.assertEqual(call_history[1], ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"))
-        self.assertEqual(call_history[2], ("openrouter", "nvidia/nemotron-3.5-lightning:free"))
-        self.assertEqual(call_history[3], ("openrouter", "nvidia/nemotron-3.5-lightning:free"))
-        self.assertEqual(call_history[4], ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"))
-        self.assertEqual(call_history[5], ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"))
-        self.assertEqual(call_history[6], ("deepseek", "deepseek-flash"))
-        self.assertEqual(call_history[7], ("deepseek", "deepseek-flash"))
-        self.assertEqual(call_history[8], ("gemini", "gemini-1.5-flash"))
+        # Verify call order and 2-attempt retries for each failing candidate (7 failing * 2 = 14 + 1 success = 15)
+        self.assertEqual(call_history[0], ("nvidia", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"))
+        self.assertEqual(call_history[1], ("nvidia", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"))
+        self.assertEqual(call_history[2], ("nvidia", "nvidia/nemotron-3.5-lightning-30b-a3b"))
+        self.assertEqual(call_history[3], ("nvidia", "nvidia/nemotron-3.5-lightning-30b-a3b"))
+        self.assertEqual(call_history[4], ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"))
+        self.assertEqual(call_history[5], ("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"))
+        self.assertEqual(call_history[6], ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"))
+        self.assertEqual(call_history[7], ("openrouter", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"))
+        self.assertEqual(call_history[8], ("openrouter", "nvidia/nemotron-3.5-lightning:free"))
+        self.assertEqual(call_history[9], ("openrouter", "nvidia/nemotron-3.5-lightning:free"))
+        self.assertEqual(call_history[10], ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"))
+        self.assertEqual(call_history[11], ("openrouter", "nvidia/nemotron-3-ultra-550b-a55b:free"))
+        self.assertEqual(call_history[12], ("deepseek", "deepseek-flash"))
+        self.assertEqual(call_history[13], ("deepseek", "deepseek-flash"))
+        self.assertEqual(call_history[14], ("gemini", "gemini-1.5-flash"))
 
         # Verify no keys were leaked
         for filepath in self.mock_scratch.glob("*.json"):
             with open(filepath, "r", encoding="utf-8") as f:
                 content = f.read()
+                self.assertNotIn("nvapi-test-nvidia-key-1234567890123", content)
                 self.assertNotIn("AIzaSyTestGeminiSecretKey1234567890123", content)
                 self.assertNotIn("sk-or-v1-testopenroutersecretkey1234567", content)
                 self.assertNotIn("sk-ds-testdeepseeksecretkey1234567890", content)
@@ -458,14 +475,14 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
         self.assertIn("deepseek:bad-model-id-deepseek-broken", client.skipped_models)
 
     def test_provider_order_config_and_client(self):
-        """Task 2: Assert default provider order is openrouter (Nemotron), deepseek, gemini, claude."""
+        """Task 2: Assert default provider order is nvidia, openrouter, deepseek, gemini, claude."""
         import scripts.config as cfg
-        self.assertEqual(cfg.AI_PROVIDER_ORDER, "openrouter,deepseek,gemini,claude")
+        self.assertEqual(cfg.AI_PROVIDER_ORDER, "nvidia,openrouter,deepseek,gemini,claude")
 
         os.environ.pop("AI_PROVIDER_ORDER", None)
         os.environ.pop("AI_PROVIDER", None)
         client = MultiProviderAIClient(skip_startup_model_check=True)
-        self.assertEqual(client.providers_chain, ["openrouter", "deepseek", "gemini", "claude"])
+        self.assertEqual(client.providers_chain, ["nvidia", "openrouter", "deepseek", "gemini", "claude"])
 
     def test_missing_key_skips_provider(self):
         """Task 4: A missing API key skips that provider entirely from candidates."""
@@ -550,6 +567,26 @@ class TestMultiProviderAIClientHardening(unittest.TestCase):
         for m in configured:
             self.assertNotIn(m, bad_models, f"Config contains banned/bad model: {m}")
             self.assertTrue(is_free_model("openrouter", m), f"Model {m} is not recognized as a zero-cost free model")
+
+    def test_nvidia_free_model_allowlist(self):
+        """E25-6: is_free_model accepts allowlisted NVIDIA models and rejects others."""
+        from scripts.ai_client import is_free_model
+
+        self.assertTrue(is_free_model("nvidia", "nvidia/nemotron-3-ultra-550b-a55b"))
+        self.assertTrue(is_free_model("nvidia", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"))
+        self.assertTrue(is_free_model("nvidia", "nvidia/nemotron-3.5-lightning-30b-a3b"))
+        self.assertFalse(is_free_model("nvidia", "nvidia/some-other-model"))
+        self.assertFalse(is_free_model("nvidia", "meta/llama-3.1-70b-instruct"))
+
+    @patch("requests.post")
+    def test_non_allowlisted_nvidia_model_raises_and_never_reaches_post(self, mock_post):
+        """E25-6: A non-allowlisted NVIDIA model raises RuntimeError and never calls requests.post."""
+        client = MultiProviderAIClient(skip_startup_model_check=True)
+        with self.assertRaises(RuntimeError) as ctx:
+            client._call_raw_provider("nvidia", "nvidia/some-other-model", "test prompt")
+
+        self.assertIn("not a verified free model", str(ctx.exception))
+        mock_post.assert_not_called()
 
 if __name__ == "__main__":
     unittest.main()
