@@ -55,6 +55,7 @@ VALID_EXAM_TAGS: Set[str] = {"UPSC", "UPPSC", "BPSC", "SSC"}
 
 # Provider Keys Map
 PROVIDER_KEYS_ENV = {
+    "nvidia": "NVIDIA_API_KEY",
     "deepseek": "DEEPSEEK_API_KEY",
     "openrouter": "OPENROUTER_API_KEY",
     "gemini": "GEMINI_API_KEY",
