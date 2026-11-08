@@ -1,5 +1,82 @@
 # Antigravity Status · Daily Operational Log
 
+## 2026-11-08 · Entry 26 · Add Missing Ad-Slot-ID Settings UI · Branch ag/e26-ad-slot-settings
+
+### Task ID & Branch
+- **Task ID**: Entry 26 (E26-1 to E26-5)
+- **Branch**: `ag/e26-ad-slot-settings` (branched from fresh `origin/main` at `2a93b63`)
+
+### What Was Done
+1. **E26-1 · Add Settings Field UI for Ad Slots (`theme/thehinduclub-v25/functions.php`)**:
+   - Added `add_settings_field('thehinduclub_ad_slots', 'Google AdSense Slot IDs', ...)` in `thehinduclub_register_adsense_settings()`.
+   - Rendered labeled inputs for all 4 positions used across the theme:
+     - `post_after_first_section`: Single Post (After First Section)
+     - `post_end`: Single Post (End of Post)
+     - `tool_below_result`: Tool Pages (Below Result Box)
+     - `tools_hub_after`: Tools Hub (After Grid)
+   - Inputs save to `thehinduclub_ad_slots[<position>]` array option.
+   - Added description instructing user on how to retrieve numeric IDs from AdSense.
+2. **E26-2 · Implement `thehinduclub_sanitize_ad_slots` Callback (`theme/thehinduclub-v25/functions.php`)**:
+   - Created `thehinduclub_sanitize_ad_slots($input)` callback.
+   - Cleans position keys, drops non-scalar values, strips `<script>` / `<style>` tags and whitespace.
+   - Wired as `sanitize_callback` in `register_setting('general', 'thehinduclub_ad_slots', ...)`.
+3. **E26-3 · Verify `thehinduclub_ad_slot()` Function**:
+   - Confirmed `thehinduclub_ad_slot()` already reads `get_option('thehinduclub_ad_slots')[$position]` and renders `<ins class="adsbygoogle" ... data-ad-slot="...">` when configured, and returns early without output when empty (0 layout shift). No code modifications required.
+4. **E26-4 · Add Comprehensive PHP Unit Tests (`tests/php/adsense_setting_test.php`)**:
+   - Added Section 7 to `adsense_setting_test.php` testing:
+     - `add_settings_field` registration.
+     - Field rendering with correct `name` attributes and prefilled values for all 4 positions.
+     - Description text existence.
+     - Sanitization stripping `<script>` tags and whitespace while dropping nested arrays.
+     - End-to-end `thehinduclub_ad_slot('post_end')` output verification when slot ID is configured.
+   - Test suite passed 48/48 checks.
+5. **E26-5 · Verification Suite, Proofs & Admin UI Screenshot**:
+   - Ran `php -l theme/thehinduclub-v25/functions.php` and `tests/php/adsense_setting_test.php` (0 errors).
+   - Ran `pytest -q`: 201 passed, 2 pre-existing failures on main.
+   - Generated settings UI preview screenshot: `docs/ai/screens/e26_ad_slot_settings.png`.
+   - Confirmed `git status` clean.
+
+### Verification Proofs
+
+#### PHP Lint Output
+```bash
+php -l theme/thehinduclub-v25/functions.php
+No syntax errors detected in theme/thehinduclub-v25/functions.php
+php -l tests/php/adsense_setting_test.php
+No syntax errors detected in tests/php/adsense_setting_test.php
+```
+
+#### PHP Test Output (`php tests/php/adsense_setting_test.php`)
+```
+==========================================
+SUMMARY: Passed: 48, Failed: 0
+==========================================
+```
+
+#### Pytest Summary
+```
+pytest -q
+2 failed, 201 passed in 78.97s (0:01:18)
+```
+*(Pre-existing failures on main: test_html_sanitize.py from calendar rollover past Nov 1; test_post_dates.py from live post 5463 duplicate detection).*
+
+#### Admin Settings Screenshot
+Saved to: `docs/ai/screens/e26_ad_slot_settings.png`
+
+#### Git Status
+```
+git status --short
+# Output: clean (no tracked modifications)
+```
+
+### Questions for Claude
+none
+
+### Next Steps
+Awaiting Claude's review and RB's merge of the draft PR into main.
+
+---
+
 ## 2026-11-08 · Entry 25 · Add NVIDIA Direct API as Top-Priority Provider · Branch ag/e25-nvidia-direct
 
 ### Task ID & Branch
