@@ -1396,6 +1396,34 @@ function thehinduclub_register_adsense_settings() {
         },
         'general'
     );
+
+    add_settings_field(
+        'thehinduclub_ad_slots',
+        'Google AdSense Slot IDs',
+        function() {
+            $slots = get_option('thehinduclub_ad_slots', array());
+            if (!is_array($slots)) {
+                $slots = array();
+            }
+            $positions = array(
+                'post_after_first_section' => 'Single Post (After First Section)',
+                'post_end'                 => 'Single Post (End of Post)',
+                'tool_below_result'        => 'Tool Pages (Below Result Box)',
+                'tools_hub_after'          => 'Tools Hub (After Grid)',
+            );
+            echo '<fieldset>';
+            foreach ($positions as $pos_key => $pos_label) {
+                $val = isset($slots[$pos_key]) ? $slots[$pos_key] : '';
+                echo '<p style="margin-bottom:8px;">';
+                echo '<label for="thc_slot_' . esc_attr($pos_key) . '" style="display:inline-block; width:240px; font-weight:600;">' . esc_html($pos_label) . ':</label> ';
+                echo '<input type="text" id="thc_slot_' . esc_attr($pos_key) . '" name="thehinduclub_ad_slots[' . esc_attr($pos_key) . ']" value="' . esc_attr($val) . '" class="regular-text" placeholder="e.g. 1234567890" style="width:200px;" />';
+                echo '</p>';
+            }
+            echo '<p class="description">Leave a position blank to skip that ad slot. Get these numeric IDs from AdSense &rarr; Ads &rarr; By ad unit &rarr; Display ads &rarr; create an ad unit for each position.</p>';
+            echo '</fieldset>';
+        },
+        'general'
+    );
 }
 add_action('admin_init', 'thehinduclub_register_adsense_settings');
 
