@@ -53,6 +53,13 @@ IST = timezone(timedelta(hours=5, minutes=30))
 VALID_GS_TAGS: Set[str] = {"GS1", "GS2", "GS3", "GS4"}
 VALID_EXAM_TAGS: Set[str] = {"UPSC", "UPPSC", "BPSC", "SSC"}
 
+# NVIDIA Direct Confirmed Free-Tier Models Allowlist
+NVIDIA_FREE_MODELS: Set[str] = {
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "nvidia/nemotron-3-ultra-550b-a55b",
+}
+
 # Provider Keys Map
 PROVIDER_KEYS_ENV = {
     "nvidia": "NVIDIA_API_KEY",
@@ -100,10 +107,13 @@ def is_daily_budget_exceeded() -> bool:
 def is_free_model(provider: str, model: str) -> bool:
     """Check if model or provider is completely free tier ($0.00 spend)."""
     p = str(provider or "").strip().lower()
-    m = str(model or "").strip().lower()
+    m = str(model or "").strip()
+    if p == "nvidia":
+        return m in NVIDIA_FREE_MODELS
+    m_lower = m.lower()
     if p == "openrouter":
-        return m.endswith(":free")
-    if m.endswith(":free"):
+        return m_lower.endswith(":free")
+    if m_lower.endswith(":free"):
         return True
     if p in ("free", "mock", "dummy"):
         return True
@@ -401,7 +411,21 @@ class MultiProviderAIClient:
             if not models:
                 continue
 
-            if provider == "openrouter":
+            if provider == "nvidia":
+                kept_nv: List[str] = []
+                dropped_nv: List[str] = []
+                for m_id in models:
+                    if not is_free_model("nvidia", m_id):
+                        warn_msg = f"[AI ENGINE] 🛑 Hard guard: configured NVIDIA model '{m_id}' is not in free allowlist. Dropping."
+                        print(warn_msg)
+                        log_incident("zero_cost_guard", warn_msg)
+                        dropped_nv.append(m_id)
+                        continue
+                    kept_nv.append(m_id)
+                self.models_by_provider["nvidia"] = kept_nv
+                print(f"[AI ENGINE] NVIDIA Resolution -> Kept: {kept_nv} | Dropped: {dropped_nv}")
+
+            elif provider == "openrouter":
                 valid_ids, free_models = fetch_openrouter_models_registry()
                 if valid_ids:
                     kept_models: List[str] = []
@@ -542,7 +566,8 @@ class MultiProviderAIClient:
         if forced_first == "nvidia" or self.providers_chain == ["nvidia"]:
             candidates: List[Tuple[str, str]] = []
             for m in self.models_by_provider.get("nvidia", []):
-                candidates.append(("nvidia", m))
+                if is_free_model("nvidia", m):
+                    candidates.append(("nvidia", m))
             return candidates
 
         # If OpenRouter is the only provider or forced first, try its models strictly in order
@@ -593,6 +618,8 @@ class MultiProviderAIClient:
             for m in models:
                 if provider == "openrouter" and not is_free_model("openrouter", m):
                     continue
+                if provider == "nvidia" and not is_free_model("nvidia", m):
+                    continue
                 candidates.append((provider, m))
         return candidates
 
@@ -603,6 +630,12 @@ class MultiProviderAIClient:
         self.call_count += 1
 
         if provider == "nvidia":
+            # Hard guard: refuse any model that is not free allowlisted
+            if not is_free_model("nvidia", model):
+                guard_err = f"Hard guard: NVIDIA model '{model}' is not a verified free model. Blocked."
+                log_incident("zero_cost_guard", guard_err)
+                raise RuntimeError(guard_err)
+
             key = os.environ.get("NVIDIA_API_KEY", "").strip()
             messages = []
             if system_prompt:
