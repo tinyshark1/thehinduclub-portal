@@ -588,7 +588,32 @@ class MultiProviderAIClient:
             raise RuntimeError(f"API call cap reached ({self.call_count}/{self.max_calls_per_run} calls per bot run). Halting.")
         self.call_count += 1
 
-        if provider == "deepseek":
+        if provider == "nvidia":
+            key = os.environ.get("NVIDIA_API_KEY", "").strip()
+            messages = []
+            if system_prompt:
+                messages.append({"role": "system", "content": system_prompt})
+            messages.append({"role": "user", "content": prompt})
+            resp = requests.post(
+                "https://integrate.api.nvidia.com/v1/chat/completions",
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                json={"model": model, "messages": messages, "temperature": 0.4},
+                timeout=45,
+            )
+            if resp.status_code == 429:
+                raise RuntimeError("HTTP 429: Rate limit exceeded")
+            if resp.status_code != 200:
+                clean_err = sanitize_error_message(resp.text[:250])
+                raise RuntimeError(f"NVIDIA returned HTTP {resp.status_code}: {clean_err}")
+            choices = resp.json().get("choices", [])
+            if not choices:
+                raise ValueError("NVIDIA returned empty choices")
+            content = choices[0].get("message", {}).get("content", "")
+            if not content or not content.strip():
+                raise ValueError("NVIDIA returned empty or whitespace output")
+            return content.strip()
+
+        elif provider == "deepseek":
             key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
             messages = []
             if system_prompt:
