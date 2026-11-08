@@ -355,6 +355,13 @@ class MultiProviderAIClient:
         # 4. Resolve configured models for each provider
         models_by_provider: Dict[str, List[str]] = {}
 
+        # NVIDIA (comma-separated list tried in order)
+        nv_model_env = os.environ.get("NVIDIA_MODEL", "").strip()
+        if not nv_model_env:
+            nv_model_env = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning,nvidia/nemotron-3.5-lightning-30b-a3b,nvidia/nemotron-3-ultra-550b-a55b"
+        nv_models = [m.strip() for m in nv_model_env.split(",") if m.strip()]
+        models_by_provider["nvidia"] = nv_models
+
         # DeepSeek
         ds_model = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash").strip()
         models_by_provider["deepseek"] = [ds_model] if ds_model else ["deepseek-flash"]
@@ -530,6 +537,13 @@ class MultiProviderAIClient:
 
         raw_order = os.environ.get("AI_PROVIDER_ORDER", "nvidia,openrouter,deepseek,gemini,claude").strip().lower()
         forced_first = os.environ.get("AI_PROVIDER", "").strip().lower()
+
+        # If NVIDIA is the only provider or forced first, try its models strictly in order
+        if forced_first == "nvidia" or self.providers_chain == ["nvidia"]:
+            candidates: List[Tuple[str, str]] = []
+            for m in self.models_by_provider.get("nvidia", []):
+                candidates.append(("nvidia", m))
+            return candidates
 
         # If OpenRouter is the only provider or forced first, try its models strictly in order
         if forced_first == "openrouter" or self.providers_chain == ["openrouter"]:
