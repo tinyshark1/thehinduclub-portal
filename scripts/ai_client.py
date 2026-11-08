@@ -2,7 +2,7 @@
 TheHindu.Club — Universal Multi-Provider AI Engine (Provider-Agnostic)
 ======================================================================
 Architected for high reliability across competitive exam content operations:
-- Provider Chain Order from AI_PROVIDER_ORDER (default: deepseek,openrouter,gemini,claude)
+- Provider Chain Order from AI_PROVIDER_ORDER (default: nvidia,openrouter,deepseek,gemini,claude)
 - AI_PROVIDER tried first if set
 - Keys loaded strictly from environment / GitHub Secrets:
     DEEPSEEK_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY
@@ -53,8 +53,16 @@ IST = timezone(timedelta(hours=5, minutes=30))
 VALID_GS_TAGS: Set[str] = {"GS1", "GS2", "GS3", "GS4"}
 VALID_EXAM_TAGS: Set[str] = {"UPSC", "UPPSC", "BPSC", "SSC"}
 
+# NVIDIA Direct Confirmed Free-Tier Models Allowlist
+NVIDIA_FREE_MODELS: Set[str] = {
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "nvidia/nemotron-3-ultra-550b-a55b",
+}
+
 # Provider Keys Map
 PROVIDER_KEYS_ENV = {
+    "nvidia": "NVIDIA_API_KEY",
     "deepseek": "DEEPSEEK_API_KEY",
     "openrouter": "OPENROUTER_API_KEY",
     "gemini": "GEMINI_API_KEY",
@@ -99,10 +107,13 @@ def is_daily_budget_exceeded() -> bool:
 def is_free_model(provider: str, model: str) -> bool:
     """Check if model or provider is completely free tier ($0.00 spend)."""
     p = str(provider or "").strip().lower()
-    m = str(model or "").strip().lower()
+    m = str(model or "").strip()
+    if p == "nvidia":
+        return m in NVIDIA_FREE_MODELS
+    m_lower = m.lower()
     if p == "openrouter":
-        return m.endswith(":free")
-    if m.endswith(":free"):
+        return m_lower.endswith(":free")
+    if m_lower.endswith(":free"):
         return True
     if p in ("free", "mock", "dummy"):
         return True
@@ -326,7 +337,7 @@ class MultiProviderAIClient:
     def _resolve_providers_and_models(self) -> Tuple[List[str], Dict[str, List[str]]]:
         """Resolve ordered provider chain and list of models per provider."""
         # 1. Base order from AI_PROVIDER_ORDER
-        raw_order = os.environ.get("AI_PROVIDER_ORDER", "openrouter,deepseek,gemini,claude").strip().lower()
+        raw_order = os.environ.get("AI_PROVIDER_ORDER", "nvidia,openrouter,deepseek,gemini,claude").strip().lower()
         order = [p.strip() for p in raw_order.split(",") if p.strip()]
 
         # 2. If AI_PROVIDER is set and not 'auto', place it first
@@ -353,6 +364,13 @@ class MultiProviderAIClient:
 
         # 4. Resolve configured models for each provider
         models_by_provider: Dict[str, List[str]] = {}
+
+        # NVIDIA (comma-separated list tried in order)
+        nv_model_env = os.environ.get("NVIDIA_MODEL", "").strip()
+        if not nv_model_env:
+            nv_model_env = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning,nvidia/nemotron-3.5-lightning-30b-a3b,nvidia/nemotron-3-ultra-550b-a55b"
+        nv_models = [m.strip() for m in nv_model_env.split(",") if m.strip()]
+        models_by_provider["nvidia"] = nv_models
 
         # DeepSeek
         ds_model = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash").strip()
@@ -393,7 +411,21 @@ class MultiProviderAIClient:
             if not models:
                 continue
 
-            if provider == "openrouter":
+            if provider == "nvidia":
+                kept_nv: List[str] = []
+                dropped_nv: List[str] = []
+                for m_id in models:
+                    if not is_free_model("nvidia", m_id):
+                        warn_msg = f"[AI ENGINE] 🛑 Hard guard: configured NVIDIA model '{m_id}' is not in free allowlist. Dropping."
+                        print(warn_msg)
+                        log_incident("zero_cost_guard", warn_msg)
+                        dropped_nv.append(m_id)
+                        continue
+                    kept_nv.append(m_id)
+                self.models_by_provider["nvidia"] = kept_nv
+                print(f"[AI ENGINE] NVIDIA Resolution -> Kept: {kept_nv} | Dropped: {dropped_nv}")
+
+            elif provider == "openrouter":
                 valid_ids, free_models = fetch_openrouter_models_registry()
                 if valid_ids:
                     kept_models: List[str] = []
@@ -527,8 +559,16 @@ class MultiProviderAIClient:
             if not self.skip_startup_model_check:
                 self.validate_configured_models()
 
-        raw_order = os.environ.get("AI_PROVIDER_ORDER", "openrouter,deepseek,gemini,claude").strip().lower()
+        raw_order = os.environ.get("AI_PROVIDER_ORDER", "nvidia,openrouter,deepseek,gemini,claude").strip().lower()
         forced_first = os.environ.get("AI_PROVIDER", "").strip().lower()
+
+        # If NVIDIA is the only provider or forced first, try its models strictly in order
+        if forced_first == "nvidia" or self.providers_chain == ["nvidia"]:
+            candidates: List[Tuple[str, str]] = []
+            for m in self.models_by_provider.get("nvidia", []):
+                if is_free_model("nvidia", m):
+                    candidates.append(("nvidia", m))
+            return candidates
 
         # If OpenRouter is the only provider or forced first, try its models strictly in order
         if forced_first == "openrouter" or self.providers_chain == ["openrouter"]:
@@ -578,6 +618,8 @@ class MultiProviderAIClient:
             for m in models:
                 if provider == "openrouter" and not is_free_model("openrouter", m):
                     continue
+                if provider == "nvidia" and not is_free_model("nvidia", m):
+                    continue
                 candidates.append((provider, m))
         return candidates
 
@@ -587,7 +629,38 @@ class MultiProviderAIClient:
             raise RuntimeError(f"API call cap reached ({self.call_count}/{self.max_calls_per_run} calls per bot run). Halting.")
         self.call_count += 1
 
-        if provider == "deepseek":
+        if provider == "nvidia":
+            # Hard guard: refuse any model that is not free allowlisted
+            if not is_free_model("nvidia", model):
+                guard_err = f"Hard guard: NVIDIA model '{model}' is not a verified free model. Blocked."
+                log_incident("zero_cost_guard", guard_err)
+                raise RuntimeError(guard_err)
+
+            key = os.environ.get("NVIDIA_API_KEY", "").strip()
+            messages = []
+            if system_prompt:
+                messages.append({"role": "system", "content": system_prompt})
+            messages.append({"role": "user", "content": prompt})
+            resp = requests.post(
+                "https://integrate.api.nvidia.com/v1/chat/completions",
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                json={"model": model, "messages": messages, "temperature": 0.4},
+                timeout=45,
+            )
+            if resp.status_code == 429:
+                raise RuntimeError("HTTP 429: Rate limit exceeded")
+            if resp.status_code != 200:
+                clean_err = sanitize_error_message(resp.text[:250])
+                raise RuntimeError(f"NVIDIA returned HTTP {resp.status_code}: {clean_err}")
+            choices = resp.json().get("choices", [])
+            if not choices:
+                raise ValueError("NVIDIA returned empty choices")
+            content = choices[0].get("message", {}).get("content", "")
+            if not content or not content.strip():
+                raise ValueError("NVIDIA returned empty or whitespace output")
+            return content.strip()
+
+        elif provider == "deepseek":
             key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
             messages = []
             if system_prompt:

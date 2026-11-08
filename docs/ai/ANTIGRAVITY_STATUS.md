@@ -1,5 +1,66 @@
 # Antigravity Status · Daily Operational Log
 
+## 2026-11-08 · Entry 25 · Add NVIDIA Direct API as Top-Priority Provider · Branch ag/e25-nvidia-direct
+
+### Task ID & Branch
+- **Task ID**: Entry 25 (E25-1 to E25-7)
+- **Branch**: `ag/e25-nvidia-direct` (branched from fresh `origin/main` at `fad6ce2`)
+
+### What Was Done
+1. **E25-1 · Add NVIDIA Provider to Config & Update Provider Order (`scripts/config.py`, `scripts/ai_client.py`)**:
+   - Added `NVIDIA_API_KEY = os.environ.get("NVIDIA_API_KEY", "").strip()`.
+   - Added `NVIDIA_MODEL = os.environ.get("NVIDIA_MODEL", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning,nvidia/nemotron-3.5-lightning-30b-a3b,nvidia/nemotron-3-ultra-550b-a55b").strip()`.
+   - Updated default `AI_PROVIDER_ORDER` to `"nvidia,openrouter,deepseek,gemini,claude"` across `config.py` and `ai_client.py`.
+2. **E25-2 · Add NVIDIA to Provider Keys Map (`scripts/ai_client.py`)**:
+   - Registered `"nvidia": "NVIDIA_API_KEY"` in `PROVIDER_KEYS_ENV`.
+3. **E25-3 · Add NVIDIA Raw Provider Branch (`scripts/ai_client.py`)**:
+   - Implemented OpenAI-compatible completions endpoint: `POST https://integrate.api.nvidia.com/v1/chat/completions` with Bearer token authentication and temperature 0.4.
+   - Handled HTTP 429 rate limits, non-200 errors with sanitized messaging, and empty choice/content validation.
+4. **E25-4 · Parse NVIDIA Models & Candidate Chain (`scripts/ai_client.py`)**:
+   - Parsed comma-separated `NVIDIA_MODEL` into `models_by_provider["nvidia"]`.
+   - Extended `get_candidate_chain()` to yield `("nvidia", model)` candidates in list order ahead of OpenRouter.
+5. **E25-5 · Zero-Cost Allowlist Guard (`scripts/ai_client.py`)**:
+   - Added `NVIDIA_FREE_MODELS` allowlist: `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning`, `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3-ultra-550b-a55b`.
+   - Extended `is_free_model()` for `provider == "nvidia"`.
+   - Added hard guard in `_call_raw_provider()` and `validate_configured_models()` to log incident and block/drop non-allowlisted models.
+6. **E25-6 · Test Suite Updates (`tests/test_ai_client.py`)**:
+   - Updated `test_provider_order_config_and_client` and `test_fallback_chain_default_order_and_fallthrough_no_secrets_printed` to verify 9 candidates (3 NVIDIA -> 3 OpenRouter -> DeepSeek -> Gemini -> Claude).
+   - Added `test_nvidia_free_model_allowlist` verifying allowlist membership.
+   - Added `test_non_allowlisted_nvidia_model_raises_and_never_reaches_post` verifying zero-cost hard guard and that `requests.post` is never called.
+7. **E25-7 · Verification Suite & Proofs**:
+   - AST validation clean on `config.py` and `ai_client.py`.
+   - Pytest summary: 201 passed, 2 pre-existing failures on main.
+   - `git status` clean.
+
+### Verification Proofs
+
+#### AST Parse
+```bash
+python -c "import ast; ast.parse(open('scripts/ai_client.py', encoding='utf-8').read()); ast.parse(open('scripts/config.py', encoding='utf-8').read()); print('AST verification successful')"
+# Output: AST verification successful
+```
+
+#### Pytest Summary
+```
+pytest -q
+2 failed, 201 passed in 94.88s (0:01:34)
+```
+*(Pre-existing failures on main: test_html_sanitize.py from calendar rollover past Nov 1; test_post_dates.py from live post 5463 deduplication).*
+
+#### Git Status Clean
+```
+git status --short
+# Output: clean (no tracked modifications)
+```
+
+### Questions for Claude
+none
+
+### Next Steps
+Awaiting Claude's review and RB's merge of the draft PR into main.
+
+---
+
 ## 2026-11-07 · Entry 24 · Site Fixes: Quiz Rank Removal, Dynamic Digest Month, R2 PDF Manifest, Reports Bot Item Count, Valid Model ID, Banned Phrases Guard & Theme v2.5.2 · Branch ag/e24-site-fixes
 
 ### Task ID & Branch

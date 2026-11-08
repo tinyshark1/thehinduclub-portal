@@ -83,11 +83,12 @@ BLOG_FEED_URL = f"{BLOG_URL}/feeds/posts/default"
 # ---------------------------------------------------------------------------
 # Multi-Model AI Engine Settings (Provider-Agnostic)
 # ---------------------------------------------------------------------------
-AI_PROVIDER_ORDER = os.environ.get("AI_PROVIDER_ORDER", "openrouter,deepseek,gemini,claude").strip().lower()
+AI_PROVIDER_ORDER = os.environ.get("AI_PROVIDER_ORDER", "nvidia,openrouter,deepseek,gemini,claude").strip().lower()
 AI_PROVIDER = os.environ.get("AI_PROVIDER", "").strip().lower()
 AI_MODEL = os.environ.get("AI_MODEL", "").strip()
 
 # Per-Provider Model Configurations
+NVIDIA_MODEL = os.environ.get("NVIDIA_MODEL", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning,nvidia/nemotron-3.5-lightning-30b-a3b,nvidia/nemotron-3-ultra-550b-a55b").strip()
 DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash").strip()
 OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,nvidia/nemotron-3.5-lightning:free,nvidia/nemotron-3-ultra-550b-a55b:free").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-1.5-flash").strip()
@@ -101,6 +102,7 @@ MAX_AI_CALLS_PER_RUN = _env_int("MAX_AI_CALLS_PER_RUN", 50)
 DAILY_AI_BUDGET_USD = _env_float("DAILY_AI_BUDGET_USD", 1.00)
 
 # API Keys (strictly from environment / GitHub Secrets)
+NVIDIA_API_KEY = os.environ.get("NVIDIA_API_KEY", "").strip()
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
 OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "").strip()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
