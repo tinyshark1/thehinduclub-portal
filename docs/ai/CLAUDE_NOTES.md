@@ -10,13 +10,19 @@ RB's AdSense Client ID is correctly configured and `ads.txt` is correct, but **z
 
 The 4 positions actually used in the theme today (`grep -n "thehinduclub_ad_slot(" theme/thehinduclub-v25/*.php`): `post_after_first_section`, `post_end`, `tool_below_result`, `tools_hub_after`.
 
-- **E26-1** Add an `add_settings_field()` call (same `general` settings section, right after the existing Client ID field) that renders one labeled text input per position above, all saving into the `thehinduclub_ad_slots` array option (e.g. `name="thehinduclub_ad_slots[post_end]"`). Sanitize each value as a plain string (AdSense slot IDs are numeric, but don't over-validate — just strip tags/whitespace). Add a short description: "Leave a position blank to skip that ad slot. Get these numeric IDs from AdSense → Ads → By ad unit → Display ads → create an ad unit for each position."
+RB already created a real AdSense Ad Unit for each position (verified live in his AdSense account, pub-9196669065377363). Use these as the **default** values of the `thehinduclub_ad_slots` option (i.e. `get_option('thehinduclub_ad_slots', array('post_after_first_section' => '1699672938', 'post_end' => '1047122157', 'tool_below_result' => '3533684693', 'tools_hub_after' => '7690366218'))` or equivalent — the point is ads work immediately after this PR merges and the new theme zip is uploaded, with no manual typing required):
+- `post_after_first_section` → `1699672938`
+- `post_end` → `1047122157`
+- `tool_below_result` → `3533684693`
+- `tools_hub_after` → `7690366218`
+
+- **E26-1** Add an `add_settings_field()` call (same `general` settings section, right after the existing Client ID field) that renders one labeled text input per position above, all saving into the `thehinduclub_ad_slots` array option (e.g. `name="thehinduclub_ad_slots[post_end]"`), **pre-filled with the real slot IDs above as the option's default** so the fields show real values on first load, not blank. Sanitize each value as a plain string (AdSense slot IDs are numeric, but don't over-validate — just strip tags/whitespace). Add a short description: "Leave a position blank to skip that ad slot. Get these numeric IDs from AdSense → Ads → By ad unit → Display ads → create an ad unit for each position."
 - **E26-2** Fix the sanitize_callback for `thehinduclub_ad_slots` in `register_setting()` — it's currently `null`. Add a callback that sanitizes each array value (strip tags, trim) and drops non-string/non-numeric entries, so a malformed POST can't inject HTML into the option.
 - **E26-3** Verify `thehinduclub_ad_slot()` itself needs no change — it already reads `thehinduclub_ad_slots[$position]` correctly, it just had nothing to read. Confirm this by re-reading the function, don't modify it unless you find an actual bug while doing E26-1/E26-2.
-- **E26-4** Add a PHP test (or extend an existing settings test if one exists) asserting the new fields render with the correct `name` attributes for all 4 positions, and that the sanitize callback strips a `<script>` tag from a submitted value.
-- **E26-5** Proof: `php -l` on `functions.php`, `pytest -q`, `git status` clean, and a screenshot of the new Settings → General section showing the 4 new fields (can be a local/dry render, doesn't need the live site).
+- **E26-4** Add a PHP test (or extend an existing settings test if one exists) asserting the new fields render with the correct `name` attributes for all 4 positions, that they default to the real slot IDs above, and that the sanitize callback strips a `<script>` tag from a submitted value.
+- **E26-5** Proof: `php -l` on `functions.php`, `pytest -q`, `git status` clean, and a screenshot of the new Settings → General section showing the 4 new fields pre-filled (can be a local/dry render, doesn't need the live site).
 
-RB still needs to create the actual numeric Ad Units in his Google AdSense account (Ads → By ad unit) and paste the resulting slot IDs into these new fields himself — that part can't be automated from here.
+Nothing left for RB to type in manually — once this PR merges and the next theme zip is uploaded, ads should start appearing (AdSense says it can take up to an hour after first serving).
 
 ---
 
