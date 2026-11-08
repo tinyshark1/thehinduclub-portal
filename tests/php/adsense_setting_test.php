@@ -38,10 +38,44 @@ if (!defined('ABSPATH')) {
 }
 
 $GLOBALS['mock_options'] = array();
+$GLOBALS['mock_filters'] = array();
+$GLOBALS['mock_registered_settings'] = array();
+$GLOBALS['mock_settings_fields'] = array();
+
+if (!function_exists('add_filter')) {
+    function add_filter($hook, $callback, $priority = 10, $accepted_args = 1) {
+        $GLOBALS['mock_filters'][$hook][] = $callback;
+    }
+}
+
+if (!function_exists('apply_filters')) {
+    function apply_filters($hook, $value, ...$args) {
+        if (!empty($GLOBALS['mock_filters'][$hook])) {
+            foreach ($GLOBALS['mock_filters'][$hook] as $cb) {
+                $value = call_user_func_array($cb, array_merge(array($value), $args));
+            }
+        }
+        return $value;
+    }
+}
 
 if (!function_exists('get_option')) {
     function get_option($name, $default = false) {
-        return $GLOBALS['mock_options'][$name] ?? $default;
+        $passed_default = func_num_args() > 1;
+        if (array_key_exists($name, $GLOBALS['mock_options'])) {
+            return $GLOBALS['mock_options'][$name];
+        }
+        if ($passed_default) {
+            $default_val = $default;
+        } elseif (isset($GLOBALS['mock_registered_settings'][$name]['default'])) {
+            $default_val = $GLOBALS['mock_registered_settings'][$name]['default'];
+        } else {
+            $default_val = false;
+        }
+        if (function_exists('apply_filters')) {
+            $default_val = apply_filters("default_option_{$name}", $default_val, $name, $passed_default);
+        }
+        return $default_val;
     }
 }
 
@@ -75,10 +109,6 @@ if (!function_exists('add_action')) {
     function add_action($hook, $callback, $priority = 10, $accepted_args = 1) {}
 }
 
-if (!function_exists('add_filter')) {
-    function add_filter($hook, $callback, $priority = 10, $accepted_args = 1) {}
-}
-
 if (!function_exists('esc_html')) {
     function esc_html($text) {
         return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8');
@@ -90,9 +120,6 @@ if (!function_exists('sanitize_text_field')) {
         return trim(strip_tags((string)$str));
     }
 }
-
-$GLOBALS['mock_registered_settings'] = array();
-$GLOBALS['mock_settings_fields'] = array();
 
 if (!function_exists('register_setting')) {
     function register_setting($option_group, $option_name, $args = array()) {
@@ -118,18 +145,28 @@ $functions_code = file_get_contents($functions_file);
 
 // Verify functions exist in code
 assert_test(strpos($functions_code, 'function thehinduclub_get_adsense_client') !== false, "thehinduclub_get_adsense_client is defined");
+assert_test(strpos($functions_code, 'function thehinduclub_get_default_ad_slots') !== false, "thehinduclub_get_default_ad_slots is defined");
 assert_test(strpos($functions_code, 'function thehinduclub_ad_slot') !== false, "thehinduclub_ad_slot is defined");
 assert_test(strpos($functions_code, 'function thehinduclub_register_adsense_settings') !== false, "thehinduclub_register_adsense_settings is defined");
 
 // Extract the AdSense functions block and eval it in isolation
 $clean_code = str_replace("\r\n", "\n", $functions_code);
 preg_match('/function thehinduclub_get_adsense_client\(\).*?\n\}/s', $clean_code, $m1);
+preg_match('/function thehinduclub_get_default_ad_slots\(\).*?\n\}/s', $clean_code, $m_def);
 preg_match('/function thehinduclub_ad_slot\(.*?\n\}/s', $clean_code, $m2);
 
 if (!function_exists('thehinduclub_get_adsense_client')) {
     if (!empty($m1[0])) {
         eval($m1[0]);
     }
+}
+if (!function_exists('thehinduclub_get_default_ad_slots')) {
+    if (!empty($m_def[0])) {
+        eval($m_def[0]);
+    }
+}
+if (function_exists('thehinduclub_get_default_ad_slots')) {
+    add_filter('default_option_thehinduclub_ad_slots', 'thehinduclub_get_default_ad_slots');
 }
 if (!function_exists('thehinduclub_ad_slot')) {
     if (!empty($m2[0])) {
@@ -213,7 +250,55 @@ thehinduclub_register_adsense_settings();
 
 assert_test(isset($GLOBALS['mock_settings_fields']['thehinduclub_ad_slots']), "add_settings_field called for thehinduclub_ad_slots");
 
-// Verify settings UI renders inputs for all 4 positions with proper names
+// Verify default slot IDs defined by thehinduclub_get_default_ad_slots()
+$real_defaults = thehinduclub_get_default_ad_slots();
+assert_test(is_array($real_defaults), "thehinduclub_get_default_ad_slots returns an array");
+assert_test(isset($real_defaults['post_after_first_section']) && $real_defaults['post_after_first_section'] === '1699672938', "Default post_after_first_section is 1699672938");
+assert_test(isset($real_defaults['post_end']) && $real_defaults['post_end'] === '1047122157', "Default post_end is 1047122157");
+assert_test(isset($real_defaults['tool_below_result']) && $real_defaults['tool_below_result'] === '3533684693', "Default tool_below_result is 3533684693");
+assert_test(isset($real_defaults['tools_hub_after']) && $real_defaults['tools_hub_after'] === '7690366218', "Default tools_hub_after is 7690366218");
+
+// Verify register_setting registers all 4 real slot IDs in 'default'
+assert_test(
+    isset($GLOBALS['mock_registered_settings']['thehinduclub_ad_slots']['default']) &&
+    $GLOBALS['mock_registered_settings']['thehinduclub_ad_slots']['default'] === $real_defaults,
+    "register_setting('thehinduclub_ad_slots') registers all 4 real slot IDs in 'default' array"
+);
+
+// Verify get_option('thehinduclub_ad_slots') returns the 4 real slot IDs when option is unsaved
+unset($GLOBALS['mock_options']['thehinduclub_ad_slots']);
+$unsaved_slots = get_option('thehinduclub_ad_slots');
+assert_test(is_array($unsaved_slots), "get_option('thehinduclub_ad_slots') returns an array when unsaved");
+assert_test($unsaved_slots === $real_defaults, "get_option('thehinduclub_ad_slots') returns all 4 real slot IDs when nothing has been saved yet");
+
+// Verify settings UI pre-fills all 4 real slot IDs on fresh install / unsaved option
+ob_start();
+call_user_func($GLOBALS['mock_settings_fields']['thehinduclub_ad_slots']['callback']);
+$fresh_ui_output = ob_get_clean();
+
+foreach ($real_defaults as $pos => $expected_val) {
+    assert_test(
+        strpos($fresh_ui_output, 'name="thehinduclub_ad_slots[' . $pos . ']"') !== false,
+        "Fresh UI renders input with name='thehinduclub_ad_slots[$pos]'"
+    );
+    assert_test(
+        strpos($fresh_ui_output, 'value="' . $expected_val . '"') !== false,
+        "Fresh UI pre-fills real default slot ID '$expected_val' for position '$pos'"
+    );
+}
+
+// Verify thehinduclub_ad_slot renders with the default slot ID when option is unsaved
+$GLOBALS['mock_options']['thehinduclub_adsense_client'] = 'ca-pub-9196669065377363';
+unset($GLOBALS['mock_options']['thehinduclub_ad_slots']);
+ob_start();
+thehinduclub_ad_slot('post_after_first_section');
+$fresh_ad_output = ob_get_clean();
+assert_test(
+    strpos($fresh_ad_output, 'data-ad-slot="1699672938"') !== false,
+    "thehinduclub_ad_slot renders default slot ID 1699672938 for post_after_first_section when unsaved"
+);
+
+// Verify settings UI populates custom values when option IS saved
 $GLOBALS['mock_options']['thehinduclub_ad_slots'] = array(
     'post_after_first_section' => '1111111111',
     'post_end'                 => '2222222222',

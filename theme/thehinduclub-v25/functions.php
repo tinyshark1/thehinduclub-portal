@@ -1318,9 +1318,15 @@ function thehinduclub_ad_slot($position = '') {
     // Resolve slot ID from option or constant
     $slot_id = '';
     if (function_exists('get_option')) {
-        $slots_map = get_option('thehinduclub_ad_slots', array());
-        if (is_array($slots_map) && !empty($slots_map[$position])) {
+        $default_slots = function_exists('thehinduclub_get_default_ad_slots') ? thehinduclub_get_default_ad_slots() : array();
+        $slots_map = get_option('thehinduclub_ad_slots', $default_slots);
+        if (!is_array($slots_map)) {
+            $slots_map = $default_slots;
+        }
+        if (array_key_exists($position, $slots_map)) {
             $slot_id = trim((string)$slots_map[$position]);
+        } elseif (isset($default_slots[$position])) {
+            $slot_id = trim((string)$default_slots[$position]);
         }
         if (empty($slot_id)) {
             $slot_id = trim((string)get_option('thehinduclub_ad_slot_' . $position, ''));
@@ -1367,6 +1373,22 @@ function thehinduclub_ad_slot($position = '') {
 }
 
 /**
+ * Default manual AdSense Slot IDs by position (Entry 26).
+ * Pre-fills standard high-performing AdSense slot IDs so manual setup is zero-touch.
+ *
+ * @return array<string, string>
+ */
+function thehinduclub_get_default_ad_slots() {
+    return array(
+        'post_after_first_section' => '1699672938',
+        'post_end'                 => '1047122157',
+        'tool_below_result'        => '3533684693',
+        'tools_hub_after'          => '7690366218',
+    );
+}
+add_filter('default_option_thehinduclub_ad_slots', 'thehinduclub_get_default_ad_slots');
+
+/**
  * Sanitize callback for thehinduclub_ad_slots setting array
  *
  * @param mixed $input
@@ -1407,11 +1429,18 @@ function thehinduclub_register_adsense_settings() {
         'show_in_rest'      => false,
     ));
 
+    $default_slots = function_exists('thehinduclub_get_default_ad_slots') ? thehinduclub_get_default_ad_slots() : array(
+        'post_after_first_section' => '1699672938',
+        'post_end'                 => '1047122157',
+        'tool_below_result'        => '3533684693',
+        'tools_hub_after'          => '7690366218',
+    );
+
     register_setting('general', 'thehinduclub_ad_slots', array(
         'type'              => 'array',
         'description'       => 'Manual AdSense Slot IDs by position',
         'sanitize_callback' => 'thehinduclub_sanitize_ad_slots',
-        'default'           => array(),
+        'default'           => $default_slots,
         'show_in_rest'      => false,
     ));
 
@@ -1430,9 +1459,10 @@ function thehinduclub_register_adsense_settings() {
         'thehinduclub_ad_slots',
         'Google AdSense Slot IDs',
         function() {
-            $slots = get_option('thehinduclub_ad_slots', array());
+            $defaults = function_exists('thehinduclub_get_default_ad_slots') ? thehinduclub_get_default_ad_slots() : array();
+            $slots = get_option('thehinduclub_ad_slots', $defaults);
             if (!is_array($slots)) {
-                $slots = array();
+                $slots = $defaults;
             }
             $positions = array(
                 'post_after_first_section' => 'Single Post (After First Section)',
@@ -1442,7 +1472,7 @@ function thehinduclub_register_adsense_settings() {
             );
             echo '<fieldset>';
             foreach ($positions as $pos_key => $pos_label) {
-                $val = isset($slots[$pos_key]) ? $slots[$pos_key] : '';
+                $val = array_key_exists($pos_key, $slots) ? $slots[$pos_key] : (isset($defaults[$pos_key]) ? $defaults[$pos_key] : '');
                 echo '<p style="margin-bottom:8px;">';
                 echo '<label for="thc_slot_' . esc_attr($pos_key) . '" style="display:inline-block; width:240px; font-weight:600;">' . esc_html($pos_label) . ':</label> ';
                 echo '<input type="text" id="thc_slot_' . esc_attr($pos_key) . '" name="thehinduclub_ad_slots[' . esc_attr($pos_key) . ']" value="' . esc_attr($val) . '" class="regular-text" placeholder="e.g. 1234567890" style="width:200px;" />';
