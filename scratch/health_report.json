@@ -1033,5 +1033,70 @@
     "provider": "openrouter",
     "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-10T02:24:45.667208+05:30",
+    "bot": "what_to_read_poster",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-10T02:25:49.101859+05:30",
+    "bot": "editorial_scanner",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-10T02:26:38.629775+05:30",
+    "bot": "daily_poster",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-10T02:27:33.610023+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-10T02:29:16.552663+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "FAIL",
+    "error": "HTTPSConnectionPool(host='openrouter.ai', port=443): Read timed out. (read timeout=45)"
+  },
+  {
+    "timestamp": "2026-11-10T02:30:46.746025+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "liquid/lfm-3-1.7b:free",
+    "status": "FAIL",
+    "error": "OpenRouter returned empty or whitespace output"
+  },
+  {
+    "timestamp": "2026-11-10T02:32:27.267108+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "recursive/flint-v1.0:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-10T02:35:15.216008+05:30",
+    "bot": "hindi_editorial",
+    "provider": "openrouter",
+    "model": "recursive/flint-v1.0:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-10T02:37:26.483318+05:30",
+    "bot": "hindi_editorial",
+    "provider": "openrouter",
+    "model": "recursive/flint-v1.0:free",
+    "status": "PASS"
   }
 ]
