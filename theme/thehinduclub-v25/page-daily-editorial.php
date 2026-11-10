@@ -33,12 +33,12 @@ if (!$lead_query->have_posts()) {
 }
 
 $lead_id = 0;
-$lead_edition_date = $today_long;
+$lead_edition_date = $today_short;
 if ($lead_query->have_posts()) {
     $lead_id = $lead_query->posts[0]->ID;
     $lead_edition_date = function_exists('thc_get_post_display_date')
-        ? thc_get_post_display_date($lead_id, 'd F Y')
-        : get_the_date('d F Y', $lead_id);
+        ? thc_get_post_display_date($lead_id, 'd M Y')
+        : get_the_date('d M Y', $lead_id);
 }
 ?>
 
@@ -120,9 +120,9 @@ if ($lead_query->have_posts()) {
       if ($lead_query->have_posts()) :
           while ($lead_query->have_posts()) : $lead_query->the_post();
               $lead_id = get_the_ID();
-              $lead_date = function_exists('thc_get_post_display_date') ? thc_get_post_display_date(get_the_ID(), 'd F Y') : get_the_date('d F Y');
+              $lead_date = function_exists('thc_get_post_display_date') ? thc_get_post_display_date(get_the_ID(), 'd M Y') : get_the_date('d M Y');
               $lead_title = get_the_title();
-              $lead_permalink = get_permalink();
+              $lead_permalink = preg_replace('#(?<!:)//+#', '/', (string)get_permalink());
       ?>
 
         <!-- LEAD ARTICLE OF TODAY -->
@@ -162,7 +162,7 @@ if ($lead_query->have_posts()) {
 
           <!-- Structured Content Body -->
           <div class="prose dark:prose-invert max-w-none text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-serif space-y-4">
-            <?php the_content(); ?>
+            <?php echo thc_demote_headings( apply_filters('the_content', get_the_content()) ); ?>
           </div>
 
           <!-- Model Mains Answer Blueprint Callout -->
@@ -414,7 +414,7 @@ if ($lead_query->have_posts()) {
                   $arc_date = function_exists('thc_get_post_display_date') ? thc_get_post_display_date($arc_id, 'd M Y') : get_the_date('d M Y');
                   $arc_day = function_exists('thc_get_post_display_date') ? thc_get_post_display_date($arc_id, 'l') : get_the_date('l');
                   $arc_title = get_the_title();
-                  $arc_link = get_permalink();
+                  $arc_link = preg_replace('#(?<!:)//+#', '/', (string)get_permalink());
           ?>
 
             <div class="bg-white dark:bg-night-900 border border-slate-200 dark:border-night-border rounded-xl p-5 shadow-xs hover:border-ashoka-700 dark:hover:border-amber-400 transition space-y-3" id="editorial-archive-<?php echo esc_attr($arc_id); ?>">
@@ -459,7 +459,7 @@ if ($lead_query->have_posts()) {
                 <h2 style="font-family: 'Cinzel', Georgia, serif; font-size: 18pt; font-weight: bold; color: #0A192F; margin: 8px 0;"><?php echo esc_html($arc_title); ?></h2>
               </div>
               <div class="entry-content" style="line-height: 1.7; font-size: 10.5pt; color: #1e293b;">
-                <?php the_content(); ?>
+                <?php echo thc_demote_headings( apply_filters('the_content', get_the_content()) ); ?>
               </div>
               <div style="margin-top: 24px; padding: 14px; background: #ecfdf5; border-left: 4px solid #046A38; border-radius: 6px;">
                 <strong style="font-family: 'JetBrains Mono', monospace; font-size: 9pt; color: #046A38; display: block; margin-bottom: 4px;">🖋️ The Gazetted Officer's Administrative Verdict</strong>

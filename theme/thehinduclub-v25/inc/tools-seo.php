@@ -72,10 +72,10 @@ function thehinduclub_get_tools_seo_registry() {
         ),
         'tools/typing-test' => array(
             'slug'          => 'tools/typing-test',
-            'name'          => 'Typing Speed Test Simulator for SSC CGL, CHSL & Court Exams (WPM & KDPH)',
+            'name'          => 'SSC CGL & CHSL Typing Test (WPM Checker)',
             'short_name'    => 'Typing Simulator',
             'category'      => 'EducationalApplication',
-            'desc'          => 'Real-time 15-minute SSC DEST pattern typing test simulator calculating net Words Per Minute (WPM), Key Depressions Per Hour (KDPH), backspace count, and accuracy percentage.',
+            'desc'          => 'Official TCS iON pattern typing test for SSC CGL, CHSL, RRB NTPC and court exams. Check net WPM, key depressions (KDPH), backspace count and accuracy in real time.',
             'faqs'          => array(
                 array(
                     'q' => 'What is the qualifying typing speed for SSC CGL Data Entry Speed Test (DEST)?',

@@ -319,6 +319,10 @@
         $page_desc = "The Hindu Club — Authoritative civil service editorial breakdowns, daily prelims current affairs, and examination utility engines.";
     }
     $page_desc = wp_strip_all_tags($page_desc);
+
+    // Ensure $page_title is strictly plain text (decode any pre-escaped entities like &amp; or &#038;)
+    // so esc_attr() at the output point escapes exactly once and never produces &amp;amp;.
+    $page_title = html_entity_decode((string)$page_title, ENT_QUOTES, 'UTF-8');
   ?>
   <meta name="description" content="<?php echo esc_attr($page_desc); ?>">
   <link rel="canonical" href="<?php echo $page_url; ?>">
@@ -365,7 +369,7 @@
         "@type": "NewsArticle",
         "@id": "<?php echo $page_url; ?>#article",
         "isPartOf": { "@id": "<?php echo esc_url(home_url('/#website')); ?>" },
-        "headline": "<?php echo esc_attr(get_the_title()); ?>",
+        "headline": "<?php echo esc_attr(html_entity_decode(get_the_title(), ENT_QUOTES, 'UTF-8')); ?>",
         "datePublished": "<?php echo get_the_date('c'); ?>",
         "dateModified": "<?php echo get_the_modified_date('c'); ?>",
         "mainEntityOfPage": "<?php echo $page_url; ?>",

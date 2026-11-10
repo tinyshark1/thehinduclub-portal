@@ -209,7 +209,14 @@ function thehinduclub_filter_post_link($permalink, $post, $leavename) {
         return $permalink;
     }
 
-    return home_url(user_trailingslashit($section . '/' . $slug));
+    $clean_section = trim((string)$section, '/');
+    $clean_slug = ltrim((string)$slug, '/');
+    $path = !empty($clean_section) ? $clean_section . '/' . $clean_slug : $clean_slug;
+    $path = preg_replace('#/+#', '/', $path);
+
+    $url = home_url(user_trailingslashit($path));
+    // Collapse any repeated slashes after the scheme (e.g. https:// or http://)
+    return preg_replace('#(?<!:)//+#', '/', $url);
 }
 if (function_exists('add_filter')) {
     add_filter('post_link', 'thehinduclub_filter_post_link', 10, 3);

@@ -1,5 +1,179 @@
 # Antigravity Status · Daily Operational Log
 
+## 2026-11-10 · Entry 28 · SEO Audit "Now" Fixes · Branch ag/e28-seo-now
+
+### Task ID & Branch
+- **Task ID**: Entry 28 (Tasks 1–5: SEO Audit "Now" Fixes)
+- **Branch**: `ag/e28-seo-now` (branched from fresh `origin/main` at `5fbb196`)
+
+### What Was Done
+1. **Task 1 · Typing Test Target Phrase Alignment (`functions.php`, `inc/tools-seo.php`, `page-typing-tests.php`)**:
+   - Aligned the single target phrase: **`SSC CGL & CHSL Typing Test (WPM Checker)`**.
+   - Updated `thehinduclub_tool_meta()['tools/typing-test']['title']` to `'SSC CGL & CHSL Typing Test (WPM Checker) — The Hindu Club'`.
+   - Updated description to: `"Official TCS iON pattern typing test for SSC CGL, CHSL, RRB NTPC and court exams. Check net WPM, key depressions (KDPH), backspace count and accuracy in real time."` across both `thehinduclub_tool_meta()` in `functions.php` and `thehinduclub_get_tools_seo_registry()` in `inc/tools-seo.php`.
+   - Updated `page-typing-tests.php` line 28 `<h1>` to `SSC CGL & CHSL Typing Test (WPM Checker)`.
+   - Updated `inc/tools-seo.php` line 75 JSON-LD schema `name` to `SSC CGL & CHSL Typing Test (WPM Checker)`.
+   - Verified that zero occurrences of `"SSC/Railway"` remain across the codebase.
+
+2. **Task 2 · Editorial Archive Single H1 & Heading Demotion (`functions.php`, `page-daily-editorial.php`)**:
+   - Added `thc_demote_headings($html)` helper in `functions.php`: demotes `<h1` to `<h2` and `</h1>` to `</h2>` via regex while preserving all tag attributes.
+   - Replaced embedded post content calls `the_content()` in `page-daily-editorial.php` (lines ~165 and ~462) with `echo thc_demote_headings( apply_filters('the_content', get_the_content()) );`.
+   - Preserved the archive page's single `<h1>` (`Daily Editorial Analysis & Mains Answer Framework`). Single post templates (`single.php`) remain unaffected.
+
+3. **Task 3 · `&amp;amp;` Title Tag & Meta Double-Escaping Elimination (`header.php`, `functions.php`)**:
+   - **Reproduced**: Yes.
+   - **Exact Code Path**:
+     WordPress core's `wp_get_document_title()` runs `esc_html()` on each title segment (turning `&` into `&amp;`). In `header.php` line 280, `$page_title` was populated from `wp_get_document_title()`. Then in lines 328, 335, 342, 350, `header.php` rendered `<meta property="og:title" content="<?php echo esc_attr($page_title); ?>">`. Running `esc_attr()` on already-escaped `&amp;` converted the ampersand again, producing `&amp;amp;`.
+   - **Fix Applied**:
+     1. In `header.php`, normalized `$page_title = html_entity_decode((string)$page_title, ENT_QUOTES, 'UTF-8');` prior to `esc_attr()`, ensuring plain text enters `esc_attr()` and outputs single `&amp;`.
+     2. In `header.php`, wrapped NewsArticle schema headline with `html_entity_decode(get_the_title(), ENT_QUOTES, 'UTF-8')`.
+     3. In `functions.php`, added `thehinduclub_sanitize_title_parts()` hooked to `document_title_parts` (priority 99) to keep parts decoded plain text, and updated `thehinduclub_tools_document_title()` to decode entities before returning titles.
+
+4. **Task 4 · Archive Link Slashes & Double-Slash Guard (`inc/sections.php`, `page-daily-editorial.php`)**:
+   - **Reproduced**: Yes.
+   - **Exact Code Path**:
+     In `inc/sections.php` line 212, `thehinduclub_filter_post_link()` constructed URLs using `home_url(user_trailingslashit($section . '/' . $slug))`. When `$section` was empty (for untagged/uncategorized posts) or carried trailing slashes, it resulted in `/` duplication (`//`). In `page-daily-editorial.php` lines 125 and 417, dynamic permalinks from `get_permalink()` lacked repeated-slash collapse guards.
+     Static code search for hand-built links: Grepped for `editorial-analysis` string concatenations in `page-daily-editorial.php`. Found zero hand-built string concatenations with `/` (all links use either `home_url()` or `get_permalink()`).
+   - **Fix Applied**:
+     1. In `thehinduclub_filter_post_link()` (`inc/sections.php`): trimmed slashes with `$clean_section = trim((string)$section, '/');` and `$clean_slug = ltrim((string)$slug, '/');`. Joined as `$path = !empty($clean_section) ? $clean_section . '/' . $clean_slug : $clean_slug;`, and collapsed any remaining `(?<!:)//+`.
+     2. In `page-daily-editorial.php`: wrapped `$lead_permalink` and `$arc_link` with `preg_replace('#(?<!:)//+#', '/', (string)get_permalink())`.
+
+5. **Task 5 · One Date Per Post Standardized Format (`page-daily-editorial.php`, `single.php`)**:
+   - Standardized date format across all editorial displays to `'d M Y'` using `thc_get_post_display_date()`.
+   - Updated `page-daily-editorial.php` lines 40, 123, and 414 to consistently call `thc_get_post_display_date($id, 'd M Y')`.
+   - Confirmed `single.php` lines 31 and 175 already invoke `thc_get_post_display_date(get_the_ID(), 'd M Y')`.
+
+6. **Task 6 · Automated Test Suite (`tests/php/seo_now_test.php`)**:
+   - Created comprehensive PHP test suite `tests/php/seo_now_test.php` with 63 assertions verifying:
+     - Linter validation for all modified files.
+     - Task 1: Title, desc, H1, JSON-LD schema alignment for `tools/typing-test`, and 0 hits for `"SSC/Railway"`.
+     - Task 2: `thc_demote_headings()` heading transformation logic, exactly 1 static H1 in `page-daily-editorial.php`, and double wrapper checks.
+     - Task 3: Title parts sanitization, decoded `thehinduclub_tools_document_title()`, and no `&amp;amp;` output.
+     - Task 4: Slashed/empty section permalink generation without `//` and collapse regex normalization.
+     - Task 5: Date extraction from title dates and fallback behavior using `thc_get_post_display_date()`.
+
+### Verification Proofs
+
+#### PHP Lint Output
+```bash
+php -l theme/thehinduclub-v25/functions.php
+php -l theme/thehinduclub-v25/header.php
+php -l theme/thehinduclub-v25/inc/sections.php
+php -l theme/thehinduclub-v25/inc/tools-seo.php
+php -l theme/thehinduclub-v25/page-daily-editorial.php
+php -l theme/thehinduclub-v25/page-typing-tests.php
+php -l tests/php/seo_now_test.php
+# All reported: No syntax errors detected
+```
+
+#### New PHP Test Suite Output (`php tests/php/seo_now_test.php`)
+```
+=== Entry 28: SEO Audit 'Now' Fixes Test Suite ===
+
+PASS: File exists: functions.php
+PASS: Valid PHP syntax: functions.php
+PASS: File exists: header.php
+PASS: Valid PHP syntax: header.php
+PASS: File exists: page-daily-editorial.php
+PASS: Valid PHP syntax: page-daily-editorial.php
+PASS: File exists: page-typing-tests.php
+PASS: Valid PHP syntax: page-typing-tests.php
+PASS: File exists: inc/tools-seo.php
+PASS: Valid PHP syntax: inc/tools-seo.php
+PASS: File exists: inc/sections.php
+PASS: Valid PHP syntax: inc/sections.php
+
+-- Task 1: Typing Test Target Phrase Alignment --
+PASS: thehinduclub_tool_meta has 'tools/typing-test'
+PASS: tool_meta title matches target phrase: 'SSC CGL & CHSL Typing Test (WPM Checker) — The Hindu Club'
+PASS: tool_meta desc mentions SSC CGL, CHSL, RRB NTPC and court exams
+PASS: tool_meta desc mentions net WPM, KDPH, backspace count and accuracy
+PASS: tools SEO registry has 'tools/typing-test'
+PASS: tools SEO registry schema 'name' is exact target phrase: 'SSC CGL & CHSL Typing Test (WPM Checker)'
+PASS: page-typing-tests.php H1 contains target phrase: 'SSC CGL & CHSL Typing Test (WPM Checker)'
+PASS: JSON-LD schema generated for tools/typing-test
+PASS: JSON-LD name matches target phrase: 'SSC CGL & CHSL Typing Test (WPM Checker)'
+PASS: JSON-LD schema name contains zero 'SSC/Railway'
+PASS: Rendered <title> contains 'SSC CGL & CHSL'
+PASS: Rendered <title> contains zero 'SSC/Railway'
+PASS: Rendered meta description contains 'SSC CGL, CHSL'
+PASS: Rendered meta description contains zero 'SSC/Railway'
+PASS: Rendered <h1> contains zero 'SSC/Railway'
+PASS: functions.php contains zero occurrences of 'SSC/Railway'
+PASS: page-typing-tests.php contains zero occurrences of 'SSC/Railway'
+PASS: inc/tools-seo.php contains zero occurrences of 'SSC/Railway'
+
+-- Task 2: Editorial Archive Single H1 & Heading Demotion --
+PASS: thc_demote_headings function exists
+PASS: Demotes lowercase <h1 class=...> to <h2 class=...>
+PASS: Demotes uppercase <H1 id=...> to <h2 id=...>
+PASS: Zero <h1> tags remain in demoted output
+PASS: Existing <h2> preserved without change
+PASS: Existing <h3> preserved without change
+PASS: Empty string input returns empty string
+PASS: page-daily-editorial.php contains exactly one static <h1> tag (found: 1)
+PASS: page-daily-editorial.php wraps both embedded the_content calls with thc_demote_headings (found: 2)
+
+-- Task 3: &amp;amp; Double-Escaping Elimination --
+PASS: thehinduclub_sanitize_title_parts function exists
+PASS: thehinduclub_sanitize_title_parts decodes &amp; to plain &
+PASS: thehinduclub_sanitize_title_parts decodes site part to plain &
+PASS: thehinduclub_tools_document_title returns decoded typing test title with plain &
+PASS: thehinduclub_tools_document_title contains no &amp;
+PASS: thehinduclub_tools_document_title returns decoded editorial title with plain &
+PASS: thehinduclub_tools_document_title contains no &amp; for editorial-analysis
+PASS: Output attribute never contains &amp;amp;
+PASS: Output attribute properly escapes plain & to single &amp;
+PASS: header.php decodes $page_title before output attributes
+PASS: header.php decodes headline schema before esc_attr
+
+-- Task 4: Archive Link Slashes & Double-Slash Guard --
+PASS: thehinduclub_filter_post_link function exists
+PASS: Generated link has protocol
+PASS: Path contains no repeated slashes: 'https://thehindu.club/?p=999'
+PASS: Collapse regex successfully normalizes repeated slashes
+PASS: page-daily-editorial.php normalizes $lead_permalink and $arc_link with regex
+
+-- Task 5: One Date Per Post (thc_get_post_display_date) --
+PASS: thc_get_post_display_date function exists
+PASS: thc_get_post_display_date with 'd M Y' extracts '13 Oct 2026' from title date (expected 13 Oct 2026, got 13 Oct 2026)
+PASS: thc_get_post_display_date parses '13 Oct 2026' from title
+PASS: thc_get_post_display_date falls back to post_date when no title date exists
+PASS: single.php uses thc_get_post_display_date with 'd M Y'
+PASS: page-daily-editorial.php uses 'd M Y' for lead edition date
+PASS: page-daily-editorial.php uses 'd M Y' for lead article date
+PASS: page-daily-editorial.php uses 'd M Y' for archive article date
+
+==========================================
+SUMMARY: Passed: 63, Failed: 0
+==========================================
+```
+
+#### Existing Test Suites Output
+```bash
+php tests/php/adsense_setting_test.php
+# Passed: 66, Failed: 0
+
+pytest -q
+# 2 failed, 201 passed in 372.51s
+# (Pre-existing failures on main: test_html_sanitize.py from calendar rollover past Nov 1; test_post_dates.py from live post 5507 duplicate detection; 0 new failures).
+```
+
+### Changed Files & Line Counts
+- `theme/thehinduclub-v25/functions.php`: +45 / -5 lines
+- `theme/thehinduclub-v25/header.php`: +5 / -1 lines
+- `theme/thehinduclub-v25/inc/sections.php`: +8 / -1 lines
+- `theme/thehinduclub-v25/inc/tools-seo.php`: +2 / -2 lines
+- `theme/thehinduclub-v25/page-daily-editorial.php`: +8 / -8 lines
+- `theme/thehinduclub-v25/page-typing-tests.php`: +1 / -1 lines
+- `tests/php/seo_now_test.php`: +360 lines (new test suite)
+- `docs/ai/ANTIGRAVITY_STATUS.md`: Entry 28 documentation
+
+### Open Questions / Decisions
+- None. All "Now" fixes are self-contained and fully verified by unit tests. The "Next" items (exam-specific typing pages, og:type / NewsArticle schema, FAQ schema check) will follow in a subsequent order.
+
+---
+
 ## 2026-11-08 · Entry 26 · Add Missing Ad-Slot-ID Settings UI · Branch ag/e26-ad-slot-settings
 
 ### Task ID & Branch

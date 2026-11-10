@@ -1005,8 +1005,8 @@ function thehinduclub_tool_meta() {
             'desc'  => 'Calculate your exact age and category relaxation (OBC/SC/ST/PwBD) for UPSC CSE, SSC CGL/CHSL, IBPS, and Railways notifications as on any cutoff date.',
         ),
         'tools/typing-test' => array(
-            'title' => 'Typing Test for SSC/Railway Exam (WPM Checker)',
-            'desc'  => 'Official TCS iON pattern typing test simulator for SSC CGL, CHSL, RRB NTPC, and Court exams. Check real-time WPM, key depressions (KDPH), and backspace accuracy.',
+            'title' => 'SSC CGL & CHSL Typing Test (WPM Checker) — The Hindu Club',
+            'desc'  => 'Official TCS iON pattern typing test for SSC CGL, CHSL, RRB NTPC and court exams. Check net WPM, key depressions (KDPH), backspace count and accuracy in real time.',
         ),
         'tools/photo-resizer' => array(
             'title' => 'Passport Photo Resizer for UPSC/SSC Exam Forms',
@@ -1168,17 +1168,36 @@ function thehinduclub_tools_document_title($title) {
 
     $tool_meta = thehinduclub_tool_meta();
     if (isset($tool_meta[$path]['title'])) {
-        return $tool_meta[$path]['title'];
+        return html_entity_decode((string)$tool_meta[$path]['title'], ENT_QUOTES, 'UTF-8');
     }
 
     $page_seo = thehinduclub_get_site_pages_seo();
     if (isset($page_seo[$path]['title'])) {
-        return $page_seo[$path]['title'];
+        return html_entity_decode((string)$page_seo[$path]['title'], ENT_QUOTES, 'UTF-8');
     }
 
-    return $title;
+    return is_string($title) ? html_entity_decode($title, ENT_QUOTES, 'UTF-8') : $title;
 }
 add_filter('pre_get_document_title', 'thehinduclub_tools_document_title', 20);
+
+/**
+ * Ensure document title parts are plain text without pre-escaped entities.
+ * Escaping happens strictly once at the output point.
+ *
+ * @param array $parts
+ * @return array
+ */
+function thehinduclub_sanitize_title_parts($parts) {
+    if (is_array($parts)) {
+        foreach ($parts as $key => $val) {
+            if (is_string($val)) {
+                $parts[$key] = html_entity_decode($val, ENT_QUOTES, 'UTF-8');
+            }
+        }
+    }
+    return $parts;
+}
+add_filter('document_title_parts', 'thehinduclub_sanitize_title_parts', 99);
 
 /**
  * Retrieve Google AdSense Publisher Client ID
@@ -2756,6 +2775,22 @@ function thehinduclub_sitemaps_exclude_post_types($post_types) {
     return $post_types;
 }
 add_filter('wp_sitemaps_post_types', 'thehinduclub_sitemaps_exclude_post_types');
+
+/**
+ * Demote <h1> tags to <h2> in embedded content to preserve a single <h1> per page.
+ *
+ * Replaces <h1 with <h2 and </h1> with </h2>, keeping attributes intact.
+ * Only used on the archive template, not on single posts.
+ *
+ * @param string $html
+ * @return string
+ */
+function thc_demote_headings($html) {
+    if (!is_string($html) || $html === '') {
+        return '';
+    }
+    return preg_replace('/<(\/?)h1\b([^>]*)>/i', '<$1h2$2>', $html);
+}
 
 /**
  * Return display date for a post.
