@@ -1,33 +1,25 @@
-# Weekly Operations Summary — 2026-W44 (03 Nov 2026 – 10 Nov 2026)
-**Generated:** `2026-11-10 07:13:28 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W44 (04 Nov 2026 – 11 Nov 2026)
+**Generated:** `2026-11-11 05:08:50 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
 | **Content Output** | 50 articles | >= 7 per week | 🟢 On Track |
-| **Bot Reliability** | 98.0% pass rate | >= 90.0% | 🟢 Healthy |
-| **Total Incidents** | 60 logged | <= 3 per week | ⚠️ Review Needed |
-| **Backlogged PRs** | 15 open | <= 5 open | 🟡 Backlog Growing |
+| **Bot Reliability** | 97.8% pass rate | >= 90.0% | 🟢 Healthy |
+| **Total Incidents** | 56 logged | <= 3 per week | ⚠️ Review Needed |
+| **Backlogged PRs** | 16 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 98
-- **Successful Executions:** 96
+- **Total Bot Executions in Window:** 90
+- **Successful Executions:** 88
 - **Failed / Retried Executions:** 2
 
 ### Recent Run Breakdown
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-11-03 18:28:37` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-03 18:31:36` | `daily_quiz` | `PASS` | 1 | n/a |
-| `2026-11-03 18:32:41` | `pib_factsheet` | `PASS` | 1 | n/a |
-| `2026-11-03 18:34:20` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-03 18:35:51` | `state_psc` | `PASS` | 1 | n/a |
-| `2026-11-03 18:36:27` | `concept` | `PASS` | 1 | n/a |
-| `2026-11-03 18:36:59` | `mains_q` | `PASS` | 1 | n/a |
-| `2026-11-03 18:38:17` | `recap` | `PASS` | 1 | n/a |
 | `2026-11-04 08:37:29` | `what_to_read_poster` | `PASS` | 1 | n/a |
 | `2026-11-04 08:38:01` | `editorial_scanner` | `PASS` | 1 | n/a |
 | `2026-11-04 08:38:49` | `daily_poster` | `PASS` | 1 | n/a |
@@ -35,19 +27,28 @@
 | `2026-11-04 08:41:05` | `editorial_analyzer` | `PASS` | 1 | n/a |
 | `2026-11-04 08:42:15` | `hindi_editorial` | `PASS` | 1 | n/a |
 | `2026-11-04 08:42:48` | `pib_factsheet` | `PASS` | 1 | n/a |
+| `2026-11-04 18:44:31` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-04 18:46:53` | `daily_quiz` | `PASS` | 1 | n/a |
+| `2026-11-04 18:48:47` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-04 18:49:39` | `state_psc` | `PASS` | 1 | n/a |
+| `2026-11-04 23:40:21` | `pib_factsheet` | `PASS` | 1 | n/a |
+| `2026-11-05 09:07:52` | `what_to_read_poster` | `PASS` | 1 | n/a |
+| `2026-11-05 09:08:17` | `editorial_scanner` | `PASS` | 1 | n/a |
+| `2026-11-05 09:08:50` | `daily_poster` | `PASS` | 1 | n/a |
 
 ## 3. Weekly Per-Model Success Rate
 
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `liquid/lfm-3-1.7b:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 94 | 93 | 1 | **98.9%** | 🟢 Stable |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 86 | 85 | 1 | **98.8%** | 🟢 Stable |
 | `recursive/flint-v1.0:free` | `openrouter` | 3 | 3 | 0 | **100.0%** | 🟢 Stable |
 
 ## 4. Pull Request Review Queue
 
 | PR # | Title | Branch | Author | Created |
 | :--- | :--- | :--- | :--- | :--- |
+| [#102](https://github.com/tinyshark1/thehinduclub-portal/pull/102) | docs: AG order for SEO audit Now-fixes (Entry 28) | `claude/project-thread-iqbijg` | @tinyshark1 | `2026-11-10` |
 | [#101](https://github.com/tinyshark1/thehinduclub-portal/pull/101) | Entry 28: content depth order (PYQ, mocks, steno, typing) | `claude/project-thread-qxwxn5` | @tinyshark1 | `2026-11-08` |
 | [#93](https://github.com/tinyshark1/thehinduclub-portal/pull/93) | docs(ai): Entry 24 combined site fix order for AG | `claude/project-thread-9goswx` | @tinyshark1 | `2026-11-07` |
 | [#91](https://github.com/tinyshark1/thehinduclub-portal/pull/91) | docs(ai): Entry 23 combined audit-fix order for AG | `claude/project-thread-2zc1zr` | @tinyshark1 | `2026-11-05` |
