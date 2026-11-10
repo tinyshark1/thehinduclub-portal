@@ -25,7 +25,7 @@ get_header(); ?>
         <span>⌨️ Official Government Exam Typing & Descriptive Simulator</span>
       </div>
       <h1 class="text-2xl sm:text-4xl font-extrabold text-ashoka-900 dark:text-white tracking-tight font-serif">
-        Typing Test for SSC/Railway Exam (WPM Checker)
+        SSC CGL & CHSL Typing Test (WPM Checker)
       </h1>
       <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
         Read Smart. Rank Higher. • Setup candidate details, select test duration and exam passage in one pane below, then launch the authentic TCS iON examination console with real-time WPM, key depressions (KDPH), and backspace accuracy.
