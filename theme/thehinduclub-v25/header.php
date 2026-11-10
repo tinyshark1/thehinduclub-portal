@@ -370,7 +370,7 @@
         "@id": "<?php echo $page_url; ?>#article",
         "isPartOf": { "@id": "<?php echo esc_url(home_url('/#website')); ?>" },
         "headline": "<?php echo esc_attr(html_entity_decode(get_the_title(), ENT_QUOTES, 'UTF-8')); ?>",
-        "datePublished": "<?php echo get_the_date('c'); ?>",
+        "datePublished": "<?php echo esc_attr(function_exists('thc_get_post_display_iso') ? thc_get_post_display_iso() : get_the_date('c')); ?>",
         "dateModified": "<?php echo get_the_modified_date('c'); ?>",
         "mainEntityOfPage": "<?php echo $page_url; ?>",
         "description": "<?php echo esc_attr($page_desc); ?>",

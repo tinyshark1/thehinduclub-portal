@@ -203,7 +203,7 @@ function thehinduclub_filter_post_link($permalink, $post, $leavename) {
         return $permalink;
     }
 
-    $section = thehinduclub_get_post_section($post);
+    $section = function_exists('apply_filters') ? apply_filters('thehinduclub_post_section', thehinduclub_get_post_section($post), $post) : thehinduclub_get_post_section($post);
     $slug = $leavename ? '%postname%' : (isset($post->post_name) ? $post->post_name : '');
     if (empty($slug)) {
         return $permalink;

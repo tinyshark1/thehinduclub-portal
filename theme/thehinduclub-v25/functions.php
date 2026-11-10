@@ -2810,11 +2810,31 @@ function thc_get_post_display_date($post = null, $format = 'd M Y') {
             $wp_date_str = get_the_date('Y-m-d', $post_obj);
             $edition_date_str = date('Y-m-d', $edition_ts);
             if ($edition_date_str !== $wp_date_str) {
+                // If format includes time or ISO-8601 ('c'), preserve post's publish time component
+                if (strpos($format, 'c') !== false || strpos($format, 'H') !== false || strpos($format, 'h') !== false) {
+                    $raw_post_date = isset($post_obj->post_date) ? (string)$post_obj->post_date : '';
+                    $time_part = '08:00:00';
+                    if ($raw_post_date && preg_match('/\b(\d{2}:\d{2}:\d{2})\b/', $raw_post_date, $tm)) {
+                        $time_part = $tm[1];
+                    }
+                    $edition_ts = strtotime($edition_date_str . ' ' . $time_part) ?: $edition_ts;
+                }
                 return function_exists('date_i18n') ? date_i18n($format, $edition_ts) : date($format, $edition_ts);
             }
         }
     }
     return get_the_date($format, $post_obj);
+}
+
+/**
+ * Return ISO-8601 display date for structured data (datePublished).
+ * Matches the displayed edition date if present in title.
+ *
+ * @param WP_Post|int|null $post
+ * @return string
+ */
+function thc_get_post_display_iso($post = null) {
+    return thc_get_post_display_date($post, 'c');
 }
 
 /**
