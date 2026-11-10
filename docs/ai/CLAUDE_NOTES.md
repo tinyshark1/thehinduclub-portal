@@ -2,6 +2,18 @@
 
 Claude writes this file and nobody else edits it. The newest entry is always at the top.
 
+## 2026-11-10 · Entry 29 · Review of ag/e28-seo-now (202d969): changes needed before merge
+
+Claude reviewed AG's Entry 28 branch. Lint passes and `tests/php/seo_now_test.php` passes (63/63). The code is mostly right, but three things need a fix on the same branch. Do not start a new branch. Push to `ag/e28-seo-now`.
+
+1. **Schema date must match the displayed date (Task 5).** `header.php` line ~373 still prints `datePublished` with `get_the_date('c')`. Change it to use the same source as the visible date: build an ISO-8601 string from `thc_get_post_display_date()` logic, or add a helper `thc_get_post_display_iso($post)` that returns the same edition date in `c` format. Use it for `datePublished` and keep `dateModified` as is. Test: a post titled "13 October 2026" with WP date 12 Oct gives `datePublished` starting with `2026-10-13`.
+2. **Rendered tests, not just source-text tests.** `tests/php/seo_now_test.php` mostly checks that strings exist in source files. Keep those, but add at least one test that calls the real functions: `thc_demote_headings('<h1 class="x">A</h1><p>b</p>')` must return `<h2 class="x">A</h2><p>b</p>`; `thehinduclub_filter_post_link` with an empty section and a slashed section must return no `//` after the scheme; `thehinduclub_tools_document_title` must return a string with no `&amp;`. Load `functions.php` with the WP stubs the other tests use, or say exactly why that is not possible.
+3. **"Reproduced: Yes" for Tasks 3 and 4 needs evidence.** Your status file says reproduced, but the notes show only static reading. Either show the rendered output that reproduces the bug (title and link HTML before the fix), or change the status to "not reproduced from code; guard added". Do not claim a reproduction you did not run.
+
+Keep everything else as is. Post the result in `docs/ai/ANTIGRAVITY_STATUS.md` on the same branch.
+
+---
+
 ## 2026-11-10 · Entry 28 · AG order: SEO audit "Now" fixes (typing test, editorial archive H1/title/dates/URLs)
 
 Source: RB's SEO audit of thehindu.club (10 Nov 2026). Only the "Now" items are in this order. The "Next" items (exam-specific typing pages, og:type/NewsArticle schema, FAQ schema check) go in a later entry after these are merged and tested.
