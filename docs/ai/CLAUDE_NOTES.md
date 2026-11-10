@@ -2,6 +2,55 @@
 
 Claude writes this file and nobody else edits it. The newest entry is always at the top.
 
+## 2026-11-10 · Entry 28 · AG order: SEO audit "Now" fixes (typing test, editorial archive H1/title/dates/URLs)
+
+Source: RB's SEO audit of thehindu.club (10 Nov 2026). Only the "Now" items are in this order. The "Next" items (exam-specific typing pages, og:type/NewsArticle schema, FAQ schema check) go in a later entry after these are merged and tested.
+
+Branch: create `ag/e28-seo-now` from latest `origin/main`. One PR. Do not touch header/footer/scripts/.github except where a task below names a file.
+
+### Task 1 · Typing test: one target for title, H1, meta, schema
+Target phrase: **SSC CGL & CHSL Typing Test (WPM Checker)**. The widget already defaults to SSC and uses the SSC DEST pattern. RRB and court stay in the meta description only.
+- `theme/thehinduclub-v25/functions.php` ~line 1008, `thehinduclub_tool_meta()['tools/typing-test']`: set `title` to `SSC CGL & CHSL Typing Test (WPM Checker) — The Hindu Club`. Set `desc` to: "Official TCS iON pattern typing test for SSC CGL, CHSL, RRB NTPC and court exams. Check net WPM, key depressions (KDPH), backspace count and accuracy in real time."
+- `theme/thehinduclub-v25/page-typing-tests.php` line 28: the H1 text becomes `SSC CGL & CHSL Typing Test (WPM Checker)`.
+- `theme/thehinduclub-v25/inc/tools-seo.php` ~line 75: schema `name` becomes the same phrase (no "Simulator for ... Court" wording).
+- Do not change the widget logic.
+- Test: rendered page `<title>`, the single `<h1>`, `<meta name="description">` and JSON-LD `name` all contain "SSC CGL & CHSL". Nothing contains "SSC/Railway".
+
+### Task 2 · Editorial archive: exactly one H1
+- `theme/thehinduclub-v25/page-daily-editorial.php`: keep the archive H1 at line ~64. The embedded posts are printed with `the_content()` at lines ~165 and ~462. Replace both with `echo thc_demote_headings( apply_filters('the_content', get_the_content()) );`.
+- Add `thc_demote_headings($html)` in `functions.php`: replace `<h1` with `<h2` and `</h1>` with `</h2>`, keeping attributes. Only used on the archive template, not on single posts.
+- Test: rendered `/editorial-analysis/` (or a fixture page using this template) has exactly one `<h1>`. Single post pages are unchanged.
+
+### Task 3 · `&amp;amp;` in the title tag
+- Static search found no literal `&amp;` in the title strings (`functions.php` ~1038-1060 uses plain `&`). The double encoding must come from the rendering path. Find where the title is escaped: `header.php` ~line 280 (`wp_get_document_title()`), line ~328 (`esc_attr`), and any `esc_html` applied to a title that is already escaped.
+- Fix: titles are stored and passed as plain text. Escape exactly once, at the output point. Do not pre-escape in the arrays or filters.
+- Test: render the head for `/editorial-analysis/` and `/tools/typing-test/`. Assert the title contains `&` and never `&amp;amp;`. If you cannot render WordPress here, say so and show the exact code path you changed.
+- Also fix the same bug for any other title that contains "&" (for example "Mains Matrix", "GS Papers I–IV").
+
+### Task 4 · Archive links with double slash `//`
+- Static code reading did not reproduce it. `inc/sections.php` `thehinduclub_filter_post_link()` builds `home_url(user_trailingslashit($section . '/' . $slug))`, and `$section` has no trailing slash.
+- Add a guard so a generated permalink never contains `//` after the scheme: collapse repeated slashes in `thehinduclub_filter_post_link()` and in any archive link built by hand in `page-daily-editorial.php`.
+- Find every hand-built link in the editorial archive (grep for `editorial-analysis` with `/` concatenation). Report any you find.
+- Test: a unit test that feeds a post with an empty or slashed section and asserts the output has no `//` in the path.
+- Report in the status file: "reproduced: yes/no" and the exact code path. Do not guess.
+
+### Task 5 · One date per post
+- Use `thc_get_post_display_date()` (functions.php ~2765) as the only date source for: headline date, the "Published:" line in `single.php` (lines ~31 and ~175), and the archive date in `page-daily-editorial.php` (lines ~39, ~123, ~414).
+- Test: a post whose title says "13 October 2026" with a WP date of 12 Oct shows "13 Oct 2026" in every place above.
+- Do not change the bot's post dates. Only the display.
+
+### Verify before you report done
+1. `php -l` on every changed PHP file.
+2. Run the existing test suite. It must pass with no new failures.
+3. Add the new tests (Tasks 2, 3, 4, 5) and show their output.
+4. Diff review: list every changed file and line count. No changes outside the files named above unless you say why.
+5. Write the status file with: task, branch, commands and output, "reproduced" answers for Tasks 3 and 4, open questions.
+
+### For RB (not for AG)
+After Claude reviews and approves the PR, RB uploads the new theme zip (the usual theme upload steps). Then RB checks the live pages from the Test list in this entry.
+
+---
+
 ## 2026-11-08 · Entry 27 · Fixed directly by Claude (no AG order needed): CSS bug hid every manual ad slot, zero ads anywhere
 
 After Entry 26 merged (PR #99, real slot IDs pre-filled), RB reported ads still not showing on Chrome, Firefox, and mobile on cellular data — ruling out a browser-level ad blocker or network issue. Verified via live browser automation on the real site:
