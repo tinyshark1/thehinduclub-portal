@@ -1098,5 +1098,93 @@
     "provider": "openrouter",
     "model": "recursive/flint-v1.0:free",
     "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-11T18:23:58.008544+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "FAIL",
+    "error": "OpenRouter returned empty or whitespace output"
+  },
+  {
+    "timestamp": "2026-11-11T18:24:57.209646+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-11T18:26:16.885215+05:30",
+    "bot": "daily_quiz",
+    "provider": "openrouter",
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-11T18:27:12.952469+05:30",
+    "bot": "pib_factsheet",
+    "provider": "openrouter",
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-11T18:28:26.511281+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-11T18:29:03.021328+05:30",
+    "bot": "state_psc",
+    "provider": "openrouter",
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-11T18:29:27.110178+05:30",
+    "bot": "concept",
+    "provider": "openrouter",
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-11T18:29:43.181498+05:30",
+    "bot": "mains_q",
+    "provider": "openrouter",
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-11T18:29:56.822198+05:30",
+    "bot": "recap",
+    "provider": "openrouter",
+    "model": "baidu/ernie-5.5-flash-preview:free",
+    "status": "FAIL",
+    "error": "HTTP 429: Rate limit exceeded"
+  },
+  {
+    "timestamp": "2026-11-11T18:29:57.919216+05:30",
+    "bot": "recap",
+    "provider": "openrouter",
+    "model": "thinkingmachines/inkling-2-small:free",
+    "status": "FAIL",
+    "error": "OpenRouter returned HTTP 403: {\"error\":{\"message\":\"thinkingmachines/inkling-2-small:free is only available on agentic harnesses. Try plugging it into a coding agent or productivity app listed on [URL]"
+  },
+  {
+    "timestamp": "2026-11-11T18:31:51.235290+05:30",
+    "bot": "recap",
+    "provider": "openrouter",
+    "model": "liquid/lfm-3-1.7b:free",
+    "status": "FAIL",
+    "error": "OpenRouter returned empty or whitespace output"
+  },
+  {
+    "timestamp": "2026-11-11T18:32:18.255314+05:30",
+    "bot": "recap",
+    "provider": "openrouter",
+    "model": "recursive/flint-v1.0:free",
+    "status": "PASS"
   }
 ]
