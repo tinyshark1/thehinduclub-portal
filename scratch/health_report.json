@@ -1382,5 +1382,41 @@
     "provider": "openrouter",
     "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-14T22:10:26.866389+05:30",
+    "bot": "daily_quiz",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "FAIL",
+    "error": "HTTP 429: Rate limit exceeded"
+  },
+  {
+    "timestamp": "2026-11-14T22:15:53.453278+05:30",
+    "bot": "daily_quiz",
+    "provider": "openrouter",
+    "model": "inclusionai/ling-3.2-flash:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-14T22:19:17.270057+05:30",
+    "bot": "pib_factsheet",
+    "provider": "openrouter",
+    "model": "inclusionai/ling-3.2-flash:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-14T22:20:35.814357+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "inclusionai/ling-3.2-flash:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-14T22:23:27.090581+05:30",
+    "bot": "state_psc",
+    "provider": "openrouter",
+    "model": "inclusionai/ling-3.2-flash:free",
+    "status": "PASS"
   }
 ]
