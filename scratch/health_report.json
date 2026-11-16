@@ -1523,5 +1523,61 @@
     "provider": "openrouter",
     "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-16T19:27:52.766942+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-16T19:29:30.089354+05:30",
+    "bot": "daily_quiz",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-16T19:30:35.398601+05:30",
+    "bot": "pib_factsheet",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-16T19:31:58.245040+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-16T19:32:53.497850+05:30",
+    "bot": "state_psc",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-16T19:33:50.515405+05:30",
+    "bot": "concept",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-16T19:34:20.277394+05:30",
+    "bot": "mains_q",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-11-16T19:35:18.246234+05:30",
+    "bot": "recap",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "PASS"
   }
 ]
