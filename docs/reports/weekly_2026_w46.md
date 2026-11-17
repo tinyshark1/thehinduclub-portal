@@ -1,40 +1,40 @@
-# Weekly Operations Summary — 2026-W45 (09 Nov 2026 – 16 Nov 2026)
-**Generated:** `2026-11-16 12:30:36 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W45 (10 Nov 2026 – 17 Nov 2026)
+**Generated:** `2026-11-17 07:28:39 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
 | **Content Output** | 50 articles | >= 7 per week | 🟢 On Track |
-| **Bot Reliability** | 90.9% pass rate | >= 90.0% | 🟢 Healthy |
+| **Bot Reliability** | 93.2% pass rate | >= 90.0% | 🟢 Healthy |
 | **Total Incidents** | 44 logged | <= 3 per week | ⚠️ Review Needed |
 | **Backlogged PRs** | 16 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 77
-- **Successful Executions:** 70
-- **Failed / Retried Executions:** 7
+- **Total Bot Executions in Window:** 74
+- **Successful Executions:** 69
+- **Failed / Retried Executions:** 5
 
 ### Recent Run Breakdown
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-11-09 19:46:11` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-09 19:49:32` | `daily_quiz` | `PASS` | 1 | n/a |
-| `2026-11-09 19:51:39` | `pib_factsheet` | `PASS` | 1 | n/a |
-| `2026-11-09 19:55:08` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-09 19:57:10` | `state_psc` | `PASS` | 1 | n/a |
-| `2026-11-09 19:59:19` | `concept` | `PASS` | 1 | n/a |
-| `2026-11-09 20:01:18` | `mains_q` | `PASS` | 1 | n/a |
-| `2026-11-09 20:03:31` | `recap` | `PASS` | 1 | n/a |
-| `2026-11-10 02:24:45` | `what_to_read_poster` | `PASS` | 1 | n/a |
-| `2026-11-10 02:25:49` | `editorial_scanner` | `PASS` | 1 | n/a |
-| `2026-11-10 02:26:38` | `daily_poster` | `PASS` | 1 | n/a |
-| `2026-11-10 02:27:33` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-10 02:29:16` | `editorial_analyzer` | `FAIL` | 1 | HTTPSConnectionPool(host='openrouter.ai', port=443): Read timed o |
-| `2026-11-10 02:30:46` | `editorial_analyzer` | `FAIL` | 1 | OpenRouter returned empty or whitespace output |
-| `2026-11-10 02:32:27` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-11 18:23:58` | `editorial_analyzer` | `FAIL` | 1 | OpenRouter returned empty or whitespace output |
+| `2026-11-11 18:24:57` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-11 18:26:16` | `daily_quiz` | `PASS` | 1 | n/a |
+| `2026-11-11 18:27:12` | `pib_factsheet` | `PASS` | 1 | n/a |
+| `2026-11-11 18:28:26` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-11 18:29:03` | `state_psc` | `PASS` | 1 | n/a |
+| `2026-11-11 18:29:27` | `concept` | `PASS` | 1 | n/a |
+| `2026-11-11 18:29:43` | `mains_q` | `PASS` | 1 | n/a |
+| `2026-11-11 18:29:56` | `recap` | `FAIL` | 1 | HTTP 429: Rate limit exceeded |
+| `2026-11-11 18:29:57` | `recap` | `FAIL` | 1 | OpenRouter returned HTTP 403: {"error":{"message":"thinkingmachin |
+| `2026-11-11 18:31:51` | `recap` | `FAIL` | 1 | OpenRouter returned empty or whitespace output |
+| `2026-11-11 18:32:18` | `recap` | `PASS` | 1 | n/a |
+| `2026-11-12 09:32:07` | `what_to_read_poster` | `PASS` | 1 | n/a |
+| `2026-11-12 09:32:34` | `editorial_scanner` | `PASS` | 1 | n/a |
+| `2026-11-12 09:34:12` | `daily_poster` | `PASS` | 1 | n/a |
 
 ## 3. Weekly Per-Model Success Rate
 
@@ -42,9 +42,9 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `baidu/ernie-5.5-flash-preview:free` | `openrouter` | 8 | 7 | 1 | **87.5%** | 🟡 Degraded |
 | `inclusionai/ling-3.2-flash:free` | `openrouter` | 4 | 4 | 0 | **100.0%** | 🟢 Stable |
-| `liquid/lfm-3-1.7b:free` | `openrouter` | 2 | 0 | 2 | **0.0%** | 🔴 High Failure |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 58 | 55 | 3 | **94.8%** | 🟢 Stable |
-| `recursive/flint-v1.0:free` | `openrouter` | 4 | 4 | 0 | **100.0%** | 🟢 Stable |
+| `liquid/lfm-3-1.7b:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 59 | 57 | 2 | **96.6%** | 🟢 Stable |
+| `recursive/flint-v1.0:free` | `openrouter` | 1 | 1 | 0 | **100.0%** | 🟢 Stable |
 | `thinkingmachines/inkling-2-small:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
 
 ## 4. Pull Request Review Queue
