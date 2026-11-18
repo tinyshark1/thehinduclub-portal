@@ -1,19 +1,19 @@
-# Weekly Operations Summary — 2026-W45 (10 Nov 2026 – 17 Nov 2026)
-**Generated:** `2026-11-17 07:28:39 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W45 (11 Nov 2026 – 18 Nov 2026)
+**Generated:** `2026-11-18 06:41:49 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
 | **Content Output** | 50 articles | >= 7 per week | 🟢 On Track |
-| **Bot Reliability** | 93.2% pass rate | >= 90.0% | 🟢 Healthy |
-| **Total Incidents** | 44 logged | <= 3 per week | ⚠️ Review Needed |
+| **Bot Reliability** | 94.3% pass rate | >= 90.0% | 🟢 Healthy |
+| **Total Incidents** | 52 logged | <= 3 per week | ⚠️ Review Needed |
 | **Backlogged PRs** | 16 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 74
-- **Successful Executions:** 69
+- **Total Bot Executions in Window:** 87
+- **Successful Executions:** 82
 - **Failed / Retried Executions:** 5
 
 ### Recent Run Breakdown
@@ -43,7 +43,7 @@
 | `baidu/ernie-5.5-flash-preview:free` | `openrouter` | 8 | 7 | 1 | **87.5%** | 🟡 Degraded |
 | `inclusionai/ling-3.2-flash:free` | `openrouter` | 4 | 4 | 0 | **100.0%** | 🟢 Stable |
 | `liquid/lfm-3-1.7b:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 59 | 57 | 2 | **96.6%** | 🟢 Stable |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 72 | 70 | 2 | **97.2%** | 🟢 Stable |
 | `recursive/flint-v1.0:free` | `openrouter` | 1 | 1 | 0 | **100.0%** | 🟢 Stable |
 | `thinkingmachines/inkling-2-small:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
 
