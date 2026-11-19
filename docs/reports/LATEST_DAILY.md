@@ -1,13 +1,13 @@
-# Daily Operations Report — 18 November 2026
-**Generated:** `2026-11-18 06:41:47 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-11-18`)
+# Daily Operations Report — 19 November 2026
+**Generated:** `2026-11-19 06:10:43 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-11-19`)
 
 ## 1. Executive Telemetry Summary
 
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| **Posts Published / Drafted** | 11 (11 Published, 0 Drafts) | 🟢 Active |
-| **Bot Runs Total** | 13 runs | — |
-| **Bot Pass Rate** | 100.0% (13 Pass / 0 Fail) | 🟢 Stable |
+| **Posts Published / Drafted** | 15 (15 Published, 0 Drafts) | 🟢 Active |
+| **Bot Runs Total** | 15 runs | — |
+| **Bot Pass Rate** | 100.0% (15 Pass / 0 Fail) | 🟢 Stable |
 | **Autonomous Incidents** | 8 logged | ⚠️ Attention Required |
 | **Open Pull Requests** | 16 open PRs | ℹ️ Pending Review |
 
@@ -15,48 +15,54 @@
 
 | ID | Title | Status | State PSC Angle | Link |
 | :--- | :--- | :--- | :--- | :--- |
+| `#5664` | What to Read Today: 19 November 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-19-november-2026-the-19-nov-2026/) |
+| `#5661` | Evening Current Affairs &#038; Editorial Recap (10 Key Facts): 18 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/evening_recap-evening-current-affairs-editorial-recap-18-nov-2026/) |
+| `#5660` | Daily Mains Answer Practice (Question &#038; Answer Outline): 18 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/upsc-exams/mains_answer-daily-mains-answer-practice-question-ans-18-nov-2026/) |
+| `#5659` | Concept of the Day: Rarest of rare doctrine | UPSC Civil Services Dossier (18 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/upsc-exams/concept-concept-of-the-day-rarest-of-rare-doctri-18-nov-2026/) |
+| `#5658` | State PSC Angle (UPPSC &#038; BPSC Special): Cyclone &#x27;Akvan&#x27; LIVE updates: Akvan likely to cross between Machilipatnam and Puri, says APSDMA (18 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/other-exams/state_psc-state-psc-angle-uppsc-bpsc-special-cyclo-18-nov-2026/) |
+| `#5657` | The Hindu Editorial Analysis: Outlook outage: On Microsoft and dangers of centralising digital systems (18 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_3-the-hindu-editorial-analysis-outlook-out-18-nov-2026/) |
+| `#5656` | PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): 18 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_2-pib-5-minute-prelims-fact-sheet-afternoo-18-nov-2026/) |
+| `#5655` | Daily UPSC Prelims Quiz (10 MCQs): 18 November 2026 | Testing Today&#8217;s Editorials &#038; Current Affairs | `PUBLISH` | — | [View Post](https://thehindu.club/quiz/quiz-daily-upsc-prelims-quiz-10-mcqs-18-novem-18-nov-2026/) |
+| `#5654` | Explained Decoded: How students are the first line of resistance | The Hindu Lead (18 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/explained-explained-decoded-how-students-are-the-f-18-nov-2026/) |
+| `#5646` | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 18 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_1-pib-5-minute-prelims-fact-sheet-morning-18-nov-2026/) |
+| `#5645` | दैनिक हिंदी संपादकीय सारांश: अपनी कहानी, अपनी तरफ से: ताजा किताब में प्रचलित बातों से अलग पक्ष, विवाद से बचा गया; कुछ सवालों के उत्तर नहीं! | Amar Ujala (18 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/hindi_editorial-amar-ujala-18-november-2026-18-nov-2026/) |
+| `#5644` | The Hindu Editorial Analysis #2: All-too fallible: On India’s vote against moratorium on death penalty (18 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-all-too-f-18-nov-2026/) |
+| `#5643` | The Hindu Editorial Analysis: Elusive peace: On Kashmir terror attack (18 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-elusive-pea-18-nov-2026/) |
+| `#5642` | Daily Current Affairs Digest: 18 November 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-18-november-18-nov-2026/) |
 | `#5641` | Editorial Reading Plan: 18 November 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-18-november-2026-18-nov-2026/) |
-| `#5640` | What to Read Today: 18 November 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-18-november-2026-the-18-nov-2026/) |
-| `#5639` | State PSC Angle (UPPSC &#038; BPSC Special): BJP to contest alone in Bhimavaram municipal elections as NDA seat-sharing talks stall (17 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/other-exams/state_psc-state-psc-angle-uppsc-bpsc-special-bjp-t-17-nov-2026/) |
-| `#5638` | The Hindu Editorial Analysis: A step back: On Trump’s no-war, no-deal approach against Iran (17 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_3-the-hindu-editorial-analysis-a-step-back-17-nov-2026/) |
-| `#5637` | Daily UPSC Prelims Quiz (10 MCQs): 17 November 2026 | Testing Today&#8217;s Editorials &#038; Current Affairs | `PUBLISH` | — | [View Post](https://thehindu.club/quiz/quiz-daily-upsc-prelims-quiz-10-mcqs-17-novem-17-nov-2026/) |
-| `#5636` | Explained Decoded: How students are the first line of resistance | The Hindu Lead (17 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/explained-explained-decoded-how-students-are-the-f-17-nov-2026/) |
-| `#5635` | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 17 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_1-pib-5-minute-prelims-fact-sheet-morning-17-nov-2026/) |
-| `#5628` | दैनिक हिंदी संपादकीय सारांश: मुद्दा: जलवायु नीति के केंद्र में हो मातृ स्वास्थ्य, कॉप-31 के मंच पर तुर्किये में किन योजनाओं पर हो रहा मंथन? | Amar Ujala (17 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/hindi_editorial-31-amar-ujala-17-november-2026-17-nov-2026/) |
-| `#5627` | The Hindu Editorial Analysis #2: Outlook outage: On Microsoft and dangers of centralising digital systems (17 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-outlook-o-17-nov-2026/) |
-| `#5626` | The Hindu Editorial Analysis: Clear the path: On SCO Civilisational Dialogue Forum in New Delhi (17 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-clear-the-p-17-nov-2026/) |
-| `#5625` | Daily Current Affairs Digest: 17 November 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-17-november-17-nov-2026/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-11-17 20:18:59` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
-| `2026-11-17 20:20:27` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-11-17 20:22:34` | `daily_quiz` | 🟢 PASS | 1 | n/a |
-| `2026-11-17 20:24:28` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-11-17 20:25:54` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-11-17 20:27:06` | `state_psc` | 🟢 PASS | 1 | n/a |
-| `2026-11-18 00:46:00` | `what_to_read_poster` | 🟢 PASS | 1 | n/a |
-| `2026-11-18 00:46:43` | `editorial_scanner` | 🟢 PASS | 1 | n/a |
-| `2026-11-18 00:48:11` | `daily_poster` | 🟢 PASS | 1 | n/a |
-| `2026-11-18 00:49:47` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-11-18 00:51:18` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-11-18 00:52:35` | `hindi_editorial` | 🟢 PASS | 1 | n/a |
-| `2026-11-18 00:53:52` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
+| `2026-11-18 19:59:44` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-11-18 20:02:51` | `daily_quiz` | 🟢 PASS | 1 | n/a |
+| `2026-11-18 20:03:58` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
+| `2026-11-18 20:05:31` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-11-18 20:06:47` | `state_psc` | 🟢 PASS | 1 | n/a |
+| `2026-11-18 20:07:19` | `concept` | 🟢 PASS | 1 | n/a |
+| `2026-11-18 20:08:04` | `mains_q` | 🟢 PASS | 1 | n/a |
+| `2026-11-18 20:09:10` | `recap` | 🟢 PASS | 1 | n/a |
+| `2026-11-19 00:27:04` | `what_to_read_poster` | 🟢 PASS | 1 | n/a |
+| `2026-11-19 00:27:38` | `editorial_scanner` | 🟢 PASS | 1 | n/a |
+| `2026-11-19 00:28:44` | `daily_poster` | 🟢 PASS | 1 | n/a |
+| `2026-11-19 00:30:14` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-11-19 00:31:32` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-11-19 00:32:26` | `hindi_editorial` | 🟢 PASS | 1 | n/a |
+| `2026-11-19 00:33:16` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
 
 ## 4. Autonomous Incident Log
 
 | Timestamp | Component | Attempt | Error Message |
 | :--- | :--- | :--- | :--- |
-| `2026-11-17 20:18:20` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-11-17 20:18:20` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
-| `2026-11-17 20:18:28` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-11-17 20:18:28` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
-| `2026-11-18 00:45:32` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-11-18 00:45:32` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
-| `2026-11-18 00:45:38` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-11-18 00:45:38` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-11-18 19:57:48` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-18 19:57:48` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-11-18 19:57:52` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-18 19:57:52` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-11-19 00:26:32` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-19 00:26:32` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-11-19 00:26:37` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-19 00:26:37` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
 
 ## 5. Open Pull Requests
 
