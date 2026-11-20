@@ -1,47 +1,47 @@
-# Weekly Operations Summary — 2026-W45 (12 Nov 2026 – 19 Nov 2026)
-**Generated:** `2026-11-19 06:10:44 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W45 (13 Nov 2026 – 20 Nov 2026)
+**Generated:** `2026-11-20 06:19:56 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
 | **Content Output** | 50 articles | >= 7 per week | 🟢 On Track |
-| **Bot Reliability** | 98.9% pass rate | >= 90.0% | 🟢 Healthy |
-| **Total Incidents** | 56 logged | <= 3 per week | ⚠️ Review Needed |
+| **Bot Reliability** | 98.8% pass rate | >= 90.0% | 🟢 Healthy |
+| **Total Incidents** | 52 logged | <= 3 per week | ⚠️ Review Needed |
 | **Backlogged PRs** | 16 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 90
-- **Successful Executions:** 89
+- **Total Bot Executions in Window:** 82
+- **Successful Executions:** 81
 - **Failed / Retried Executions:** 1
 
 ### Recent Run Breakdown
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-11-12 09:32:07` | `what_to_read_poster` | `PASS` | 1 | n/a |
-| `2026-11-12 09:32:34` | `editorial_scanner` | `PASS` | 1 | n/a |
-| `2026-11-12 09:34:12` | `daily_poster` | `PASS` | 1 | n/a |
-| `2026-11-12 09:35:25` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-12 09:36:25` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-12 09:37:02` | `hindi_editorial` | `PASS` | 1 | n/a |
-| `2026-11-12 09:37:43` | `pib_factsheet` | `PASS` | 1 | n/a |
-| `2026-11-12 19:28:48` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-12 19:33:48` | `daily_quiz` | `PASS` | 1 | n/a |
-| `2026-11-12 19:36:04` | `pib_factsheet` | `PASS` | 1 | n/a |
-| `2026-11-12 19:37:49` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-12 19:38:40` | `state_psc` | `PASS` | 1 | n/a |
-| `2026-11-13 00:00:38` | `what_to_read_poster` | `PASS` | 1 | n/a |
-| `2026-11-13 00:01:11` | `editorial_scanner` | `PASS` | 1 | n/a |
-| `2026-11-13 00:03:05` | `daily_poster` | `PASS` | 1 | n/a |
+| `2026-11-13 23:28:57` | `daily_quiz` | `PASS` | 1 | n/a |
+| `2026-11-14 08:57:21` | `what_to_read_poster` | `PASS` | 1 | n/a |
+| `2026-11-14 08:57:42` | `editorial_scanner` | `PASS` | 1 | n/a |
+| `2026-11-14 08:58:47` | `daily_poster` | `PASS` | 1 | n/a |
+| `2026-11-14 09:00:12` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-14 09:00:57` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-14 09:01:45` | `hindi_editorial` | `PASS` | 1 | n/a |
+| `2026-11-14 09:02:25` | `pib_factsheet` | `PASS` | 1 | n/a |
+| `2026-11-14 22:10:26` | `daily_quiz` | `FAIL` | 1 | HTTP 429: Rate limit exceeded |
+| `2026-11-14 22:15:53` | `daily_quiz` | `PASS` | 1 | n/a |
+| `2026-11-14 22:19:17` | `pib_factsheet` | `PASS` | 1 | n/a |
+| `2026-11-14 22:20:35` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-14 22:23:27` | `state_psc` | `PASS` | 1 | n/a |
+| `2026-11-15 08:27:13` | `what_to_read_poster` | `PASS` | 1 | n/a |
+| `2026-11-15 08:27:44` | `editorial_scanner` | `PASS` | 1 | n/a |
 
 ## 3. Weekly Per-Model Success Rate
 
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `inclusionai/ling-3.2-flash:free` | `openrouter` | 4 | 4 | 0 | **100.0%** | 🟢 Stable |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 86 | 85 | 1 | **98.8%** | 🟢 Stable |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 78 | 77 | 1 | **98.7%** | 🟢 Stable |
 
 ## 4. Pull Request Review Queue
 
