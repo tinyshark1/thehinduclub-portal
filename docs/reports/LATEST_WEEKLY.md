@@ -1,26 +1,25 @@
-# Weekly Operations Summary — 2026-W45 (13 Nov 2026 – 20 Nov 2026)
-**Generated:** `2026-11-20 06:19:56 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W45 (14 Nov 2026 – 21 Nov 2026)
+**Generated:** `2026-11-21 05:37:25 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
 | **Content Output** | 50 articles | >= 7 per week | 🟢 On Track |
-| **Bot Reliability** | 98.8% pass rate | >= 90.0% | 🟢 Healthy |
+| **Bot Reliability** | 98.9% pass rate | >= 90.0% | 🟢 Healthy |
 | **Total Incidents** | 52 logged | <= 3 per week | ⚠️ Review Needed |
 | **Backlogged PRs** | 16 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 82
-- **Successful Executions:** 81
+- **Total Bot Executions in Window:** 88
+- **Successful Executions:** 87
 - **Failed / Retried Executions:** 1
 
 ### Recent Run Breakdown
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-11-13 23:28:57` | `daily_quiz` | `PASS` | 1 | n/a |
 | `2026-11-14 08:57:21` | `what_to_read_poster` | `PASS` | 1 | n/a |
 | `2026-11-14 08:57:42` | `editorial_scanner` | `PASS` | 1 | n/a |
 | `2026-11-14 08:58:47` | `daily_poster` | `PASS` | 1 | n/a |
@@ -35,13 +34,14 @@
 | `2026-11-14 22:23:27` | `state_psc` | `PASS` | 1 | n/a |
 | `2026-11-15 08:27:13` | `what_to_read_poster` | `PASS` | 1 | n/a |
 | `2026-11-15 08:27:44` | `editorial_scanner` | `PASS` | 1 | n/a |
+| `2026-11-15 08:28:44` | `daily_poster` | `PASS` | 1 | n/a |
 
 ## 3. Weekly Per-Model Success Rate
 
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `inclusionai/ling-3.2-flash:free` | `openrouter` | 4 | 4 | 0 | **100.0%** | 🟢 Stable |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 78 | 77 | 1 | **98.7%** | 🟢 Stable |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 84 | 83 | 1 | **98.8%** | 🟢 Stable |
 
 ## 4. Pull Request Review Queue
 
