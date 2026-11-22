@@ -1,5 +1,5 @@
-# Weekly Operations Summary — 2026-W45 (15 Nov 2026 – 22 Nov 2026)
-**Generated:** `2026-11-22 05:01:35 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W46 (16 Nov 2026 – 23 Nov 2026)
+**Generated:** `2026-11-23 05:15:26 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
@@ -20,13 +20,6 @@
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-11-15 08:27:13` | `what_to_read_poster` | `PASS` | 1 | n/a |
-| `2026-11-15 08:27:44` | `editorial_scanner` | `PASS` | 1 | n/a |
-| `2026-11-15 08:28:44` | `daily_poster` | `PASS` | 1 | n/a |
-| `2026-11-15 08:29:40` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-15 08:30:47` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-15 08:31:52` | `hindi_editorial` | `PASS` | 1 | n/a |
-| `2026-11-15 08:33:03` | `pib_factsheet` | `PASS` | 1 | n/a |
 | `2026-11-16 08:27:37` | `what_to_read_poster` | `PASS` | 1 | n/a |
 | `2026-11-16 08:28:07` | `editorial_scanner` | `PASS` | 1 | n/a |
 | `2026-11-16 08:29:47` | `daily_poster` | `PASS` | 1 | n/a |
@@ -35,6 +28,13 @@
 | `2026-11-16 08:33:55` | `editorial_analyzer` | `PASS` | 1 | n/a |
 | `2026-11-16 08:34:52` | `hindi_editorial` | `PASS` | 1 | n/a |
 | `2026-11-16 08:35:38` | `pib_factsheet` | `PASS` | 1 | n/a |
+| `2026-11-16 19:27:52` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-16 19:29:30` | `daily_quiz` | `PASS` | 1 | n/a |
+| `2026-11-16 19:30:35` | `pib_factsheet` | `PASS` | 1 | n/a |
+| `2026-11-16 19:31:58` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-11-16 19:32:53` | `state_psc` | `PASS` | 1 | n/a |
+| `2026-11-16 19:33:50` | `concept` | `PASS` | 1 | n/a |
+| `2026-11-16 19:34:20` | `mains_q` | `PASS` | 1 | n/a |
 
 ## 3. Weekly Per-Model Success Rate
 
