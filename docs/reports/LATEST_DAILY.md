@@ -1,54 +1,61 @@
-# Daily Operations Report — 23 November 2026
-**Generated:** `2026-11-23 13:28:08 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-11-23`)
+# Daily Operations Report — 24 November 2026
+**Generated:** `2026-11-24 09:32:03 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-11-24`)
 
 ## 1. Executive Telemetry Summary
 
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| **Posts Published / Drafted** | 13 (13 Published, 0 Drafts) | 🟢 Active |
-| **Bot Runs Total** | 7 runs | — |
-| **Bot Pass Rate** | 100.0% (7 Pass / 0 Fail) | 🟢 Stable |
-| **Autonomous Incidents** | 4 logged | ⚠️ Attention Required |
+| **Posts Published / Drafted** | 11 (11 Published, 0 Drafts) | 🟢 Active |
+| **Bot Runs Total** | 12 runs | — |
+| **Bot Pass Rate** | 100.0% (12 Pass / 0 Fail) | 🟢 Stable |
+| **Autonomous Incidents** | 8 logged | ⚠️ Attention Required |
 | **Open Pull Requests** | 16 open PRs | ℹ️ Pending Review |
 
 ## 2. Published & Drafted Content
 
 | ID | Title | Status | State PSC Angle | Link |
 | :--- | :--- | :--- | :--- | :--- |
+| `#5761` | The Hindu Editorial Analysis #2: Just verdict: on Myanmar and the International Court of Justice (24 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-just-verd-24-nov-2026/) |
+| `#5760` | The Hindu Editorial Analysis: Fatal disagreement: on the COP31 summit (24 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-fatal-disag-24-nov-2026/) |
+| `#5759` | Daily Current Affairs Digest: 24 November 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-24-november-24-nov-2026/) |
+| `#5758` | Editorial Reading Plan: 24 November 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-24-november-2026-24-nov-2026/) |
+| `#5757` | What to Read Today: 24 November 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-24-november-2026-the-24-nov-2026/) |
+| `#5756` | State PSC Angle (UPPSC &#038; BPSC Special): Keralam to raise Vice-Chancellors’ age limit to 70, extend tenure to five years in State-run universities (23 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/other-exams/state_psc-state-psc-angle-uppsc-bpsc-special-keral-23-nov-2026/) |
+| `#5755` | The Hindu Editorial Analysis: Going public on AI: On Anthropic IPO (23 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_3-the-hindu-editorial-analysis-going-publi-23-nov-2026/) |
+| `#5754` | PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): 23 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_2-pib-5-minute-prelims-fact-sheet-afternoo-23-nov-2026/) |
+| `#5753` | Daily UPSC Prelims Quiz (10 MCQs): 23 November 2026 | Testing Today&#8217;s Editorials &#038; Current Affairs | `PUBLISH` | — | [View Post](https://thehindu.club/quiz/quiz-daily-upsc-prelims-quiz-10-mcqs-23-novem-23-nov-2026/) |
+| `#5752` | Explained Decoded: How students are the first line of resistance | The Hindu Lead (23 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/explained-explained-decoded-how-students-are-the-f-23-nov-2026/) |
 | `#5749` | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 23 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_1-pib-5-minute-prelims-fact-sheet-morning-23-nov-2026/) |
-| `#5748` | दैनिक हिंदी संपादकीय सारांश: डॉक्टर, मरीज और नैतिकता का सवाल: औषधि विपणन के लिए बनेंगे नए नियम? | Amar Ujala (23 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/hindi_editorial-amar-ujala-23-november-2026-23-nov-2026/) |
-| `#5747` | The Hindu Editorial Analysis #2: Paper tiger: On the Green India Mission (23 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-paper-tig-23-nov-2026/) |
-| `#5746` | The Hindu Editorial Analysis: Core accountability: On core sector performance (23 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-core-accoun-23-nov-2026/) |
-| `#5745` | Daily Current Affairs Digest: 23 November 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-23-november-23-nov-2026/) |
-| `#5744` | Editorial Reading Plan: 23 November 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-23-november-2026-23-nov-2026/) |
-| `#5743` | What to Read Today: 23 November 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-23-november-2026-the-23-nov-2026/) |
-| `#5740` | Evening Current Affairs &#038; Editorial Recap (10 Key Facts): 22 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/evening_recap-evening-current-affairs-editorial-recap-22-nov-2026/) |
-| `#5739` | Daily Mains Answer Practice (Question &#038; Answer Outline): 22 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/upsc-exams/mains_answer-daily-mains-answer-practice-question-ans-22-nov-2026/) |
-| `#5738` | Concept of the Day: Book Building | UPSC Civil Services Dossier (22 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/upsc-exams/concept-concept-of-the-day-book-building-upsc-ci-22-nov-2026/) |
-| `#5737` | State PSC Angle (UPPSC &#038; BPSC Special): BJP State president Vijayendra questions appointments to boards and corporation while Karnataka is facing severe drought (22 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/other-exams/state_psc-state-psc-angle-uppsc-bpsc-special-bjp-s-22-nov-2026/) |
-| `#5736` | The Hindu Editorial Analysis: Incomplete remedies: On Special Summary Revision of electoral rolls (22 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_3-the-hindu-editorial-analysis-incomplete-22-nov-2026/) |
-| `#5735` | PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): 22 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_2-pib-5-minute-prelims-fact-sheet-afternoo-22-nov-2026/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-11-23 09:24:02` | `what_to_read_poster` | 🟢 PASS | 1 | n/a |
-| `2026-11-23 09:24:32` | `editorial_scanner` | 🟢 PASS | 1 | n/a |
-| `2026-11-23 09:25:16` | `daily_poster` | 🟢 PASS | 1 | n/a |
-| `2026-11-23 09:26:19` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-11-23 09:27:15` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-11-23 09:28:04` | `hindi_editorial` | 🟢 PASS | 1 | n/a |
-| `2026-11-23 09:28:40` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
+| `2026-11-23 21:53:44` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-11-23 21:56:09` | `daily_quiz` | 🟢 PASS | 1 | n/a |
+| `2026-11-23 21:56:59` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
+| `2026-11-23 21:58:30` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-11-23 21:59:29` | `state_psc` | 🟢 PASS | 1 | n/a |
+| `2026-11-24 03:38:31` | `what_to_read_poster` | 🟢 PASS | 1 | n/a |
+| `2026-11-24 03:39:01` | `editorial_scanner` | 🟢 PASS | 1 | n/a |
+| `2026-11-24 03:39:44` | `daily_poster` | 🟢 PASS | 1 | n/a |
+| `2026-11-24 03:40:45` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-11-24 03:41:33` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-11-24 03:42:24` | `hindi_editorial` | 🟢 PASS | 1 | n/a |
+| `2026-11-24 03:43:02` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
 
 ## 4. Autonomous Incident Log
 
 | Timestamp | Component | Attempt | Error Message |
 | :--- | :--- | :--- | :--- |
-| `2026-11-23 09:23:49` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-11-23 09:23:49` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
-| `2026-11-23 09:23:53` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-11-23 09:23:53` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-11-23 21:52:18` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-23 21:52:18` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-11-23 21:52:22` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-23 21:52:22` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-11-24 03:38:17` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-24 03:38:17` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-11-24 03:38:20` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-24 03:38:20` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
 
 ## 5. Open Pull Requests
 
