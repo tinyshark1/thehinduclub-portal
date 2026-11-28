@@ -1,62 +1,57 @@
-# Daily Operations Report — 28 November 2026
-**Generated:** `2026-11-28 07:05:33 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-11-28`)
+# Daily Operations Report — 29 November 2026
+**Generated:** `2026-11-29 05:23:52 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-11-29`)
 
 ## 1. Executive Telemetry Summary
 
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| **Posts Published / Drafted** | 12 (12 Published, 0 Drafts) | 🟢 Active |
-| **Bot Runs Total** | 12 runs | — |
-| **Bot Pass Rate** | 100.0% (12 Pass / 0 Fail) | 🟢 Stable |
-| **Autonomous Incidents** | 8 logged | ⚠️ Attention Required |
+| **Posts Published / Drafted** | 15 (15 Published, 0 Drafts) | 🟢 Active |
+| **Bot Runs Total** | 8 runs | — |
+| **Bot Pass Rate** | 100.0% (8 Pass / 0 Fail) | 🟢 Stable |
+| **Autonomous Incidents** | 4 logged | ⚠️ Attention Required |
 | **Open Pull Requests** | 16 open PRs | ℹ️ Pending Review |
 
 ## 2. Published & Drafted Content
 
 | ID | Title | Status | State PSC Angle | Link |
 | :--- | :--- | :--- | :--- | :--- |
+| `#5869` | Evening Current Affairs &#038; Editorial Recap (10 Key Facts): 28 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/evening_recap-evening-current-affairs-editorial-recap-28-nov-2026/) |
+| `#5868` | Daily Mains Answer Practice (Question &#038; Answer Outline): 28 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/upsc-exams/mains_answer-daily-mains-answer-practice-question-ans-28-nov-2026/) |
+| `#5867` | Concept of the Day: Article 82 | UPSC Civil Services Dossier (28 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/upsc-exams/concept-concept-of-the-day-article-82-upsc-civil-28-nov-2026/) |
+| `#5866` | State PSC Angle (UPPSC &#038; BPSC Special): A.P. secures release of three improved teak clones after five decades of research (28 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/other-exams/state_psc-state-psc-angle-uppsc-bpsc-special-a-p-s-28-nov-2026/) |
+| `#5865` | The Hindu Editorial Analysis: Indefensible defiance: On Tamil Nadu and Court’s Thirupparankundram order (28 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_3-the-hindu-editorial-analysis-indefensibl-28-nov-2026/) |
+| `#5864` | PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): 28 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_2-pib-5-minute-prelims-fact-sheet-afternoo-28-nov-2026/) |
+| `#5863` | Daily UPSC Prelims Quiz (10 MCQs): 28 November 2026 | Testing Today&#8217;s Editorials &#038; Current Affairs | `PUBLISH` | — | [View Post](https://thehindu.club/quiz/quiz-daily-upsc-prelims-quiz-10-mcqs-28-novem-28-nov-2026/) |
+| `#5862` | Explained Decoded: How students are the first line of resistance | The Hindu Lead (28 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/explained-explained-decoded-how-students-are-the-f-28-nov-2026/) |
+| `#5854` | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 28 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_1-pib-5-minute-prelims-fact-sheet-morning-28-nov-2026/) |
+| `#5853` | दैनिक हिंदी संपादकीय सारांश: डाटा सेंटरों का एक पहलू यह भी: एआई की तरक्की से होगा पर्यावरणीय नुकसान, नागरिकों के हित न हों नजरअंदाज | Amar Ujala (28 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/hindi_editorial-amar-ujala-28-november-2026-28-nov-2026/) |
+| `#5852` | The Hindu Editorial Analysis #2: Lifting off: on China’s launch of Pakistan’s first astronaut (28 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-lifting-o-28-nov-2026/) |
+| `#5851` | The Hindu Editorial Analysis: Fair play: on a hurried delimitation of Lok Sabha constituencies (28 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-fair-play-o-28-nov-2026/) |
 | `#5850` | Daily Current Affairs Digest: 28 November 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-28-november-28-nov-2026/) |
 | `#5849` | Editorial Reading Plan: 28 November 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-28-november-2026-28-nov-2026/) |
 | `#5848` | What to Read Today: 28 November 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-28-november-2026-the-28-nov-2026/) |
-| `#5847` | State PSC Angle (UPPSC &#038; BPSC Special): Allahabad High Court scraps UPPSC PCS 2025 prelims result over reservation rules, orders fresh mains (27 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/other-exams/state_psc-state-psc-angle-uppsc-bpsc-special-allah-27-nov-2026/) |
-| `#5846` | The Hindu Editorial Analysis: All to play for: On the World chess championship in Geneva (27 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_3-the-hindu-editorial-analysis-all-to-play-27-nov-2026/) |
-| `#5845` | PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): 27 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_2-pib-5-minute-prelims-fact-sheet-afternoo-27-nov-2026/) |
-| `#5844` | Daily UPSC Prelims Quiz (10 MCQs): 27 November 2026 | Testing Today&#8217;s Editorials &#038; Current Affairs | `PUBLISH` | — | [View Post](https://thehindu.club/quiz/quiz-daily-upsc-prelims-quiz-10-mcqs-27-novem-27-nov-2026/) |
-| `#5843` | Explained Decoded: How students are the first line of resistance | The Hindu Lead (27 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/explained-explained-decoded-how-students-are-the-f-27-nov-2026/) |
-| `#5835` | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 27 November 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_1-pib-5-minute-prelims-fact-sheet-morning-27-nov-2026/) |
-| `#5834` | दैनिक हिंदी संपादकीय सारांश: आज भी आतंक का ठिकाना पाकिस्तान, 26/11 की बरसी पर दुनिया को याद दिलानी होगी आतंक की जड़ें | Amar Ujala (27 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/hindi_editorial-26-11-amar-ujala-27-november-2026-27-nov-2026/) |
-| `#5833` | The Hindu Editorial Analysis #2: Indefensible defiance: On Tamil Nadu and Court’s Thirupparankundram order (27 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-indefensi-27-nov-2026/) |
-| `#5832` | The Hindu Editorial Analysis: Pressure tactics: On the new U.S. tariffs on India (27 November 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-pressure-ta-27-nov-2026/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-11-27 21:00:49` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-11-27 21:04:12` | `daily_quiz` | 🟢 PASS | 1 | n/a |
-| `2026-11-27 21:05:50` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
-| `2026-11-27 21:07:36` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-11-27 21:08:42` | `state_psc` | 🟢 PASS | 1 | n/a |
-| `2026-11-28 01:04:46` | `what_to_read_poster` | 🟢 PASS | 1 | n/a |
-| `2026-11-28 01:05:27` | `editorial_scanner` | 🟢 PASS | 1 | n/a |
-| `2026-11-28 01:07:10` | `daily_poster` | 🟢 PASS | 1 | n/a |
-| `2026-11-28 01:08:43` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-11-28 01:09:54` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-11-28 01:11:11` | `hindi_editorial` | 🟢 PASS | 1 | n/a |
-| `2026-11-28 01:11:55` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
+| `2026-11-28 19:58:43` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-11-28 20:00:13` | `daily_quiz` | 🟢 PASS | 1 | n/a |
+| `2026-11-28 20:01:25` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
+| `2026-11-28 20:06:44` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-11-28 20:07:49` | `state_psc` | 🟢 PASS | 1 | n/a |
+| `2026-11-28 20:08:22` | `concept` | 🟢 PASS | 1 | n/a |
+| `2026-11-28 20:08:52` | `mains_q` | 🟢 PASS | 1 | n/a |
+| `2026-11-28 20:09:37` | `recap` | 🟢 PASS | 1 | n/a |
 
 ## 4. Autonomous Incident Log
 
 | Timestamp | Component | Attempt | Error Message |
 | :--- | :--- | :--- | :--- |
-| `2026-11-27 20:58:41` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-11-27 20:58:41` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
-| `2026-11-27 20:58:45` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-11-27 20:58:45` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
-| `2026-11-28 01:03:56` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-11-28 01:03:56` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
-| `2026-11-28 01:04:01` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-11-28 01:04:01` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-11-28 19:57:02` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-28 19:57:02` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-11-28 19:57:07` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-11-28 19:57:07` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
 
 ## 5. Open Pull Requests
 
