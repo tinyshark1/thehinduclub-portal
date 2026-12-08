@@ -2091,5 +2091,33 @@
     "attempt": 1,
     "error": "[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not free. Dropping.",
     "traceback": ""
+  },
+  {
+    "timestamp": "2026-12-08T13:57:04.115988+05:30",
+    "component": "ai_client_model_selector",
+    "attempt": 1,
+    "error": "Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in the provider's models list; dropped.",
+    "traceback": ""
+  },
+  {
+    "timestamp": "2026-12-08T13:57:04.118434+05:30",
+    "component": "zero_cost_guard",
+    "attempt": 1,
+    "error": "[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not free. Dropping.",
+    "traceback": ""
+  },
+  {
+    "timestamp": "2026-12-08T13:57:07.904422+05:30",
+    "component": "ai_client_model_selector",
+    "attempt": 1,
+    "error": "Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in the provider's models list; dropped.",
+    "traceback": ""
+  },
+  {
+    "timestamp": "2026-12-08T13:57:07.907066+05:30",
+    "component": "zero_cost_guard",
+    "attempt": 1,
+    "error": "[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not free. Dropping.",
+    "traceback": ""
   }
 ]
