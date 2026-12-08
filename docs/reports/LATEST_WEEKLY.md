@@ -1,46 +1,46 @@
-# Weekly Operations Summary — 2026-W48 (30 Nov 2026 – 07 Dec 2026)
-**Generated:** `2026-12-07 14:15:12 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W48 (01 Dec 2026 – 08 Dec 2026)
+**Generated:** `2026-12-08 11:43:24 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
-| **Content Output** | 0 articles | >= 7 per week | 🟡 Below Target |
+| **Content Output** | 50 articles | >= 7 per week | 🟢 On Track |
 | **Bot Reliability** | 100.0% pass rate | >= 90.0% | 🟢 Healthy |
 | **Total Incidents** | 64 logged | <= 3 per week | ⚠️ Review Needed |
 | **Backlogged PRs** | 16 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 96
-- **Successful Executions:** 96
+- **Total Bot Executions in Window:** 93
+- **Successful Executions:** 93
 - **Failed / Retried Executions:** 0
 
 ### Recent Run Breakdown
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-11-30 22:51:19` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-30 22:54:28` | `daily_quiz` | `PASS` | 1 | n/a |
-| `2026-11-30 22:56:18` | `pib_factsheet` | `PASS` | 1 | n/a |
-| `2026-11-30 22:58:48` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-11-30 23:00:25` | `state_psc` | `PASS` | 1 | n/a |
-| `2026-11-30 23:01:24` | `concept` | `PASS` | 1 | n/a |
-| `2026-11-30 23:02:33` | `mains_q` | `PASS` | 1 | n/a |
-| `2026-11-30 23:04:07` | `recap` | `PASS` | 1 | n/a |
-| `2026-12-01 05:00:54` | `what_to_read_poster` | `PASS` | 1 | n/a |
-| `2026-12-01 05:01:31` | `editorial_scanner` | `PASS` | 1 | n/a |
-| `2026-12-01 05:02:49` | `daily_poster` | `PASS` | 1 | n/a |
-| `2026-12-01 05:04:18` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-12-01 05:05:34` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-12-01 05:06:26` | `hindi_editorial` | `PASS` | 1 | n/a |
-| `2026-12-01 05:07:02` | `pib_factsheet` | `PASS` | 1 | n/a |
+| `2026-12-01 17:32:50` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-12-01 17:36:47` | `daily_quiz` | `PASS` | 1 | n/a |
+| `2026-12-01 17:37:53` | `pib_factsheet` | `PASS` | 1 | n/a |
+| `2026-12-01 17:39:56` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-12-01 17:42:44` | `state_psc` | `PASS` | 1 | n/a |
+| `2026-12-02 05:48:52` | `what_to_read_poster` | `PASS` | 1 | n/a |
+| `2026-12-02 05:51:51` | `editorial_scanner` | `PASS` | 1 | n/a |
+| `2026-12-02 05:53:35` | `daily_poster` | `PASS` | 1 | n/a |
+| `2026-12-02 05:55:20` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-12-02 05:56:27` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-12-02 05:57:59` | `hindi_editorial` | `PASS` | 1 | n/a |
+| `2026-12-02 05:58:40` | `pib_factsheet` | `PASS` | 1 | n/a |
+| `2026-12-02 13:40:47` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-12-02 13:43:01` | `daily_quiz` | `PASS` | 1 | n/a |
+| `2026-12-02 13:43:57` | `pib_factsheet` | `PASS` | 1 | n/a |
 
 ## 3. Weekly Per-Model Success Rate
 
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 96 | 96 | 0 | **100.0%** | 🟢 Stable |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 93 | 93 | 0 | **100.0%** | 🟢 Stable |
 
 ## 4. Pull Request Review Queue
 
