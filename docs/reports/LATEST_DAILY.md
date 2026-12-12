@@ -1,13 +1,13 @@
-# Daily Operations Report — 11 December 2026
-**Generated:** `2026-12-11 14:52:23 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-11`)
+# Daily Operations Report — 12 December 2026
+**Generated:** `2026-12-12 15:22:01 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-12`)
 
 ## 1. Executive Telemetry Summary
 
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| **Posts Published / Drafted** | 12 (12 Published, 0 Drafts) | 🟢 Active |
-| **Bot Runs Total** | 15 runs | — |
-| **Bot Pass Rate** | 100.0% (15 Pass / 0 Fail) | 🟢 Stable |
+| **Posts Published / Drafted** | 9 (9 Published, 0 Drafts) | 🟢 Active |
+| **Bot Runs Total** | 12 runs | — |
+| **Bot Pass Rate** | 100.0% (12 Pass / 0 Fail) | 🟢 Stable |
 | **Autonomous Incidents** | 8 logged | ⚠️ Attention Required |
 | **Open Pull Requests** | 16 open PRs | ℹ️ Pending Review |
 
@@ -15,51 +15,45 @@
 
 | ID | Title | Status | State PSC Angle | Link |
 | :--- | :--- | :--- | :--- | :--- |
-| `#6130` | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 11 December 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_1-pib-5-minute-prelims-fact-sheet-morning-11-dec-2026/) |
-| `#6129` | दैनिक हिंदी संपादकीय सारांश: द्विपक्षीय संबंध: कूटनीति की दिशा बदलने का वक्त, पीएम की यात्रा विश्वास बहाली-व्यापारिक सहयोग बढ़ाने का अवसर | Amar Ujala (11 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/hindi_editorial-amar-ujala-11-december-2026-11-dec-2026/) |
-| `#6128` | The Hindu Editorial Analysis #2: Turbulent skies: On the SpiceJet crisis (11 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-turbulent-11-dec-2026/) |
-| `#6127` | The Hindu Editorial Analysis: Symbol of syncretism: on the Court interim order and Thiruppurankundram (11 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-symbol-of-s-11-dec-2026/) |
-| `#6126` | Daily Current Affairs Digest: 11 December 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-11-december-11-dec-2026/) |
-| `#6125` | Editorial Reading Plan: 11 December 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-11-december-2026-11-dec-2026/) |
-| `#6124` | What to Read Today: 11 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-11-december-2026-the-11-dec-2026/) |
-| `#6119` | Evening Current Affairs &#038; Editorial Recap (10 Key Facts): 10 December 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/evening_recap-evening-current-affairs-editorial-recap-10-dec-2026/) |
-| `#6118` | Daily Mains Answer Practice (Question &#038; Answer Outline): 10 December 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/upsc-exams/mains_answer-daily-mains-answer-practice-question-ans-10-dec-2026/) |
-| `#6117` | Concept of the Day: La Niña | UPSC Civil Services Dossier (10 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/upsc-exams/concept-concept-of-the-day-la-ni-a-upsc-civil-se-10-dec-2026/) |
-| `#6116` | State PSC Angle (UPPSC &#038; BPSC Special): Manipur political parties seek single-phase Assembly poll by March 2027 (10 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/other-exams/state_psc-state-psc-angle-uppsc-bpsc-special-manip-10-dec-2026/) |
-| `#6115` | The Hindu Editorial Analysis: Seizing the opportunity: on India’s trade deals (10 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_3-the-hindu-editorial-analysis-seizing-the-10-dec-2026/) |
+| `#6149` | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 12 December 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_1-pib-5-minute-prelims-fact-sheet-morning-12-dec-2026/) |
+| `#6148` | दैनिक हिंदी संपादकीय सारांश: स्कूल में राजनीति की पाठशाला: कक्षा के चुनाव में स्नैक्स बांटकर जीता मॉनिटर, लोकतंत्र से क्या सीख रहे बच्चे? | Amar Ujala (12 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/hindi_editorial-amar-ujala-12-december-2026-12-dec-2026/) |
+| `#6147` | The Hindu Editorial Analysis #2: Checks on squares: On Sindarov’s chess victory (12 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-checks-on-12-dec-2026/) |
+| `#6146` | The Hindu Editorial Analysis: Bitter blowback: On Pakistan and the Balochistan terror attack (12 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-bitter-blow-12-dec-2026/) |
+| `#6145` | Daily Current Affairs Digest: 12 December 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-12-december-12-dec-2026/) |
+| `#6144` | Editorial Reading Plan: 12 December 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-12-december-2026-12-dec-2026/) |
+| `#6143` | What to Read Today: 12 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-12-december-2026-the-12-dec-2026/) |
+| `#6142` | State PSC Angle (UPPSC &#038; BPSC Special): Kuki organisations oppose Manipur CM’s proposed visit to Churachandpur (11 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/other-exams/state_psc-state-psc-angle-uppsc-bpsc-special-kuki-11-dec-2026/) |
+| `#6141` | The Hindu Editorial Analysis: Covenant of water: On India, Bangladesh and the Ganga Water Treaty (11 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_3-the-hindu-editorial-analysis-covenant-of-11-dec-2026/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-12-10 16:58:03` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-12-10 17:01:16` | `daily_quiz` | 🟢 PASS | 1 | n/a |
-| `2026-12-10 17:04:43` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
-| `2026-12-10 17:06:31` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-12-10 17:08:21` | `state_psc` | 🟢 PASS | 1 | n/a |
-| `2026-12-10 17:09:09` | `concept` | 🟢 PASS | 1 | n/a |
-| `2026-12-10 17:10:02` | `mains_q` | 🟢 PASS | 1 | n/a |
-| `2026-12-10 17:11:12` | `recap` | 🟢 PASS | 1 | n/a |
-| `2026-12-11 02:43:51` | `what_to_read_poster` | 🟢 PASS | 1 | n/a |
-| `2026-12-11 02:44:29` | `editorial_scanner` | 🟢 PASS | 1 | n/a |
-| `2026-12-11 02:45:53` | `daily_poster` | 🟢 PASS | 1 | n/a |
-| `2026-12-11 02:47:41` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-12-11 02:50:00` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-12-11 02:51:07` | `hindi_editorial` | 🟢 PASS | 1 | n/a |
-| `2026-12-11 02:52:11` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
+| `2026-12-11 17:44:38` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-12-11 17:46:33` | `daily_quiz` | 🟢 PASS | 1 | n/a |
+| `2026-12-11 17:48:07` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
+| `2026-12-11 17:49:56` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-12-11 17:52:14` | `state_psc` | 🟢 PASS | 1 | n/a |
+| `2026-12-12 03:47:28` | `what_to_read_poster` | 🟢 PASS | 1 | n/a |
+| `2026-12-12 03:48:03` | `editorial_scanner` | 🟢 PASS | 1 | n/a |
+| `2026-12-12 03:48:58` | `daily_poster` | 🟢 PASS | 1 | n/a |
+| `2026-12-12 03:50:14` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-12-12 03:51:12` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-12-12 03:52:03` | `hindi_editorial` | 🟢 PASS | 1 | n/a |
+| `2026-12-12 03:52:58` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
 
 ## 4. Autonomous Incident Log
 
 | Timestamp | Component | Attempt | Error Message |
 | :--- | :--- | :--- | :--- |
-| `2026-12-10 16:55:15` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-12-10 16:55:15` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
-| `2026-12-10 16:55:18` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-12-10 16:55:18` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
-| `2026-12-11 02:43:24` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-12-11 02:43:24` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
-| `2026-12-11 02:43:29` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-12-11 02:43:29` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-12-11 17:43:00` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-12-11 17:43:00` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-12-11 17:43:04` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-12-11 17:43:04` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-12-12 03:47:05` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-12-12 03:47:05` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-12-12 03:47:09` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-12-12 03:47:09` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
 
 ## 5. Open Pull Requests
 
