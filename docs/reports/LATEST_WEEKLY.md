@@ -1,5 +1,5 @@
 # Weekly Operations Summary — 2026-W49 (07 Dec 2026 – 14 Dec 2026)
-**Generated:** `2026-12-14 13:40:45 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+**Generated:** `2026-12-14 20:10:35 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
@@ -7,13 +7,13 @@
 | :--- | :--- | :--- | :--- |
 | **Content Output** | 50 articles | >= 7 per week | 🟢 On Track |
 | **Bot Reliability** | 100.0% pass rate | >= 90.0% | 🟢 Healthy |
-| **Total Incidents** | 56 logged | <= 3 per week | ⚠️ Review Needed |
+| **Total Incidents** | 60 logged | <= 3 per week | ⚠️ Review Needed |
 | **Backlogged PRs** | 16 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 79
-- **Successful Executions:** 79
+- **Total Bot Executions in Window:** 87
+- **Successful Executions:** 87
 - **Failed / Retried Executions:** 0
 
 ### Recent Run Breakdown
@@ -40,7 +40,7 @@
 
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 79 | 79 | 0 | **100.0%** | 🟢 Stable |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 87 | 87 | 0 | **100.0%** | 🟢 Stable |
 
 ## 4. Pull Request Review Queue
 

@@ -1,13 +1,13 @@
 # Daily Operations Report — 14 December 2026
-**Generated:** `2026-12-14 13:40:44 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-14`)
+**Generated:** `2026-12-14 20:10:34 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-14`)
 
 ## 1. Executive Telemetry Summary
 
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| **Posts Published / Drafted** | 9 (9 Published, 0 Drafts) | 🟢 Active |
-| **Bot Runs Total** | 11 runs | — |
-| **Bot Pass Rate** | 100.0% (11 Pass / 0 Fail) | 🟢 Stable |
+| **Posts Published / Drafted** | 13 (13 Published, 0 Drafts) | 🟢 Active |
+| **Bot Runs Total** | 15 runs | — |
+| **Bot Pass Rate** | 100.0% (15 Pass / 0 Fail) | 🟢 Stable |
 | **Autonomous Incidents** | 8 logged | ⚠️ Attention Required |
 | **Open Pull Requests** | 16 open PRs | ℹ️ Pending Review |
 
@@ -15,6 +15,12 @@
 
 | ID | Title | Status | State PSC Angle | Link |
 | :--- | :--- | :--- | :--- | :--- |
+| `#6205` | Concept of the Day: Delimitation Commission | UPSC Civil Services Dossier (14 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/upsc-exams/concept-concept-of-the-day-delimitation-commissi-14-dec-2026/) |
+| `#6204` | State PSC Angle (UPPSC &#038; BPSC Special): Rajasthan violence: Udaipur youth’s funeral held after agreement with family; situation peaceful (14 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/other-exams/state_psc-state-psc-angle-uppsc-bpsc-special-rajas-14-dec-2026/) |
+| `#6203` | The Hindu Editorial Analysis: Bitter blowback: On Pakistan and the Balochistan terror attack (14 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_3-the-hindu-editorial-analysis-bitter-blow-14-dec-2026/) |
+| `#6202` | PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): 14 December 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_2-pib-5-minute-prelims-fact-sheet-afternoo-14-dec-2026/) |
+| `#6201` | Daily UPSC Prelims Quiz (10 MCQs): 14 December 2026 | Testing Today&#8217;s Editorials &#038; Current Affairs | `PUBLISH` | — | [View Post](https://thehindu.club/quiz/quiz-daily-upsc-prelims-quiz-10-mcqs-14-decem-14-dec-2026/) |
+| `#6200` | Explained Decoded: How India achieved 100% indigenisation of the AK-203 rifle | The Hindu (14 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/explained-explained-decoded-how-india-achieved-100-14-dec-2026/) |
 | `#6192` | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 14 December 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_1-pib-5-minute-prelims-fact-sheet-morning-14-dec-2026/) |
 | `#6191` | दैनिक हिंदी संपादकीय सारांश: साल 2026 में  भारतीय राजनीति: इस वर्ष भाजपा के पास जश्न मनाने की वजहें कम; बंगाल में जीत, दक्षिण में पिछड़ी | Amar Ujala (14 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/hindi_editorial-2026-amar-ujala-14-december-2026-14-dec-2026/) |
 | `#6190` | The Hindu Editorial Analysis #2: New road map: on delimitation assent (14 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-new-road-14-dec-2026/) |
@@ -22,17 +28,11 @@
 | `#6188` | Daily Current Affairs Digest: 14 December 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-14-december-14-dec-2026/) |
 | `#6187` | Editorial Reading Plan: 14 December 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-14-december-2026-14-dec-2026/) |
 | `#6186` | What to Read Today: 14 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-14-december-2026-the-14-dec-2026/) |
-| `#6184` | The Hindu Editorial Analysis: A new start: on forming the next government in Israel (13 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_3-the-hindu-editorial-analysis-a-new-start-13-dec-2026/) |
-| `#6183` | PIB 5-Minute Prelims Fact Sheet (Afternoon Edition): 13 December 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_2-pib-5-minute-prelims-fact-sheet-afternoo-13-dec-2026/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-12-13 15:41:34` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-12-13 15:45:15` | `daily_quiz` | 🟢 PASS | 1 | n/a |
-| `2026-12-13 15:46:03` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
-| `2026-12-13 15:47:39` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
 | `2026-12-14 01:45:31` | `what_to_read_poster` | 🟢 PASS | 1 | n/a |
 | `2026-12-14 01:46:06` | `editorial_scanner` | 🟢 PASS | 1 | n/a |
 | `2026-12-14 01:48:24` | `daily_poster` | 🟢 PASS | 1 | n/a |
@@ -40,19 +40,27 @@
 | `2026-12-14 01:51:05` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
 | `2026-12-14 01:52:38` | `hindi_editorial` | 🟢 PASS | 1 | n/a |
 | `2026-12-14 01:53:17` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
+| `2026-12-14 16:27:34` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-12-14 16:30:47` | `daily_quiz` | 🟢 PASS | 1 | n/a |
+| `2026-12-14 16:32:51` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
+| `2026-12-14 16:35:26` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-12-14 16:36:49` | `state_psc` | 🟢 PASS | 1 | n/a |
+| `2026-12-14 16:37:29` | `concept` | 🟢 PASS | 1 | n/a |
+| `2026-12-14 16:38:39` | `mains_q` | 🟢 PASS | 1 | n/a |
+| `2026-12-14 16:39:49` | `recap` | 🟢 PASS | 1 | n/a |
 
 ## 4. Autonomous Incident Log
 
 | Timestamp | Component | Attempt | Error Message |
 | :--- | :--- | :--- | :--- |
-| `2026-12-13 15:40:14` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-12-13 15:40:14` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
-| `2026-12-13 15:40:19` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-12-13 15:40:19` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
 | `2026-12-14 01:44:47` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
 | `2026-12-14 01:44:47` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
 | `2026-12-14 01:44:51` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
 | `2026-12-14 01:44:51` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-12-14 16:25:54` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-12-14 16:25:54` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-12-14 16:25:58` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-12-14 16:25:58` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
 
 ## 5. Open Pull Requests
 
