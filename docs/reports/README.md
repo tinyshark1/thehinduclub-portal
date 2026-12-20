@@ -10,6 +10,7 @@ Automated operational reports generated on schedule for RB and Claude to monitor
 
 | Date | Report File | Size |
 | :--- | :--- | :--- |
+| `2026-12-21` | [daily_2026-12-21.md](./daily_2026-12-21.md) | 4.5 KB |
 | `2026-12-20` | [daily_2026-12-20.md](./daily_2026-12-20.md) | 8.8 KB |
 | `2026-12-19` | [daily_2026-12-19.md](./daily_2026-12-19.md) | 7.2 KB |
 | `2026-12-18` | [daily_2026-12-18.md](./daily_2026-12-18.md) | 8.9 KB |
@@ -71,6 +72,7 @@ Automated operational reports generated on schedule for RB and Claude to monitor
 
 | Week | Summary File | Size |
 | :--- | :--- | :--- |
+| `2026_w51` | [weekly_2026_w51.md](./weekly_2026_w51.md) | 5.0 KB |
 | `2026_w50` | [weekly_2026_w50.md](./weekly_2026_w50.md) | 5.0 KB |
 | `2026_w49` | [weekly_2026_w49.md](./weekly_2026_w49.md) | 5.0 KB |
 | `2026_w48` | [weekly_2026_w48.md](./weekly_2026_w48.md) | 5.0 KB |
