@@ -1,5 +1,5 @@
-# Weekly Operations Summary — 2026-W50 (15 Dec 2026 – 22 Dec 2026)
-**Generated:** `2026-12-22 06:27:33 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W50 (16 Dec 2026 – 23 Dec 2026)
+**Generated:** `2026-12-23 04:57:43 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
@@ -12,16 +12,14 @@
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 42
-- **Successful Executions:** 42
+- **Total Bot Executions in Window:** 48
+- **Successful Executions:** 48
 - **Failed / Retried Executions:** 0
 
 ### Recent Run Breakdown
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-12-15 22:27:24` | `daily_quiz` | `PASS` | 1 | n/a |
-| `2026-12-15 22:28:02` | `state_psc` | `PASS` | 1 | n/a |
 | `2026-12-16 06:58:14` | `what_to_read_poster` | `PASS` | 1 | n/a |
 | `2026-12-16 06:58:42` | `editorial_scanner` | `PASS` | 1 | n/a |
 | `2026-12-16 07:00:40` | `daily_poster` | `PASS` | 1 | n/a |
@@ -35,12 +33,14 @@
 | `2026-12-16 15:56:34` | `editorial_analyzer` | `PASS` | 1 | n/a |
 | `2026-12-16 16:01:26` | `editorial_analyzer` | `PASS` | 1 | n/a |
 | `2026-12-17 01:30:32` | `what_to_read_poster` | `PASS` | 1 | n/a |
+| `2026-12-17 01:31:32` | `editorial_scanner` | `PASS` | 1 | n/a |
+| `2026-12-17 01:33:39` | `daily_poster` | `PASS` | 1 | n/a |
 
 ## 3. Weekly Per-Model Success Rate
 
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 42 | 42 | 0 | **100.0%** | 🟢 Stable |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 48 | 48 | 0 | **100.0%** | 🟢 Stable |
 
 ## 4. Pull Request Review Queue
 
