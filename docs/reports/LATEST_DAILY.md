@@ -1,5 +1,5 @@
-# Daily Operations Report — 21 December 2026
-**Generated:** `2026-12-21 11:30:06 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-21`)
+# Daily Operations Report — 22 December 2026
+**Generated:** `2026-12-22 06:27:31 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-22`)
 
 ## 1. Executive Telemetry Summary
 
@@ -15,9 +15,9 @@
 
 | ID | Title | Status | State PSC Angle | Link |
 | :--- | :--- | :--- | :--- | :--- |
+| `#6313` | What to Read Today: 22 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-22-december-2026-the-22-dec-2026/) |
 | `#6312` | Daily Current Affairs Digest: 21 December 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-21-december-21-dec-2026/) |
 | `#6311` | Editorial Reading Plan: 21 December 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-21-december-2026-21-dec-2026/) |
-| `#6310` | What to Read Today: 21 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-21-december-2026-the-21-dec-2026/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
