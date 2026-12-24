@@ -1,5 +1,5 @@
-# Daily Operations Report — 24 December 2026
-**Generated:** `2026-12-24 04:54:52 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-24`)
+# Daily Operations Report — 25 December 2026
+**Generated:** `2026-12-25 04:41:19 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-25`)
 
 ## 1. Executive Telemetry Summary
 
@@ -15,11 +15,11 @@
 
 | ID | Title | Status | State PSC Angle | Link |
 | :--- | :--- | :--- | :--- | :--- |
-| `#6338` | The Hindu Editorial Analysis #2: All in a name: on the CBFC and the film Makkal Kavalan (23 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-all-in-a-23-dec-2026/) |
-| `#6337` | The Hindu Editorial Analysis: Weakest link: on banks and the December cyber attacks (23 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-weakest-lin-23-dec-2026/) |
-| `#6336` | Daily Current Affairs Digest: 23 December 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-23-december-23-dec-2026/) |
-| `#6335` | Editorial Reading Plan: 23 December 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-23-december-2026-23-dec-2026/) |
-| `#6334` | What to Read Today: 23 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-23-december-2026-the-23-dec-2026/) |
+| `#6343` | The Hindu Editorial Analysis #2: Competent care: on the High Court and the Maharashtra homoeopathic (Amendment) Act (24 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-competent-24-dec-2026/) |
+| `#6342` | The Hindu Editorial Analysis: Address supplies: On November data from the core sectors (24 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-address-sup-24-dec-2026/) |
+| `#6341` | Daily Current Affairs Digest: 24 December 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-24-december-24-dec-2026/) |
+| `#6340` | Editorial Reading Plan: 24 December 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-24-december-2026-24-dec-2026/) |
+| `#6339` | What to Read Today: 24 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-24-december-2026-the-24-dec-2026/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
