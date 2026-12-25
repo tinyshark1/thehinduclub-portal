@@ -1,5 +1,5 @@
-# Daily Operations Report — 25 December 2026
-**Generated:** `2026-12-25 04:41:19 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-25`)
+# Daily Operations Report — 26 December 2026
+**Generated:** `2026-12-26 04:38:53 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-26`)
 
 ## 1. Executive Telemetry Summary
 
@@ -15,11 +15,11 @@
 
 | ID | Title | Status | State PSC Angle | Link |
 | :--- | :--- | :--- | :--- | :--- |
-| `#6343` | The Hindu Editorial Analysis #2: Competent care: on the High Court and the Maharashtra homoeopathic (Amendment) Act (24 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-competent-24-dec-2026/) |
-| `#6342` | The Hindu Editorial Analysis: Address supplies: On November data from the core sectors (24 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-address-sup-24-dec-2026/) |
-| `#6341` | Daily Current Affairs Digest: 24 December 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-24-december-24-dec-2026/) |
-| `#6340` | Editorial Reading Plan: 24 December 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-24-december-2026-24-dec-2026/) |
-| `#6339` | What to Read Today: 24 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-24-december-2026-the-24-dec-2026/) |
+| `#6348` | The Hindu Editorial Analysis #2: Lebanon on the brink: On the protests by Hezbollah (25 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-lebanon-o-25-dec-2026/) |
+| `#6347` | The Hindu Editorial Analysis: Silent killer: On the Odisha asphyxiation deaths (25 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-silent-kill-25-dec-2026/) |
+| `#6346` | Daily Current Affairs Digest: 25 December 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-25-december-25-dec-2026/) |
+| `#6345` | Editorial Reading Plan: 25 December 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-25-december-2026-25-dec-2026/) |
+| `#6344` | What to Read Today: 25 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-25-december-2026-the-25-dec-2026/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
