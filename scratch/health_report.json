@@ -4400,5 +4400,60 @@
     "provider": "openrouter",
     "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "status": "PASS"
+  },
+  {
+    "timestamp": "2026-12-26T17:22:41.367703+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "status": "FAIL",
+    "error": "OpenRouter returned HTTP 404: {\"error\":{\"message\":\"Provider returned error\",\"code\":404,\"metadata\":{\"raw\":\"{\\\"status\\\":404,\\\"title\\\":\\\"Not Found\\\",\\\"detail\\\":\\\"Function '8c5526a6-7ce6-4d65-b5d6-62c7214"
+  },
+  {
+    "timestamp": "2026-12-26T17:22:42.540458+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "prime-intellect/intellect-4:free",
+    "status": "FAIL",
+    "error": "HTTP 429: Rate limit exceeded"
+  },
+  {
+    "timestamp": "2026-12-26T17:36:00.432879+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "~recursive/flint-latest:free",
+    "status": "PASS"
+  },
+  {
+    "timestamp": "2026-12-26T17:37:45.087188+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "~recursive/flint-latest:free",
+    "status": "FAIL",
+    "error": "HTTPSConnectionPool(host='openrouter.ai', port=443): Read timed out. (read timeout=45)"
+  },
+  {
+    "timestamp": "2026-12-26T17:39:16.151886+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "recursive/flint-v1.1:free",
+    "status": "FAIL",
+    "error": "HTTPSConnectionPool(host='openrouter.ai', port=443): Read timed out. (read timeout=45)"
+  },
+  {
+    "timestamp": "2026-12-26T17:39:17.255309+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "scaledown/toolcall:free",
+    "status": "FAIL",
+    "error": "OpenRouter returned HTTP 400: {\"error\":{\"message\":\"The toolcall model requires a non-empty 'tools' array; it can only respond with a tool choice\",\"code\":400,\"metadata\":{\"provider_name\":\"ScaleDown\"}},\""
+  },
+  {
+    "timestamp": "2026-12-26T17:40:40.948377+05:30",
+    "bot": "editorial_analyzer",
+    "provider": "openrouter",
+    "model": "liquid/lfm-3-1.7b:free",
+    "status": "FAIL",
+    "error": "OpenRouter returned empty or whitespace output"
   }
 ]
