@@ -1,57 +1,36 @@
-# Daily Operations Report — 27 December 2026
-**Generated:** `2026-12-27 03:47:36 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-27`)
+# Daily Operations Report — 28 December 2026
+**Generated:** `2026-12-28 04:05:19 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-28`)
 
 ## 1. Executive Telemetry Summary
 
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| **Posts Published / Drafted** | 5 (5 Published, 0 Drafts) | 🟢 Active |
-| **Bot Runs Total** | 7 runs | — |
-| **Bot Pass Rate** | 14.3% (1 Pass / 6 Fail) | 🔴 Review Needed |
-| **Autonomous Incidents** | 15 logged | ⚠️ Attention Required |
+| **Posts Published / Drafted** | 8 (8 Published, 0 Drafts) | 🟢 Active |
+| **Bot Runs Total** | 0 runs | — |
+| **Bot Pass Rate** | N/A (0 Pass / 0 Fail) | 🟢 Stable |
+| **Autonomous Incidents** | 0 logged | 🟢 None |
 | **Open Pull Requests** | 16 open PRs | ℹ️ Pending Review |
 
 ## 2. Published & Drafted Content
 
 | ID | Title | Status | State PSC Angle | Link |
 | :--- | :--- | :--- | :--- | :--- |
-| `#6353` | The Hindu Editorial Analysis #2: Ties in turmoil: on India-Bangladesh ties (26 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-ties-in-t-26-dec-2026/) |
-| `#6352` | The Hindu Editorial Analysis: Justice denied: on ‘encounter’ killings in West Bengal (26 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-justice-den-26-dec-2026/) |
-| `#6351` | Daily Current Affairs Digest: 26 December 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-26-december-26-dec-2026/) |
-| `#6350` | Editorial Reading Plan: 26 December 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-26-december-2026-26-dec-2026/) |
-| `#6349` | What to Read Today: 26 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-26-december-2026-the-26-dec-2026/) |
+| `#6361` | Explained Decoded: What does Tamil Nadu government’s declaration of drought mean to farmers and other sections of society | Explained | The Hindu (27 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/explained-explained-decoded-what-does-tamil-nadu-g-27-dec-2026/) |
+| `#6360` | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 27 December 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_1-pib-5-minute-prelims-fact-sheet-morning-27-dec-2026/) |
+| `#6359` | दैनिक हिंदी संपादकीय सारांश: जानना जरूरी है: प्रभु की महिमा से मुक्त हुआ प्रेत, क्या है शंकुकर्ण तपस्वी की कथा? | Amar Ujala (27 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/hindi_editorial-amar-ujala-27-december-2026-27-dec-2026/) |
+| `#6358` | The Hindu Editorial Analysis #2: Ties in turmoil: on India-Bangladesh ties (27 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-ties-in-t-27-dec-2026/) |
+| `#6357` | The Hindu Editorial Analysis: Justice denied: on ‘encounter’ killings in West Bengal (27 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-justice-den-27-dec-2026/) |
+| `#6356` | Daily Current Affairs Digest: 27 December 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-27-december-27-dec-2026/) |
+| `#6355` | Editorial Reading Plan: 27 December 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-27-december-2026-27-dec-2026/) |
+| `#6354` | What to Read Today: 27 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-27-december-2026-the-27-dec-2026/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
-| Timestamp | Bot | Status | Attempt | Details |
-| :--- | :--- | :--- | :--- | :--- |
-| `2026-12-26 17:22:41` | `editorial_analyzer` | 🔴 FAIL | 1 | OpenRouter returned HTTP 404: {"error":{"message":"Provider retur |
-| `2026-12-26 17:22:42` | `editorial_analyzer` | 🔴 FAIL | 1 | HTTP 429: Rate limit exceeded |
-| `2026-12-26 17:36:00` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
-| `2026-12-26 17:37:45` | `editorial_analyzer` | 🔴 FAIL | 1 | HTTPSConnectionPool(host='openrouter.ai', port=443): Read timed o |
-| `2026-12-26 17:39:16` | `editorial_analyzer` | 🔴 FAIL | 1 | HTTPSConnectionPool(host='openrouter.ai', port=443): Read timed o |
-| `2026-12-26 17:39:17` | `editorial_analyzer` | 🔴 FAIL | 1 | OpenRouter returned HTTP 400: {"error":{"message":"The toolcall m |
-| `2026-12-26 17:40:40` | `editorial_analyzer` | 🔴 FAIL | 1 | OpenRouter returned empty or whitespace output |
+> ℹ️ *No bot runs recorded in `scratch/health_report.json` for this window.*
 
 ## 4. Autonomous Incident Log
 
-| Timestamp | Component | Attempt | Error Message |
-| :--- | :--- | :--- | :--- |
-| `2026-12-26 17:22:37` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-12-26 17:22:37` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
-| `2026-12-26 17:22:41` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
-| `2026-12-26 17:22:41` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
-| `2026-12-26 17:22:41` | `ai_client_runtime_model_check` | 1 | `openrouter:nvidia/nemotron-3-ultra-550b-a55b:free returned invalid model error: OpenRouter...` |
-| `2026-12-26 17:40:40` | `editorial_analyzer` | 2 | `All configured AI models failed to generate usable text (OpenRouter returned empty or whit...` |
-| `2026-12-26 17:40:41` | `hindi_editorial` | 1 | `All configured AI models have been skipped due to prior failures in this run. Skipping ite...` |
-| `2026-12-26 17:40:44` | `editorial_analyzer` | 1 | `All configured AI models have been skipped due to prior failures in this run. Skipping ite...` |
-| `2026-12-26 17:40:44` | `daily_quiz` | 1 | `All configured AI models have been skipped due to prior failures in this run. Skipping ite...` |
-| `2026-12-26 17:40:47` | `pib_factsheet` | 1 | `All configured AI models have been skipped due to prior failures in this run. Skipping ite...` |
-| `2026-12-26 17:40:47` | `editorial_analyzer` | 1 | `All configured AI models have been skipped due to prior failures in this run. Skipping ite...` |
-| `2026-12-26 17:40:47` | `state_psc` | 1 | `All configured AI models have been skipped due to prior failures in this run. Skipping ite...` |
-| `2026-12-26 17:40:47` | `concept` | 1 | `All configured AI models have been skipped due to prior failures in this run. Skipping ite...` |
-| `2026-12-26 17:40:47` | `mains_q` | 1 | `All configured AI models have been skipped due to prior failures in this run. Skipping ite...` |
-| `2026-12-26 17:40:47` | `recap` | 1 | `All configured AI models have been skipped due to prior failures in this run. Skipping ite...` |
+> 🟢 *Zero incidents recorded. All autonomous engines operating normally.*
 
 ## 5. Open Pull Requests
 
