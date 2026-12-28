@@ -1,11 +1,11 @@
 # Daily Operations Report — 28 December 2026
-**Generated:** `2026-12-28 04:05:19 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-28`)
+**Generated:** `2026-12-28 12:40:09 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-28`)
 
 ## 1. Executive Telemetry Summary
 
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| **Posts Published / Drafted** | 8 (8 Published, 0 Drafts) | 🟢 Active |
+| **Posts Published / Drafted** | 2 (2 Published, 0 Drafts) | 🟢 Active |
 | **Bot Runs Total** | 0 runs | — |
 | **Bot Pass Rate** | N/A (0 Pass / 0 Fail) | 🟢 Stable |
 | **Autonomous Incidents** | 0 logged | 🟢 None |
@@ -15,14 +15,8 @@
 
 | ID | Title | Status | State PSC Angle | Link |
 | :--- | :--- | :--- | :--- | :--- |
-| `#6361` | Explained Decoded: What does Tamil Nadu government’s declaration of drought mean to farmers and other sections of society | Explained | The Hindu (27 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/explained-explained-decoded-what-does-tamil-nadu-g-27-dec-2026/) |
-| `#6360` | PIB 5-Minute Prelims Fact Sheet (Morning Edition): 27 December 2026 | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/pib_1-pib-5-minute-prelims-fact-sheet-morning-27-dec-2026/) |
-| `#6359` | दैनिक हिंदी संपादकीय सारांश: जानना जरूरी है: प्रभु की महिमा से मुक्त हुआ प्रेत, क्या है शंकुकर्ण तपस्वी की कथा? | Amar Ujala (27 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/hindi_editorial-amar-ujala-27-december-2026-27-dec-2026/) |
-| `#6358` | The Hindu Editorial Analysis #2: Ties in turmoil: on India-Bangladesh ties (27 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_2-the-hindu-editorial-analysis-2-ties-in-t-27-dec-2026/) |
-| `#6357` | The Hindu Editorial Analysis: Justice denied: on ‘encounter’ killings in West Bengal (27 December 2026) | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/editorial_1-the-hindu-editorial-analysis-justice-den-27-dec-2026/) |
-| `#6356` | Daily Current Affairs Digest: 27 December 2026 | PIB &#038; National News Briefs | `PUBLISH` | — | [View Post](https://thehindu.club/current-affairs/current_affairs-daily-current-affairs-digest-27-december-27-dec-2026/) |
-| `#6355` | Editorial Reading Plan: 27 December 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-27-december-2026-27-dec-2026/) |
-| `#6354` | What to Read Today: 27 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-27-december-2026-the-27-dec-2026/) |
+| `#6363` | Editorial Reading Plan: 28 December 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-28-december-2026-28-dec-2026/) |
+| `#6362` | What to Read Today: 28 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-28-december-2026-the-28-dec-2026/) |
 
 ## 3. Autonomous Bot Runs & Scrapers
 
