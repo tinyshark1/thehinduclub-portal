@@ -1,30 +1,40 @@
-# Daily Operations Report — 28 December 2026
-**Generated:** `2026-12-28 12:40:09 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-28`)
+# Daily Operations Report — 30 December 2026
+**Generated:** `2026-12-30 05:22:57 UTC+05:30` | **Target Period:** Last 24 Hours (`2026-12-30`)
 
 ## 1. Executive Telemetry Summary
 
 | Metric | Value | Status |
 | :--- | :--- | :--- |
-| **Posts Published / Drafted** | 2 (2 Published, 0 Drafts) | 🟢 Active |
-| **Bot Runs Total** | 0 runs | — |
-| **Bot Pass Rate** | N/A (0 Pass / 0 Fail) | 🟢 Stable |
-| **Autonomous Incidents** | 0 logged | 🟢 None |
+| **Posts Published / Drafted** | 0 (0 Published, 0 Drafts) | ⚪ Idle |
+| **Bot Runs Total** | 7 runs | — |
+| **Bot Pass Rate** | 100.0% (7 Pass / 0 Fail) | 🟢 Stable |
+| **Autonomous Incidents** | 4 logged | ⚠️ Attention Required |
 | **Open Pull Requests** | 16 open PRs | ℹ️ Pending Review |
 
 ## 2. Published & Drafted Content
 
-| ID | Title | Status | State PSC Angle | Link |
-| :--- | :--- | :--- | :--- | :--- |
-| `#6363` | Editorial Reading Plan: 28 December 2026 | The Hindu Op-Ed Syllabus Matrix | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/reading_plan-editorial-reading-plan-28-december-2026-28-dec-2026/) |
-| `#6362` | What to Read Today: 28 December 2026 | The Hindu &#038; The Indian Express Editorial Roadmap | `PUBLISH` | — | [View Post](https://thehindu.club/editorial-analysis/what_to_read-what-to-read-today-28-december-2026-the-28-dec-2026/) |
+> ℹ️ *No new posts published or drafted in this 24-hour cycle.*
 
 ## 3. Autonomous Bot Runs & Scrapers
 
-> ℹ️ *No bot runs recorded in `scratch/health_report.json` for this window.*
+| Timestamp | Bot | Status | Attempt | Details |
+| :--- | :--- | :--- | :--- | :--- |
+| `2026-12-30 03:51:37` | `what_to_read_poster` | 🟢 PASS | 1 | n/a |
+| `2026-12-30 03:51:52` | `editorial_scanner` | 🟢 PASS | 1 | n/a |
+| `2026-12-30 03:52:19` | `daily_poster` | 🟢 PASS | 1 | n/a |
+| `2026-12-30 03:52:45` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-12-30 03:53:04` | `editorial_analyzer` | 🟢 PASS | 1 | n/a |
+| `2026-12-30 03:53:30` | `hindi_editorial` | 🟢 PASS | 1 | n/a |
+| `2026-12-30 03:53:54` | `pib_factsheet` | 🟢 PASS | 1 | n/a |
 
 ## 4. Autonomous Incident Log
 
-> 🟢 *Zero incidents recorded. All autonomous engines operating normally.*
+| Timestamp | Component | Attempt | Error Message |
+| :--- | :--- | :--- | :--- |
+| `2026-12-30 03:51:29` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-12-30 03:51:29` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
+| `2026-12-30 03:51:34` | `ai_client_model_selector` | 1 | `Bad model ID 'poolside/laguna-s-2.1:free' configured for OpenRouter. The model is not in t...` |
+| `2026-12-30 03:51:34` | `zero_cost_guard` | 1 | `[AI ENGINE] 🛑 Hard guard: configured OpenRouter model 'deepseek/deepseek-v4-flash' is not ...` |
 
 ## 5. Open Pull Requests
 

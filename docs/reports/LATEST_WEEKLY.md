@@ -1,33 +1,25 @@
-# Weekly Operations Summary — 2026-W51 (21 Dec 2026 – 28 Dec 2026)
-**Generated:** `2026-12-28 12:40:10 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W51 (23 Dec 2026 – 30 Dec 2026)
+**Generated:** `2026-12-30 05:22:58 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
-| **Content Output** | 45 articles | >= 7 per week | 🟢 On Track |
-| **Bot Reliability** | 60.0% pass rate | >= 90.0% | 🟢 Healthy |
+| **Content Output** | 30 articles | >= 7 per week | 🟢 On Track |
+| **Bot Reliability** | 57.1% pass rate | >= 90.0% | 🟢 Healthy |
 | **Total Incidents** | 19 logged | <= 3 per week | ⚠️ Review Needed |
 | **Backlogged PRs** | 16 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 15
-- **Successful Executions:** 9
+- **Total Bot Executions in Window:** 14
+- **Successful Executions:** 8
 - **Failed / Retried Executions:** 6
 
 ### Recent Run Breakdown
 
 | Timestamp | Bot | Status | Attempt | Details |
 | :--- | :--- | :--- | :--- | :--- |
-| `2026-12-22 18:25:49` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-12-22 18:28:02` | `daily_quiz` | `PASS` | 1 | n/a |
-| `2026-12-22 18:28:51` | `pib_factsheet` | `PASS` | 1 | n/a |
-| `2026-12-22 18:29:32` | `editorial_analyzer` | `PASS` | 1 | n/a |
-| `2026-12-22 18:30:22` | `state_psc` | `PASS` | 1 | n/a |
-| `2026-12-22 18:30:52` | `concept` | `PASS` | 1 | n/a |
-| `2026-12-22 18:31:16` | `mains_q` | `PASS` | 1 | n/a |
-| `2026-12-22 18:32:02` | `recap` | `PASS` | 1 | n/a |
 | `2026-12-26 17:22:41` | `editorial_analyzer` | `FAIL` | 1 | OpenRouter returned HTTP 404: {"error":{"message":"Provider retur |
 | `2026-12-26 17:22:42` | `editorial_analyzer` | `FAIL` | 1 | HTTP 429: Rate limit exceeded |
 | `2026-12-26 17:36:00` | `editorial_analyzer` | `PASS` | 1 | n/a |
@@ -35,13 +27,20 @@
 | `2026-12-26 17:39:16` | `editorial_analyzer` | `FAIL` | 1 | HTTPSConnectionPool(host='openrouter.ai', port=443): Read timed o |
 | `2026-12-26 17:39:17` | `editorial_analyzer` | `FAIL` | 1 | OpenRouter returned HTTP 400: {"error":{"message":"The toolcall m |
 | `2026-12-26 17:40:40` | `editorial_analyzer` | `FAIL` | 1 | OpenRouter returned empty or whitespace output |
+| `2026-12-30 03:51:37` | `what_to_read_poster` | `PASS` | 1 | n/a |
+| `2026-12-30 03:51:52` | `editorial_scanner` | `PASS` | 1 | n/a |
+| `2026-12-30 03:52:19` | `daily_poster` | `PASS` | 1 | n/a |
+| `2026-12-30 03:52:45` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-12-30 03:53:04` | `editorial_analyzer` | `PASS` | 1 | n/a |
+| `2026-12-30 03:53:30` | `hindi_editorial` | `PASS` | 1 | n/a |
+| `2026-12-30 03:53:54` | `pib_factsheet` | `PASS` | 1 | n/a |
 
 ## 3. Weekly Per-Model Success Rate
 
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `liquid/lfm-3-1.7b:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 9 | 8 | 1 | **88.9%** | 🟡 Degraded |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 8 | 7 | 1 | **87.5%** | 🟡 Degraded |
 | `prime-intellect/intellect-4:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
 | `recursive/flint-v1.1:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
 | `scaledown/toolcall:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
