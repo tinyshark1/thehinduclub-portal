@@ -1,19 +1,19 @@
-# Weekly Operations Summary — 2026-W51 (23 Dec 2026 – 30 Dec 2026)
-**Generated:** `2026-12-30 05:22:58 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W51 (24 Dec 2026 – 31 Dec 2026)
+**Generated:** `2026-12-31 05:24:27 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
-| **Content Output** | 30 articles | >= 7 per week | 🟢 On Track |
-| **Bot Reliability** | 57.1% pass rate | >= 90.0% | 🟢 Healthy |
-| **Total Incidents** | 19 logged | <= 3 per week | ⚠️ Review Needed |
+| **Content Output** | 40 articles | >= 7 per week | 🟢 On Track |
+| **Bot Reliability** | 72.7% pass rate | >= 90.0% | 🟢 Healthy |
+| **Total Incidents** | 23 logged | <= 3 per week | ⚠️ Review Needed |
 | **Backlogged PRs** | 16 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 14
-- **Successful Executions:** 8
+- **Total Bot Executions in Window:** 22
+- **Successful Executions:** 16
 - **Failed / Retried Executions:** 6
 
 ### Recent Run Breakdown
@@ -34,13 +34,14 @@
 | `2026-12-30 03:53:04` | `editorial_analyzer` | `PASS` | 1 | n/a |
 | `2026-12-30 03:53:30` | `hindi_editorial` | `PASS` | 1 | n/a |
 | `2026-12-30 03:53:54` | `pib_factsheet` | `PASS` | 1 | n/a |
+| `2026-12-30 18:33:52` | `editorial_analyzer` | `PASS` | 1 | n/a |
 
 ## 3. Weekly Per-Model Success Rate
 
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `liquid/lfm-3-1.7b:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 8 | 7 | 1 | **87.5%** | 🟡 Degraded |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 16 | 15 | 1 | **93.8%** | 🟢 Stable |
 | `prime-intellect/intellect-4:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
 | `recursive/flint-v1.1:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
 | `scaledown/toolcall:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
