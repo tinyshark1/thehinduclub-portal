@@ -20,6 +20,19 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
+# Force IPv4 resolution in urllib3/requests so GitHub Actions runners (no IPv6 routing)
+# do not fail with [Errno 101] Network is unreachable on dual-stack hosts like thehindu.club.
+try:
+    import socket as _socket
+    import urllib3.util.connection as _urllib3_cn
+
+    def _allowed_gai_family():
+        return _socket.AF_INET
+
+    _urllib3_cn.allowed_gai_family = _allowed_gai_family
+except Exception:
+    pass
+
 # ---------------------------------------------------------------------------
 # Load .env file if present (for local development)
 # ---------------------------------------------------------------------------
