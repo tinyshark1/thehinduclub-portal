@@ -1,19 +1,19 @@
-# Weekly Operations Summary — 2026-W51 (24 Dec 2026 – 31 Dec 2026)
-**Generated:** `2026-12-31 05:24:27 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
+# Weekly Operations Summary — 2026-W51 (25 Dec 2026 – 01 Jan 2027)
+**Generated:** `2027-01-01 05:20:33 UTC+05:30` | **Cadence:** Weekly Scheduled Aggregation
 
 ## 1. Weekly Performance Scorecard
 
 | Metric | Weekly Total | Benchmark / Target | Status |
 | :--- | :--- | :--- | :--- |
-| **Content Output** | 40 articles | >= 7 per week | 🟢 On Track |
-| **Bot Reliability** | 72.7% pass rate | >= 90.0% | 🟢 Healthy |
-| **Total Incidents** | 23 logged | <= 3 per week | ⚠️ Review Needed |
+| **Content Output** | 47 articles | >= 7 per week | 🟢 On Track |
+| **Bot Reliability** | 80.6% pass rate | >= 90.0% | 🟢 Healthy |
+| **Total Incidents** | 31 logged | <= 3 per week | ⚠️ Review Needed |
 | **Backlogged PRs** | 16 open | <= 5 open | 🟡 Backlog Growing |
 
 ## 2. Bot Reliability & Execution Summary
 
-- **Total Bot Executions in Window:** 22
-- **Successful Executions:** 16
+- **Total Bot Executions in Window:** 31
+- **Successful Executions:** 25
 - **Failed / Retried Executions:** 6
 
 ### Recent Run Breakdown
@@ -41,7 +41,7 @@
 | AI Model | Provider | Invocations | Successes | Failures | Success Rate | Health Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `liquid/lfm-3-1.7b:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
-| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 16 | 15 | 1 | **93.8%** | 🟢 Stable |
+| `nvidia/nemotron-3-ultra-550b-a55b:free` | `openrouter` | 25 | 24 | 1 | **96.0%** | 🟢 Stable |
 | `prime-intellect/intellect-4:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
 | `recursive/flint-v1.1:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
 | `scaledown/toolcall:free` | `openrouter` | 1 | 0 | 1 | **0.0%** | 🔴 High Failure |
